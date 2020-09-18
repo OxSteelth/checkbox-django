@@ -1,0 +1,29 @@
+{% extends "personal/header.html" %}
+{% load static %}
+
+{% block content %}
+<div class="col-sm-8 p-3">
+
+    <h1>CUSTOMERS</h1>
+    <p>Enter new customers into database here.</p>
+    <p>Central repository of customer data/information to:</p>
+        <li>retrieve raw meter data from MEPs</li>
+        <li>reconcile submission volumes for Reconciliation and Clearing Managers</li>
+        <li>calculating billing estimates for distributors</li>
+        
+</div>
+
+<div class="row">
+    <div class="col-sm-12">
+        <form method="post">
+            {% csrf_token %}
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-outline-secondary btn-block", name="rawmeterdata">Get Meter Data</button>
+                <button type="submit" class="btn btn-outline-secondary btn-block", name="meterreports">Get Meter Reports</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+{% endblock %}

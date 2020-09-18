@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+{% load static %}
+
+<head>
+	<title>3T COMPANY | Auckland, New Zealand</title>
+	<link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.ico' %}"/>
+	
+	<meta charset="utf-8" />
+	{% load static %}
+	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-170101087-1"></script>
+	<script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag(){dataLayer.push(arguments);}
+	gtag('js', new Date());
+
+	gtag('config', 'UA-170101087-1');
+	</script>
+
+	<!-- Required meta tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+	<link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+
+<body>
+	
+	<div class="container-fluid">
+		<div class="navbar">
+			  <div class="col-sm-2">
+					<!-- <img src="{% static 'img/profile.png' %}" class="responsive-img" style='max-height:50px;' alt="face"> -->
+			  </div>
+			  <div class="ml-auto">
+					<div class="col-md-">
+						<h3 class="mt-4">3T COMPANY LIMITED</h3>
+					</div>
+			  </div>
+		</div>
+		
+		<hr>
+
+		<div class="row">
+		  <div class="col-sm-2">
+		  <br>
+
+		  <br>
+			<div class="sidenav list-group">
+				<a href='/'><li class="list-group-item list-group-item-action">HOME</li></a>
+				{% if user.is_authenticated %}
+					<a href='/customers'><li class="list-group-item list-group-item-action">CUSTOMERS</li></a>
+					<a href='/switching'><li class="list-group-item list-group-item-action">SWITCHING</li></a>
+					<a href='/reconciliation'><li class="list-group-item list-group-item-action">RECONCILIATION</li></a>
+					<a href='/reports'><li class="list-group-item list-group-item-action">REPORTS</li></a>
+				{% endif %}
+				<a href='/blog/'><li class="list-group-item list-group-item-action">BLOG</li></a>
+				<a href='/contact/'><li class="list-group-item list-group-item-action">CONTACT</li></a>
+
+				<div class="container mt-auto py-5">
+					{% if user.is_authenticated %}
+						<p>{{ user.get_username }} | <a href="{% url 'logout'%}">Logout</a></p>
+					{% else %}
+						<p><a href="{% url 'login'%}">Login</a></p>
+					{% endif %}
+				</div>
+			</div>
+		  </div>
+
+		  <div class="col-sm-10">
+		  
+			<div class='container-fluid'>
+			<br><br>
+			   {% block content %}
+			   {% endblock %}	
+			</div>
+		  </div>
+
+		</div> 
+	</div>
+
+	
+	<footer class="footer">
+	</footer>	
+	
+	<!-- jQuery first, then Popper.js, then Bootstrap JS -->
+	<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+</body>
+
+</html>

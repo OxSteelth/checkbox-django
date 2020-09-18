@@ -1,0 +1,124 @@
+from django.db import models
+from utils.choices import REGION_CHOICES, NT_RESPONSE_CHOICES, ANZSIC_TYPE_CHOICES
+from utils.choices import AN_RESPONSE_CHOICES, NW_RESPONSE_CHOICES
+
+
+class NTSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+
+    address_unit = models.CharField(max_length=20, blank=True)
+    address_number = models.CharField(max_length=25, blank=True)
+    address_street = models.CharField(max_length=30, blank=True)
+    address_suburb = models.CharField(max_length=30, blank=True)
+    address_town = models.CharField(max_length=30, blank=True)
+    address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True)
+    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, blank=True)
+    property_name = models.CharField(max_length=75, blank=True)
+    
+    transfer_date = models.DateField()
+    switch_type = models.CharField(max_length=30, choices=NT_RESPONSE_CHOICES, default="TR")
+    proposed_profiles = models.CharField(max_length=25, default="HHR")
+    
+    proposed_anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000')
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "NT Switch [RS-010]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class ANSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+
+    response_code = models.CharField(max_length=2, choices=AN_RESPONSE_CHOICES)
+
+    transfer_date = models.DateField()
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "AN Switch [RS-020]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class NWSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    withdrawal_advisory_code = models.CharField(max_length=15, choices=NW_RESPONSE_CHOICES)
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+    
+    class Meta:
+        verbose_name_plural = "NW Switch [RW-010]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class AWSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    withdrawal_transfer_status = models.CharField(max_length=15, choices=[('A', 'Withdrawal accepted'), ('R', 'Withdrawal rejected')])
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "AW Switch [RW-020]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class ACSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    actual_transfer_date = models.DateField()
+    switch_read_ack = models.CharField(max_length=15, choices=[('A', 'Change accepted'), ('R', 'Change rejected')])
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "AC Switch [RC-020]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class CSSwitch(models.Model):
+    
+    icp_identifier = models.CharField(max_length=15)
+    transfer_date = models.DateField()
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    meter_installation_id = models.DecimalField(max_digits=3, decimal_places=0)
+    average_daily_consumption = models.DecimalField(max_digits=6, decimal_places=0)
+    key_held_indicator = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')])
+
+    meter_serial_id = models.CharField(max_length=25)
+    last_read_date = models.DateField()
+    meter_reader_notes = models.TextField(blank=True, null=True)
+
+    channel_number = models.DecimalField(max_digits=2, decimal_places=0)
+    reading = models.DecimalField(max_digits=12, decimal_places=0)
+    actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
+
+    class Meta:
+        verbose_name_plural = "CS Switch [RS-050]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class RRSwitch(models.Model):
+    
+    icp_identifier = models.CharField(max_length=15)
+    transfer_date = models.DateField()
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    meter_installation_id = models.DecimalField(max_digits=3, decimal_places=0)
+    meter_serial_id = models.CharField(max_length=25)
+    channel_number = models.DecimalField(max_digits=2, decimal_places=0)
+    reading = models.DecimalField(max_digits=12, decimal_places=0)
+    actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
+
+    class Meta:
+        verbose_name_plural = "RR Switch [RS-050]"
+
+    def __str__(self):
+        return self.icp_identifier
