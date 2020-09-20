@@ -2,28 +2,64 @@
 {% load static %}
 
 {% block content %}
-<div class="col-sm-8 p-3">
+<div class="col-sm-8 pt-3 pb-3">
 
     <h1>CUSTOMERS</h1>
-    <p>Enter new customers into database here.</p>
-    <p>Central repository of customer data/information to:</p>
-        <li>retrieve raw meter data from MEPs</li>
-        <li>reconcile submission volumes for Reconciliation and Clearing Managers</li>
-        <li>calculating billing estimates for distributors</li>
-        
+    <p>Central repository of customer data and information. This app retrieves raw meter data from MEPs and validates records before uploading to database.</p>
+    
+    <p>As per Schedule 15.2, Clause 17(4), this app will validate data for:</p>
+    <li>estimated data vs actuals (note, IHUB estimates missing data, VECT AMS will not)</li>
+    <li>missing data</li>
+    <li>invalid dates and times</li>
+    <li>unexpected zeros</li>
+    <li>negative values</li>
+    <li>comparison with expected or previous flow patterns</li>
+    <li>midnight reads that are not monotonic increasing</li>
+    <li>inconsistency in difference between midnight reads and sum of day's trading periods</li>
+
 </div>
 
-<div class="row">
-    <div class="col-sm-12">
-        <form method="post">
-            {% csrf_token %}
-            <div class="col-lg-2">
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="rawmeterdata">Get Meter Data</button>
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="meterreports">Get Meter Reports</button>
+<div class="col-sm-8 pt-3 pb-3">
+    <h4>HHR files</h4>
+    <p>Get and validate HHR files</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group">
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_getdata">Get Raw Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_validate">Validate Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_import">Import Data</button>
             </div>
-        </form>
-    </div>
+    </form>
 </div>
 
+<div class="col-sm-8 pt-3 pb-3">
+    <h4>Register Read Files</h4>
+    <p>Get and validate Register Read files</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group">
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_getdata">Get Raw Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_validate">Validate Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_import">Import Data</button>
+            </div>
+    </form>
+</div>
+
+<div class="col-sm-8 pt-3 pb-3">
+    <h4>Meter Reports</h4>
+    <p>Retrieve meter reports and store on server</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="btn-group">
+            <button type="submit" class="btn btn-outline-secondary", name="reports">Get Meter Reports</button>
+        </div>
+    </form>
+</div>
+
+<div class="col-sm-8 pt-3 pb-3">
+
+    {% include "personal/includes/htmlsnippet.html" %}
+
+</div>
 
 {% endblock %}

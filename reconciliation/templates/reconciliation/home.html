@@ -5,74 +5,73 @@
 
 {% block content %}
 
-<div class="col-sm-8 p-3">
+<div class="col-sm-8">
     <h1>RECONCILIATION</h1>    
     <div>
-        <h3>Automated processes</h3>
         <p>The processes described in this section are those which are implemented as part of the Reconciliation Manager's software system and as such are subject to software audit requirements:</p>
         <p>Submitted to Reconciliation Manager on 4th of every month, by 4PM.</p>
         <p>Revised submission and profile shape information, electricity supplied information by 13th of every month, by 4PM.</p>
     </div>
 </div>
-<div class="col-sm-8 p-3">
+<div class="col-sm-8 pt-3 pb-3">
     <h4><a href='hhrvols/'>AV-090 HHR submission information [HHRVOLS]</a></h4>
-    <div class="p-3">
+    <div class="col-sm-6 p-3">
         <div class="row">
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="hhrvols">Batch Upload</button>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_hhrvols">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="hhrvols">Batch Upload</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-<div class="col-sm-8 p-3">
+<div class="col-sm-8 pt-3 pb-3">
     <h4><a href='icpdays/'>AV-110 ICP days information [ICPDAYS]</a></h4>
-    <div class='p-3'>
+    <div class='col-sm-6 p-3'>
         <div class="row">
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="icpdays">Batch Upload</button>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_icpdays">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="icpdays">Batch Upload</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-<div class="col-sm-8 p-3">
+<div class="col-sm-8 pt-3 pb-3">
     <h4><a href='billed/'>AV-120 Electricity supplied data [BILLED]</a></h4>
-    <div class="p-3">
+    <div class="col-sm-6 p-3">
         <div class="row">
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="billed">Batch Upload</button>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_billed">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="billed">Batch Upload</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-<div class="col-sm-8 p-3">
+<div class="col-sm-8 pt-3 pb-3">
     <h4><a href='hhraggr/'>AV-140 Monthly HHR ICP aggregates [HHRAGGR]</a></h4>
-    <div class="p-3">
+    <div class="col-sm-6 p-3">
         <div class="row">
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="hhraggr">Batch Upload</button>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_hhraggr">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="hhraggr">Batch Upload</button>
+                </div>
             </form>
         </div>
     </div>
-</div>
-
-<div class="col-sm-8 p-3">
-    <h3> Manual and external processes</h3>
-    <p>Performed manually or externally to the RM software and therefore outside software audit requirements:</p>
-        <li>AV-150 Trader NSP mapping changes</li>
-        <li>AV-165 Trading notifications from traders</li>
-</div>
-
-
-<div class="col-sm-8 p-3">
-    <img src="{% static 'img/process.png' %}" class="img-fluid" style='max-width:75%;' alt="process">
 </div>
 
 {% include "personal/includes/htmlsnippet.html" %}

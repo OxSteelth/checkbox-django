@@ -5,117 +5,138 @@
 
 {% block content %}
 
-<div class="container-fluid p-3">
-    <h1 style='margin-bottom:35px'>SWITCHING TASKS</h1>
+<h1 class='mb-4'>SWITCHING TASKS</h1>
 
-    <div style='margin-bottom:35px'>
-        <h4><a href='ntswitch/'>1. Switch Notification NT [RS-010]</a></h4>
+<div class='mb-4 row'>
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='ntswitch/'>1. Switch Notification NT [RS-010]</a></h4>
         <p>Populate all fields as gaining trader, and upload to Registry</p>
         <p>The gaining trader issues a switch notice to the registry (NT file) that it is acquiring a customer.</p>
         <p>If switch is TR, gaining trader may suggest a switch event date (this is the actual effective date of the switch).</p>
         <p>If switch is MI, gaining trader <span style='font-weight:bold'>MUST</span> determine the switch event date (this is the actual effective date of the switch).</p>
         <p>The gaining trader must provide an NT file to the registry <span style='font-weight:bold'>within two business days</span> of an agreement with a customer becoming effective.</p>
-        <div class="p-3">
+        <div class="pl-3 pb-3">
             <div class="row">
                 <form method="post">
                     {% csrf_token %}
                     {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="ntswitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='answitch/'>2. Switch Acknowledgement AN [RS-020]</a></h4>
-        <p>Populate all fields as losing trader and upload to Registry. Optional for TR switches but mandatory for MI switches.</p>
-        <p>The losing trader must initially respond with AN, NW or a CS file within <span style='font-weight:bold'>3 business days</span> of an NT file.</p>
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="answitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='csswitch/'>3. Complete switch CS [RS-050]</a></h4>
-        <p>Populate all fields as losing trader and upload to Registry. Only submitted by the gaining trader when switch type is HH.</p>
-        <p>Actual switch date entered must be within <span style='font-weight:bold'>5 business days</span> of the NT file</p>
-        <p>The submitter is required to provide channel readings for all existing (non-removed) metering components with channels that have an accumulator type = ‘C’ and a settlement indicator of ‘Y’.</p>
-        <p>This applies to all metering component types.</p>
-        <p>50% per cent of switches must be completed within five business days and 100% within 10 business days.</p>
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="csswitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='rrswitch/'>4. Replace switch reading RR [RS-050]</a></h4>
-        <p>For RR messages, it is submitted by the gaining Trader to the Registry but only where the original CS was submitted by the losing Trader.</p> 
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="rrswitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='nwswitch/'>5. Make withdrawal request NW [RW-010]</a></h4>
-        <p>Populate all fields as losing or gaining trader and send request to the Registry.</p>
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="nwswitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='awswitch/'>6. Acknowledge withdrawal request AW [RW-020]</a></h4>
-        <p>Populate all fields as losing or gaining trader after recieving notice request, and send to Registry.</p>
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="awswitch">Batch Upload</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <div style='margin-bottom:35px'>
-        <h4><a href='acswitch'>7. Acknowledge switch read change AC [RC-020]</a></h4>
-        <p>Populate all fields as losing trader after recieving notice, and send to Registry.</p>
-        <div class="p-3">
-            <div class="row">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form | crispy }}
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="acswitch">Batch Upload</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="export_ntswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="ntswitch">Batch Upload</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
-<div style="margin-bottom:60px;">
-    <img src="{% static 'img/tr_mi_switchprocess.png' %}" class="img-fluid" style='max-width:75%;' alt="process">
+<div class='mb-4 row'>
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='answitch/'>2. Switch Acknowledgement AN [RS-020]</a></h4>
+        <p>Populate all fields as losing trader and upload to Registry. Optional for TR switches but mandatory for MI switches.</p>
+        <p>The losing trader must initially respond with AN, NW or a CS file within <span style='font-weight:bold'>3 business days</span> of an NT file.</p>
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_answitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="answitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
-<div>
-    <img src="{% static 'img/hhswitchprocess.png' %}" class="img-fluid" style='max-width:75%;' alt="process">
+
+<div class="mb-4 row">
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='csswitch/'>3. Complete switch CS [RS-050]</a></h4>
+        <p>Populate all fields as losing trader and upload to Registry. Only submitted by the gaining trader when switch type is HH.</p>
+        <p>Actual switch date entered must be within <span style='font-weight:bold'>5 business days</span> of the NT file</p>
+        <p>The submitter is required to provide channel readings for all existing (non-removed) metering components with channels that have an accumulator type = ‘C’ and a settlement indicator of ‘Y’.</p>
+        <p>This applies to all metering component types.</p>
+        <p>50% per cent of switches must be completed within five business days and 100% within 10 business days.</p>
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_csswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="csswitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+<div class="mb-4 row">
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='rrswitch/'>4. Replace switch reading RR [RS-050]</a></h4>
+        <p>For RR messages, it is submitted by the gaining Trader to the Registry but only where the original CS was submitted by the losing Trader.</p> 
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_rrswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="rrswitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4 row">
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='nwswitch/'>5. Make withdrawal request NW [RW-010]</a></h4>
+        <p>Populate all fields as losing or gaining trader and send request to the Registry.</p>
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_nwswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="nwswitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4 row">
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='awswitch/'>6. Acknowledge withdrawal request AW [RW-020]</a></h4>
+        <p>Populate all fields as losing or gaining trader after recieving notice request, and send to Registry.</p>
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_awswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="awswitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4 row">
+    <div class="col-sm">
+        <h4 class="mb-3"><a href='acswitch'>7. Acknowledge switch read change AC [RC-020]</a></h4>
+        <p>Populate all fields as losing trader after recieving notice, and send to Registry.</p>
+        <div class="pl-3 pb-3">
+            <div class="row">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_acswitch">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="acswitch">Batch Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% include "personal/includes/htmlsnippet.html" %}
 
 
 {% endblock %}

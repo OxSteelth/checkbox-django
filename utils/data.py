@@ -15,6 +15,7 @@ import utils.credentials
 
 # SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+s3_resource = utils.credentials.boto3.resource('s3')
 cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts)
 
 # RETRIEVE SFTP FILES AND UPDATE S3 ARCHIVE
@@ -59,8 +60,13 @@ def delete_file(file_path):
         sftp.remove(file_path)
         print(file_path + " has been removed from the server")
 
+def move_file(f, from_bucket, from_key, to_bucket, to_key):
+    # moves files from one key to another in s3
+    s3_resource.Bucket(to_bucket).Object(to_key + '/' + f).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f)
+    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+
 # Process data for entry for HHR
-def file_hhr(file, bucket=utils.credentials.bucket, key='rawdata'):
+def file_hhr(file, bucket=utils.credentials.bucket, key='validate'):
     csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
     body = csv_obj['Body']
     csv_string = body.read().decode('utf-8')
@@ -102,7 +108,7 @@ def parse_XML(xml_file, df_cols):
 
     return df
 
-def file_rr(file, bucket=utils.credentials.bucket, key='rawdata'):
+def file_rr(file, bucket=utils.credentials.bucket, key='validate'):
     df_cols = ["RESPONSE", "ICP", "METER", "READING"]
     xml_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
     body = xml_obj['Body']

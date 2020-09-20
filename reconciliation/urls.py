@@ -7,5 +7,4 @@ urlpatterns = [
     path('icpdays/', views.icpdays, name='icpdays'),
     path('billed/', views.billed, name='billed'),
     path('hhraggr/', views.hhraggr, name='hhraggr'),
-
 ]

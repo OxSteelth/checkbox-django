@@ -23,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'mysite-env.eba-upmihex5.ap-southeast-2.elasticbeanstalk.com',
@@ -151,7 +151,7 @@ USE_TZ = False
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
-IMPORT_EXPORT_USE_TRANSACTIONS = False
+IMPORT_EXPORT_USE_TRANSACTIONS = True
 
 STATIC_ROOT = 'staticfiles'
 STATIC_URL = '/staticfiles/'

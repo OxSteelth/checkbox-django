@@ -24,7 +24,7 @@ class NTSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "NT Switch [RS-010]"
+        verbose_name_plural = "Make Switch Request NT [RS-010]"
 
     def __str__(self):
         return self.icp_identifier
@@ -39,7 +39,7 @@ class ANSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "AN Switch [RS-020]"
+        verbose_name_plural = "Acknowledge Switch Request AN [RS-020]"
 
     def __str__(self):
         return self.icp_identifier
@@ -51,7 +51,7 @@ class NWSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
     
     class Meta:
-        verbose_name_plural = "NW Switch [RW-010]"
+        verbose_name_plural = "Make Withdrawal Request NW [RW-010]"
 
     def __str__(self):
         return self.icp_identifier
@@ -63,7 +63,7 @@ class AWSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "AW Switch [RW-020]"
+        verbose_name_plural = "Acknowledge Withdrawal Request AW [RW-020]"
 
     def __str__(self):
         return self.icp_identifier
@@ -76,7 +76,7 @@ class ACSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "AC Switch [RC-020]"
+        verbose_name_plural = "Acknowledge Switch Read Change AC [RC-020]"
 
     def __str__(self):
         return self.icp_identifier
@@ -100,7 +100,7 @@ class CSSwitch(models.Model):
     actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
 
     class Meta:
-        verbose_name_plural = "CS Switch [RS-050]"
+        verbose_name_plural = "Complete Switch CS [RS-050]"
 
     def __str__(self):
         return self.icp_identifier
@@ -118,7 +118,7 @@ class RRSwitch(models.Model):
     actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
 
     class Meta:
-        verbose_name_plural = "RR Switch [RS-050]"
+        verbose_name_plural = "Replace Switch Reading RR [RS-050]"
 
     def __str__(self):
         return self.icp_identifier
