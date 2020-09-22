@@ -7,18 +7,9 @@ from django.conf import settings
 import customers.resource
 from tablib import Dataset
 
-from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
-# Schedule 15.1 and 15.2, 15.3, clause 11
-# Validation on data when recieving could include:
-    # estimated vs actuals, IHUB estimates missing values, VECT doesn't
-    # missing data
-    # invalid dates and times
-    # unexpected zeros
-    # negative values
-    # comparison with expected or previous flow patterns
-    # midnight reads that are not monotonic increasing
-    # and inconsistency between the difference between midnight reads and the sum of the day's trading periods
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 @login_required
@@ -41,7 +32,7 @@ def metdata(request):
                 ls_reads = utils.data.get_data(ls_reads, remotepath='/OUT/Reads', key=key)
 
                 files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
-                print(str(files) + ' files have been added')
+                messages.success(request, str(files) + ' files have been added')
                 
                 ls = [ls_assets,
                     ls_deployment,
@@ -57,7 +48,7 @@ def metdata(request):
                             utils.data.delete_file(remotepath)
 
             except Exception as e:
-                print('Failed to process', e)
+                messages.error(request, 'Failed to process' + e)
 
         if 'hhr_getdata' in request.POST:
 
@@ -67,7 +58,7 @@ def metdata(request):
             ls = utils.data.get_data(ls, remotepath='/OUT/HHR', key='validate/hhr')
             
             files = len(ls)
-            print(str(files) + ' files have been added')
+            messages.success(request, str(files) + ' files have been added')
 
             for ts, file, remotepath in ls:
                 utils.data.delete_file(remotepath)
@@ -77,42 +68,82 @@ def metdata(request):
             # Retrieve list of files
             from_key = 'validate/hhr'
             to_key = 'upload/hhr'
-            result = utils.data.s3.list_objects_v2(Bucket='3tcompany', Prefix=from_key)
+            result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
             filenames = []
-            
-            for item in result['Contents']:
-                files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-                filenames.append(files)
 
-            if len(filenames)!=0:
+            try:
+                for item in result['Contents']:
+                    files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
+                    if files!='' : filenames.append(files)
+                
+                if filenames==[] : messages.warning(request, 'No files to validate, not found')
 
-                for f in filenames:
+            except KeyError as e:
+                messages.warning(request, 'No files to validate ' + str(e) + 'not found')
 
-                    # Process hhr data
-                    df, df_f, file_type = utils.data.file_hhr(f, bucket='3tcompany', key=from_key)
+            for f in filenames:
+                
+                # Process hhr data
+                df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
+                df.columns = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
+                df_f.columns = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
 
-                    # validation steps here
-                    print('File type:', file_type, ';', 'filename:', f)
+                # validation steps here
+                messages.info(request, 'File type: ' + file_type + ' / ' + ' filename:' + f)
 
-                    # then move file from 'validate' to 'upload'
-                    utils.data.move_file(f, from_bucket='3tcompany', from_key=from_key, to_bucket='3tcompany', to_key=to_key)
+                # Sort dataset df for validation
+                df.sort_values(by=['icp_identifier',
+                    'meter_serial_number',
+                    'channel_number',
+                    'energy_flow_direction',
+                    'from_datetime'])
 
-            elif len(filenames)==0:
-                print('No files to validate')
+                check_intval, check_miss, check_negs = utils.data.valid_hhr_values(df, df_f, file_type)
+                valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
+                check_rss = utils.data.valid_hhr_prevflow(df, df_f, file_type, bypass=True, tolerance=1, offset=-1)
+                check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=True, offset=-1)
+
+                checks = {'interval_counts_ok':check_intval, 'no_missing_data':check_miss,'no_negative_values':check_negs,
+                    'dates_valid':valid_dates,'times_valid':valid_time,
+                    'values_match_previous_data':check_rss,
+                    'mono_increasing':check_mi,
+                    'day_sum_is_consistent':check_daysum}
+
+                result = {}
+                for key in checks:
+                    if checks[key] == False:
+                        result[key] = checks[key]
+
+                if len(result)==0:
+                    messages.success(request, 'Data is valid, ' + str(result))
+                    # then move file from 'validate' to 'upload' directory
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)   
+                
+                elif len(result)>0:
+                    for i in result:
+                        messages.warning(request, 'Errors, check source data, ' + str(i) + ":" + str(result[i]))
+
+
 
         if 'hhr_import' in request.POST:
 
             # Retrieve list of files
             from_key = 'upload/hhr'
             to_key = 'archive/hhr'
-            result = utils.data.s3.list_objects_v2(Bucket='3tcompany', Prefix=from_key)
+            result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
             filenames = []
-            
-            for item in result['Contents']:
-                files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-                filenames.append(files)
+
+            try:            
+                for item in result['Contents']:
+                    files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
+                    if files!='' : filenames.append(files)
+
+                if filenames==[] : messages.warning(request, 'No files to import, ' + 'Not found')
+
+            except KeyError as e:
+                messages.warning(request, 'No files to import, ' + str(e) + ', not found')
 
             # Import data to tables
 
@@ -127,7 +158,7 @@ def metdata(request):
                 data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
 
                 # Prepare datasets
-                df, df_f, file_type = utils.data.file_hhr(f, bucket='3tcompany', key=from_key)
+                df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
 
                 df.insert(0, 'id', value='')
                 df_f.insert(0, 'id', value='')
@@ -150,17 +181,17 @@ def metdata(request):
 
                 # Actual data import
                 if any(result):
-                    print("Error", result_hhr.invalid_rows, result_hhr_f.invalid_rows)
+                    messages.error(request, "Errors: " + str(result_hhr.invalid_rows) + ',' + str(result_hhr_f.invalid_rows))
 
                 else:
                     result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
                     result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
-                    print("Import successful", result, result_f)
+                    messages.success(request, "Import successful: " + str(result) + " , " + str(result_f))
 
                     for row in result:
                         print('Updated row ', row.object_id, row.import_type)
 
-                    utils.data.move_file(f, from_bucket='3tcompany', from_key=from_key, to_bucket='3tcompany', to_key=to_key)
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
 
         if 'rr_getdata' in request.POST:
 
@@ -170,7 +201,7 @@ def metdata(request):
             ls = utils.data.get_data(ls, remotepath='/OUT/RR', key='validate/rr')
             
             files = len(ls)
-            print(str(files) + ' files have been added')
+            messages.success(request, str(files) + ' files have been added')
 
             for ts, file, remotepath in ls:
                 utils.data.delete_file(remotepath)
@@ -179,42 +210,78 @@ def metdata(request):
             # Retrieve list of files
             from_key = 'validate/rr'
             to_key = 'upload/rr'
-            result = utils.data.s3.list_objects_v2(Bucket='3tcompany', Prefix=from_key)
+            result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
             filenames = []
             
-            for item in result['Contents']:
-                files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-                filenames.append(files)
+            try:
+                for item in result['Contents']:
+                    files = item['Key'].split(from_key + "/")[1]
+                    if files!='' : filenames.append(files)
+                
+                if filenames==[] : messages.warning(request, 'No files to validate, Not found')
 
-            if len(filenames)!=0:
+            except KeyError as e:
+                messages.warning(request, 'No files to validate, ' + str(e) + ', Not found')
 
-                for f in filenames:
+            for f in filenames:
 
-                    # Process RR data
-                    df = utils.data.file_rr(f, bucket='3tcompany', key=from_key)
+                # Process RR data
+                df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
 
-                    # validation steps here
-                    print('Filename:', f)
+                # validation steps here
+                messages.info(request, 'Filename: ' + str(f))
 
-                    # then move file from 'validate' to 'upload'
-                    utils.data.move_file(f, from_bucket='3tcompany', from_key=from_key, to_bucket='3tcompany', to_key=to_key)
+                # Sort dataset df for validation
+                df.sort_values(by=['RUNDATE',
+                    'ID',
+                    'SERIAL',
+                    'REGISTERNUMBER',
+                    'ENERGYFLOW',
+                    'TIMESTAMP',
+                    'STOPTIME',
+                    ])
+                
+                check_noreads, check_miss, check_negs, valid_dates = utils.data.valid_rr_values(df)
+                check_mi = utils.data.valid_rr_monotonic(df, bypass=False, offset=-1)
 
-            elif len(filenames)==0:
-                print('No files to validate')
+                checks = {'contains_all_reads':check_noreads, 'no_missing_data':check_miss,'no_negative_values':check_negs,
+                    'dates_valid':valid_dates,
+                    'mono_increasing':check_mi,
+                    }
+
+                result = {}
+                for key in checks:
+                    if checks[key] == False:
+                        result[key] = checks[key]
+
+                if len(result)==0:
+                    messages.success(request, 'Data is valid, ' + str(result))
+                    # then move file from 'validate' to 'upload' directory
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
+                
+                elif len(result)>0:
+                    for i in result:
+                        messages.warning(request, 'Errors, check source data ' + str(i) + str(result[i]))
 
         if 'rr_import' in request.POST:
 
             # Retrieve list of files
             from_key = 'upload/rr'
             to_key = 'archive/rr'
-            result = utils.data.s3.list_objects_v2(Bucket='3tcompany', Prefix=from_key)
+            result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
             filenames = []
             
-            for item in result['Contents']:
-                files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-                filenames.append(files)
+            try:
+                for item in result['Contents']:
+                    files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
+                    if files!='' : filenames.append(files)
+            
+                if filenames==[] : messages.warning(request, 'No files to import, Not found')
+
+            except KeyError as e:
+                messages.warning(request, 'No files to import, ' + str(e) + ', Not found')
 
             # Import data to tables
 
@@ -227,7 +294,7 @@ def metdata(request):
                 data = Dataset(headers=cols)
 
                 # Prepare datasets
-                df = utils.data.file_rr(f, bucket='3tcompany', key=from_key)
+                df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
                 df = df.iloc[:,12:]
                 df.insert(0, 'id', value='')
                 
@@ -244,12 +311,12 @@ def metdata(request):
                 
                 else:
                     result = resource.import_data(data, dry_run=False, use_transactions=True)
-                    print("Import successful", result)
+                    messages.success("Import successful" + str(result))
 
                     for row in result:
                         print('Updated row ', row.object_id, row.import_type)
 
-                    utils.data.move_file(f, from_bucket='3tcompany', from_key=from_key, to_bucket='3tcompany', to_key=to_key)
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
 
     return render(request, 'customers/home.html')
 
