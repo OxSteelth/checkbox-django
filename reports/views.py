@@ -27,7 +27,14 @@ def IcpQueryForm(request):
         form = IcpQueryFormset(request.POST)
         qs = IcpQuery.objects.all().values()
         df = pd.DataFrame(qs)
-        s_filename, r_filename = utils.registry.rq_icplist_send(df, 'List these ICPs', address='Y')
+        s_filename, r_filename = utils.registry.rq_icplist_send(df=df,
+            user_reference='List these ICPs',
+            host=utils.credentials.host_registry,
+            user=utils.credentials.user_registry,
+            pw=utils.credentials.pw_registry,
+            port=utils.credentials.port_registry,
+            address='Y'
+            )
         # print(r_filename)
         ls_eiepin, ls_fromreg, ls_reject, ls_processed = utils.registry.retrieve(r_filename)
         df = utils.registry.process_icplist(r_filename)

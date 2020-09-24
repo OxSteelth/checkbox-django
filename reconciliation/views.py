@@ -79,7 +79,14 @@ def index(request):
                     'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                utils.reconciliation.upload(data, s_filename, sftp_dir='toreg')
+                utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                    )
 
                 form = HeaderForm()
 
@@ -120,7 +127,14 @@ def index(request):
                     'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                utils.reconciliation.upload(data, s_filename, sftp_dir='toreg')
+                utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                    )
 
                 form = HeaderForm()
 
@@ -161,7 +175,14 @@ def index(request):
                     'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                utils.reconciliation.upload(data, s_filename, sftp_dir='toreg')
+                utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                )
 
                 form = HeaderForm()
 
@@ -202,7 +223,14 @@ def index(request):
                     'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                utils.reconciliation.upload(data, s_filename, sftp_dir='toreg')
+                utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                )
 
                 form = HeaderForm()
 

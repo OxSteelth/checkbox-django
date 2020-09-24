@@ -67,7 +67,14 @@ def home(request):
                 s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.NTSwitch.objects.all().delete()
                 print("Data is VALID, and has been uploaded")
@@ -113,7 +120,14 @@ def home(request):
                 s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.ANSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")
@@ -157,7 +171,14 @@ def home(request):
                 s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
                 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.NWSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")
@@ -201,7 +222,14 @@ def home(request):
                 s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                
+                    sftp_dir='toreg'
+                )
                 print(s_filename, r_filename)
                 switching.models.AWSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")
@@ -246,7 +274,14 @@ def home(request):
                 s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.ACSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")
@@ -295,7 +330,14 @@ def home(request):
                 s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data=data, s_filename=s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.CSSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")
@@ -340,7 +382,14 @@ def home(request):
                 s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
                 r_filename = s_filename.replace('.txt', '.ack')
 
-                utils.registry.upload(data, s_filename= s_filename, sftp_dir='toreg')
+                utils.registry.upload(data=data,
+                    s_filename= s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,
+                    sftp_dir='toreg'
+                    )
                 print(s_filename, r_filename)
                 switching.models.RRSwitch.objects.all().delete()
                 print("FORM IS VALID, UPLOADED")

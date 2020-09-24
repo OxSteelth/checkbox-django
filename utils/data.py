@@ -18,7 +18,7 @@ import utils.credentials
 # SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 s3_resource = utils.credentials.boto3.resource('s3')
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts)
+cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_mep_ihub)
 
 def get_r_portable(ls, sftp, remotedir, key, bucket):
     for entry in sftp.listdir_attr(remotedir):
@@ -46,18 +46,18 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
                 s3.upload_fileobj(flo, bucket, key + '/' + filename)
     return ls
 
-def get_data(ls, remotepath, key, bucket=utils.credentials.bucket):
+def get_data(ls, host, user, pw, port, remotepath, key, bucket=utils.credentials.bucket):
     cnopts = utils.credentials.pysftp.CnOpts()    
-    with utils.credentials.pysftp.Connection(utils.credentials.host, username=utils.credentials.user, 
-        password=utils.credentials.pw, port=utils.credentials.port, cnopts = cnopts) as sftp:
+    with utils.credentials.pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
         ls = get_r_portable(ls, sftp, remotepath, key, bucket)
     return ls
 
-def delete_file(file_path):
+def delete_file(file_path, host, user, pw, port):
     # Delete file on SFTP server when uploaded to S3 bucket
     cnopts = utils.credentials.pysftp.CnOpts()    
-    with utils.credentials.pysftp.Connection(utils.credentials.host, username=utils.credentials.user, 
-        password=utils.credentials.pw, port=utils.credentials.port, cnopts = cnopts) as sftp:
+    with utils.credentials.pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.remove(file_path)
         print(file_path + " has been removed from the server")
 

@@ -4,15 +4,29 @@ import psycopg2
 import paramiko
 import pysftp
 
-# Input SFTP access details
-host = 'ftp-x.ihub-services.net'
-# 'sftpuat.electricityregistry.co.nz'
-user = 'thethreetasters_u'
-# r'cnw\username'
-pw = 'gQdHxNvs5EFM5n5ndmlZ'
-# r''
-port = 6022
-# 22
+# MEP_IHUB: Input SFTP access details
+host_mep_ihub = 'ftp-x.ihub-services.net'
+user_mep_ihub = 'thethreetasters_u'
+pw_mep_ihub = 'gQdHxNvs5EFM5n5ndmlZ'
+port_mep_ihub = 6022
+
+# MEP_VECTOR: Input SFTP access details
+host_mep_vect = 'ftp-x.ihub-services.net'
+user_mep_vect = 'thethreetasters_u'
+pw_mep_vect = 'gQdHxNvs5EFM5n5ndmlZ'
+port_mep_vect = 6022
+
+# REGISTRY: Input SFTP access details
+host_registry = 'ftp-x.ihub-services.net'
+user_registry = 'thethreetasters_u'
+pw_registry = 'gQdHxNvs5EFM5n5ndmlZ'
+port_registry = 6022
+
+# RECONCILIATION: Input SFTP access details
+host_reconciliation = 'ftp-x.ihub-services.net'
+user_reconciliation = 'thethreetasters_u'
+pw_reconciliation = 'gQdHxNvs5EFM5n5ndmlZ'
+port_reconciliation = 6022
 
 # Note: Files should be transferred using binary rather than ASCII format
 
@@ -20,24 +34,11 @@ trader = 'TTTL'
 bucket = '3tcompany'
 known_hosts_file = r'utils/known_hosts'
 
-# SWITCH TO PRODUCTION SFTP SERVER WHEN COMPLETE
-# host_prod = 'sftp.electricityregistry.co.nz'
-# user_prod = 'cnw\'
-# pw_prod = ''
-# port_prod = 22
-
-# Credentials for PSQL
-psql_db_name = 'nzelectricity'
-psql_user = 'msin'
-psql_pw = '3Tcompany2019'
-psql_host = 'rds-postgresql-3tcompany.c5aeur0d36k0.ap-southeast-2.rds.amazonaws.com'
-psql_port = '5432'
-
 ##################################
 # SECURITY CHECKS AND VALIDATION #
 ##################################
 
-def hostkey(host=host, user=user, pw=pw, port=port, known_hosts= known_hosts_file):
+def hostkey(host, user, pw, port, known_hosts=known_hosts_file):
 
     try:
         cnopts = pysftp.CnOpts(knownhosts=known_hosts)
@@ -58,4 +59,26 @@ def hostkey(host=host, user=user, pw=pw, port=port, known_hosts= known_hosts_fil
         #         hostkeys.save(pysftp.helpers.known_hosts())
     return known_hosts
 
-known_hosts = hostkey()
+known_hosts_mep_ihub = hostkey(host=host_mep_ihub,
+    user=user_mep_ihub,
+    pw=pw_mep_ihub,
+    port=port_mep_ihub,
+    known_hosts=known_hosts_file)
+
+known_hosts_mep_vect = hostkey(host=host_mep_vect,
+    user=user_mep_vect,
+    pw=pw_mep_vect,
+    port=port_mep_vect,
+    known_hosts=known_hosts_file)
+
+known_hosts_registry = hostkey(host=host_registry,
+    user=user_registry,
+    pw=pw_registry,
+    port=port_registry,
+    known_hosts=known_hosts_file)
+
+known_hosts_reconciliation = hostkey(host=host_reconciliation,
+    user=user_reconciliation,
+    pw=pw_reconciliation,
+    port=port_reconciliation,
+    known_hosts=known_hosts_file)

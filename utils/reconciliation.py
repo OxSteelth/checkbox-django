@@ -11,7 +11,7 @@ import utils.credentials
 
 # SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts)
+cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_reconciliation)
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data = data.values.tolist()
@@ -21,14 +21,14 @@ def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data.insert(0, hdr)
     return data, ts
 
-def upload(data, s_filename, sftp_dir='toreg'):
+def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
     output = StringIO()
     writer = csv.writer(output, delimiter=',')
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
-    with utils.credentials.pysftp.Connection(utils.credentials.host, username=utils.credentials.user, 
-        password=utils.credentials.pw, port=utils.credentials.port, cnopts = cnopts) as sftp:
+    with utils.credentials.pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
 

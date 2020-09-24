@@ -24,12 +24,41 @@ def metdata(request):
             key = 'reports'
 
             try:
-                ls_assets = utils.data.get_data(ls_assets, remotepath='/OUT/Assets', key=key)
-                ls_deployment = utils.data.get_data(ls_deployment, remotepath='/OUT/Deployment', key=key)
-                ls_events = utils.data.get_data(ls_events, remotepath='/OUT/Events', key=key)
-                ls_eventservices = utils.data.get_data(ls_eventservices, remotepath='/OUT/EventServices', key=key)
-                ls_loadprofile = utils.data.get_data(ls_loadprofile, remotepath='/OUT/LoadProfile', key=key)
-                ls_reads = utils.data.get_data(ls_reads, remotepath='/OUT/Reads', key=key)
+                host=utils.credentials.host_mep_ihub
+                user=utils.credentials.user_mep_ihub
+                pw=utils.credentials.pw_mep_ihub
+                port=utils.credentials.port_mep_ihub
+
+                ls_assets = utils.data.get_data(
+                    ls=ls_assets,
+                    host=host,user=user,pw=pw,port=port,                    
+                    remotepath='/OUT/Assets', key=key
+                    )
+                ls_deployment = utils.data.get_data(
+                    ls=ls_deployment,
+                    host=host,user=user,pw=pw,port=port,
+                    remotepath='/OUT/Deployment', key=key
+                    )
+                ls_events = utils.data.get_data(
+                    ls=ls_events,
+                    host=host,user=user,pw=pw,port=port,
+                    remotepath='/OUT/Events', key=key
+                    )
+                ls_eventservices = utils.data.get_data(
+                    ls=ls_eventservices,
+                    host=host,user=user,pw=pw,port=port,
+                    remotepath='/OUT/EventServices', key=key
+                    )
+                ls_loadprofile = utils.data.get_data(
+                    ls=ls_loadprofile,
+                    host=host,user=user,pw=pw,port=port,
+                    remotepath='/OUT/LoadProfile', key=key
+                    )
+                ls_reads = utils.data.get_data(
+                    ls=ls_reads,
+                    host=host,user=user,pw=pw,port=port,
+                    remotepath='/OUT/Reads', key=key
+                    )
 
                 files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
                 messages.success(request, str(files) + ' files have been added')
@@ -45,7 +74,12 @@ def metdata(request):
                 if ls:
                     for i in ls:
                         for ts, file, remotepath in i:
-                            utils.data.delete_file(remotepath)
+                            utils.data.delete_file(remotepath,
+                                host=utils.credentials.host_mep_ihub,
+                                user=utils.credentials.user_mep_ihub,
+                                pw=utils.credentials.pw_mep_ihub,
+                                port=utils.credentials.port_mep_ihub
+                                )
 
             except Exception as e:
                 messages.error(request, 'Failed to process' + e)
@@ -54,14 +88,27 @@ def metdata(request):
 
             # Get raw data files and save to s3 bucket
             ls = []
-            
-            ls = utils.data.get_data(ls, remotepath='/OUT/HHR', key='validate/hhr')
+            host=utils.credentials.host_mep_ihub
+            user=utils.credentials.user_mep_ihub
+            pw=utils.credentials.pw_mep_ihub
+            port=utils.credentials.port_mep_ihub
+
+            ls = utils.data.get_data(
+                ls=ls,
+                host=host,user=user,pw=pw,port=port,
+                remotepath='/OUT/HHR', key='validate/hhr'
+                )
             
             files = len(ls)
             messages.success(request, str(files) + ' files have been added')
 
             for ts, file, remotepath in ls:
-                utils.data.delete_file(remotepath)
+                utils.data.delete_file(remotepath,
+                    host=utils.credentials.host_mep_ihub,
+                    user=utils.credentials.user_mep_ihub,
+                    pw=utils.credentials.pw_mep_ihub,
+                    port=utils.credentials.port_mep_ihub
+                    )
 
         if 'hhr_validate' in request.POST:
 
@@ -197,14 +244,25 @@ def metdata(request):
 
             # Get raw data files and save to s3 bucket
             ls = []
-            
-            ls = utils.data.get_data(ls, remotepath='/OUT/RR', key='validate/rr')
+        
+            host=utils.credentials.host_mep_ihub
+            user=utils.credentials.user_mep_ihub
+            pw=utils.credentials.pw_mep_ihub
+            port=utils.credentials.port_mep_ihub
+
+            ls = utils.data.get_data(
+                ls=ls,
+                host=host,user=user,pw=pw,port=port,
+                remotepath='/OUT/RR', key='validate/rr'
+                )
             
             files = len(ls)
             messages.success(request, str(files) + ' files have been added')
 
             for ts, file, remotepath in ls:
-                utils.data.delete_file(remotepath)
+                utils.data.delete_file(remotepath,
+                    host=host,user=user,pw=pw,port=port
+                    )
 
         if 'rr_validate' in request.POST:
             # Retrieve list of files

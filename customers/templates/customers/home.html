@@ -8,7 +8,7 @@
     <p>Central repository of customer data and information. This app retrieves raw meter data from MEPs and validates records before uploading to database.</p>
     
     <p>As per Schedule 15.2, Clause 17(4), this app validates data for:</p>
-    <li>estimated data vs actuals (note, IHUB estimates missing data, VECT AMS will not)</li>
+    <!-- <li>estimated data vs actuals (note, IHUB estimates missing data, VECT AMS will not)</li> -->
     <li>missing data</li>
     <li>invalid dates and times</li>
     <li>unexpected zeros</li>
@@ -47,7 +47,7 @@
 
 <div class="col-sm-8 pt-3 pb-3">
     <h4>Meter Reports</h4>
-    <p>Retrieve meter reports and store on server</p>
+    <p>Get reports from MEP and save to server</p>
     <form method="post">
         {% csrf_token %}
         <div class="btn-group">
