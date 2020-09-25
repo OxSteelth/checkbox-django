@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'utils',
     'import_export',
     'crispy_forms',
+    'django_celery_results',
+    'django_celery_beat',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -145,7 +147,7 @@ USE_I18N = True
 
 USE_L10N = True
 
-USE_TZ = False
+USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
@@ -156,10 +158,38 @@ IMPORT_EXPORT_USE_TRANSACTIONS = True
 STATIC_ROOT = 'staticfiles'
 STATIC_URL = '/staticfiles/'
 
-# STATICFILES_DIRS = (
-#     os.path.join(BASE_DIR, 'static'),
-# )
-
-
 LOGIN_REDIRECT_URL = '/'
-# LOGOUT_REDIRECT_URL = "/"
+
+# CELERY STUFF
+CELERY_BROKER_URL = "sqs://"
+CELERY_ACCEPT_CONTENT = ['application/json']
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_BACKEND = 'django-db'
+BROKER_TRANSPORT_OPTIONS = {
+    'region': 'ap-southeast-2',
+}
+
+CELERY_CACHE_BACKEND = 'default'
+
+# DJANGO SETTING
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'my_cache_table',
+    }
+}
+
+CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+
+
+# Add to requirements
+# pip install django-celery-beat
+# pip install celery[sqs]
+# pip install django-celery-results
+
+
+# Note, Celery doesn't work on Windows properly, need --pool=solo
+# RUN CELERY: 'celery -A your_app_name worker --pool=solo -l info for Celery worker'
+# RUN CELERY BEAT: 'celery -A mysite beat -l info'
+# RUN DJANGO: 'python manage.py runserver'
