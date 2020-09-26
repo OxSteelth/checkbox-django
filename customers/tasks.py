@@ -1,10 +1,10 @@
 from mysite.celery import app
 import customers.models
+import customers.resource
 
 from tablib import Dataset
 
 import utils.data
-
 
 # PERIODIC TASKS FOR MEP DATA FILES [GET VALIDATE UPLOAD]
 @app.task
@@ -54,7 +54,7 @@ def meter_reports():
             )
 
         files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
-        task_result['result'] = str(files) + ' files have been added'
+        task_result['Result'] = [str(files) + ' files have been added']
         
         ls = [ls_assets,
             ls_deployment,
@@ -75,7 +75,7 @@ def meter_reports():
                         )
 
     except Exception as e:
-        task_result['result'] = 'Failed to process' + e
+        task_result['Result'] = ['Failed to process' + e]
 
     return task_result
 
@@ -96,7 +96,7 @@ def get_hhr_data():
         )
     
     files = len(ls)
-    task_result['result'] = str(files) + ' files have been added'
+    task_result['RESULT'] = [str(files) + ' file(s) added']
 
     for ts, file, remotepath in ls:
         utils.data.delete_file(remotepath,
@@ -126,7 +126,7 @@ def get_rr_data():
         )
     
     files = len(ls)
-    task_result['result'] = str(files) + ' files have been added'
+    task_result['RESULT'] = [str(files) + ' file(s) added']
 
     for ts, file, remotepath in ls:
         utils.data.delete_file(remotepath,
@@ -136,271 +136,217 @@ def get_rr_data():
     return task_result
 
 @app.task
-def validate_hhr_data():
+def hhr_data(from_key='validate', to_key='archive'):
+    
     task_result = {}
-    # Retrieve list of files
-    from_key = 'validate/hhr'
-    to_key = 'upload/hhr'
+
+    from_key, to_key = from_key + '/' + 'hhr', to_key + '/' + 'hhr'
+
     result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
     filenames = []
 
-    try:
+    if 'Contents' in result:
         for item in result['Contents']:
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='' : filenames.append(files)
-        
-        if filenames==[] : task_result['result'] = 'No files to validate, not found'
 
-    except KeyError as e:
-        task_result['result'] = 'No files to validate ' + str(e) + 'not found'
+    else:
+        task_result['RESULT'] = ['NO FILES']
 
-    for f in filenames:
-        
-        # Process hhr data
-        df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
-        df.columns = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
-        df_f.columns = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
+    if filenames!=[]:
+            
+        for f in filenames:
 
-        # validation steps here
-        task_result['file'] = 'File type: ' + file_type + ' / ' + ' filename:' + f
+            # Process hhr data
+            df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
+            df.columns = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
+            df_f.columns = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
 
-        # Sort dataset df for validation
-        df.sort_values(by=['icp_identifier',
-            'meter_serial_number',
-            'channel_number',
-            'energy_flow_direction',
-            'from_datetime'])
+            # validation steps here
+            task_result[f] = [file_type]
 
-        check_intval, check_miss, check_negs = utils.data.valid_hhr_values(df, df_f, file_type)
-        valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
-        check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1)
+            # Sort dataset df for validation
+            df.sort_values(by=[
+                'icp_identifier',
+                'meter_serial_number',
+                'channel_number',
+                'energy_flow_direction',
+                'from_datetime'
+                ])
 
-        checks = {'interval_counts_ok':check_intval, 'no_missing_data':check_miss,'no_negative_values':check_negs,
-            'dates_valid':valid_dates,'times_valid':valid_time,
-            'mono_increasing':check_mi,
-            'day_sum_is_consistent':check_daysum}
+            check_intval, check_miss, check_negs = utils.data.valid_hhr_values(df, df_f, file_type)
+            valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
+            check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1)
 
-        result = {}
-        for key in checks:
-            if checks[key] == False:
-                result[key] = checks[key]
+            checks = {
+                'interval_counts_ok':check_intval,
+                'no_missing_data':check_miss,
+                'no_negative_values':check_negs,
+                'dates_valid':valid_dates,
+                'times_valid':valid_time,
+                'mono_increasing':check_mi,
+                'day_sum_is_consistent':check_daysum
+            }
 
-        if len(result)==0:
-            task_result['validation_status'] = 'Data is valid, ' + str(result)
-            # then move file from 'validate' to 'upload' directory
-            utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)   
-        
-        elif len(result)>0:
-            for i in result:
-                task_result[str(i)] = str(result[i])
+            check_result = {}
+            for key in checks:
+                if checks[key] == False:
+                    check_result[key] = checks[key]
+
+            if len(check_result)>0:
+                for i in check_result:
+                    task_result[f].append(str(i) + "__" + str(check_result[i]))
+                
+                task_result[f].append('NOT VALID')
+
+            elif len(check_result)==0:
+                task_result[f].append('VALID')
+
+                # Upload to database
+
+                # Set headers
+                cols = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
+                cols.insert(0,'id')
+                cols_f = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
+                cols_f.insert(0,'id')
+
+                data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
+
+                # Prepare datasets
+                df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
+
+                df.insert(0, 'id', value='')
+                df_f.insert(0, 'id', value='')
+
+                data.extend(df.to_records(index=False))
+                data_f.extend(df_f.to_records(index=False))
+
+                resource_hhr, resource_hhr_f = customers.resource.HHRResource(), customers.resource.HHREODLResource()
+
+                # Dry run of import
+                result_hhr = resource_hhr.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
+                result_hhr_f = resource_hhr_f.import_data(data_f, dry_run=True, use_transactions=True, collect_failed_rows=True)
+                
+                # Output result from dry run
+                result = [
+                    result_hhr.has_validation_errors(),
+                    result_hhr.has_errors(),
+                    result_hhr_f.has_validation_errors(),
+                    result_hhr_f.has_errors()
+                    ]
+
+                # Actual data import
+                if any(result):
+                    task_result[f].append('Import_errors__' + str(result_hhr.invalid_rows) + '_' + str(result_hhr_f.invalid_rows))
+
+                else:
+                    result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
+                    result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
+                    task_result[f].append('Import successful__' + str(result) + "_" + str(result_f))
+                    
+                    # for row in result:
+                    #     print('Updated row ', row.object_id, row.import_type)
+
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)                
 
     return task_result
 
 @app.task
-def validate_rr_data():
+def rr_data(from_key='validate', to_key='archive'):
+
     task_result = {}
-    # Retrieve list of files
-    from_key = 'validate/rr'
-    to_key = 'upload/rr'
+
+    from_key, to_key = from_key + '/' + 'rr', to_key + '/' + 'rr'
+
     result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
 
     filenames = []
     
-    try:
+    if 'Contents' in result:
         for item in result['Contents']:
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
+
+    else:
+        task_result['Result'] = ['NO FILES']
         
-        if filenames==[] : task_result['result'] = 'No files to validate, Not found'
+    if filenames!=[]:
+        for f in filenames:
 
-    except KeyError as e:
-        task_result['result'] = 'No files to validate, ' + str(e) + ', Not found'
+            # Process RR data
+            df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
 
-    for f in filenames:
+            # validation steps here
+            task_result[f] = [f]
 
-        # Process RR data
-        df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
-
-        # validation steps here
-        task_result['file'] = 'Filename: ' + str(f)
-
-        # Sort dataset df for validation
-        df.sort_values(by=['RUNDATE',
-            'ID',
-            'SERIAL',
-            'REGISTERNUMBER',
-            'ENERGYFLOW',
-            'TIMESTAMP',
-            'STOPTIME',
-            ])
-        
-        check_noreads, check_miss, check_negs, valid_dates = utils.data.valid_rr_values(df)
-        check_mi = utils.data.valid_rr_monotonic(df, bypass=False, offset=-1)
-
-        checks = {'contains_all_reads':check_noreads, 'no_missing_data':check_miss,'no_negative_values':check_negs,
-            'dates_valid':valid_dates,
-            'mono_increasing':check_mi,
-            }
-
-        result = {}
-        for key in checks:
-            if checks[key] == False:
-                result[key] = checks[key]
-
-        if len(result)==0:
-            task_result['validation_status'] = 'Data is valid, ' + str(result)
-            # then move file from 'validate' to 'upload' directory
-            utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
-        
-        elif len(result)>0:
-            for i in result:
-                task_result[str(i)] = str(result[i])
-
-    return task_result
-
-@app.task
-def upload_hhr_files():
-    task_result = {}
-
-    # Retrieve list of files
-    from_key = 'upload/hhr'
-    to_key = 'archive/hhr'
-    result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
-
-    filenames_from = []
-    filenames_to = []
-
-    try:            
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-            if files!='' : filenames_from.append(files)
-
-        if filenames_from==[] : task_result['result'] = 'No files to import, ' + 'Not found'
-
-    except KeyError as e:
-        task_result['result'] = 'No files to import, ' + str(e) + ', not found'
-
-
-    # Import data to tables [do not replace archived data]
-    archive_list = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=to_key)
-    for item in archive_list['Contents']:
-        files = item['Key'].split(to_key + "/")[1]     # only works if files are in root directory of key
-        if files!='' : filenames_to.append(files)
-
-    filenames = [x for x in filenames_from if not x in filenames_to]
-
-    for f in filenames:
-
-        # Set headers
-        cols = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
-        cols.insert(0,'id')
-        cols_f = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
-        cols_f.insert(0,'id')
-
-        data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
-
-        # Prepare datasets
-        df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
-
-        df.insert(0, 'id', value='')
-        df_f.insert(0, 'id', value='')
-
-        data.extend(df.to_records(index=False))
-        data_f.extend(df_f.to_records(index=False))
-
-        resource_hhr, resource_hhr_f = customers.resource.HHRResource(), customers.resource.HHREODLResource()
-
-        # Dry run of import
-        result_hhr = resource_hhr.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
-        result_hhr_f = resource_hhr_f.import_data(data_f, dry_run=True, use_transactions=True, collect_failed_rows=True)
-        
-        # Output result from dry run
-        result = [result_hhr.has_validation_errors(),
-            result_hhr.has_errors(),
-            result_hhr_f.has_validation_errors(),
-            result_hhr_f.has_errors()
-            ]
-
-        # Actual data import
-        if any(result):
-            task_result['Errors'] = "Errors: " + str(result_hhr.invalid_rows) + ',' + str(result_hhr_f.invalid_rows)
-
-        else:
-            result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
-            result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
-            task_result['success'] = "Import successful: " + str(result) + " , " + str(result_f)
+            # Sort dataset df for validation
+            df.sort_values(by=[
+                'RUNDATE',
+                'ID',
+                'SERIAL',
+                'REGISTERNUMBER',
+                'ENERGYFLOW',
+                'TIMESTAMP',
+                'STOPTIME',
+                ])
             
-            for row in result:
-                print('Updated row ', row.object_id, row.import_type)
+            check_noreads, check_miss, check_negs, valid_dates = utils.data.valid_rr_values(df)
+            check_mi = utils.data.valid_rr_monotonic(df, bypass=False, offset=-1)
 
-            utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
+            checks = {
+                'contains_all_reads':check_noreads,
+                'no_missing_data':check_miss,
+                'no_negative_values':check_negs,
+                'dates_valid':valid_dates,
+                'mono_increasing':check_mi,
+                }
 
-    return task_result
+            check_result = {}
+            for key in checks:
+                if checks[key] == False:
+                    check_result[key] = checks[key]
 
-@app.task
-def upload_rr_files():
-    task_result = {}
+            if len(check_result)>0:
+                for i in check_result:
+                    task_result[f].append(str(i) + "__" + str(check_result[i]))
+                
+                task_result[f].append('NOT VALID')
 
-    # Retrieve list of files
-    from_key = 'upload/rr'
-    to_key = 'archive/rr'
-    result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
+            elif len(result)==0:
+                task_result[f].append('VALID')
+                
+                # Upload to database
 
-    filenames_from = []
-    filenames_to = []
-    
-    try:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]     # only works if files are in root directory of key
-            if files!='' : filenames_from.append(files)
-    
-        if filenames_from==[] : task_result['result'] = 'No files to import, Not found'
+                # Set headers
+                cols = [f.name for f in customers.models.RR._meta.get_fields()][1:]
+                cols.insert(0,'id')
 
-    except KeyError as e:
-        task_result['result'] = 'No files to import, ' + str(e) + ', Not found'
+                data = Dataset(headers=cols)
 
+                # Prepare datasets
+                df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
+                df = df.iloc[:,12:]
+                df.insert(0, 'id', value='')
+                
+                data.extend(df.to_records(index=False))
+                
+                resource = customers.resource.RRResource()
 
-    # Import data to tables [do not replace archived data]
-    archive_list = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=to_key)
+                # Dry run of import
+                result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
 
-    for item in archive_list['Contents']:
-        files = item['Key'].split(to_key + "/")[1]     # only works if files are in root directory of key
-        if files!='' : filenames_to.append(files)
+                # Actual data import
+                if any(result.has_validation_errors(),result.has_errors()):
+                    task_result[f].append('Import_errors__' + str(result.invalid_rows))
+                
+                else:
+                    result = resource.import_data(data, dry_run=False, use_transactions=True)
+                    task_result[f].append('Import successful__' + str(result))
 
-    filenames = [x for x in filenames_from if not x in filenames_to]
+                    # for row in result:
+                    #     print('Updated row ', row.object_id, row.import_type)
 
-    for f in filenames:
-
-        # Set headers
-        cols = [f.name for f in customers.models.RR._meta.get_fields()][1:]
-        cols.insert(0,'id')
-
-        data = Dataset(headers=cols)
-
-        # Prepare datasets
-        df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
-        df = df.iloc[:,12:]
-        df.insert(0, 'id', value='')
-        
-        data.extend(df.to_records(index=False))
-        
-        resource = customers.resource.RRResource()
-
-        # Dry run of import
-        result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
-
-        # Actual data import
-        if result.has_validation_errors() or result.has_errors():
-            print("error", result.invalid_rows)
-        
-        else:
-            result = resource.import_data(data, dry_run=False, use_transactions=True)
-            task_result['success'] = "Import successful" + str(result)
-
-            for row in result:
-                print('Updated row ', row.object_id, row.import_type)
-
-            utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
+                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)            
 
     return task_result
