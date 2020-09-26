@@ -8,10 +8,12 @@ import utils
 # PERIODIC TASKS FOR MEP DATA FILES [GET AND VALIDATE]
 @app.task
 def meter_reports():
+    task_result = {}
+
     ls_assets, ls_deployment, ls_events, ls_eventservices, ls_loadprofile, ls_reads = \
     [], [], [], [], [], []
 
-    key = 'reports'
+    key = 'mep_reports'
 
     try:
         host=utils.credentials.host_mep_ihub
@@ -51,7 +53,7 @@ def meter_reports():
             )
 
         files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
-        task_result = str(files) + ' files have been added'
+        task_result['result'] = str(files) + ' files have been added'
         
         ls = [ls_assets,
             ls_deployment,
@@ -72,12 +74,13 @@ def meter_reports():
                         )
 
     except Exception as e:
-        task_result = 'Failed to process' + e
+        task_result['result'] = 'Failed to process' + e
 
     return task_result
 
 @app.task
 def get_hhr_data():
+    task_result = {}
     # Get raw data files and save to s3 bucket
     ls = []
     host=utils.credentials.host_mep_ihub
@@ -92,7 +95,7 @@ def get_hhr_data():
         )
     
     files = len(ls)
-    task_result = str(files) + ' files have been added'
+    task_result['result'] = str(files) + ' files have been added'
 
     for ts, file, remotepath in ls:
         utils.data.delete_file(remotepath,
@@ -106,6 +109,7 @@ def get_hhr_data():
 
 @app.task
 def get_rr_data():
+    task_result = {}
     # Get raw data files and save to s3 bucket
     ls = []
 
@@ -121,7 +125,7 @@ def get_rr_data():
         )
     
     files = len(ls)
-    task_result = str(files) + ' files have been added'
+    task_result['result'] = str(files) + ' files have been added'
 
     for ts, file, remotepath in ls:
         utils.data.delete_file(remotepath,
@@ -132,6 +136,7 @@ def get_rr_data():
 
 @app.task
 def validate_hhr_data():
+    task_result = {}
     # Retrieve list of files
     from_key = 'validate/hhr'
     to_key = 'upload/hhr'
@@ -144,10 +149,10 @@ def validate_hhr_data():
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='' : filenames.append(files)
         
-        if filenames==[] : task_result = 'No files to validate, not found'
+        if filenames==[] : task_result['result'] = 'No files to validate, not found'
 
     except KeyError as e:
-        task_result = 'No files to validate ' + str(e) + 'not found'
+        task_result['result'] = 'No files to validate ' + str(e) + 'not found'
 
     for f in filenames:
         
@@ -157,7 +162,7 @@ def validate_hhr_data():
         df_f.columns = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
 
         # validation steps here
-        task_result = 'File type: ' + file_type + ' / ' + ' filename:' + f
+        task_result['file'] = 'File type: ' + file_type + ' / ' + ' filename:' + f
 
         # Sort dataset df for validation
         df.sort_values(by=['icp_identifier',
@@ -168,12 +173,10 @@ def validate_hhr_data():
 
         check_intval, check_miss, check_negs = utils.data.valid_hhr_values(df, df_f, file_type)
         valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
-        check_rss = utils.data.valid_hhr_prevflow(df, df_f, file_type, bypass=True, tolerance=1, offset=-1)
-        check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=True, offset=-1)
+        check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1)
 
         checks = {'interval_counts_ok':check_intval, 'no_missing_data':check_miss,'no_negative_values':check_negs,
             'dates_valid':valid_dates,'times_valid':valid_time,
-            'values_match_previous_data':check_rss,
             'mono_increasing':check_mi,
             'day_sum_is_consistent':check_daysum}
 
@@ -183,18 +186,19 @@ def validate_hhr_data():
                 result[key] = checks[key]
 
         if len(result)==0:
-            task_result = 'Data is valid, ' + str(result)
+            task_result['validation_status'] = 'Data is valid, ' + str(result)
             # then move file from 'validate' to 'upload' directory
             utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)   
         
         elif len(result)>0:
             for i in result:
-                task_result = 'Errors, check source data, ' + str(i) + ":" + str(result[i])
+                task_result[str(i)] = str(result[i])
 
     return task_result
 
 @app.task
 def validate_rr_data():
+    task_result = {}
     # Retrieve list of files
     from_key = 'validate/rr'
     to_key = 'upload/rr'
@@ -207,10 +211,10 @@ def validate_rr_data():
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
         
-        if filenames==[] : task_result = 'No files to validate, Not found'
+        if filenames==[] : task_result['result'] = 'No files to validate, Not found'
 
     except KeyError as e:
-        task_result = 'No files to validate, ' + str(e) + ', Not found'
+        task_result['result'] = 'No files to validate, ' + str(e) + ', Not found'
 
     for f in filenames:
 
@@ -218,7 +222,7 @@ def validate_rr_data():
         df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
 
         # validation steps here
-        task_result = 'Filename: ' + str(f)
+        task_result['file'] = 'Filename: ' + str(f)
 
         # Sort dataset df for validation
         df.sort_values(by=['RUNDATE',
@@ -244,12 +248,12 @@ def validate_rr_data():
                 result[key] = checks[key]
 
         if len(result)==0:
-            task_result = 'Data is valid, ' + str(result)
+            task_result['validation_status'] = 'Data is valid, ' + str(result)
             # then move file from 'validate' to 'upload' directory
             utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)
         
         elif len(result)>0:
             for i in result:
-                task_result = 'Errors, check source data ' + str(i) + str(result[i])
+                task_result[str(i)] = str(result[i])
 
     return task_result

@@ -170,6 +170,9 @@ BROKER_TRANSPORT_OPTIONS = {
     'region': 'ap-southeast-2',
 }
 
+
+broker_transport_options = {}
+
 CELERY_CACHE_BACKEND = 'default'
 
 # DJANGO SETTING
@@ -190,6 +193,6 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 
 # Note, Celery doesn't work on Windows properly, need --pool=solo
-# RUN CELERY: 'celery -A your_app_name worker --pool=solo -l info for Celery worker'
+# RUN CELERY: 'celery -A mysite worker --pool=solo -l info'
 # RUN CELERY BEAT: 'celery -A mysite beat -l info'
 # RUN DJANGO: 'python manage.py runserver'

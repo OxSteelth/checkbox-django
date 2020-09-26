@@ -105,32 +105,6 @@ def valid_hhr_dates(df, df_f, file_type):
     
     return valid_dates, valid_time
 
-def valid_hhr_prevflow(df, df_f, file_type, bypass=False, tolerance=1, offset=-1):
-
-    # Check HHR against previous flow patterns, calculate sum of squares
-    off_set = offset  # previous day=-1
-    dt = [(x + pd.DateOffset(off_set)) for x in df.from_datetime]
-
-    qs = customers.models.HHR.objects.filter(
-        icp_identifier__icp_identifier__in=df['icp_identifier'].tolist(),
-        meter_serial_number__in=df['meter_serial_number'].tolist(),
-        channel_number__in=df['channel_number'].tolist(),
-        energy_flow_direction__in=df['energy_flow_direction'].tolist(),
-        from_datetime__in=dt,
-        ).order_by('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime')
-
-    if len(qs)==0:
-        check_rss = bypass   # no previous data, 'bypass=True' skips this function
-
-    else:
-        df['prev'] = qs.values_list('consumption_value',flat=True)
-        cols = ['consumption_value','prev']
-        df[cols] = df[cols].apply(pd.to_numeric)
-        df['delta'] = (df['consumption_value'] - df['prev'])**2
-
-        check_rss = df.delta.sum() <= tolerance
-
-    return check_rss
 
 def valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1):
 
@@ -157,7 +131,7 @@ def valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1):
         df_f['check_mi'] = df_f['channel_total_read'] >= df_f['prev_read']
         check_mi = all(df_f['check_mi'])
 
-        # midnight reads consistent with sum of day's trading periods, 
+        # check midnight reads are =  previous midnight read + sum of day's trading periods
         index_list = ['icp_identifier',
             'meter_serial_number',
             'channel_number',

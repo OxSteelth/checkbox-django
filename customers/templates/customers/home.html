@@ -25,9 +25,7 @@
     <form method="post">
         {% csrf_token %}
         <div class="btn-group">
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_getdata">Get Raw Data</button>
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_validate">Validate Data</button>
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_import">Import Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="hhr_import">Upload Data</button>
         </div>
     </form>
 </div>
@@ -38,21 +36,8 @@
     <form method="post">
         {% csrf_token %}
         <div class="btn-group">
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_getdata">Get Raw Data</button>
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_validate">Validate Data</button>
-            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_import">Import Data</button>
+            <button type="submit" class="btn btn-outline-secondary mr-3", name="rr_import">Upload Data</button>
             </div>
-    </form>
-</div>
-
-<div class="col-sm-8 pt-3 pb-3">
-    <h4>Meter Reports</h4>
-    <p>Get reports from MEP and save to server</p>
-    <form method="post">
-        {% csrf_token %}
-        <div class="btn-group">
-            <button type="submit" class="btn btn-outline-secondary", name="reports">Get Meter Reports</button>
-        </div>
     </form>
 </div>
 

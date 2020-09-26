@@ -53,7 +53,7 @@ REGION_CHOICES = [
 ]
 
 
-df = pd.read_csv("utils/anzsic.txt", header=None, dtype=str)
+df = pd.read_csv(r'utils/inputs/anzsic.txt', header=None, dtype=str)
 ANZSIC_TYPE_CHOICES = [tuple(x) for x in df.to_numpy()]
 
 
@@ -145,7 +145,7 @@ NETWORK_CODES = [
 ]
 
 
-df_poc = pd.read_csv(r"utils/Network_supply_points_table_20200905161504.csv", header=0, skiprows=6)
+df_poc = pd.read_csv(r'utils/inputs/Network_supply_points_table_20200905161504.csv', header=0, skiprows=6)
 networks = [i[0] for i in NETWORK_CODES]
 df_poc = df_poc[df_poc['Network participant'].isin(networks) & df_poc['Current flag']==1].iloc[:,3].unique()
 POC_CODES = list(zip(tuple(df_poc), tuple(df_poc)))
