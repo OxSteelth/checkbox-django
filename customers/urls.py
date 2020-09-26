@@ -3,5 +3,5 @@ from django.urls import path, include
 from . import views
 
 urlpatterns = [
-    path('', views.metdata, name='metdata'),
+    path('', views.index, name='metdata'),
 ]

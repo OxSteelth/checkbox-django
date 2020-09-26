@@ -37,11 +37,11 @@ ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
 # Application definition
 
 INSTALLED_APPS = [
+    'dash',
     'customers',
     'blog',
     'switching',
     'reconciliation',
-    'reports',
     'personal',
     'utils',
     'import_export',
@@ -147,7 +147,7 @@ USE_I18N = True
 
 USE_L10N = True
 
-USE_TZ = True
+USE_TZ = False
 
 
 # Static files (CSS, JavaScript, Images)
@@ -170,9 +170,6 @@ BROKER_TRANSPORT_OPTIONS = {
     'region': 'ap-southeast-2',
 }
 
-
-broker_transport_options = {}
-
 CELERY_CACHE_BACKEND = 'default'
 
 # DJANGO SETTING
@@ -184,6 +181,13 @@ CACHES = {
 }
 
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+
+# Configure Celery to match, or things will get confused.
+CELERY_ENABLE_UTC = False
+# Undocumented but necessary setting for django-celery-beat:
+DJANGO_CELERY_BEAT_TZ_AWARE = False
+# Just in case anything looks at these anyway (probably not necessary):
+CELERY_TIMEZONE = 'Pacific/Auckland'
 
 
 # Add to requirements
