@@ -4,15 +4,68 @@
 <div>
     <h1>DASH</h1>
 </div>
+
+
 <div style="padding-bottom:15px">
-    <p>This is a dashboard</p>
+    <p>Data files requiring validation</p>
 </div>
 
-<!-- 
-# List of files sitting in 'validation'
-# List of files sitting in 'upload'
-# List of rows sitting in switching models to approve and upload
-# List of rows sitting in reconciliation models to approve and upload -->
+<h3 class="mb-3">Data files, reports and acknowledgements</h3>
+<div class="table-responsive">
+    <table class="table table-hover table-bordered table-sm">
+        <tr>
+            <th>Category</th>
+            <th>Filename</th>
+            <th>Date added</th>
+            <th>Status</th>
+            <th>Message</th>
+            <th colspan="3">Actions</th>
+        </tr>
+        {% for notification in notifications %}
+            <tr>
+                <td>{{notification.category}}</td>
+                <td style="word-break: break-all">{{notification.filename}}</td>
+                <td>{{notification.date_added}}</td>
+                <td>{{notification.status}}</td>
+                <td style="word-break: break-all">{{notification.message}}</td>
+                <td><a class="btn btn-sm" href="">Estimate</a></td>
+                <td><a class="btn btn-sm" href="">Validate</a></td>
+                <td><a class="btn btn-sm" href="">Upload</a></td>
+
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+
+
+<h3 class="pt-5">Switching tasks</h3>
+<div class="pt-5">
+    <p>Switch NT files</p>
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered table-sm">
+            <tr>
+                <th>Transfer Date</th>
+                <th>ICP ID</th>
+                <th>Switch Type</th>
+                <th>Comment</th>
+                <th colspan="2">Actions</th>
+            </tr>
+            {% for nt in switch_nt %}
+                <tr>
+                    <td>{{nt.transfer_date}}</td>
+                    <td>{{nt.icp_identifier}}</td>
+                    <td>{{nt.switch_type}}</td>
+                    <td>{{nt.user_reference}}</td>
+                    <td><a class="btn btn-sm" href="">Update</a></td>
+                    <td><a class="btn btn-sm" href="">Remove</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+        <a class="btn btn-sm" href="/switching/ntswitch/">Add</a>
+        <a class="btn btn-sm" href="">Batch Upload</a>
+    </div>
+</div>
+
 
 
 {% include "personal/includes/htmlsnippet.html" %}

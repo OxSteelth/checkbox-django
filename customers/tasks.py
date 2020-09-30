@@ -1,6 +1,7 @@
 from mysite.celery import app
 import customers.models
 import customers.resource
+import dash.models
 
 from tablib import Dataset
 
@@ -67,6 +68,16 @@ def meter_reports():
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
+                    
+                    # record in Notifications model
+                    nt = dash.models.Notifications(
+                        category='REPORTS',
+                        filename=file,
+                        date_added=ts,
+                        status='CHECK',
+                        )
+                    nt.save()                    
+
                     utils.data.delete_file(remotepath,
                         host=utils.credentials.host_mep_ihub,
                         user=utils.credentials.user_mep_ihub,
@@ -78,6 +89,7 @@ def meter_reports():
         task_result['Result'] = ['Failed to process' + e]
 
     return task_result
+
 
 @app.task
 def get_hhr_data():
@@ -99,6 +111,15 @@ def get_hhr_data():
     task_result['RESULT'] = [str(files) + ' file(s) added']
 
     for ts, file, remotepath in ls:
+        # record in Notifications model
+        nt = dash.models.Notifications(
+            category='DATA',
+            filename=file,
+            date_added=ts,
+            status='PROCESSING',
+            )
+        nt.save()
+
         utils.data.delete_file(remotepath,
             host=utils.credentials.host_mep_ihub,
             user=utils.credentials.user_mep_ihub,
@@ -129,6 +150,15 @@ def get_rr_data():
     task_result['RESULT'] = [str(files) + ' file(s) added']
 
     for ts, file, remotepath in ls:
+        # record in Notifications model
+        nt = dash.models.Notifications(
+            category='DATA',
+            filename=file,
+            date_added=ts,
+            status='PROCESSING',
+            )
+        nt.save()
+        
         utils.data.delete_file(remotepath,
             host=host,user=user,pw=pw,port=port
         )
@@ -200,6 +230,12 @@ def hhr_data(from_key='validate', to_key='archive'):
                 
                 task_result[f].append('NOT VALID')
 
+                # Record in Notifications model
+                nt = dash.models.Notifications.objects.get(filename=f)
+                nt.status='CHECK'
+                nt.message=task_result
+                nt.save()
+
             elif len(check_result)==0:
                 task_result[f].append('VALID')
 
@@ -239,14 +275,21 @@ def hhr_data(from_key='validate', to_key='archive'):
                 # Actual data import
                 if any(result):
                     task_result[f].append('Import_errors__' + str(result_hhr.invalid_rows) + '_' + str(result_hhr_f.invalid_rows))
+                 
+                    nt = dash.models.Notifications.objects.get(filename=f)
+                    nt.status='CHECK'
+                    nt.message=task_result
+                    nt.save()
 
                 else:
                     result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
                     result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
                     task_result[f].append('Import successful__' + str(result) + "_" + str(result_f))
                     
-                    # for row in result:
-                    #     print('Updated row ', row.object_id, row.import_type)
+                    nt = dash.models.Notifications.objects.get(filename=f)
+                    nt.status='APPROVED'
+                    nt.message=task_result
+                    nt.save()
 
                     utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)                
 
@@ -312,6 +355,12 @@ def rr_data(from_key='validate', to_key='archive'):
                     task_result[f].append(str(i) + "__" + str(check_result[i]))
                 
                 task_result[f].append('NOT VALID')
+                
+                # Record in Notifications model
+                nt = dash.models.Notifications.objects.get(filename=f)
+                nt.status='CHECK'
+                nt.message=task_result
+                nt.save()
 
             elif len(result)==0:
                 task_result[f].append('VALID')
@@ -339,13 +388,22 @@ def rr_data(from_key='validate', to_key='archive'):
                 # Actual data import
                 if any(result.has_validation_errors(),result.has_errors()):
                     task_result[f].append('Import_errors__' + str(result.invalid_rows))
-                
+                    
+                    # Record in Notifications model
+                    nt = dash.models.Notifications.objects.get(filename=f)
+                    nt.status='CHECK'
+                    nt.message=task_result
+                    nt.save()
+
                 else:
                     result = resource.import_data(data, dry_run=False, use_transactions=True)
                     task_result[f].append('Import successful__' + str(result))
 
-                    # for row in result:
-                    #     print('Updated row ', row.object_id, row.import_type)
+                    # Record in Notifications model
+                    nt = dash.models.Notifications.objects.get(filename=f)
+                    nt.status='APPROVED'
+                    nt.message=task_result
+                    nt.save()
 
                     utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)            
 

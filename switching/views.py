@@ -405,7 +405,6 @@ def home(request):
     return render(request, 'switching/home.html', context)
 
 
-
 @login_required
 def NTSwitchReq(request):
     if request.method == 'POST':
@@ -417,6 +416,7 @@ def NTSwitchReq(request):
 
     form = NTSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
+
 
 @login_required
 def ANSwitchReq(request):
