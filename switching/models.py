@@ -32,9 +32,7 @@ class NTSwitch(models.Model):
 class ANSwitch(models.Model):
 
     icp_identifier = models.CharField(max_length=15)
-
     response_code = models.CharField(max_length=2, choices=AN_RESPONSE_CHOICES)
-
     transfer_date = models.DateField()
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
@@ -44,42 +42,6 @@ class ANSwitch(models.Model):
     def __str__(self):
         return self.icp_identifier
 
-class NWSwitch(models.Model):
-
-    icp_identifier = models.CharField(max_length=15)
-    withdrawal_advisory_code = models.CharField(max_length=15, choices=NW_RESPONSE_CHOICES)
-    user_reference = models.CharField(max_length=32, blank=True, null=True)
-    
-    class Meta:
-        verbose_name_plural = "Make Withdrawal Request NW [RW-010]"
-
-    def __str__(self):
-        return self.icp_identifier
-
-class AWSwitch(models.Model):
-
-    icp_identifier = models.CharField(max_length=15)
-    withdrawal_transfer_status = models.CharField(max_length=15, choices=[('A', 'Withdrawal accepted'), ('R', 'Withdrawal rejected')])
-    user_reference = models.CharField(max_length=32, blank=True, null=True)
-
-    class Meta:
-        verbose_name_plural = "Acknowledge Withdrawal Request AW [RW-020]"
-
-    def __str__(self):
-        return self.icp_identifier
-
-class ACSwitch(models.Model):
-
-    icp_identifier = models.CharField(max_length=15)
-    actual_transfer_date = models.DateField()
-    switch_read_ack = models.CharField(max_length=15, choices=[('A', 'Change accepted'), ('R', 'Change rejected')])
-    user_reference = models.CharField(max_length=32, blank=True, null=True)
-
-    class Meta:
-        verbose_name_plural = "Acknowledge Switch Read Change AC [RC-020]"
-
-    def __str__(self):
-        return self.icp_identifier
 
 class CSSwitch(models.Model):
     
@@ -122,3 +84,42 @@ class RRSwitch(models.Model):
 
     def __str__(self):
         return self.icp_identifier
+
+
+class NWSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    withdrawal_advisory_code = models.CharField(max_length=15, choices=NW_RESPONSE_CHOICES)
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+    
+    class Meta:
+        verbose_name_plural = "Make Withdrawal Request NW [RW-010]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class AWSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    withdrawal_transfer_status = models.CharField(max_length=15, choices=[('A', 'Withdrawal accepted'), ('R', 'Withdrawal rejected')])
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "Acknowledge Withdrawal Request AW [RW-020]"
+
+    def __str__(self):
+        return self.icp_identifier
+
+class ACSwitch(models.Model):
+
+    icp_identifier = models.CharField(max_length=15)
+    actual_transfer_date = models.DateField()
+    switch_read_ack = models.CharField(max_length=15, choices=[('A', 'Change accepted'), ('R', 'Change rejected')])
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "Acknowledge Switch Read Change AC [RC-020]"
+
+    def __str__(self):
+        return self.icp_identifier
+

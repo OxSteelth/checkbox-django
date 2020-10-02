@@ -1,5 +1,7 @@
-from django.shortcuts import render
-from .forms import NTSwitchForm, ANSwitchForm, NWSwitchForm, AWSwitchForm, ACSwitchForm, CSSwitchForm, RRSwitchForm
+from django.shortcuts import render, redirect
+
+from switching.models import *
+from .forms import *
 import switching.models
 from django import forms 
 
@@ -21,14 +23,23 @@ class CommentBox(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
         label='')
 
+# Dashboard View
+
 @login_required
 def home(request):
+
+    switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
+    switch_an = switching.models.ANSwitch.objects.all().order_by('-transfer_date')
+    switch_nw = switching.models.NWSwitch.objects.all().order_by('-icp_identifier')
+    switch_ac = switching.models.ACSwitch.objects.all().order_by('-actual_transfer_date')
+    switch_cs = switching.models.CSSwitch.objects.all().order_by('-transfer_date')
+    switch_rr = switching.models.RRSwitch.objects.all().order_by('-transfer_date')
 
     form = CommentBox(request.POST)
 
     if request.method == 'POST':
 
-        if form.is_valid() and (('export_ntswitch' in request.POST) or ('ntswitch' in request.POST)):
+        if form.is_valid() and (('export_ntswitch' in request.POST) or ('upload_ntswitch' in request.POST)):
 
             cd = form.cleaned_data
             ref = cd.get('comment')
@@ -56,7 +67,7 @@ def home(request):
 
                 return response
 
-            if 'ntswitch' in request.POST:
+            if 'upload_ntswitch' in request.POST:
             
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
@@ -81,7 +92,7 @@ def home(request):
 
                 form = CommentBox()
 
-        if form.is_valid() and (('export_answitch' in request.POST) or ('answitch' in request.POST)):
+        if form.is_valid() and (('export_answitch' in request.POST) or ('upload_answitch' in request.POST)):
 
             cd = form.cleaned_data
             ref = cd.get('comment')
@@ -109,7 +120,7 @@ def home(request):
 
                 return response
             
-            if 'answitch' in request.POST:
+            if 'upload_answitch' in request.POST:
 
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
@@ -134,7 +145,7 @@ def home(request):
 
                 form = CommentBox()
 
-        if form.is_valid() and (('export_nwswitch' in request.POST) or ('nwswitch' in request.POST)):
+        if form.is_valid() and (('export_nwswitch' in request.POST) or ('upload_nwswitch' in request.POST)):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
@@ -161,7 +172,7 @@ def home(request):
 
                 return response
 
-            if 'nwswitch' in request.POST:
+            if 'upload_nwswitch' in request.POST:
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
 
@@ -185,7 +196,7 @@ def home(request):
 
                 form = CommentBox()
 
-        if form.is_valid() and (('export_awswitch' in request.POST) or ('awswitch' in request.POST)):
+        if form.is_valid() and (('export_awswitch' in request.POST) or ('upload_awswitch' in request.POST)):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
@@ -212,7 +223,7 @@ def home(request):
 
                 return response
 
-            if 'awswitch' in request.POST:
+            if 'upload_awswitch' in request.POST:
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
 
@@ -236,7 +247,7 @@ def home(request):
 
                 form = CommentBox()
 
-        if form.is_valid() and (('export_acswitch' in request.POST) or ('acswitch' in request.POST)):
+        if form.is_valid() and (('export_acswitch' in request.POST) or ('upload_acswitch' in request.POST)):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
@@ -263,7 +274,7 @@ def home(request):
 
                 return response
             
-            if 'acswitch' in request.POST:
+            if 'upload_acswitch' in request.POST:
 
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
@@ -288,7 +299,7 @@ def home(request):
 
                 form = CommentBox()
         
-        if form.is_valid() and (('export_csswitch' in request.POST) or ('csswitch' in request.POST)):
+        if form.is_valid() and (('export_csswitch' in request.POST) or ('upload_csswitch' in request.POST)):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
@@ -315,7 +326,7 @@ def home(request):
 
                 return response
 
-            if 'csswitch' in request.POST:
+            if 'upload_csswitch' in request.POST:
 
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
@@ -344,7 +355,7 @@ def home(request):
 
                 form = CommentBox()
 
-        if form.is_valid() and (('export_rrswitch' in request.POST) or ('rrswitch' in request.POST)):
+        if form.is_valid() and (('export_rrswitch' in request.POST) or ('upload_rrswitch' in request.POST)):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
@@ -371,7 +382,7 @@ def home(request):
 
                 return response
 
-            if 'rrswitch' in request.POST:
+            if 'upload_rrswitch' in request.POST:
 
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
@@ -399,75 +410,328 @@ def home(request):
 
     context = {
         "form": form,
+        'switch_nt':switch_nt,
+        'switch_an':switch_an,
+        'switch_nw':switch_nw,
+        'switch_aw':switch_nw,
+        'switch_ac':switch_ac,
+        'switch_cs':switch_cs,
+        'switch_rr':switch_rr,
+
     }
 
 
     return render(request, 'switching/home.html', context)
 
 
+# UPDATE VIEWS
+
 @login_required
-def NTSwitchReq(request):
+def updateNTSwitch(request, pk):
+
+    switch_object = NTSwitch.objects.get(id=pk)
+    form = NTSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = NTSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateANSwitch(request, pk):
+
+    switch_object = ANSwitch.objects.get(id=pk)
+    form = ANSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = ANSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateNWSwitch(request, pk):
+
+    switch_object = NWSwitch.objects.get(id=pk)
+    form = NWSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = NWSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateAWSwitch(request, pk):
+
+    switch_object = AWSwitch.objects.get(id=pk)
+    form = AWSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = AWSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateACSwitch(request, pk):
+
+    switch_object = ACSwitch.objects.get(id=pk)
+    form = ACSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = ACSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateCSSwitch(request, pk):
+
+    switch_object = CSSwitch.objects.get(id=pk)
+    form = CSSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = CSSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
+def updateRRSwitch(request, pk):
+
+    switch_object = RRSwitch.objects.get(id=pk)
+    form = RRSwitchForm(instance=switch_object)
+
+    if request.method == 'POST':
+        form = RRSwitchForm(request.POST, instance=switch_object)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+
+
+# DELETE VIEWS
+
+@login_required
+def deleteNTSwitch(request, pk):
+    url_name = 'delete_ntswitch'
+    switch_object = NTSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
+def deleteANSwitch(request, pk):
+    url_name = 'delete_answitch'
+    switch_object = ANSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+    
+@login_required
+def deleteNWSwitch(request, pk):
+    url_name = 'delete_nwswitch'
+    switch_object = NWSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
+def deleteAWSwitch(request, pk):
+    url_name = 'delete_awswitch'
+    switch_object = AWSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
+def deleteACSwitch(request, pk):
+    url_name = 'delete_acswitch'
+    switch_object = ACSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
+def deleteCSSwitch(request, pk):
+    url_name = 'delete_csswitch'
+    switch_object = CSSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
+def deleteRRSwitch(request, pk):
+    url_name = 'delete_rrswitch'
+    switch_object = RRSwitch.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_object.delete()
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_object,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+
+# CREATE VIEWS
+
+@login_required
+def createNTSwitch(request):
     if request.method == 'POST':
         form = NTSwitchForm(request.POST)
 
         if form.is_valid():
-            # df = pd.DataFrame.from_dict(form.cleaned_data, orient='index', dtype=str).T
+
             form.save()
+            return redirect('/switching/')
 
     form = NTSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 
 @login_required
-def ANSwitchReq(request):
+def createANSwitch(request):
     if request.method == 'POST':
         form = ANSwitchForm(request.POST)
 
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')
 
     form = ANSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def NWSwitchReq(request):
+def createNWSwitch(request):
     if request.method == 'POST':
         form = NWSwitchForm(request.POST)
 
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')            
 
     form = NWSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def AWSwitchReq(request):
+def createAWSwitch(request):
     if request.method == 'POST':
         form = AWSwitchForm(request.POST)
 
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')
 
     form = AWSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def ACSwitchReq(request):
+def createACSwitch(request):
     if request.method == 'POST':
         form = ACSwitchForm(request.POST)
 
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')
 
     form = ACSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def CSSwitchReq(request):
+def createCSSwitch(request):
 
     if request.method == 'POST':
         form = CSSwitchForm(request.POST)
@@ -475,12 +739,13 @@ def CSSwitchReq(request):
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')
 
     form = CSSwitchForm()
     return render(request, 'switching/form.html', {'form':form})
 
 @login_required
-def RRSwitchReq(request):
+def createRRSwitch(request):
 
     if request.method == 'POST':
         form = RRSwitchForm(request.POST)
@@ -488,6 +753,7 @@ def RRSwitchReq(request):
         if form.is_valid():
 
             form.save()
+            return redirect('/switching/')
 
     form = RRSwitchForm()
     return render(request, 'switching/form.html', {'form':form})

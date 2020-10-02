@@ -2,13 +2,32 @@ from django.urls import path, include
 from . import views
 
 urlpatterns = [
-    path('', views.home, name='index'),
-    path('ntswitch/', views.NTSwitchReq, name='ntswitch'),
-    path('answitch/', views.ANSwitchReq, name='answitch'),
-    path('nwswitch/', views.NWSwitchReq, name='nwswitch'),
-    path('awswitch/', views.AWSwitchReq, name='awswitch'),
-    path('acswitch/', views.ACSwitchReq, name='acswitch'),
-    path('csswitch/', views.CSSwitchReq, name='csswitch'),
-    path('rrswitch/', views.RRSwitchReq, name='rrswitch'),
+    path('', views.home, name='switching_home'),
+    
+    path('create_ntswitch/', views.createNTSwitch, name='create_ntswitch'),
+    path('create_answitch/', views.createANSwitch, name='create_answitch'),
+    path('create_nwswitch/', views.createNWSwitch, name='create_nwswitch'),
+    path('create_awswitch/', views.createAWSwitch, name='create_awswitch'),
+    path('create_acswitch/', views.createACSwitch, name='create_acswitch'),
+    path('create_csswitch/', views.createCSSwitch, name='create_csswitch'),
+    path('create_rrswitch/', views.createRRSwitch, name='create_rrswitch'),
+
+    path('update_ntswitch/<str:pk>/', views.updateNTSwitch, name='update_ntswitch'),
+    path('update_answitch/<str:pk>/', views.updateANSwitch, name='update_answitch'),
+    path('update_nwswitch/<str:pk>/', views.updateNWSwitch, name='update_nwswitch'),
+    path('update_awswitch/<str:pk>/', views.updateAWSwitch, name='update_awswitch'),
+    path('update_acswitch/<str:pk>/', views.updateACSwitch, name='update_acswitch'),
+    path('update_csswitch/<str:pk>/', views.updateCSSwitch, name='update_csswitch'),
+    path('update_rrswitch/<str:pk>/', views.updateRRSwitch, name='update_rrswitch'),
+
+    path('delete_ntswitch/<str:pk>/', views.deleteNTSwitch, name='delete_ntswitch'),
+    path('delete_answitch/<str:pk>/', views.deleteANSwitch, name='delete_answitch'),
+    path('delete_nwswitch/<str:pk>/', views.deleteNWSwitch, name='delete_nwswitch'),
+    path('delete_awswitch/<str:pk>/', views.deleteAWSwitch, name='delete_awswitch'),
+    path('delete_acswitch/<str:pk>/', views.deleteACSwitch, name='delete_acswitch'),
+    path('delete_csswitch/<str:pk>/', views.deleteCSSwitch, name='delete_csswitch'),
+    path('delete_rrswitch/<str:pk>/', views.deleteRRSwitch, name='delete_rrswitch'),
+
+
 
 ]

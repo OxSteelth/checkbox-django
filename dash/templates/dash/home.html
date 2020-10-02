@@ -10,7 +10,6 @@
     <p>Data files requiring validation</p>
 </div>
 
-<h3 class="mb-3">Data files, reports and acknowledgements</h3>
 <div class="table-responsive">
     <table class="table table-hover table-bordered table-sm">
         <tr>
@@ -35,35 +34,6 @@
             </tr>
         {% endfor %}
     </table>
-</div>
-
-
-<h3 class="pt-5">Switching tasks</h3>
-<div class="pt-5">
-    <p>Switch NT files</p>
-    <div class="table-responsive">
-        <table class="table table-hover table-bordered table-sm">
-            <tr>
-                <th>Transfer Date</th>
-                <th>ICP ID</th>
-                <th>Switch Type</th>
-                <th>Comment</th>
-                <th colspan="2">Actions</th>
-            </tr>
-            {% for nt in switch_nt %}
-                <tr>
-                    <td>{{nt.transfer_date}}</td>
-                    <td>{{nt.icp_identifier}}</td>
-                    <td>{{nt.switch_type}}</td>
-                    <td>{{nt.user_reference}}</td>
-                    <td><a class="btn btn-sm" href="">Update</a></td>
-                    <td><a class="btn btn-sm" href="">Remove</a></td>
-                </tr>
-            {% endfor %}
-        </table>
-        <a class="btn btn-sm" href="/switching/ntswitch/">Add</a>
-        <a class="btn btn-sm" href="">Batch Upload</a>
-    </div>
 </div>
 
 
