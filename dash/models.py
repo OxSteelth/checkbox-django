@@ -3,13 +3,13 @@ from django.db import models
 # Create your models here.
 class Notifications(models.Model):
 
+    filename = models.CharField(max_length=50, unique=True)
     category = models.CharField(max_length=32, choices=[
         ('DATA','DATA'),
         ('REGISTRY','REGISTRY'),
         ('REPORTS','REPORTS'),
         ('ACKNOWLEDGEMENTS','ACKNOWLEDGEMENTS'),
         ])
-    filename = models.CharField(max_length=50, unique=True)
     date_added = models.DateTimeField()
     status = models.CharField(max_length=32, choices=[
         ('PROCESSING','PROCESSING'),

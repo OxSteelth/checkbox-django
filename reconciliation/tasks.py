@@ -1,13 +1,23 @@
 from mysite.celery import app
+from django.db.models import Avg, Max, Min, Sum
+from dateutil.relativedelta import relativedelta
 
-import reconciliation.models
+from reconciliation.models import *
+from customers.models import *
 import reconciliation.resource
 
 from tablib import Dataset
 import utils
 
-from datetime import date
-from dateutil.relativedelta import relativedelta
+from datetime import date, timedelta
+import pandas as pd
+
+
+# ON 1ST OF EACH MONTH
+# ESTIMATE MISSING DATA
+# VALIDATE DATA IS MONOTONIC INCREASING
+# VALIDATE HHR INTERVALS EQUAL TO DAY SUM
+
 
 # PERIODIC TASKS FOR RECONCILIATION [CALCULATE AND POPULATE DATABASE]
 

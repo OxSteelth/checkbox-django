@@ -1,13 +1,19 @@
 from mysite.celery import app
-import customers.models
-import customers.resource
-import dash.models
+from customers.models import *
+from customers.resource import *
+from dash.models import *
+
+from datetime import date, timedelta, datetime
+import pandas as pd
+from django.db.models import Avg, Max, Min, Sum
+
+from django.db import connection
 
 from tablib import Dataset
 
-import utils.data
+from utils.data import *
 
-# PERIODIC TASKS FOR MEP DATA FILES [GET VALIDATE UPLOAD]
+# MEP EVENT FILES [GET]
 @app.task
 def meter_reports():
     task_result = {}
@@ -90,6 +96,7 @@ def meter_reports():
 
     return task_result
 
+# GET HHR AND RR DATA FROM SFTP SERVER(S)
 
 @app.task
 def get_hhr_data():
@@ -165,6 +172,8 @@ def get_rr_data():
 
     return task_result
 
+# VALIDATE HHR/RR DATA AND UPLOAD TO DATABASE SERVER
+
 @app.task
 def hhr_data(from_key='validate', to_key='archive'):
     
@@ -205,18 +214,15 @@ def hhr_data(from_key='validate', to_key='archive'):
                 'from_datetime'
                 ])
 
-            check_intval, check_miss, check_negs = utils.data.valid_hhr_values(df, df_f, file_type)
+            check_intervals, check_missing, check_negatives = utils.data.valid_hhr_values(df, df_f, file_type)
             valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
-            check_mi, check_daysum = utils.data.valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1)
 
             checks = {
-                'interval_counts_ok':check_intval,
-                'no_missing_data':check_miss,
-                'no_negative_values':check_negs,
+                'interval_counts_ok':check_intervals,
+                'no_missing_data':check_missing,
+                'no_negative_values':check_negatives,
                 'dates_valid':valid_dates,
                 'times_valid':valid_time,
-                'mono_increasing':check_mi,
-                'day_sum_is_consistent':check_daysum
             }
 
             check_result = {}
@@ -231,10 +237,10 @@ def hhr_data(from_key='validate', to_key='archive'):
                 task_result[f].append('NOT VALID')
 
                 # Record in Notifications model
-                nt = dash.models.Notifications.objects.get(filename=f)
-                nt.status='CHECK'
-                nt.message=task_result
-                nt.save()
+                notification_object = dash.models.Notifications.objects.get(filename=f)
+                notification_object.status='CHECK'
+                notification_object.message=task_result
+                notification_object.save()
 
             elif len(check_result)==0:
                 task_result[f].append('VALID')
@@ -244,6 +250,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                 # Set headers
                 cols = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
                 cols.insert(0,'id')
+
                 cols_f = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
                 cols_f.insert(0,'id')
 
@@ -276,20 +283,18 @@ def hhr_data(from_key='validate', to_key='archive'):
                 if any(result):
                     task_result[f].append('Import_errors__' + str(result_hhr.invalid_rows) + '_' + str(result_hhr_f.invalid_rows))
                  
-                    nt = dash.models.Notifications.objects.get(filename=f)
-                    nt.status='CHECK'
-                    nt.message=task_result
-                    nt.save()
+                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object.status='CHECK'
+                    notification_object.message=task_result
+                    notification_object.save()
 
                 else:
                     result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
                     result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
                     task_result[f].append('Import successful__' + str(result) + "_" + str(result_f))
                     
-                    nt = dash.models.Notifications.objects.get(filename=f)
-                    nt.status='APPROVED'
-                    nt.message=task_result
-                    nt.save()
+                    notification_object = Notifications.objects.get(filename=f)
+                    notification_object.delete()
 
                     utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)                
 
@@ -334,15 +339,13 @@ def rr_data(from_key='validate', to_key='archive'):
                 'STOPTIME',
                 ])
             
-            check_noreads, check_miss, check_negs, valid_dates = utils.data.valid_rr_values(df)
-            check_mi = utils.data.valid_rr_monotonic(df, bypass=False, offset=-1)
+            check_no_reads, check_missing, check_negatives, valid_dates = utils.data.valid_rr_values(df)
 
             checks = {
-                'contains_all_reads':check_noreads,
-                'no_missing_data':check_miss,
-                'no_negative_values':check_negs,
+                'contains_all_reads':check_no_reads,
+                'no_missing_data':check_missing,
+                'no_negative_values':check_negatives,
                 'dates_valid':valid_dates,
-                'mono_increasing':check_mi,
                 }
 
             check_result = {}
@@ -357,10 +360,10 @@ def rr_data(from_key='validate', to_key='archive'):
                 task_result[f].append('NOT VALID')
                 
                 # Record in Notifications model
-                nt = dash.models.Notifications.objects.get(filename=f)
-                nt.status='CHECK'
-                nt.message=task_result
-                nt.save()
+                notification_object = dash.models.Notifications.objects.get(filename=f)
+                notification_object.status='CHECK'
+                notification_object.message=task_result
+                notification_object.save()
 
             elif len(result)==0:
                 task_result[f].append('VALID')
@@ -390,21 +393,102 @@ def rr_data(from_key='validate', to_key='archive'):
                     task_result[f].append('Import_errors__' + str(result.invalid_rows))
                     
                     # Record in Notifications model
-                    nt = dash.models.Notifications.objects.get(filename=f)
-                    nt.status='CHECK'
-                    nt.message=task_result
-                    nt.save()
+                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object.status='CHECK'
+                    notification_object.message=task_result
+                    notification_object.save()
 
                 else:
                     result = resource.import_data(data, dry_run=False, use_transactions=True)
                     task_result[f].append('Import successful__' + str(result))
 
-                    # Record in Notifications model
-                    nt = dash.models.Notifications.objects.get(filename=f)
-                    nt.status='APPROVED'
-                    nt.message=task_result
-                    nt.save()
+                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object.delete()
 
                     utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)            
 
     return task_result
+
+
+# RECORD ALL MISSING DATA IN object 'customers.models.MissingHHR'
+
+def custom_sql(query_statement):
+    cursor = connection.cursor()
+    cursor.execute(query_statement)
+
+    col_names = []
+    for elt in cursor.description:
+        col_names.append(elt[0])
+
+    # Construct the database in a dataframe with column headers
+    df = pd.DataFrame(cursor.fetchall(), columns=col_names)
+
+    return df
+
+
+@app.task
+def missing_data():
+    # Store missing rows in object 
+    df = custom_sql("   \
+        WITH md AS ( \
+            SELECT MAX(from_datetime) end_date, \
+            (MAX(from_datetime) - INTERVAL '7 DAYS') start_date \
+            FROM customers_hhr) \
+        SELECT  \
+            t1.icp_identifier_id,        \
+            t1.meter_serial_number, \
+            t2.logical_channel, \
+            t1.channel_number,  \
+            t2.rcc_period,  \
+            t1.energy_flow_direction,   \
+            t2.interval_number, \
+            cal.timestamptz from_datetime,  \
+            t2.to_datetime,     \
+            t2.consumption_value,       \
+            t2.reading_type,        \
+            t2.uom,     \
+            t2.hhr_flag        \
+        FROM generate_series    \
+            ( (SELECT start_date from md)::timestamptz  \
+            , (SELECT end_date from md)::timestamptz    \
+            , '30 minutes'::interval) cal   \
+        CROSS JOIN (SELECT DISTINCT \
+                    icp_identifier_id,  \
+                    meter_serial_number,    \
+                    channel_number, \
+                    energy_flow_direction   \
+                    FROM customers_hhr) t1  \
+        LEFT JOIN customers_hhr t2  \
+            ON (t2.meter_serial_number=t1.meter_serial_number)  \
+            AND (t2.icp_identifier_id=t1.icp_identifier_id) \
+            AND (t2.from_datetime=cal.timestamptz)  \
+            AND (t2.channel_number=t1.channel_number)   \
+            AND (t2.energy_flow_direction=t1.energy_flow_direction) \
+        WHERE t2.consumption_value IS NULL  \
+        ORDER BY    \
+            t1.icp_identifier_id,   \
+            t1.meter_serial_number, \
+            t1.channel_number,  \
+            t1.energy_flow_direction,   \
+            cal.date;"
+    )
+    df.insert(0, 'id', value='')
+    df['from_datetime'] = df['from_datetime'].dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+    if len(df)!=0:
+        cols = [f.name for f in MissingHHR._meta.get_fields()][1:]
+        cols.insert(0,'id')
+        print(cols)
+
+        data = Dataset(headers=cols)
+        data.extend(df.to_records(index=False))
+        print(data)
+        resource_missinghhr = MissingHHRResource()
+        result = resource_missinghhr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+        results = [result.has_validation_errors(), result.has_errors()]
+        if any(results):
+            print('Errors', result.invalid_rows)
+
+        else:
+            result = resource_missinghhr.import_data(data, dry_run=False, use_transactions=True)

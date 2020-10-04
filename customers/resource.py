@@ -1,7 +1,7 @@
 from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget
 
-from .models import HHR, HHREODL, RR, Customers
+from customers.models import *
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -83,3 +83,13 @@ class RRResource(resources.ModelResource):
                   'stoptime', 'uom', 'logical_channel', 'energy_flow_direction',
                   'rcc_period', 'reading_type', 'register_number', 'value')
         clean_model_instances = True
+
+class MissingHHRResource(resources.ModelResource):
+    from_datetime = fields.Field(column_name='from_datetime',
+                    attribute='from_datetime',
+                    widget=DateTimeWidget(
+                        format="%Y-%m-%dT%H:%M:%S.%fZ"
+                    ),
+                    saves_null_values=False)
+    class Meta:
+        model = MissingHHR

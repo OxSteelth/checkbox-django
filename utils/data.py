@@ -89,11 +89,11 @@ def gethhr(file, bucket=utils.credentials.bucket, key='validate'):
 def valid_hhr_values(df, df_f, file_type):
 
     # Checks data for common errors
-    check_intval = any([(len(df) % 46)==0, (len(df) % 48)==0, (len(df) % 50)==0])            # checks for 46/48/50 intervals
-    check_miss = all([x !='' for x in df.consumption_value])                                 # checks for missing data
-    check_negs = all([x > 0 for x in df.consumption_value])                                  # checks for negative values
+    check_intervals = any([(len(df) % 46)==0, (len(df) % 48)==0, (len(df) % 50)==0])            # checks for 46/48/50 intervals
+    check_missing = all([x !='' for x in df.consumption_value])                                 # checks for missing data
+    check_negatives = all([x > 0 for x in df.consumption_value])                                  # checks for negative values
 
-    return check_intval, check_miss, check_negs
+    return check_intervals, check_missing, check_negatives
 
 def valid_hhr_dates(df, df_f, file_type):
 
@@ -104,55 +104,6 @@ def valid_hhr_dates(df, df_f, file_type):
         for x in df.from_datetime])             # checks for valid times
     
     return valid_dates, valid_time
-
-
-def valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1):
-
-    # check if end of row line is monotonically increasing
-    off_set = offset  # previous day=-1
-    dt = [(x + pd.DateOffset(off_set)) for x in df_f.channel_total_at_datetime]
-
-    qs = customers.models.HHREODL.objects.filter(
-        icp_identifier__icp_identifier__in=df_f['icp_identifier'].tolist(),
-        meter_serial_number__in=df_f['meter_serial_number'].tolist(),
-        channel_number__in=df_f['channel_number'].tolist(),
-        energy_flow_direction__in=df_f['energy_flow_direction'].tolist(),
-        channel_total_at_datetime__in=dt,
-        ).order_by('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime')
-
-    if len(qs)==0:
-        # no previous data, 'bypass=True' skips this function
-        check_mi = bypass    
-        check_daysum = bypass
-
-    else:
-        # check values are monotonically increasing
-        df_f['prev_read'] = qs.values_list('channel_total_read',flat=True)
-        df_f['check_mi'] = df_f['channel_total_read'] >= df_f['prev_read']
-        check_mi = all(df_f['check_mi'])
-
-        # check midnight reads are =  previous midnight read + sum of day's trading periods
-        index_list = ['icp_identifier',
-            'meter_serial_number',
-            'channel_number',
-            'energy_flow_direction',
-            df['from_datetime'].dt.strftime('%d-%m-%Y')
-            ]
-
-        values = df.groupby(index_list)['consumption_value'].sum()
-
-        cols = index_list[:4]
-
-        df_f = df_f.merge(values, on=cols, how='left')
-        df_f.columns = [*df_f.columns[:-1], 'sumofday']
-
-        cols = ['prev_read','sumofday','channel_total_read']
-        df_f[cols] = df_f[cols].apply(pd.to_numeric)
-        df_f['check_daysum'] = (round(((df_f['prev_read'] + df_f['sumofday']) - df_f['channel_total_read']))==0)
-    
-        check_daysum = all(df_f['check_daysum'])
-
-    return check_mi, check_daysum
 
 # RR data from XML files
 def parse_XML(xml_file, df_cols):
@@ -202,9 +153,9 @@ def valid_rr_values(df):
     cols = ['NOREADCOUNT','VALUE']
     df[cols] = df[cols].apply(pd.to_numeric)
     
-    check_noreads = all([x == 0 for x in df.NOREADCOUNT])
-    check_miss = all([x != '' for x in df.VALUE])           # checks for missing data
-    check_negs = all([x > 0 for x in df.VALUE])             # checks for negative values
+    check_no_reads = all([x == 0 for x in df.NOREADCOUNT])
+    check_missing = all([x != '' for x in df.VALUE])           # checks for missing data
+    check_negatives = all([x > 0 for x in df.VALUE])             # checks for negative values
 
     valid_dates_1 = all([x.strftime('%d-%m-%Y')==datetime.datetime(year=x.year,month=x.month,day=x.day).strftime('%d-%m-%Y') \
         for x in df.TRD])
@@ -218,33 +169,82 @@ def valid_rr_values(df):
     dates = [valid_dates_1,valid_dates_2,valid_dates_3,valid_dates_4]
     valid_dates = all(dates)
 
-    return check_noreads, check_miss, check_negs, valid_dates
+    return check_no_reads, check_missing, check_negatives, valid_dates
 
 
-def valid_rr_monotonic(df, bypass=False, offset=-1):
+# def valid_rr_monotonic(df, bypass=False, offset=-1):
 
-    # check if values are monotonically increasing
-    off_set = offset  # previous day=-1
-    dt = [(x + pd.DateOffset(off_set)) for x in df.STOPTIME]
+#     # check if values are monotonically increasing
+#     off_set = offset  # previous day=-1
+#     dt = [(x + pd.DateOffset(off_set)) for x in df.STOPTIME]
 
-    qs = customers.models.RR.objects.filter(
-        icp_identifier__icp_identifier__in=df['ID'].tolist(),
-        meter_serial_number__in=df['SERIAL'].tolist(),
-        register_number__in=df['REGISTERNUMBER'].tolist(),
-        energy_flow_direction__in=df['ENERGYFLOW'].tolist(),
-        stoptime__in=dt,
-        ).order_by('icp_identifier','meter_serial_number','register_number','energy_flow_direction','stoptime')
+#     qs = customers.models.RR.objects.filter(
+#         icp_identifier__icp_identifier__in=df['ID'].tolist(),
+#         meter_serial_number__in=df['SERIAL'].tolist(),
+#         register_number__in=df['REGISTERNUMBER'].tolist(),
+#         energy_flow_direction__in=df['ENERGYFLOW'].tolist(),
+#         stoptime__in=dt,
+#         ).order_by('icp_identifier','meter_serial_number','register_number','energy_flow_direction','stoptime')
 
-    if len(qs)==0:
-        check_mi = bypass    # no previous data, 'bypass=True' skips this function
+#     if len(qs)==0:
+#         check_mi = bypass    # no previous data, 'bypass=True' skips this function
 
-    else:
-        df['prev_read'] = qs.values_list('value',flat=True)
+#     else:
+#         df['prev_read'] = qs.values_list('value',flat=True)
         
-        cols = ['prev_read','VALUE']
-        df[cols] = df[cols].apply(pd.to_numeric)
+#         cols = ['prev_read','VALUE']
+#         df[cols] = df[cols].apply(pd.to_numeric)
         
-        df['check_mi'] = df['VALUE'] >= df['prev_read']
-        check_mi = all(df['check_mi'])
+#         df['check_mi'] = df['VALUE'] >= df['prev_read']
+#         check_mi = all(df['check_mi'])
         
-    return check_mi
+#     return check_mi
+
+
+# def valid_hhr_monotonic(df, df_f, file_type, bypass=False, offset=-1):
+
+#     # check if end of row line is monotonically increasing
+#     off_set = offset  # previous day=-1
+#     dt = [(x + pd.DateOffset(off_set)) for x in df_f.channel_total_at_datetime]
+
+#     qs = customers.models.HHREODL.objects.filter(
+#         icp_identifier__icp_identifier__in=df_f['icp_identifier'].tolist(),
+#         meter_serial_number__in=df_f['meter_serial_number'].tolist(),
+#         channel_number__in=df_f['channel_number'].tolist(),
+#         energy_flow_direction__in=df_f['energy_flow_direction'].tolist(),
+#         channel_total_at_datetime__in=dt,
+#         ).order_by('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime')
+
+#     if len(qs)==0:
+#         # no previous data, 'bypass=True' skips this function
+#         check_mi = bypass    
+#         check_daysum = bypass
+
+#     else:
+#         # check values are monotonically increasing
+#         df_f['prev_read'] = qs.values_list('channel_total_read',flat=True)
+#         df_f['check_mi'] = df_f['channel_total_read'] >= df_f['prev_read']
+#         check_mi = all(df_f['check_mi'])
+
+#         # check midnight reads are =  previous midnight read + sum of day's trading periods
+#         index_list = ['icp_identifier',
+#             'meter_serial_number',
+#             'channel_number',
+#             'energy_flow_direction',
+#             df['from_datetime'].dt.strftime('%d-%m-%Y')
+#             ]
+
+#         values = df.groupby(index_list)['consumption_value'].sum()
+
+#         cols = index_list[:4]
+
+#         df_f = df_f.merge(values, on=cols, how='left')
+#         df_f.columns = [*df_f.columns[:-1], 'sumofday']
+
+#         cols = ['prev_read','sumofday','channel_total_read']
+#         df_f[cols] = df_f[cols].apply(pd.to_numeric)
+#         df_f['check_daysum'] = (round(((df_f['prev_read'] + df_f['sumofday']) - df_f['channel_total_read']))==0)
+    
+#         check_daysum = all(df_f['check_daysum'])
+
+#     return check_mi, check_daysum

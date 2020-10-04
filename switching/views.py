@@ -31,6 +31,7 @@ def home(request):
     switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
     switch_an = switching.models.ANSwitch.objects.all().order_by('-transfer_date')
     switch_nw = switching.models.NWSwitch.objects.all().order_by('-icp_identifier')
+    switch_aw = switching.models.AWSwitch.objects.all().order_by('-icp_identifier')
     switch_ac = switching.models.ACSwitch.objects.all().order_by('-actual_transfer_date')
     switch_cs = switching.models.CSSwitch.objects.all().order_by('-transfer_date')
     switch_rr = switching.models.RRSwitch.objects.all().order_by('-transfer_date')
@@ -413,7 +414,7 @@ def home(request):
         'switch_nt':switch_nt,
         'switch_an':switch_an,
         'switch_nw':switch_nw,
-        'switch_aw':switch_nw,
+        'switch_aw':switch_aw,
         'switch_ac':switch_ac,
         'switch_cs':switch_cs,
         'switch_rr':switch_rr,

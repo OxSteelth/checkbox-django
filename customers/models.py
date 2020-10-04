@@ -123,3 +123,29 @@ class RR(models.Model):
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
+
+
+class MissingHHR(models.Model):
+
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
+    meter_serial_number = models.CharField(max_length=25)
+    logical_channel = models.CharField(max_length=16, blank=True, null=True)
+    channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
+    rcc_period = models.CharField(max_length=20, blank=True, null=True)
+    energy_flow_direction = models.CharField(max_length=1)
+    interval_number = models.CharField(max_length=3, blank=True, null=True)
+    from_datetime = models.DateTimeField()
+    to_datetime = models.DateTimeField(blank=True, null=True)
+    consumption_value = models.DecimalField(max_digits=12, decimal_places=4, blank=True, null=True)
+    reading_type = models.CharField(max_length=1, blank=True, null=True)
+    uom = models.CharField(max_length=5, blank=True, null=True)
+    hhr_flag = models.CharField(max_length=1, blank=True, null=True)
+    
+    class Meta:
+        verbose_name_plural = "Missing HHR Reads"
+        unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
+        "channel_number","rcc_period","energy_flow_direction","interval_number",
+        "from_datetime","to_datetime","uom","hhr_flag"),)
+
+    def __str__(self):
+        return "{}".format(self.icp_identifier)
