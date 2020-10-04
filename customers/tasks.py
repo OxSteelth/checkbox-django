@@ -3,17 +3,13 @@ from customers.models import *
 from customers.resource import *
 from dash.models import *
 
-from datetime import date, timedelta, datetime
 import pandas as pd
-from django.db.models import Avg, Max, Min, Sum
-
-from django.db import connection
-
 from tablib import Dataset
 
+from django.db import connection
 from utils.data import *
 
-# MEP EVENT FILES [GET]
+# GET MEP EVENT FILES
 @app.task
 def meter_reports():
     task_result = {}
@@ -76,7 +72,7 @@ def meter_reports():
                 for ts, file, remotepath in i:
                     
                     # record in Notifications model
-                    nt = dash.models.Notifications(
+                    nt = Notifications(
                         category='REPORTS',
                         filename=file,
                         date_added=ts,
@@ -96,8 +92,8 @@ def meter_reports():
 
     return task_result
 
-# GET HHR AND RR DATA FROM SFTP SERVER(S)
 
+# GET HHR AND RR DATA FROM SFTP SERVER(S)
 @app.task
 def get_hhr_data():
     task_result = {}
@@ -119,7 +115,7 @@ def get_hhr_data():
 
     for ts, file, remotepath in ls:
         # record in Notifications model
-        nt = dash.models.Notifications(
+        nt = Notifications(
             category='DATA',
             filename=file,
             date_added=ts,
@@ -158,7 +154,7 @@ def get_rr_data():
 
     for ts, file, remotepath in ls:
         # record in Notifications model
-        nt = dash.models.Notifications(
+        nt = Notifications(
             category='DATA',
             filename=file,
             date_added=ts,
@@ -172,8 +168,8 @@ def get_rr_data():
 
     return task_result
 
-# VALIDATE HHR/RR DATA AND UPLOAD TO DATABASE SERVER
 
+# VALIDATE HHR/RR DATA AND UPLOAD TO DATABASE SERVER
 @app.task
 def hhr_data(from_key='validate', to_key='archive'):
     
@@ -237,7 +233,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                 task_result[f].append('NOT VALID')
 
                 # Record in Notifications model
-                notification_object = dash.models.Notifications.objects.get(filename=f)
+                notification_object = Notifications.objects.get(filename=f)
                 notification_object.status='CHECK'
                 notification_object.message=task_result
                 notification_object.save()
@@ -283,7 +279,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                 if any(result):
                     task_result[f].append('Import_errors__' + str(result_hhr.invalid_rows) + '_' + str(result_hhr_f.invalid_rows))
                  
-                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object = Notifications.objects.get(filename=f)
                     notification_object.status='CHECK'
                     notification_object.message=task_result
                     notification_object.save()
@@ -302,7 +298,7 @@ def hhr_data(from_key='validate', to_key='archive'):
 
 @app.task
 def rr_data(from_key='validate', to_key='archive'):
-
+    
     task_result = {}
 
     from_key, to_key = from_key + '/' + 'rr', to_key + '/' + 'rr'
@@ -315,13 +311,13 @@ def rr_data(from_key='validate', to_key='archive'):
         for item in result['Contents']:
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
-
+    
     else:
         task_result['Result'] = ['NO FILES']
-        
+    
     if filenames!=[]:
         for f in filenames:
-
+            
             # Process RR data
             df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
 
@@ -360,12 +356,12 @@ def rr_data(from_key='validate', to_key='archive'):
                 task_result[f].append('NOT VALID')
                 
                 # Record in Notifications model
-                notification_object = dash.models.Notifications.objects.get(filename=f)
+                notification_object = Notifications.objects.get(filename=f)
                 notification_object.status='CHECK'
                 notification_object.message=task_result
                 notification_object.save()
 
-            elif len(result)==0:
+            elif len(check_result)==0:
                 task_result[f].append('VALID')
                 
                 # Upload to database
@@ -389,11 +385,12 @@ def rr_data(from_key='validate', to_key='archive'):
                 result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
 
                 # Actual data import
-                if any(result.has_validation_errors(),result.has_errors()):
+                import_valid = [result.has_validation_errors(), result.has_errors()]
+                if any(import_valid):
                     task_result[f].append('Import_errors__' + str(result.invalid_rows))
                     
                     # Record in Notifications model
-                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object = Notifications.objects.get(filename=f)
                     notification_object.status='CHECK'
                     notification_object.message=task_result
                     notification_object.save()
@@ -402,7 +399,7 @@ def rr_data(from_key='validate', to_key='archive'):
                     result = resource.import_data(data, dry_run=False, use_transactions=True)
                     task_result[f].append('Import successful__' + str(result))
 
-                    notification_object = dash.models.Notifications.objects.get(filename=f)
+                    notification_object = Notifications.objects.get(filename=f)
                     notification_object.delete()
 
                     utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)            
@@ -410,8 +407,7 @@ def rr_data(from_key='validate', to_key='archive'):
     return task_result
 
 
-# RECORD ALL MISSING DATA IN object 'customers.models.MissingHHR'
-
+# RECORD ALL MISSING DATA IN OBJECT 'customers.models.MissingHHR'
 def custom_sql(query_statement):
     cursor = connection.cursor()
     cursor.execute(query_statement)
@@ -425,10 +421,9 @@ def custom_sql(query_statement):
 
     return df
 
-
 @app.task
 def missing_data():
-    # Store missing rows in object 
+
     df = custom_sql("   \
         WITH md AS ( \
             SELECT MAX(from_datetime) end_date, \
@@ -478,11 +473,10 @@ def missing_data():
     if len(df)!=0:
         cols = [f.name for f in MissingHHR._meta.get_fields()][1:]
         cols.insert(0,'id')
-        print(cols)
 
         data = Dataset(headers=cols)
         data.extend(df.to_records(index=False))
-        print(data)
+
         resource_missinghhr = MissingHHRResource()
         result = resource_missinghhr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
 
@@ -492,3 +486,5 @@ def missing_data():
 
         else:
             result = resource_missinghhr.import_data(data, dry_run=False, use_transactions=True)
+            print(result.totals)
+                # https://github.com/django-import-export/django-import-export/blob/master/import_export/results.py

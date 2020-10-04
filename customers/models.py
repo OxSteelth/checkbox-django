@@ -143,9 +143,13 @@ class MissingHHR(models.Model):
     
     class Meta:
         verbose_name_plural = "Missing HHR Reads"
-        unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
-        "channel_number","rcc_period","energy_flow_direction","interval_number",
-        "from_datetime","to_datetime","uom","hhr_flag"),)
+        unique_together = (
+            ("icp_identifier",
+            "meter_serial_number",
+            "channel_number",
+            "energy_flow_direction",
+            "from_datetime"),
+            )
 
     def __str__(self):
         return "{}".format(self.icp_identifier)

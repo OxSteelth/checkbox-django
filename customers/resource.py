@@ -37,6 +37,8 @@ class HHRResource(resources.ModelResource):
                   'interval_number', 'from_datetime', 'to_datetime', 'consumption_value',
                   'reading_type', 'uom', 'hhr_flag')
         clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
 
 class HHREODLResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
@@ -58,6 +60,8 @@ class HHREODLResource(resources.ModelResource):
                   'interval_number', 'from_datetime', 'channel_total_at_datetime', 'channel_total_read',
                   'channel_total_reading_type', 'uom', 'hhr_flag', 'checksum')
         clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
 
 class RRResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
@@ -83,6 +87,8 @@ class RRResource(resources.ModelResource):
                   'stoptime', 'uom', 'logical_channel', 'energy_flow_direction',
                   'rcc_period', 'reading_type', 'register_number', 'value')
         clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
 
 class MissingHHRResource(resources.ModelResource):
     from_datetime = fields.Field(column_name='from_datetime',
@@ -91,5 +97,43 @@ class MissingHHRResource(resources.ModelResource):
                         format="%Y-%m-%dT%H:%M:%S.%fZ"
                     ),
                     saves_null_values=False)
+
+    def skip_row(self, instance, original):
+
+        for field in self.get_fields():
+            try:
+                if list(field.get_value(original).all()) != None:
+                    return True
+                elif list(field.get_value(instance).all()) != list(field.get_value(original).all()):
+                    return False
+
+            except AttributeError:
+                if field.get_value(original) != None:
+                    return True
+                elif field.get_value(instance) != field.get_value(original):
+                    return False
+
+        return super(MissingHHRResource, self).skip_row(instance, original)
+
+
     class Meta:
         model = MissingHHR
+        exclude = ('id',)
+        # fields being checked for duplicates
+        import_id_fields = ('icp_identifier',
+            'meter_serial_number',
+            'channel_number',
+            'energy_flow_direction',
+            'from_datetime',
+            )
+        # fields updated
+        fields = ('id',
+            'icp_identifier',
+            'meter_serial_number',
+            'channel_number',
+            'energy_flow_direction',
+            'from_datetime',
+            )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
