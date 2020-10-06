@@ -467,10 +467,11 @@ def missing_data():
             t1.energy_flow_direction,   \
             cal.date;"
     )
-    df.insert(0, 'id', value='')
-    df['from_datetime'] = df['from_datetime'].dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
     if len(df)!=0:
+        df.insert(0, 'id', value='')
+        df['from_datetime'] = df['from_datetime'].dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
         cols = [f.name for f in MissingHHR._meta.get_fields()][1:]
         cols.insert(0,'id')
 
@@ -487,4 +488,3 @@ def missing_data():
         else:
             result = resource_missinghhr.import_data(data, dry_run=False, use_transactions=True)
             print(result.totals)
-                # https://github.com/django-import-export/django-import-export/blob/master/import_export/results.py

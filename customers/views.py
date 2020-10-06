@@ -88,7 +88,7 @@ def estimate(request, pk):
         
         row_obj.save()
 
-        # If no midnight reads available:
+        # If no midnight reads available, second order estimate:
         # estimate based on the same day of week using most recent week with actual data
         # TBC
         

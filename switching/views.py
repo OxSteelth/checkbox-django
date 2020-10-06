@@ -9,7 +9,6 @@ import utils.registry
 import utils.credentials
 
 import pandas as pd
-import json
 
 from django.http import HttpResponse
 import csv
@@ -677,7 +676,6 @@ def createNTSwitch(request):
 
     form = NTSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
-
 
 @login_required
 def createANSwitch(request):

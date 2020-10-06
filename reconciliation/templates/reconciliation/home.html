@@ -12,94 +12,244 @@
         <p>Submitted to Reconciliation Manager on 4th of every month, by 4PM.</p>
         <p>Revised submission and profile shape information, electricity supplied information by 13th of every month, by 4PM.</p>
     </div>
-<div class="pt-3">
-    <p>DAILY:</p>
-    <li>GET HHR AND RR FILES</li>
-    <li>INITIAL VALIDATION</li>
-</div> 
-<div class="pt-3">
-    <p>1ST OF THE MONTH:</p>
-    <li>ESTIMATE MISSING DATA</li>
-    <li>VALIDATE MONOTONIC INCREASING</li>
-    <li>HHR INTERVALS EQUAL TO DAY SUM</li>
-</div>
+    <div class="pt-3">
+        <p>DAILY:</p>
+        <li>GET HHR AND RR FILES</li>
+        <li>INITIAL VALIDATION</li>
+    </div> 
+    <div class="pt-3">
+        <p>1ST OF THE MONTH:</p>
+        <li>ESTIMATE MISSING DATA</li>
+        <li>VALIDATE MONOTONIC INCREASING</li>
+        <li>HHR INTERVALS EQUAL TO DAY SUM</li>
+    </div>
 
-<div class="pt-3">
-    <p>4th OF THE MONTH:</p>
-    <li>RECONCILIATION</li>
-</div>
-<div class="pt-3">
-    <p>5TH OF THE MONTH:</p>
-    <li>EIEP FILES TO DISTRIBUTORS</li>
-</div>
-<div class="pt-3 pb-3">
-    <p>13TH OF THE MONTH:</p>
-    <li>RECONCILIATION - REVISED</li>
-</div>
-
-
-
-</div>
-<div class="col-sm-8 pt-3 pb-3">
-    <h4><a href='hhrvols/'>AV-090 HHR submission information [HHRVOLS]</a></h4>
-    <div class="col-sm-6 p-3">
-        <div class="row">
-            <form method="post">
-                {% csrf_token %}
-                {{ form | crispy }}
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_hhrvols">Export CSV</button>
-                    <button type="submit" class="btn btn-outline-secondary", name="hhrvols">Batch Upload</button>
-                </div>
-            </form>
-        </div>
+    <div class="pt-3">
+        <p>4th OF THE MONTH:</p>
+        <li>RECONCILIATION</li>
+    </div>
+    <div class="pt-3">
+        <p>5TH OF THE MONTH:</p>
+        <li>EIEP FILES TO DISTRIBUTORS</li>
+    </div>
+    <div class="pt-3 pb-3">
+        <p>13TH OF THE MONTH:</p>
+        <li>RECONCILIATION - REVISED</li>
     </div>
 </div>
-<div class="col-sm-8 pt-3 pb-3">
-    <h4><a href='icpdays/'>AV-110 ICP days information [ICPDAYS]</a></h4>
-    <div class='col-sm-6 p-3'>
-        <div class="row">
-            <form method="post">
+
+
+<div class="container-fluid pt-3 pb-3">
+    <h4 class="pb-3"><a href="{% url 'create_hhrvols' %}">AV-090 HHR submission information [HHRVOLS]</a></h4>
+    <form method="post">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm">
+                <tr>
+                    <th>Period</th>
+                    <th>POC</th>
+                    <th>Network</th>
+                    <th>Reconciliation Type</th>
+                    <th>Reconciliation Participant</th>
+                    <th>Profiles</th>
+                    <th>Loss Category Code</th>
+                    <th>Flow Direction</th>
+                    <th>Dedicated NSP</th>
+                    <th>Consumption Value</th>
+                    <th>Include</th>
+                </tr>
+                {% for hhrvols in hhrvols_object %}
+                    <tr>
+                        <td>{{hhrvols.date_label|date:"m/Y"}}</td>
+                        <td>{{hhrvols.poc}}</td>
+                        <td>{{hhrvols.network}}</td>
+                        <td>{{hhrvols.rec_type}}</td>
+                        <td>{{hhrvols.rec_participant}}</td>
+                        <td>{{hhrvols.profiles}}</td>
+                        <td>{{hhrvols.loss_category_code}}</td>
+                        <td>{{hhrvols.flow_direction}}</td>
+                        <td>{{hhrvols.dedicated_nsp}}</td>
+                        <td>{{hhrvols.total}}</td>
+                        <td><input type="checkbox" name="selected_options" value="
+                            {{ hhrvols.date_label|date:'m/Y' }}
+                            {{ hhrvols.poc }}
+                            {{ hhrvols.network }}
+                            {{ hhrvols.rec_type }}
+                            {{ hhrvols.rec_participant }}
+                            {{ hhrvols.profiles }}
+                            {{ hhrvols.loss_category_code }}
+                            {{ hhrvols.flow_direction }}
+                            {{ hhrvols.dedicated_nsp }}                            
+                            ">
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+            <div class="form-inline">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_icpdays">Export CSV</button>
-                    <button type="submit" class="btn btn-outline-secondary", name="icpdays">Batch Upload</button>
-                </div>
-            </form>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_hhrvols">Batch upload</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_hhrvols">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_icpdays">Delete</button>
+            </div>
+
         </div>
-    </div>
+    </form>
+    
+    <a href="{% url 'create_hhrvols' %}">
+        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_hhrvols">Add entry</button>
+    </a>
+
 </div>
-<div class="col-sm-8 pt-3 pb-3">
-    <h4><a href='billed/'>AV-120 Electricity supplied data [BILLED]</a></h4>
-    <div class="col-sm-6 p-3">
-        <div class="row">
-            <form method="post">
+
+
+<div class="container-fluid pt-3 pb-3">
+    <h4 class="pb-3"><a href="{% url 'create_icpdays' %}">AV-110 ICP days information [ICPDAYS]</a></h4>
+    <form method="post">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm">
+                <tr>
+                    <th>Period</th>
+                    <th>POC</th>
+                    <th>Network</th>
+                    <th>Metering Type</th>
+                    <th>Reconciliation Participant</th>
+                    <th>Active ICP Days</th>
+                    <th>Include</th>
+                </tr>
+                {% for icpdays in icpdays_object %}
+                    <tr>
+                        <td>{{icpdays.consumption_period}}</td>
+                        <td>{{icpdays.poc}}</td>
+                        <td>{{icpdays.network}}</td>
+                        <td>{{icpdays.metering_type}}</td>
+                        <td>{{icpdays.rec_participant}}</td>
+                        <td>{{icpdays.active_icp_days}}</td>
+                        <td><input type="checkbox" name="selected_options" value="
+                            {{ icpdays.id }}
+                            ">
+                        </td>
+                        <td><a class="btn btn-sm" href="{% url 'delete_icpdays' icpdays.id %}">Delete</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+            <div class="form-inline">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_billed">Export CSV</button>
-                    <button type="submit" class="btn btn-outline-secondary", name="billed">Batch Upload</button>
-                </div>
-            </form>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_icpdays">Batch upload</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_icpdays">Export CSV</button>
+                <!-- <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_icpdays">Delete</button> -->
+            </div>
+
         </div>
-    </div>
+    </form>
+    
+    <a href="{% url 'create_icpdays' %}">
+        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_icpdays">Add entry</button>
+    </a>
+
 </div>
-<div class="col-sm-8 pt-3 pb-3">
-    <h4><a href='hhraggr/'>AV-140 Monthly HHR ICP aggregates [HHRAGGR]</a></h4>
-    <div class="col-sm-6 p-3">
-        <div class="row">
-            <form method="post">
+
+
+<div class="container-fluid pt-3 pb-3">
+    <h4 class="pb-3"><a href="{% url 'create_billed' %}">AV-120 Electricity supplied data [BILLED]</a></h4>
+    <form method="post">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm">
+                <tr>
+                    <th>Period</th>
+                    <th>POC</th>
+                    <th>Network</th>
+                    <th>Reconciliation Participant</th>
+                    <th>Actual Sales kWh</th>
+                    <th>Include</th>
+                </tr>
+                {% for billed in billed_object %}
+                    <tr>
+                        <td>{{billed.consumption_period}}</td>
+                        <td>{{billed.poc}}</td>
+                        <td>{{billed.network}}</td>
+                        <td>{{billed.rec_participant}}</td>
+                        <td>{{billed.actual_sales_kwh}}</td>
+                        <td><input type="checkbox" name="selected_options" value="
+                            {{ billed.id }}
+                            ">
+                        </td>
+                        <td><a class="btn btn-sm" href="{% url 'delete_billed' billed.id %}">Delete</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+            <div class="form-inline">
                 {% csrf_token %}
                 {{ form | crispy }}
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-outline-secondary mr-3", name="export_hhraggr">Export CSV</button>
-                    <button type="submit" class="btn btn-outline-secondary", name="hhraggr">Batch Upload</button>
-                </div>
-            </form>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_billed">Batch upload</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_billed">Export CSV</button>
+            </div>
+
         </div>
-    </div>
+    </form>
+    
+    <a href="{% url 'create_billed' %}">
+        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_billed">Add entry</button>
+    </a>
+
 </div>
+
+
+<div class="container-fluid pt-3 pb-3">
+    <h4 class="pb-3"><a href="{% url 'create_hhraggr' %}">AV-140 Monthly HHR ICP aggregates [HHRAGGR]</a></h4>
+    <form method="post">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm">
+                <tr>
+                    <th>Period</th>
+                    <th>ICP ID</th>
+                    <th>POC</th>
+                    <th>Network</th>
+                    <th>Reconciliation Participant</th>
+                    <th>Flow Direction</th>
+                    <th>Monthly Qty kWh</th>
+                    <th>Include</th>
+                </tr>
+                {% for hhraggr in hhraggr_object %}
+                    <tr>
+                        <td>{{hhraggr.consumption_period}}</td>
+                        <td>{{hhraggr.icp_identifier}}</td>
+                        <td>{{hhraggr.poc}}</td>
+                        <td>{{hhraggr.network}}</td>
+                        <td>{{hhraggr.rec_participant}}</td>
+                        <td>{{hhraggr.flow_direction}}</td>
+                        <td>{{hhraggr.monthly_qty_kwh}}</td>
+                        <td><input type="checkbox" name="selected_options" value="
+                            {{ hhraggr.id }}
+                            ">
+                        </td>
+                        <td><a class="btn btn-sm" href="{% url 'delete_hhraggr' hhraggr.id %}">Delete</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+            <div class="form-inline">
+                {% csrf_token %}
+                {{ form | crispy }}
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_hhraggr">Batch upload</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_hhraggr">Export CSV</button>
+            </div>
+
+        </div>
+    </form>
+    
+    <a href="{% url 'create_hhraggr' %}">
+        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_hhraggr">Add entry</button>
+    </a>
+
+</div>
+
+
+
+
 
 {% include "personal/includes/htmlsnippet.html" %}
 {% endblock %}
