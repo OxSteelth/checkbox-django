@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'blog',
     'switching',
     'reconciliation',
+    'network',
     'personal',
     'utils',
     'import_export',
@@ -107,7 +108,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql_psycopg2',
-            'NAME': 'mydb',
+            'NAME': 'django_db',
             'USER': 'postgres',
             'PASSWORD': '3Tcompany2019',
             'HOST': 'localhost',

@@ -8,6 +8,7 @@ urlpatterns = [
     path('customers/', include('customers.urls')),
     path('switching/', include('switching.urls')),
     path('reconciliation/', include('reconciliation.urls')),
+    path('network/', include('network.urls')),
     path('blog/', include('blog.urls')),
 ]
 

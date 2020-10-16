@@ -119,7 +119,7 @@ class MissingHHRResource(resources.ModelResource):
     class Meta:
         model = MissingHHR
         exclude = ('id',)
-        # fields being checked for duplicates
+        # fields being checked for duplicates [as 'id' is excluded]
         import_id_fields = ('icp_identifier',
             'meter_serial_number',
             'channel_number',

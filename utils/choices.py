@@ -163,86 +163,96 @@ LOSS_CATEGORY = [
     (VECA4, "VECA4")
 ]
 
-
-ARCL = "ARCL"    # Auckland Network / Residential
-ARUL = "ARUL"
-ARHL = "ARHL"
-ARHLC = "ARHLC"
-ARCS = "ARCS"
-ARUS = "ARUS"
-ARHS = "ARHS"
-ARHSC = "ARHSC"
-ABSU = "ABSU"    # Auckland Network / General
-ABSN = "ABSN"
-ABSH = "ABSH"
-ALVN = "ALVN"    # Auckland Network / Commercial
-ATXN = "ATXN"
-AHVN = "AHVN"
-ALVT = "ALVT"
-ATXT = "ATXT"
-AHVT = "AHVT"
-WRCL = "WRCL"    # Northern Network / Residential
-WRUL = "WRUL"
-WRHL = "WRHL"
-WRHLC = "WRHLC"
-WRCS = "WRCS"
-WRUS = "WRUS"
-WRHS = "WRHS"
-WRHSC = "WRHSC"
-WBSU = "WBSU"    # Northern Network / General
-WBSN = "WBSN"
-WBSH = "WBSH"
-WLVN = "WLVN"    # Northern Network / Commercial
-WTXN = "WTXN"
-WHVN = "WHVN"
-WLVH = "WLVH"
-WTXH = "WTXH"
-WHVH = "WHVH"
-RLUC = "RLUC"   # Counties Power / Residential Low User
-RSUC = "RSUC"   # Counties Power / Residential Standard User
-GSUC = "GSUC"   # Counties Power / General
-STRL = "STRL"   # Streetlights
-LCTC = "LCTC"   # Large Commercial TOU
+KWH = "KWH"
+KW = "KW"
+KVAH = "KVAH"
+KVA = "KVA"
+KVARH = "KVARH"
+KVAR = "KVAR"
+CON = "CON"
+ICP = "ICP"
 
 
-PRICE_CATEGORY = [
-    (ARCL, "ARCL"),    # Auckland Network / Residential
-    (ARUL, "ARUL"),
-    (ARHL, "ARHL"),
-    (ARHLC, "ARHLC"),
-    (ARCS, "ARCS"),
-    (ARUS, "ARUS"),
-    (ARHS, "ARHS"),
-    (ARHSC, "ARHSC"),
-    (ABSU, "ABSU"),    # Auckland Network / General
-    (ABSN, "ABSN"),
-    (ABSH, "ABSH"),
-    (ALVN, "ALVN"),    # Auckland Network / Commercial
-    (ATXN, "ATXN"),
-    (AHVN, "AHVN"),
-    (ALVT, "ALVT"),
-    (ATXT, "ATXT"),
-    (AHVT, "AHVT"),
-    (WRCL, "WRCL"),    # Northern Network / Residential
-    (WRUL, "WRUL"),
-    (WRHL, "WRHL"),
-    (WRHLC, "WRHLC"),
-    (WRCS, "WRCS"),
-    (WRUS, "WRUS"),
-    (WRHS, "WRHS"),
-    (WRHSC, "WRHSC"),
-    (WBSU, "WBSU"),    # Northern Network / General
-    (WBSN, "WBSN"),
-    (WBSH, "WBSH"),
-    (WLVN, "WLVN"),    # Northern Network / Commercial
-    (WTXN, "WTXN"),
-    (WHVN, "WHVN"),
-    (WLVH, "WLVH"),
-    (WTXH, "WTXH"),
-    (WHVH, "WHVH"),
-    (RLUC, "RLUC"),   # Counties Power / Residential Low User
-    (RSUC, "RSUC"),   # Counties Power / Residential Standard User
-    (GSUC, "GSUC"),   # Counties Power / General
-    (STRL, "STRL"),   # Streetlights
-    (LCTC, "LCTC")   # Large Commercial TOU
+
+UOM_CHOICES = [
+    (KWH, "KWH"),
+    (KW, "KW"),
+    (KVAH, "KVAH"),
+    (KVA, "KVA"),
+    (KVARH, "KVARH"),
+    (KVAR, "KVAR"),
+    (CON, "CON"),
+    (ICP, "ICP"),
 ]
+
+
+# Choices for network pricing models
+
+ICPMMAB = "ICPMMAB"
+ICPHHAB = "ICPHHAB"
+ICPMMNM = "ICPMMNM"
+ICPMMRM = "ICPMMRM"
+ICPMMSP = "ICPMMSP"
+# ICPHHR = "ICPHHR"
+# ICPNHH = "ICPNHH"
+# ICPALL = "ICPALL"
+
+FILE_TYPES = [
+    (ICPMMAB, "As Billed (NHH)"),
+    (ICPHHAB, "As Billed (HHR)"),
+    (ICPMMNM, "Incremental As billed normalised"),
+    (ICPMMRM, "Replacement RM normalised"),
+    (ICPMMSP, "Incremental RM normalised"),
+    # (ICPHHR, "Distributor to Retailer: Split billing file (HHR)"),
+    # (ICPNHH, "Distributor to Retailer: Split billing file (NHH)"),
+    # (ICPALL, "Distributor to Retailer: Single billing file (HHR or NHH)"),
+]
+
+I = "I"
+R = "R"
+X = "X"
+
+FILE_STATUS = [
+    (I, "Initial"),
+    (R, "Replacement"),
+    (X, "Replace only ICPs contained in file"),
+]
+
+RD = "RD"
+ES = "ES"
+RV = "RV"
+FL = "FL"
+UB = "UB"
+
+METER_READ_STATUS = [
+    (RD, "Read"),
+    (ES, "Estimate"),
+    (RV, "Reversal"),
+    (FL, "Final"),
+    (UB, "Unbilled"),
+]
+
+F = "F"
+V = "V"
+
+FIXED_VARIABLE = [
+    (F, "Fixed"),
+    (V, "Variable")
+]
+
+VECT = pd.read_csv(r'utils/inputs/VECT_PRICECATEGORYCODES.csv', header=None)
+COUP = pd.read_csv(r'utils/inputs/COUP_PRICECATEGORYCODES.csv', header=None)
+
+networks = [VECT, COUP]
+
+PRICE_CATEGORY = []
+for n in networks:
+    PRICE_CATEGORY.extend(list(zip(n[0], n[0])))
+
+PRICE_CATEGORY = list(set(PRICE_CATEGORY)) # Remove duplicates
+
+PRICE_COMPONENT_CODES = []
+for n in networks:
+    PRICE_COMPONENT_CODES.extend(list(zip(n[1], n[1])) )
+
+PRICE_COMPONENT_CODES = list(set(PRICE_COMPONENT_CODES)) # Remove duplicates

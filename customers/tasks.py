@@ -427,7 +427,7 @@ def missing_data():
     df = custom_sql("   \
         WITH md AS ( \
             SELECT MAX(from_datetime) end_date, \
-            (MAX(from_datetime) - INTERVAL '7 DAYS') start_date \
+            (MAX(from_datetime) - INTERVAL '1 DAYS') start_date \
             FROM customers_hhr) \
         SELECT  \
             t1.icp_identifier_id,        \

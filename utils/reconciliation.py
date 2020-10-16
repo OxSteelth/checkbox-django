@@ -36,7 +36,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
 def s_hhrvols(billing_month, billing_year):
 
     fields = ['icp_identifier__poc',
-        'icp_identifier__network',
+        'icp_identifier__price_category_code__network',
         'icp_identifier__rec_type',
         'icp_identifier__profiles',
         'icp_identifier__loss_category_code',
@@ -70,14 +70,13 @@ def s_hhrvols(billing_month, billing_year):
 def s_icpdays(billing_month, billing_year):
 
     fields = ['icp_identifier__poc',
-        'icp_identifier__network',
+        'icp_identifier__price_category_code__network',
         'icp_identifier__submission_type',
         'from_datetime__day',
     ]
 
     qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
     qs = qs.values(*fields).distinct()      # note * unpacks arguements from list, ** unpacks a dict
-    # qs = qs.annotate(count=Count('from_datetime__day'))
     df = pd.DataFrame(list(qs), dtype=str)
     
     icp_days = df.groupby(fields[:-1])['from_datetime__day'].nunique()
@@ -98,7 +97,7 @@ def s_icpdays(billing_month, billing_year):
 def s_billed(billing_month, billing_year):
 
     fields = ['icp_identifier__poc',
-        'icp_identifier__network',
+        'icp_identifier__price_category_code__network',
     ]
 
     qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
@@ -120,7 +119,7 @@ def s_hhraggr(billing_month, billing_year):
 
     fields = ['icp_identifier__icp_identifier',
         'icp_identifier__poc',
-        'icp_identifier__network',
+        'icp_identifier__price_category_code__network',
         'energy_flow_direction',
     ]
 

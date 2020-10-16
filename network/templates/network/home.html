@@ -1,0 +1,56 @@
+{% extends "personal/header.html" %}
+{% load static %}
+
+
+{% block content %}
+
+<h1 class="pb-3">Network Billing</h1>
+<p>Files sent to distributors on the 5th business day of every month, by 5PM.</p>
+
+
+
+<div class="pb-5 pt-5">
+    <h4>[EIEP 1] Detailed ICP Billing and Volume Information</h4>
+
+    <table class="table table-hover table-bordered table-sm">
+        <tr>
+            <th>Period</th>
+            <th>POC</th>
+            <th>Network</th>
+        </tr>
+        {% for e in eiep1_object %}
+            <tr>
+                <td>{{e.date_label|date:"m/Y"}}</td>
+                <td>{{e.poc}}</td>
+                <td>{{e.network}}</td>
+                <td><input type="checkbox" name="selected_options" value="
+                    {{ e.date_label|date:'m/Y' }}
+                    {{ e.poc }}
+                    {{ e.network }}
+                    ">
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <a href="{% url 'create_eiep1' %}">Create EIEP1 protocol</a>
+</div>
+
+
+
+<h4>[EIEP 2] Aggregated Billing and Volume Information</h4>
+
+
+
+<h4>[EIEP 3] Half Hour Metering Information</h4>
+
+
+
+<h4>[EIEP 4] Customer Information</h4>
+
+
+
+
+{% include "personal/includes/htmlsnippet.html" %}
+{% endblock %}
+

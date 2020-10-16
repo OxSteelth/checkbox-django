@@ -16,6 +16,8 @@ import csv
 from reconciliation.models import *
 from reconciliation.resource import *
 
+
+# Forms
 YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
 MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
 
@@ -28,7 +30,8 @@ class BillingForm(forms.Form):
     month = forms.ChoiceField(choices=MONTH_CHOICES)
     year = forms.ChoiceField(choices=YEAR_CHOICES)
 
-# main reconciliation home page
+
+# Main reconciliation home page
 @login_required
 def home(request):
 

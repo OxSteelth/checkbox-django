@@ -1,0 +1,181 @@
+from network.models import *
+from django.db.models.fields import DecimalField
+
+from customers.models import *
+from django.db.models import Sum, Min, Max, F, Q, Case, When
+from django.db.models.functions import TruncDate
+from django.db.models.functions.datetime import ExtractDay
+
+import pandas as pd
+import re
+
+# SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+
+def add_header():
+    
+    return None
+
+def upload():
+
+    return None
+
+
+# EIEP PROTOCOLS
+
+
+def s_eiep1(billing_month, billing_year, network):
+
+    fields = [
+        'icp_identifier__icp_identifier',
+        'icp_identifier__price_category_code__price_category_code',
+        'icp_identifier__price_category_code__network',
+        'icp_identifier__price_category_code__networkpricingcomponent__price_component_code',
+        'icp_identifier__price_category_code__networkpricingcomponent__delivery_price',
+        'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
+        'reading_type',
+        'icp_identifier__customer_no',
+        'icp_identifier__poc',
+        'uom',
+        'energy_flow_direction',
+        'rcc_period',
+    ]
+
+    # offpeak and peak hour definitions
+    peak_hours = [i for i in range(7,11)] + [i for i in range(17,21)]
+    ofpk_hours = [i for i in range(0,24) if i not in peak_hours]
+
+    winter_months = [i for i in range(5,10)]
+    summer_months = [i for i in range(1,5)] + [i for i in range(10,13)]
+
+    night_hours_hours = [i for i in range(0,7)]
+    morning_peak_hours = [i for i in range(7,11)]
+    evening_peak_hours = [i for i in range(17,21)]
+    seasonal_ofpk_hours = [i for i in range(11,17)] + [i for i in range(21,24)]
+
+    # query dataset for billing month and network
+    qs = HHR.objects.filter(
+        from_datetime__year=billing_year,
+        from_datetime__month=billing_month,
+        icp_identifier__price_category_code__network=network,
+        )
+
+    # Construct pricing component codes and aggregate unit quantities
+    qs = qs.values(*fields,)
+    qs = qs.annotate(
+        start_date=TruncDate(Min('from_datetime')),
+        end_date=TruncDate(Max('to_datetime')),
+
+        unit=Sum('consumption_value', filter=Q(energy_flow_direction='X',)),
+        peak=Sum('consumption_value', filter=(Q(from_datetime__hour__in=peak_hours,) & Q(energy_flow_direction='X'))),
+        ofpk=Sum('consumption_value', filter=(Q(from_datetime__hour__in=ofpk_hours,) & Q(energy_flow_direction='X'))),
+        injt=Sum('consumption_value', filter=Q(energy_flow_direction='I',)),
+
+        snit=Sum('consumption_value', filter=(Q(from_datetime__month__in=summer_months,) & Q(from_datetime__hour__in=night_hours_hours) & Q(energy_flow_direction='X') )),
+        smpd=Sum('consumption_value', filter=(Q(from_datetime__month__in=summer_months,) & Q(from_datetime__hour__in=morning_peak_hours) & Q(energy_flow_direction='X') )),
+        sepd=Sum('consumption_value', filter=(Q(from_datetime__month__in=summer_months,) & Q(from_datetime__hour__in=evening_peak_hours) & Q(energy_flow_direction='X') )),
+        sopd=Sum('consumption_value', filter=(Q(from_datetime__month__in=summer_months,) & Q(from_datetime__hour__in=seasonal_ofpk_hours) & Q(energy_flow_direction='X') )),
+        wnit=Sum('consumption_value', filter=(Q(from_datetime__month__in=winter_months,) & Q(from_datetime__hour__in=night_hours_hours) & Q(energy_flow_direction='X') )),
+        wmpd=Sum('consumption_value', filter=(Q(from_datetime__month__in=winter_months,) & Q(from_datetime__hour__in=morning_peak_hours) & Q(energy_flow_direction='X') )),
+        wepd=Sum('consumption_value', filter=(Q(from_datetime__month__in=winter_months,) & Q(from_datetime__hour__in=evening_peak_hours) & Q(energy_flow_direction='X') )),
+        wopd=Sum('consumption_value', filter=(Q(from_datetime__month__in=winter_months,) & Q(from_datetime__hour__in=seasonal_ofpk_hours) & Q(energy_flow_direction='X') )),
+
+        ctrl=Sum('consumption_value', filter=(Q(rcc_period__contains='CN') & Q(energy_flow_direction='X') )),
+        deft=Sum('consumption_value', filter=(Q(rcc_period__contains='UN') & Q(energy_flow_direction='X') )),
+        )
+
+    # Calculates single quantity column for all price component codes
+    qs = qs.annotate(
+        unit_quantity = Case(
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PEAK', then='peak'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='OFPK', then='ofpk'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='24UC', then='unit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='AICO', then='unit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='INJT', then='injt'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='FIXD', then=1),
+
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SNIT', then='snit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SMPD', then='smpd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SEPD', then='sepd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SOPD', then='sopd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WNIT', then='wnit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WMPD', then='wmpd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WEPD', then='wepd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WOPD', then='wopd'),
+
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='CTRL', then='ctrl'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='DEFT', then='deft'),
+
+            # ADD COMMERCIAL PRICING COMPONENT CODES: CAPY, DAMD, DEXA, PWRF, SLDI, DMND, TMMP, TMCP
+        ),
+        chargeable_days = Case(
+            When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='F', then=ExtractDay(TruncDate(F('end_date')) - TruncDate(F('start_date'))) + 1),
+        ),
+        network_charge = Case(
+            When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='F', then=F('chargeable_days') * F('icp_identifier__price_category_code__networkpricingcomponent__delivery_price') ),
+            When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='V', then=F('unit_quantity') * F('icp_identifier__price_category_code__networkpricingcomponent__delivery_price') ),
+            output_field=DecimalField(),
+        ),
+    )
+
+    qs.order_by(*fields,)
+
+    df = pd.DataFrame(list(qs))
+
+    for i, val in enumerate(df.columns.values):
+        col_name = val[max(0,val.rfind('__')):].replace('__','')
+        df.columns.values[i] = col_name
+
+    # Setting up columns
+    df['rcc'] = df.apply(lambda x: re.findall(r'[a-zA-Z]+', x['rcc_period'])[0] if x['fixed_variable']=='V' else None, axis=1)
+    df['period'] = df.apply(lambda x: re.findall(r'\B\d+\b', x['rcc_period'])[0] if x['fixed_variable']=='V' else None, axis=1)
+    df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
+    df['consumer_no'] = df['customer_no']
+    df.insert(0, 'detail_record_type', value='DET')
+    df.insert(3, 'price_cat_code', value='')
+    df.insert(9, 'spare', value='')
+    df.insert(20, 'invoice_date', value='')
+    df.insert(21, 'invoice_no', value='')
+
+    cols = ['detail_record_type',
+        'icp_identifier',
+        'start_date',
+        'end_date',
+        'price_cat_code',
+        'uom',
+        'unit_quantity',
+        'reading_type',
+        'poc',
+        'network',
+        'spare',
+        'price_component_code',
+        'delivery_price',
+        'fixed_variable',
+        'chargeable_days',
+        'network_charge',
+        'rcc',
+        'period',
+        'report_month',
+        'customer_no',
+        'consumer_no',
+        'invoice_date',
+        'invoice_no',
+        'energy_flow_direction',
+        ]
+
+    df = df[cols]
+    cols_clean = ['uom', 'reading_type', 'energy_flow_direction']
+    for c in cols_clean:
+        df.loc[df.fixed_variable == 'F', c] = ''
+    
+    # print(df.iloc[:3,:])
+    # df['start_date'] = pd.to_datetime(df['start_date'], format="%Y-%m-%d")
+    # df['end_date'] = pd.to_datetime(df['end_date'], format="%Y-%m-%d")
+    # df.invoice_date = df['invoice_date'].dt.strftime("%Y-%m-%d")
+    
+    df = df.set_index(list(df.iloc[:,:3].columns))
+
+    df.to_csv(r'C:\Users\sinma\Desktop\output.csv')
+
+    return df
+
+

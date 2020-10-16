@@ -1,0 +1,44 @@
+from import_export import resources
+from import_export import fields, resources, widgets
+from import_export.widgets import *
+
+from network.models import *
+
+class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
+    def clean(self, value, row=None, *args, **kwargs):
+        if value:
+            print(self.field, value)
+            return self.get_queryset(value, row, *args, **kwargs).get(**{self.field: value})
+        else:
+            raise ValueError(self.field+ " required")
+
+# START OF RESOURCE CLASSES
+class EIEP1Resource(resources.ModelResource):
+    icp_identifier = fields.Field(column_name='icp_identifier',
+                        attribute='icp_identifier',
+                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+                        saves_null_values=False)
+    start_date = fields.Field(column_name='start_date',
+                        attribute='start_date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+    end_date = fields.Field(column_name='end_date',
+                        attribute='end_date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+    invoice_date = fields.Field(column_name='invoice_date',
+                        attribute='invoice_date',
+                        widget=DateWidget(),
+                        saves_null_values=True)
+    class Meta:
+        model = EIEP1
+        exclude = ('id',)
+        import_id_fields = ('icp_identifier',
+            'start_date',
+            'end_date',
+            'poc',
+            'network_participant',
+            'price_component_code',
+            'report_month',
+            )
+        fields = [f.name for f in EIEP1._meta.get_fields()]

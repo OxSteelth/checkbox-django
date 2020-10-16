@@ -1,11 +1,37 @@
 from django.db import models
-from utils.choices import REGION_CHOICES, ANZSIC_TYPE_CHOICES, RECONCILIATION_TYPE, MEP_CODES, NETWORK_CODES
-from utils.choices import POC_CODES, LOSS_CATEGORY, PRICE_CATEGORY
+from utils.choices import *
+import uuid
 
 # Create your models here.
 
+class NetworkPricingCategory(models.Model):
+    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
+    price_category_code = models.CharField(max_length=50, choices=PRICE_CATEGORY, verbose_name="Price Category Code")
+
+    class Meta:
+        verbose_name_plural = "Network Pricing Categories"
+
+    def __str__(self):
+        return "{}".format(self.price_category_code)
+
+class NetworkPricingComponent(models.Model):
+    price_component_code = models.CharField(max_length=25, choices=PRICE_COMPONENT_CODES, verbose_name="Price Component Code")
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.CASCADE)
+    delivery_price = models.DecimalField(max_digits=12, decimal_places=6, blank=True, null=True, verbose_name="Delivery price")
+    fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
+
+    class Meta:
+        verbose_name_plural = "Network Pricing Components"
+
+    def __str__(self):
+        return "{}".format(self.price_component_code)
+
+
 class Customers(models.Model):
-    # follow the data fields/formats of the Registry, Reconciliation Manager, MEPs, and Distributors (i.e., EIEP formats)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    customer_no = models.CharField(max_length=8, unique=True, editable=False)
+    
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
@@ -34,12 +60,11 @@ class Customers(models.Model):
     highest_metering_category = models.DecimalField(max_digits=1, decimal_places=0, verbose_name="Highest Metering Category")
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
-    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.CASCADE)
     poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
     loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code")
-    price_category_code = models.CharField(max_length=50, choices=PRICE_CATEGORY, verbose_name="Price Category Code")
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     class Meta:
@@ -47,6 +72,10 @@ class Customers(models.Model):
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
+
+    def save(self, *args, **kwargs):
+        self.customer_no = uuid.uuid4().hex[:8].upper()
+        super(Customers, self).save(*args, **kwargs)
 
 
 class HHR(models.Model):
@@ -62,7 +91,7 @@ class HHR(models.Model):
     to_datetime = models.DateTimeField()
     consumption_value = models.DecimalField(max_digits=12, decimal_places=4)
     reading_type = models.CharField(max_length=1)
-    uom = models.CharField(max_length=5)
+    uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     
     class Meta:
@@ -87,7 +116,7 @@ class HHREODL(models.Model):
     channel_total_at_datetime = models.DateTimeField()
     channel_total_read = models.DecimalField(max_digits=12, decimal_places=4)
     channel_total_reading_type = models.CharField(max_length=1)
-    uom = models.CharField(max_length=5)
+    uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     checksum = models.CharField(max_length=1)
 
@@ -107,7 +136,7 @@ class RR(models.Model):
     meter_serial_number = models.CharField(max_length=25)
     timestamp = models.DateTimeField()
     stoptime = models.DateTimeField()
-    uom = models.CharField(max_length=5)
+    uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     logical_channel = models.CharField(max_length=16)
     energy_flow_direction = models.CharField(max_length=1)
     rcc_period = models.CharField(max_length=5)
@@ -138,7 +167,7 @@ class MissingHHR(models.Model):
     to_datetime = models.DateTimeField(blank=True, null=True)
     consumption_value = models.DecimalField(max_digits=12, decimal_places=4, blank=True, null=True)
     reading_type = models.CharField(max_length=1, blank=True, null=True)
-    uom = models.CharField(max_length=5, blank=True, null=True)
+    uom = models.CharField(max_length=5, choices=UOM_CHOICES, blank=True, null=True)
     hhr_flag = models.CharField(max_length=1, blank=True, null=True)
     
     class Meta:

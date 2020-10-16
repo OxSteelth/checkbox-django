@@ -1,6 +1,5 @@
 from django.db import models
 from utils.choices import POC_CODES, LOSS_CATEGORY, RECONCILIATION_TYPE, NETWORK_CODES
-import customers.models
 
 # Create your models here.
 

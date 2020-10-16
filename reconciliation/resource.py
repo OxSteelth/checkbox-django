@@ -4,7 +4,7 @@ from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget
 
 import customers.models
-import reconciliation.models
+from reconciliation.models import *
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -18,20 +18,20 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
 class HHRVolsResource(resources.ModelResource):
 
     class Meta:
-        model = reconciliation.models.HHRVols
+        model = HHRVols
 
 class ICPDaysResource(resources.ModelResource):
 
     class Meta:
-        model = reconciliation.models.ICPDays
+        model = ICPDays
 
 class BilledResource(resources.ModelResource):
 
     class Meta:
-        model = reconciliation.models.Billed
+        model = Billed
 
 
 class HHRAggrResource(resources.ModelResource):
 
     class Meta:
-        model = reconciliation.models.HHRAggr
+        model = HHRAggr

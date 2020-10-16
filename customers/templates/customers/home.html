@@ -18,6 +18,39 @@
     <li>inconsistency in difference between midnight reads and sum of day's trading periods</li>
 
 </div>
+
+
+<div class="col-sm-8">
+    <h3>PROCESS</h3>
+    <div class="pt-3">
+        <p>DAILY:</p>
+        <li>GET HHR AND RR FILES</li>
+        <li>INITIAL VALIDATION</li>
+        <li><a href="{% url 'switching_home' %}">SWITCHING</li></a>
+    </div> 
+    <div class="pt-3">
+        <p>1ST BUSINESS DAY OF THE MONTH:</p>
+        <li>ESTIMATE MISSING DATA</li>
+        <li>VALIDATE MONOTONIC INCREASING</li>
+        <li>HHR INTERVALS EQUAL TO DAY SUM</li>
+    </div>
+
+    <div class="pt-3">
+        <p>4TH BUSINESS DAY OF THE MONTH (BY 4PM):</p>
+        <li><a href="{% url 'reconciliation_home' %}">RECONCILIATION</a></li>
+    </div>
+    <div class="pt-3">
+        <p>5TH BUSINESS DAY OF THE MONTH (BY 5PM):</p>
+        <li><a href="{% url 'network_home' %}">EIEP FILES TO DISTRIBUTORS</a></li>
+    </div>
+    <div class="pt-3 pb-3">
+        <p>13TH BUSINESS DAY OF THE MONTH (BY 4PM):</p>
+        <li>RECONCILIATION - REVISED</li>
+        <li><a href="{% url 'network_home' %}">NETWORK - REVISED [BETWEEN 13TH AND 5TH OF FOLLOWING MONTH, BY 5PM]</a></li>
+    </div>
+</div>
+
+
 <div class="container-fluid pt-3 pb-5">
 
     <h4 class="pb-2">Record of Missing Data</h4>
