@@ -7,33 +7,53 @@
 <h1 class="pb-3">Network Billing</h1>
 <p>Files sent to distributors on the 5th business day of every month, by 5PM.</p>
 
+<!-- DELETE AFTER -->
+<!-- <div>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary ml-3", name="update_network_prices">Update Network Prices</button>
+    </form>
+</div> -->
+<!-- DELETE AFTER -->
 
 
 <div class="pb-5 pt-5">
     <h4>[EIEP 1] Detailed ICP Billing and Volume Information</h4>
-
+    <form method='POST'>
     <table class="table table-hover table-bordered table-sm">
         <tr>
-            <th>Period</th>
-            <th>POC</th>
+            <th>Report Month</th>
             <th>Network</th>
+            <th>POC</th>
+            <th>Customer no.</th>
+            <th>Total Network Charge</th>
+            <th>Include</th>
         </tr>
-        {% for e in eiep1_object %}
+        {% for e in eiep_obj %}
             <tr>
-                <td>{{e.date_label|date:"m/Y"}}</td>
+                <td>{{e.report_month}}</td>
+                <td>{{e.network_participant}}</td>
                 <td>{{e.poc}}</td>
-                <td>{{e.network}}</td>
-                <td><input type="checkbox" name="selected_options" value="
-                    {{ e.date_label|date:'m/Y' }}
-                    {{ e.poc }}
-                    {{ e.network }}
-                    ">
-                </td>
+                <td>{{e.customer_no}}</td>
+                <td>{{e.total_network_charge}}</td>
+                    <td><input type="checkbox" name="selected_options" value="
+                        {{ e.report_month }}
+                        {{ e.network_participant }}
+                        {{ e.poc }}
+                        {{ e.customer_no }}
+                        ">
+                    </td>
             </tr>
         {% endfor %}
     </table>
 
-    <a href="{% url 'create_eiep1' %}">Create EIEP1 protocol</a>
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary", name="create_eiep1">Add new</button>
+    <button type="submit" class="btn btn-outline-secondary ml-3", name="export_eiep1">Export CSV</button>
+    <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_eiep1">Delete</button>
+    
+    </form>
+
 </div>
 
 

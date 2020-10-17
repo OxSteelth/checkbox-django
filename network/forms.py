@@ -1,5 +1,11 @@
 from django import forms
 from .models import *
+from utils.choices import *
+import datetime, calendar
+
+YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
+MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
+
 
 class HeaderForm(forms.ModelForm):
 
@@ -8,14 +14,16 @@ class HeaderForm(forms.ModelForm):
         fields = (
             'file_type',
             'eiep_version',
-            'recipient_participant',
-            'report_month',
             'file_status',
             )
         labels = {
             'file_type': 'File type',
             'eiep_version': 'EIEP version',
-            'recipient_participant': 'Network recipient',
-            'report_month': 'Report month',
             'file_status': 'File status',
         }
+
+
+class BillingForm(forms.Form):
+    recipient_participant = forms.ChoiceField(choices=NETWORK_CODES)
+    billing_month = forms.ChoiceField(choices=MONTH_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).month)
+    billing_year = forms.ChoiceField(choices=YEAR_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).year)

@@ -58,4 +58,4 @@ class EIEP1(models.Model):
         verbose_name_plural = "EIEP1 Detailed Billing and Volume Information"
 
     def __str__(self):
-        return self.icp_identifier
+        return self.customer_no

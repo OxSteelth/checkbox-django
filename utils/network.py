@@ -11,13 +11,6 @@ import re
 
 # SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 
-def add_header():
-    
-    return None
-
-def upload():
-
-    return None
 
 
 # EIEP PROTOCOLS
@@ -140,7 +133,7 @@ def s_eiep1(billing_month, billing_year, network):
         'icp_identifier',
         'start_date',
         'end_date',
-        'price_cat_code',
+        'price_category_code',
         'uom',
         'unit_quantity',
         'reading_type',
@@ -166,15 +159,12 @@ def s_eiep1(billing_month, billing_year, network):
     cols_clean = ['uom', 'reading_type', 'energy_flow_direction']
     for c in cols_clean:
         df.loc[df.fixed_variable == 'F', c] = ''
-    
-    # print(df.iloc[:3,:])
-    # df['start_date'] = pd.to_datetime(df['start_date'], format="%Y-%m-%d")
-    # df['end_date'] = pd.to_datetime(df['end_date'], format="%Y-%m-%d")
-    # df.invoice_date = df['invoice_date'].dt.strftime("%Y-%m-%d")
-    
-    df = df.set_index(list(df.iloc[:,:3].columns))
+   
+    cols_clean = ['chargeable_days']
+    for c in cols_clean:
+        df.loc[df.fixed_variable == 'V', c] = ''    
 
-    df.to_csv(r'C:\Users\sinma\Desktop\output.csv')
+    df = df.set_index(list(df.iloc[:,:3].columns))
 
     return df
 

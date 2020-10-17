@@ -137,3 +137,15 @@ class MissingHHRResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
+
+# DELETE AFTER
+
+class NetworkPricingCategoryResource(resources.ModelResource):
+
+    class Meta:
+        model = NetworkPricingCategory
+
+class NetworkPricingComponentResource(resources.ModelResource):
+
+    class Meta:
+        model = NetworkPricingComponent
