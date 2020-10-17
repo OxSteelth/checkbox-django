@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.http import HttpResponse
 from django.db.models import F, Q, Sum
 from django.db.models.functions import TruncMonth
@@ -51,263 +52,124 @@ def home(request):
 
     if request.method=='POST':
         
-        if form.is_valid() and (('export_hhrvols' in request.POST) or ('delete_hhrvols' in request.POST) or ('upload_hhrvols' in request.POST)):
+        s_rows_hhrvols = request.POST.getlist('s_rows_hhrvols')
+        s_rows_hhrvols = [s_rows_hhrvols[i].split() for i, value in enumerate(s_rows_hhrvols,0)]
 
-            tosave = request.POST.getlist('selected_options')
-            tosave = [tosave[i].split() for i, value in enumerate(tosave,0)]
+        s_rows_icpdays = request.POST.getlist('s_rows_icpdays')
+        s_rows_icpdays = [s_rows_icpdays[i].split() for i, value in enumerate(s_rows_icpdays,0)]
 
-            dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
-                        datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in tosave]
+        s_rows_billed = request.POST.getlist('s_rows_billed')
+        s_rows_billed = [s_rows_billed[i].split() for i, value in enumerate(s_rows_billed,0)]
 
-            billing_month = max(d[0].month for d in dt_range)
-            billing_year = max(d[0].year for d in dt_range)
+        s_rows_hhraggr = request.POST.getlist('s_rows_hhraggr')
+        s_rows_hhraggr = [s_rows_hhraggr[i].split() for i, value in enumerate(s_rows_hhraggr,0)]
 
-            cd = form.cleaned_data
-            ref = cd.get('comment')
+        request.session['s_rows_hhrvols'] = s_rows_hhrvols
+        request.session['s_rows_icpdays'] = s_rows_icpdays
+        request.session['s_rows_billed'] = s_rows_billed
+        request.session['s_rows_hhraggr'] = s_rows_hhraggr
+
+
+        if 'export_hhrvols' in request.POST:
             
-            qs = HHRVols.objects.filter(
-                poc__in=[item[1] for item in tosave],
-                network__in=[item[2] for item in tosave],
-                rec_type__in=[item[3] for item in tosave],
-                rec_participant__in=[item[4] for item in tosave],
-                profiles__in=[item[5] for item in tosave],
-                loss_category_code__in=[item[6] for item in tosave],
-                flow_direction__in=[item[7] for item in tosave],
-                dedicated_nsp__in=[item[8] for item in tosave],
-                )
-            
-            date_query = Q(date__range=dt_range[0])
+            if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
+                s_rows_hhrvols = request.session['s_rows_hhrvols']
+                messages.info(request, [s for s in s_rows_hhrvols])
+                return redirect('/reconciliation/export_hhrvols/')
 
-            for t in dt_range[1:]:
-                date_query |= Q(date__range=t)
-
-            qs = qs.filter(date_query).order_by('date',)
-
-            all_fields = [f.name for f in HHRVols._meta.get_fields()]
-
-            if 'export_hhrvols' in request.POST:
-                
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                filename = "ExportFile" + "_" + str(billing_year) + str(billing_month).zfill(2)
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'HHRVOLS' + '.csv'
-
-                return response
-
-            if 'upload_hhrvols' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                # removes intervals 49/50 if all NaN
-                cols = ['tp_quantity_49','tp_quantity_50']
-                filtered_cols = df.loc[:, cols].dropna(axis=1).columns
-                dropped_cols = [col for col in cols if col not in filtered_cols]
-                new_cols = [col for col in df if col not in dropped_cols]
-                df = df[new_cols]
-                # # # #
-                data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
-
-                s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
-                    'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-                        + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-
-                utils.reconciliation.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
-                    )
-
-                form = HeaderForm()
-
-            if 'delete_hhrvols' in request.POST:
-
-                qs.delete()
+            elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
+                messages.warning(request,'No session data')
                 return redirect('/reconciliation/')
 
-        if form.is_valid() and (('export_icpdays' in request.POST) or ('upload_icpdays' in request.POST)):
-            
-            tosave = request.POST.getlist('selected_options')
-            tosave = [tosave[i].split() for i, value in enumerate(tosave,0)]
+        if 'send_hhrvols' in request.POST:
 
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-            
-            qs = ICPDays.objects.filter(
-                id__in=[item[0] for item in tosave],
-                )
+            if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
+                s_rows_hhrvols = request.session['s_rows_hhrvols']
+                messages.info(request, [s for s in s_rows_hhrvols])
+                return redirect('/reconciliation/send_hhrvols/')
 
-            qs = qs.order_by('consumption_period',)
+            elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-            all_fields = [f.name for f in ICPDays._meta.get_fields()]
-            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+        if 'delete_hhrvols' in request.POST:
 
+            if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
+                s_rows_hhrvols = request.session['s_rows_hhrvols']
+                messages.info(request, [s for s in s_rows_hhrvols])
+                return redirect('/reconciliation/delete_hhrvols/')
 
-            if 'export_icpdays' in request.POST:
-                response = HttpResponse(content_type='text/csv')
+            elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
+            return redirect('/reconciliation/')
+          
+        if 'export_icpdays' in request.POST:
 
-                qs = qs.values_list(*all_fields[1:])
+            if 's_rows_icpdays' in request.session and request.session['s_rows_icpdays']!=[]:
+                s_rows_icpdays = request.session['s_rows_icpdays']
+                messages.info(request, [s for s in s_rows_icpdays])
+                return redirect('/reconciliation/export_icpdays/')
 
-                for entry in qs:
-                    writer.writerow(entry)
+            elif 's_rows_icpdays' not in request.session or request.session['s_rows_icpdays']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-                filename = "ExportFile" + "_" + str(billing_year) + str(billing_month).zfill(2)
+        if 'send_icpdays' in request.POST:
 
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'ICPDAYS' + '.csv'
+            if 's_rows_icpdays' in request.session and request.session['s_rows_icpdays']!=[]:
+                s_rows_icpdays = request.session['s_rows_icpdays']
+                messages.info(request, [s for s in s_rows_icpdays])
+                return redirect('/reconciliation/send_icpdays/')
 
-                return response
+            elif 's_rows_icpdays' not in request.session or request.session['s_rows_icpdays']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-            if 'upload_icpdays' in request.POST:
+        if 'export_billed' in request.POST:
 
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
+            if 's_rows_billed' in request.session and request.session['s_rows_billed']!=[]:
+                s_rows_billed = request.session['s_rows_billed']
+                messages.info(request, [s for s in s_rows_billed])
+                return redirect('/reconciliation/export_billed/')
 
-                data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+            elif 's_rows_billed' not in request.session or request.session['s_rows_billed']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-                s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
-                    'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-                        + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+        if 'send_billed' in request.POST:
 
-                utils.reconciliation.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
-                    )
+            if 's_rows_billed' in request.session and request.session['s_rows_billed']!=[]:
+                s_rows_billed = request.session['s_rows_billed']
+                messages.info(request, [s for s in s_rows_billed])
+                return redirect('/reconciliation/send_billed/')
 
-                form = HeaderForm()
+            elif 's_rows_billed' not in request.session or request.session['s_rows_billed']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-        if form.is_valid() and (('export_billed' in request.POST) or ('upload_billed' in request.POST)):
+        if 'export_hhraggr' in request.POST:
 
-            tosave = request.POST.getlist('selected_options')
-            tosave = [tosave[i].split() for i, value in enumerate(tosave,0)]
+            if 's_rows_hhraggr' in request.session and request.session['s_rows_hhraggr']!=[]:
+                s_rows_hhraggr = request.session['s_rows_hhraggr']
+                messages.info(request, [s for s in s_rows_hhraggr])
+                return redirect('/reconciliation/export_hhraggr/')
 
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-            
-            qs = Billed.objects.filter(
-                id__in=[item[0] for item in tosave],
-                )
+            elif 's_rows_hhraggr' not in request.session or request.session['s_rows_hhraggr']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
-            qs = qs.order_by('consumption_period',)
+        if 'send_hhraggr' in request.POST:
 
-            all_fields = [f.name for f in Billed._meta.get_fields()]
-            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+            if 's_rows_hhraggr' in request.session and request.session['s_rows_hhraggr']!=[]:
+                s_rows_hhraggr = request.session['s_rows_hhraggr']
+                messages.info(request, [s for s in s_rows_hhraggr])
+                return redirect('/reconciliation/send_hhraggr/')
 
-            if 'export_billed' in request.POST:
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                filename = "ExportFile" + "_" + str(billing_year) + str(billing_month).zfill(2)
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'BILLED' + '.csv'
-
-                return response
-
-            if 'upload_billed' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='BILLED', data=df, ref=str(ref))
-
-                s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
-                    'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-                        + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-
-                utils.reconciliation.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
-                )
-
-                form = HeaderForm()
-
-        if form.is_valid() and (('export_hhraggr' in request.POST) or ('upload_hhraggr' in request.POST)):
-
-            tosave = request.POST.getlist('selected_options')
-            tosave = [tosave[i].split() for i, value in enumerate(tosave,0)]
-
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-            
-            qs = HHRAggr.objects.filter(
-                id__in=[item[0] for item in tosave],
-                )
-
-            qs = qs.order_by('consumption_period',)
-
-            all_fields = [f.name for f in HHRAggr._meta.get_fields()]
-            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
-
-            if 'export_hhraggr' in request.POST:
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                filename = "ExportFile" + "_" + str(billing_year) + str(billing_month).zfill(2)
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'HHRAGGR' + '.csv'
-
-                return response
-
-            if 'upload_hhraggr' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
-
-                s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
-                    'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-                        + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-
-                utils.reconciliation.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
-                )
-
-                form = HeaderForm()
+            elif 's_rows_hhraggr' not in request.session or request.session['s_rows_hhraggr']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/reconciliation/')
 
     context={
         'form':form,
@@ -320,7 +182,440 @@ def home(request):
 
     return render(request, 'reconciliation/home.html', context)
 
-# Create views
+
+# EXPORT VIEWS
+def export_hhrvols(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_hhrvols']
+            
+            dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
+                        datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
+
+            billing_month = max(d[0].month for d in dt_range)
+            billing_year = max(d[0].year for d in dt_range)
+
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = HHRVols.objects.filter(
+                poc__in=[item[1] for item in s_rows],
+                network__in=[item[2] for item in s_rows],
+                rec_type__in=[item[3] for item in s_rows],
+                rec_participant__in=[item[4] for item in s_rows],
+                profiles__in=[item[5] for item in s_rows],
+                loss_category_code__in=[item[6] for item in s_rows],
+                flow_direction__in=[item[7] for item in s_rows],
+                dedicated_nsp__in=[item[8] for item in s_rows],
+                )
+            
+            date_query = Q(date__range=dt_range[0])
+
+            for t in dt_range[1:]:
+                date_query |= Q(date__range=t)
+
+            qs = qs.filter(date_query).order_by('date',)
+
+            all_fields = [f.name for f in HHRVols._meta.get_fields()]
+
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+            df.iloc[:,8] = pd.to_datetime(df.iloc[:,8])
+            df.iloc[:,8] = df.iloc[:,8].dt.strftime('%d/%m/%Y')
+
+            # removes intervals 49/50 if all NaN
+            cols = ['tp_quantity_49','tp_quantity_50']
+            filtered_cols = df.loc[:, cols].dropna(axis=1).columns
+            dropped_cols = [col for col in cols if col not in filtered_cols]
+            new_cols = [col for col in df if col not in dropped_cols]
+            df = df[new_cols]
+            
+            # add header and set up filename structure
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+            for entry in data:
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+
+    return render(request, 'reconciliation/exportview.html', {"form": form})
+
+def export_icpdays(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_icpdays']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = ICPDays.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in ICPDays._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+            for entry in data:
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+
+    return render(request, 'reconciliation/exportview.html', {"form": form})
+
+def export_billed(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_billed']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = Billed.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in Billed._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='BILLED', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+            for entry in data:
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+
+    return render(request, 'reconciliation/exportview.html', {"form": form})
+
+def export_hhraggr(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_hhraggr']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = HHRAggr.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in HHRAggr._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+            for entry in data:
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+
+    return render(request, 'reconciliation/exportview.html', {"form": form})
+
+
+# SEND VIEWS
+
+def send_hhrvols(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_hhrvols']
+            
+            dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
+                        datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
+
+            billing_month = max(d[0].month for d in dt_range)
+            billing_year = max(d[0].year for d in dt_range)
+
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = HHRVols.objects.filter(
+                poc__in=[item[1] for item in s_rows],
+                network__in=[item[2] for item in s_rows],
+                rec_type__in=[item[3] for item in s_rows],
+                rec_participant__in=[item[4] for item in s_rows],
+                profiles__in=[item[5] for item in s_rows],
+                loss_category_code__in=[item[6] for item in s_rows],
+                flow_direction__in=[item[7] for item in s_rows],
+                dedicated_nsp__in=[item[8] for item in s_rows],
+                )
+            
+            date_query = Q(date__range=dt_range[0])
+
+            for t in dt_range[1:]:
+                date_query |= Q(date__range=t)
+
+            qs = qs.filter(date_query).order_by('date',)
+
+            all_fields = [f.name for f in HHRVols._meta.get_fields()]
+
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+            df.iloc[:,8] = pd.to_datetime(df.iloc[:,8])
+            df.iloc[:,8] = df.iloc[:,8].dt.strftime('%d/%m/%Y')
+
+            # removes intervals 49/50 if all NaN
+            cols = ['tp_quantity_49','tp_quantity_50']
+            filtered_cols = df.loc[:, cols].dropna(axis=1).columns
+            dropped_cols = [col for col in cols if col not in filtered_cols]
+            new_cols = [col for col in df if col not in dropped_cols]
+            df = df[new_cols]
+
+            # add header and set up filename structure
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+            ## UPLOAD CSV
+            utils.reconciliation.upload(data=data,
+                s_filename=s_filename,
+                host=utils.credentials.host_reconciliation,
+                user=utils.credentials.user_reconciliation,
+                pw=utils.credentials.pw_reconciliation,
+                port=utils.credentials.port_reconciliation,
+                sftp_dir='toreg'
+                )
+
+            form = HeaderForm()
+
+            return redirect('/reconciliation/')
+
+    return render(request, 'reconciliation/sendview.html', {"form": form})
+
+def send_icpdays(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_icpdays']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = ICPDays.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in ICPDays._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## SEND CSV
+            utils.reconciliation.upload(data=data,
+                s_filename=s_filename,
+                host=utils.credentials.host_reconciliation,
+                user=utils.credentials.user_reconciliation,
+                pw=utils.credentials.pw_reconciliation,
+                port=utils.credentials.port_reconciliation,
+                sftp_dir='toreg'
+                )
+
+            form = HeaderForm()
+
+            return redirect('/reconciliation/')
+
+    return render(request, 'reconciliation/sendview.html', {"form": form})
+
+def send_billed(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_billed']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = Billed.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in Billed._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='BILLED', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## SEND CSV
+            utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                )
+
+            form = HeaderForm()
+
+            return redirect('/reconciliation/')
+
+    return render(request, 'reconciliation/sendview.html', {"form": form})
+
+def send_hhraggr(request):
+    form = HeaderForm(request.POST)
+
+    if request.method=='POST':
+
+        if form.is_valid():
+            
+            # Get data
+            s_rows = request.session['s_rows_hhraggr']
+            
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+            
+            qs = HHRAggr.objects.filter(
+                id__in=[item[0] for item in s_rows],
+                )
+
+            qs = qs.order_by('consumption_period',)
+
+            all_fields = [f.name for f in HHRAggr._meta.get_fields()]
+            billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+            billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+            # Setting up the df
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+
+            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+                'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+                    + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+            
+            ## EXPORT CSV
+            utils.reconciliation.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_reconciliation,
+                    user=utils.credentials.user_reconciliation,
+                    pw=utils.credentials.pw_reconciliation,
+                    port=utils.credentials.port_reconciliation,
+                    sftp_dir='toreg'
+                )
+
+            form = HeaderForm()
+
+            return redirect('/reconciliation/')
+
+    return render(request, 'reconciliation/sendview.html', {"form": form})
+
+
+
+# CREATE VIEWS
 
 @login_required
 def create_hhrvols(request):
@@ -449,7 +744,47 @@ def create_hhraggr(request):
 
     return render(request, 'reconciliation/createview.html', {"form": form})
 
-# Delete views
+
+
+# DELETE VIEWS
+
+@login_required
+def delete_hhrvols(request):
+
+    s_rows = request.session['s_rows_hhrvols']
+            
+    dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
+                datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
+
+    qs = HHRVols.objects.filter(
+                poc__in=[item[1] for item in s_rows],
+                network__in=[item[2] for item in s_rows],
+                rec_type__in=[item[3] for item in s_rows],
+                rec_participant__in=[item[4] for item in s_rows],
+                profiles__in=[item[5] for item in s_rows],
+                loss_category_code__in=[item[6] for item in s_rows],
+                flow_direction__in=[item[7] for item in s_rows],
+                dedicated_nsp__in=[item[8] for item in s_rows],
+                )
+            
+    date_query = Q(date__range=dt_range[0])
+
+    for t in dt_range[1:]:
+        date_query |= Q(date__range=t)
+
+    qs = qs.filter(date_query).order_by('date',)
+
+    if request.method == 'POST':
+
+        qs.delete()
+
+        return redirect('/reconciliation/')
+    
+    context = {
+        's_rows':s_rows,
+        }
+
+    return render(request, 'reconciliation/deleteview_hhrvols.html', context)
 
 @login_required
 def delete_icpdays(request, pk):
@@ -466,7 +801,6 @@ def delete_icpdays(request, pk):
 
     return render(request, 'reconciliation/deleteview.html', context)
 
-
 @login_required
 def delete_billed(request, pk):
     url_name = 'delete_billed'    
@@ -481,7 +815,6 @@ def delete_billed(request, pk):
         'url_name':url_name,}
 
     return render(request, 'reconciliation/deleteview.html', context)
-
 
 @login_required
 def delete_hhraggr(request, pk):

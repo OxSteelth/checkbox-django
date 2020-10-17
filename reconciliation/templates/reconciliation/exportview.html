@@ -1,0 +1,21 @@
+{% extends "personal/header.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h1 style='padding-bottom: 15px'>Export file as CSV</h1>
+
+<div class="p-3">
+    <div class="row">
+        <form method="post">
+            {% csrf_token %}
+            {{ form | crispy }}
+            <button type="submit" class="btn btn-outline-secondary btn-block", name="export">Export CSV</button>
+        </form>
+    </div>
+</div>
+
+{% include "personal/includes/htmlsnippet.html" %}
+
+
+{% endblock %}

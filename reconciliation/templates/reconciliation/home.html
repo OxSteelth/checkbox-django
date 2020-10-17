@@ -45,7 +45,7 @@
                         <td>{{hhrvols.flow_direction}}</td>
                         <td>{{hhrvols.dedicated_nsp}}</td>
                         <td>{{hhrvols.total}}</td>
-                        <td><input type="checkbox" name="selected_options" value="
+                        <td><input type="checkbox" name="s_rows_hhrvols" value="
                             {{ hhrvols.date_label|date:'m/Y' }}
                             {{ hhrvols.poc }}
                             {{ hhrvols.network }}
@@ -63,18 +63,16 @@
 
             <div class="form-inline">
                 {% csrf_token %}
-                {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_hhrvols">Batch upload</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_hhrvols">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary", name="export_hhrvols">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhrvols">Send</button>
                 <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_hhrvols">Delete</button>
+                <a class="ml-3" href="{% url 'create_hhrvols' %}">Add entry</a>
             </div>
 
         </div>
     </form>
     
-    <a href="{% url 'create_hhrvols' %}">
-        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_hhrvols">Add entry</button>
-    </a>
+    
 
 </div>
 
@@ -101,7 +99,7 @@
                         <td>{{icpdays.metering_type}}</td>
                         <td>{{icpdays.rec_participant}}</td>
                         <td>{{icpdays.active_icp_days}}</td>
-                        <td><input type="checkbox" name="selected_options" value="
+                        <td><input type="checkbox" name="s_rows_icpdays" value="
                             {{ icpdays.id }}
                             ">
                         </td>
@@ -112,18 +110,13 @@
 
             <div class="form-inline">
                 {% csrf_token %}
-                {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_icpdays">Batch upload</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_icpdays">Export CSV</button>
-                <!-- <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_icpdays">Delete</button> -->
+                <button type="submit" class="btn btn-outline-secondary", name="export_icpdays">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_icpdays">Send</button>
+                <a class="ml-3" href="{% url 'create_icpdays' %}">Add entry</a>
             </div>
 
         </div>
     </form>
-    
-    <a href="{% url 'create_icpdays' %}">
-        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_icpdays">Add entry</button>
-    </a>
 
 </div>
 
@@ -148,7 +141,7 @@
                         <td>{{billed.network}}</td>
                         <td>{{billed.rec_participant}}</td>
                         <td>{{billed.actual_sales_kwh}}</td>
-                        <td><input type="checkbox" name="selected_options" value="
+                        <td><input type="checkbox" name="s_rows_billed" value="
                             {{ billed.id }}
                             ">
                         </td>
@@ -159,17 +152,15 @@
 
             <div class="form-inline">
                 {% csrf_token %}
-                {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_billed">Batch upload</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_billed">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary", name="export_billed">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_billed">Send</button>
+                <a class="ml-3" href="{% url 'create_billed' %}">Add entry</a>
             </div>
 
         </div>
     </form>
     
-    <a href="{% url 'create_billed' %}">
-        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_billed">Add entry</button>
-    </a>
+    
 
 </div>
 
@@ -198,7 +189,7 @@
                         <td>{{hhraggr.rec_participant}}</td>
                         <td>{{hhraggr.flow_direction}}</td>
                         <td>{{hhraggr.monthly_qty_kwh}}</td>
-                        <td><input type="checkbox" name="selected_options" value="
+                        <td><input type="checkbox" name="s_rows_hhraggr" value="
                             {{ hhraggr.id }}
                             ">
                         </td>
@@ -209,17 +200,14 @@
 
             <div class="form-inline">
                 {% csrf_token %}
-                {{ form | crispy }}
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="upload_hhraggr">Batch upload</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="export_hhraggr">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary", name="export_hhraggr">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhraggr">Send</button>
+                <a class="ml-3" href="{% url 'create_hhraggr' %}"> Add entry </a>
             </div>
 
         </div>
     </form>
     
-    <a href="{% url 'create_hhraggr' %}">
-        <button type="submit" class="btn btn-outline-secondary mt-3", name="create_hhraggr">Add entry</button>
-    </a>
 
 </div>
 

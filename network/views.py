@@ -1,5 +1,5 @@
 from django.db.models.fields import DateField
-from utils import credentials
+
 from .forms import *
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
@@ -12,6 +12,7 @@ import csv
 from network.resource import *
 from customers.resource import *
 from utils.network import *
+from utils.credentials import *
 
 from tablib import Dataset
 
@@ -61,12 +62,6 @@ def home(request):
 
         request.session['s_rows'] = s_rows
 
-        if 'create_eiep1' in request.POST:
-            
-            messages.info(request, 'Creating a new billing entry')
-            
-            return redirect('/network/create_eiep1')
-
         if 'delete_eiep1' in request.POST:
 
             if 's_rows' in request.session and request.session['s_rows']!=[]:
@@ -79,6 +74,17 @@ def home(request):
                 return redirect('/network/')
             
             return redirect('/network/')
+
+        if 'send_eiep1' in request.POST:
+
+            if 's_rows' in request.session and request.session['s_rows']!=[]:
+                s_rows = request.session['s_rows']
+                messages.info(request, [s for s in s_rows])
+                return redirect('/network/send_eiep1/')
+
+            elif 's_rows' not in request.session or request.session['s_rows']==[]:
+                messages.warning(request,'No session data')
+                return redirect('/network/')
 
         if 'export_eiep1' in request.POST:
 
@@ -172,10 +178,11 @@ def export_eiep1(request):
             # Header record
             file_type = instance.file_type
             eiep_version = instance.eiep_version
-            sender = credentials.trader
-            sent_on_behalf = credentials.trader
+            sender = trader
+            sent_on_behalf = trader
             recipient_participant = '_'.join(list(set([item[1] for item in s_rows])))
-            report_run_date = ts.strftime("%d/%m/%Y")
+            report_run_date_hdr = ts.strftime("%d/%m/%Y")
+            report_run_date_fn = ts.strftime("%Y%m%d")
             report_run_time = ts.strftime('%H:%M:%S')
             unique_file_id = ts.strftime("%Y%m%d") + 'T' + ts.strftime('%H%M%S')
             detail_records = len(qs.values_list('detail_record_type', flat=True))
@@ -192,27 +199,34 @@ def export_eiep1(request):
             all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
             qs.order_by('-report_month',)
 
-            # start_date and end_date
-            # Meter read status
-            
             # create csv header row
             hdr = ['HDR',
                 file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
-                report_run_date, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
                 report_month, utility_type, file_status
                 ]
             writer.writerow(hdr)
 
             # write rows
-            qs = qs.values_list(*all_fields)        # or .values()
-            print(qs)
+            qs = qs.values_list(*all_fields)        # or .values() which will include headers
 
-            for entry in qs:
+            # tidying up date and meter_read_status columns 
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            for i in range(2,4):
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+
+            meter_read_values = [['A', 'RD'], ['E', 'ES']]
+            for i, j in meter_read_values:
+                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
+
+            for entry in df.values.tolist():
                 writer.writerow(entry)
 
             # Constructing filename
-            s_filename = credentials.trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                file_type + '_' + report_month + '_' + report_run_date + '_' + unique_file_id + '.txt'
+            s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
             response['Content-Disposition'] = 'attachment; filename='+ s_filename
             
@@ -225,6 +239,101 @@ def export_eiep1(request):
     }
 
     return render(request, 'network/exportview.html', context)
+
+
+@login_required
+def send_eiep1(request):
+
+    if request.method == 'POST':
+        form = HeaderForm(request.POST)
+
+        if form.is_valid():
+
+            ts = datetime.now()
+
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+            
+            instance = form.save(commit=False)          
+            s_rows = request.session['s_rows']
+
+            qs = EIEP1.objects.filter(
+                            report_month__in=[item[0] for item in s_rows],
+                            network_participant__in=[item[1] for item in s_rows],
+                            poc__in=[item[2] for item in s_rows],
+                            customer_no__in=[item[3] for item in s_rows],
+                            )
+
+            # Header record
+            file_type = instance.file_type
+            eiep_version = instance.eiep_version
+            sender = trader
+            sent_on_behalf = trader
+            recipient_participant = '_'.join(list(set([item[1] for item in s_rows])))
+            report_run_date_hdr = ts.strftime("%d/%m/%Y")
+            report_run_date_fn = ts.strftime("%Y%m%d")
+            report_run_time = ts.strftime('%H:%M:%S')
+            unique_file_id = ts.strftime("%Y%m%d") + 'T' + ts.strftime('%H%M%S')
+            detail_records = len(qs.values_list('detail_record_type', flat=True))
+            report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+            report_period_end = min(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+            report_month = '_'.join(list(set([item[0] for item in s_rows])))
+            utility_type = 'E'     # E, electricity
+            file_status = instance.file_status
+
+            # Retrieve fields in order of intended output
+            all_fields = [
+                [f.name for f in EIEP1._meta.get_fields()][1],
+                'icp_identifier__icp_identifier']
+            all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+            qs.order_by('-report_month',)
+
+            # write rows
+            qs = qs.values_list(*all_fields)
+
+            # tidying up date and meter_read_status columns 
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            for i in range(2,4):
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+
+            meter_read_values = [['A', 'RD'], ['E', 'ES']]
+            for i, j in meter_read_values:
+                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
+
+            data = df.values.tolist()
+
+            # create csv header row
+            hdr = ['HDR',
+                file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
+                report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                report_month, utility_type, file_status
+                ]
+            data.insert(0, hdr)
+
+            # Constructing filename and upload
+            s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+
+            upload(data=data,
+                    s_filename=s_filename,
+                    host=host_registry,
+                    user=user_registry,
+                    pw=pw_registry,
+                    port=port_registry,
+                    sftp_dir='EIEPout'
+                    )
+
+            return redirect('/network/')
+
+    form = HeaderForm()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'network/sendview.html', context)
 
 
 @login_required

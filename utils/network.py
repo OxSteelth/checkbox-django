@@ -6,15 +6,29 @@ from django.db.models import Sum, Min, Max, F, Q, Case, When
 from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
+import utils.credentials
+
 import pandas as pd
 import re
+import csv
+from io import BytesIO
+from io import StringIO
 
 # SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_registry)
 
-
+def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
+    output = StringIO()
+    writer = csv.writer(output, delimiter=',')
+    writer.writerows(data)
+    flo = BytesIO(output.getvalue().encode())
+    flo.seek(0)
+    with utils.credentials.pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
+        sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
 # EIEP PROTOCOLS
-
 
 def s_eiep1(billing_month, billing_year, network):
 

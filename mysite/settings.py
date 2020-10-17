@@ -191,12 +191,6 @@ DJANGO_CELERY_BEAT_TZ_AWARE = False
 CELERY_TIMEZONE = 'Pacific/Auckland'
 
 
-# Add to requirements
-# pip install django-celery-beat
-# pip install celery[sqs]
-# pip install django-celery-results
-
-
 # Note, Celery doesn't work on Windows properly, need --pool=solo
 # RUN CELERY: 'celery -A mysite worker --pool=solo -l info'
 # RUN CELERY BEAT: 'celery -A mysite beat -l info'
