@@ -160,11 +160,7 @@ def export_eiep1(request):
 
         if form.is_valid():
 
-            ts = datetime.now()
-
-            response = HttpResponse(content_type='text/csv')
-            writer = csv.writer(response)
-            
+            # Retrieving data
             instance = form.save(commit=False)          
             s_rows = request.session['s_rows']
 
@@ -175,7 +171,28 @@ def export_eiep1(request):
                             customer_no__in=[item[3] for item in s_rows],
                             )
 
+            # Retrieve fields in order of intended output
+            all_fields = [
+                [f.name for f in EIEP1._meta.get_fields()][1],
+                'icp_identifier__icp_identifier']
+            all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+            qs.order_by('-report_month',)
+
+            qs = qs.values_list(*all_fields)        # or .values() which will include headers
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            # Formatting date and meter_read_status columns 
+            for i in range(2,4):
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+
+            meter_read_values = [['A', 'RD'], ['E', 'ES']]
+            for i, j in meter_read_values:
+                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
+
             # Header record
+            ts = datetime.now()
+
             file_type = instance.file_type
             eiep_version = instance.eiep_version
             sender = trader
@@ -192,39 +209,22 @@ def export_eiep1(request):
             utility_type = 'E'     # E, electricity
             file_status = instance.file_status
 
-            # Retrieve fields in order of intended output
-            all_fields = [
-                [f.name for f in EIEP1._meta.get_fields()][1],
-                'icp_identifier__icp_identifier']
-            all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
-            qs.order_by('-report_month',)
-
-            # create csv header row
             hdr = ['HDR',
                 file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
                 report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
                 report_month, utility_type, file_status
                 ]
+
+            # Constructing file and upload/export CSV 
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+
             writer.writerow(hdr)
-
-            # write rows
-            qs = qs.values_list(*all_fields)        # or .values() which will include headers
-
-            # tidying up date and meter_read_status columns 
-            df = pd.DataFrame(list(qs), dtype=str)
-
-            for i in range(2,4):
-                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
-
-            meter_read_values = [['A', 'RD'], ['E', 'ES']]
-            for i, j in meter_read_values:
-                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
 
             for entry in df.values.tolist():
                 writer.writerow(entry)
 
-            # Constructing filename
+            # Constructing filename and upload
             s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
@@ -248,12 +248,8 @@ def send_eiep1(request):
         form = HeaderForm(request.POST)
 
         if form.is_valid():
-
-            ts = datetime.now()
-
-            response = HttpResponse(content_type='text/csv')
-            writer = csv.writer(response)
             
+            # Retrieving data
             instance = form.save(commit=False)          
             s_rows = request.session['s_rows']
 
@@ -264,7 +260,28 @@ def send_eiep1(request):
                             customer_no__in=[item[3] for item in s_rows],
                             )
 
+            # Retrieve fields in order of intended output
+            all_fields = [
+                [f.name for f in EIEP1._meta.get_fields()][1],
+                'icp_identifier__icp_identifier']
+            all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+            qs.order_by('-report_month',)
+
+            qs = qs.values_list(*all_fields)
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            # Formatting date and meter_read_status columns 
+            for i in range(2,4):
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+
+            meter_read_values = [['A', 'RD'], ['E', 'ES']]
+            for i, j in meter_read_values:
+                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
+
             # Header record
+            ts = datetime.now()
+
             file_type = instance.file_type
             eiep_version = instance.eiep_version
             sender = trader
@@ -281,41 +298,21 @@ def send_eiep1(request):
             utility_type = 'E'     # E, electricity
             file_status = instance.file_status
 
-            # Retrieve fields in order of intended output
-            all_fields = [
-                [f.name for f in EIEP1._meta.get_fields()][1],
-                'icp_identifier__icp_identifier']
-            all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
-            qs.order_by('-report_month',)
-
-            # write rows
-            qs = qs.values_list(*all_fields)
-
-            # tidying up date and meter_read_status columns 
-            df = pd.DataFrame(list(qs), dtype=str)
-
-            for i in range(2,4):
-                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
-
-            meter_read_values = [['A', 'RD'], ['E', 'ES']]
-            for i, j in meter_read_values:
-                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
-
-            data = df.values.tolist()
-
-            # create csv header row
             hdr = ['HDR',
                 file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
                 report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
                 report_month, utility_type, file_status
                 ]
+
+            # Creating data object
+            data = df.values.tolist()
             data.insert(0, hdr)
 
             # Constructing filename and upload
             s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
+            # Send to SFTP
             upload(data=data,
                     s_filename=s_filename,
                     host=host_registry,

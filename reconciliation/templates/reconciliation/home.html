@@ -19,7 +19,7 @@
     <h4 class="pb-3"><a href="{% url 'create_hhrvols' %}">AV-090 HHR submission information [HHRVOLS]</a></h4>
     <form method="post">
         <div class="table-responsive">
-            <table class="table table-hover table-bordered table-sm">
+            <table class="table table-hover table-sm">
                 <tr>
                     <th>Period</th>
                     <th>POC</th>
@@ -81,7 +81,7 @@
     <h4 class="pb-3"><a href="{% url 'create_icpdays' %}">AV-110 ICP days information [ICPDAYS]</a></h4>
     <form method="post">
         <div class="table-responsive">
-            <table class="table table-hover table-bordered table-sm">
+            <table class="table table-hover table-sm">
                 <tr>
                     <th>Period</th>
                     <th>POC</th>
@@ -90,6 +90,7 @@
                     <th>Participant</th>
                     <th>Active ICP Days</th>
                     <th>Include</th>
+                    <th>Actions</th>
                 </tr>
                 {% for icpdays in icpdays_object %}
                     <tr>
@@ -125,7 +126,7 @@
     <h4 class="pb-3"><a href="{% url 'create_billed' %}">AV-120 Electricity supplied data [BILLED]</a></h4>
     <form method="post">
         <div class="table-responsive">
-            <table class="table table-hover table-bordered table-sm">
+            <table class="table table-hover table-sm">
                 <tr>
                     <th>Period</th>
                     <th>POC</th>
@@ -133,6 +134,7 @@
                     <th>Participant</th>
                     <th>Actual Sales kWh</th>
                     <th>Include</th>
+                    <th>Actions</th>
                 </tr>
                 {% for billed in billed_object %}
                     <tr>
@@ -169,7 +171,7 @@
     <h4 class="pb-3"><a href="{% url 'create_hhraggr' %}">AV-140 Monthly HHR ICP aggregates [HHRAGGR]</a></h4>
     <form method="post">
         <div class="table-responsive">
-            <table class="table table-hover table-bordered table-sm">
+            <table class="table table-hover table-sm">
                 <tr>
                     <th>Period</th>
                     <th>ICP ID</th>
@@ -179,6 +181,7 @@
                     <th>Flow Direction</th>
                     <th>Monthly Qty kWh</th>
                     <th>Include</th>
+                    <th>Actions</th>
                 </tr>
                 {% for hhraggr in hhraggr_object %}
                     <tr>

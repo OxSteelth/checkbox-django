@@ -184,6 +184,7 @@ def home(request):
 
 
 # EXPORT VIEWS
+@login_required
 def export_hhrvols(request):
     form = HeaderForm(request.POST)
 
@@ -254,6 +255,7 @@ def export_hhrvols(request):
 
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
+@login_required
 def export_icpdays(request):
     form = HeaderForm(request.POST)
 
@@ -299,6 +301,7 @@ def export_icpdays(request):
 
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
+@login_required
 def export_billed(request):
     form = HeaderForm(request.POST)
 
@@ -344,6 +347,7 @@ def export_billed(request):
 
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
+@login_required
 def export_hhraggr(request):
     form = HeaderForm(request.POST)
 
@@ -391,7 +395,7 @@ def export_hhraggr(request):
 
 
 # SEND VIEWS
-
+@login_required
 def send_hhrvols(request):
     form = HeaderForm(request.POST)
 
@@ -466,6 +470,7 @@ def send_hhrvols(request):
 
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
+@login_required
 def send_icpdays(request):
     form = HeaderForm(request.POST)
 
@@ -515,6 +520,7 @@ def send_icpdays(request):
 
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
+@login_required
 def send_billed(request):
     form = HeaderForm(request.POST)
 
@@ -564,6 +570,7 @@ def send_billed(request):
 
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
+@login_required
 def send_hhraggr(request):
     form = HeaderForm(request.POST)
 

@@ -3,12 +3,14 @@ from django.shortcuts import render, redirect
 from switching.models import *
 from .forms import *
 import switching.models
+from django.contrib import messages
 from django import forms 
 
 import utils.registry
 import utils.credentials
 
 import pandas as pd
+from .forms import *
 
 from django.http import HttpResponse
 import csv
@@ -17,10 +19,6 @@ from datetime import date, datetime
 from django.contrib.auth.decorators import login_required
 
 # START OF CLASSES AND FUNCTIONS
-class CommentBox(forms.Form):
-    comment = forms.CharField(max_length=32, strip=True, required=False, 
-        widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
-        label='')
 
 # Dashboard View
 
@@ -39,373 +37,61 @@ def home(request):
 
     if request.method == 'POST':
 
-        if form.is_valid() and (('export_ntswitch' in request.POST) or ('upload_ntswitch' in request.POST)):
-
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.NTSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.NTSwitch._meta.get_fields()]
-
-            if 'export_ntswitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHNT' + '.csv'
-
-                return response
-
-            if 'upload_ntswitch' in request.POST:
-            
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-                
-                df = utils.registry.s_switchnt(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
-
-                s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.NTSwitch.objects.all().delete()
-                print("Data is VALID, and has been uploaded")
-
-                form = CommentBox()
-
-        if form.is_valid() and (('export_answitch' in request.POST) or ('upload_answitch' in request.POST)):
-
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.ANSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.ANSwitch._meta.get_fields()]
-
-            if 'export_answitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHAN' + '.csv'
-
-                return response
-            
-            if 'upload_answitch' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df = utils.registry.s_switchan(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
-
-                s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.ANSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
-
-        if form.is_valid() and (('export_nwswitch' in request.POST) or ('upload_nwswitch' in request.POST)):
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.NWSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.NWSwitch._meta.get_fields()]
-
-            if 'export_nwswitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHNW' + '.csv'
-
-                return response
-
-            if 'upload_nwswitch' in request.POST:
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df = utils.registry.s_switchnw(df=df,trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
-
-                s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-                
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.NWSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
-
-        if form.is_valid() and (('export_awswitch' in request.POST) or ('upload_awswitch' in request.POST)):
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.AWSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.AWSwitch._meta.get_fields()]
-
-            if 'export_awswitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHAW' + '.csv'
-
-                return response
-
-            if 'upload_awswitch' in request.POST:
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df = utils.registry.s_switchaw(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
-
-                s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                
-                    sftp_dir='toreg'
-                )
-                print(s_filename, r_filename)
-                switching.models.AWSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
-
-        if form.is_valid() and (('export_acswitch' in request.POST) or ('upload_acswitch' in request.POST)):
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.ACSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.ACSwitch._meta.get_fields()]
-
-            if 'export_acswitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHAC' + '.csv'
-
-                return response
-            
-            if 'upload_acswitch' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df = utils.registry.s_switchac(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
-                
-                s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.ACSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
+        if 'export_ntswitch' in request.POST:
+            messages.info(request, 'Export NT switch file')
+            return redirect('/switching/export_ntswitch/')
+
+        if 'send_ntswitch' in request.POST:
+            messages.info(request, 'Send NT switch file')
+            return redirect('/switching/send_ntswitch/')
+
+        if 'export_answitch' in request.POST:
+            messages.info(request, 'Export AN switch file')
+            return redirect('/switching/export_answitch/')
         
-        if form.is_valid() and (('export_csswitch' in request.POST) or ('upload_csswitch' in request.POST)):
-            cd = form.cleaned_data
-            ref = cd.get('comment')
+        if 'send_answitch' in request.POST:
+            messages.info(request, 'Send AN switch file')
+            return redirect('/switching/send_answitch/')
 
-            qs = switching.models.CSSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
+        if 'export_nwswitch' in request.POST:
+            messages.info(request, 'Export NW switch file')
+            return redirect('/switching/export_nwswitch/')
 
-            if 'export_csswitch' in request.POST:
+        if 'send_nwswitch' in request.POST:
+            messages.info(request, 'Send NW switch file')
+            return redirect('/switching/send_nwswitch/')
 
-                response = HttpResponse(content_type='text/csv')
+        if 'export_awswitch' in request.POST:
+            messages.info(request, 'Export AW switch file')
+            return redirect('/switching/export_awswitch/')
 
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
+        if 'send_awswitch' in request.POST:
+            messages.info(request, 'Send AW switch file')
+            return redirect('/switching/send_awswitch/')
 
-                qs = qs.values_list(*all_fields[1:])
+        if 'export_acswitch' in request.POST:
+            messages.info(request, 'Export AC switch file')
+            return redirect('/switching/export_acswitch/')
+        
+        if 'send_acswitch' in request.POST:
+            messages.info(request, 'Send AC switch file')
+            return redirect('/switching/send_acswitch/')
+        
+        if 'export_csswitch' in request.POST:
+            messages.info(request, 'Export CS switch file')
+            return redirect('/switching/export_csswitch/')
 
-                for entry in qs:
-                    writer.writerow(entry)
+        if 'send_csswitch' in request.POST:
+            messages.info(request, 'Send CS switch file')
+            return redirect('/switching/send_csswitch/')
 
-                ts = datetime.now()
+        if 'export_rrswitch' in request.POST:
+            messages.info(request, 'Export RR switch file')
+            return redirect('/switching/export_rrswitch/')
 
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHCS' + '.csv'
-
-                return response
-
-            if 'upload_csswitch' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-                df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-                df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
-
-                df = utils.registry.s_switchcs(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
-
-                s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.CSSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
-
-        if form.is_valid() and (('export_rrswitch' in request.POST) or ('upload_rrswitch' in request.POST)):
-            cd = form.cleaned_data
-            ref = cd.get('comment')
-
-            qs = switching.models.RRSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.RRSwitch._meta.get_fields()]
-
-            if 'export_rrswitch' in request.POST:
-
-                response = HttpResponse(content_type='text/csv')
-
-                writer = csv.writer(response)
-                writer.writerow(all_fields[1:])
-
-                qs = qs.values_list(*all_fields[1:])
-
-                for entry in qs:
-                    writer.writerow(entry)
-
-                ts = datetime.now()
-
-                filename = "ExportFile" + "_" + ts.strftime("%Y%m%d") + '_' + ts.strftime('%H%M%S')
-
-                response['Content-Disposition'] = 'attachment; filename='+ filename + '_' + 'RQSWITCHRR' + '.csv'
-
-                return response
-
-            if 'upload_rrswitch' in request.POST:
-
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
-
-                df = utils.registry.s_switchrr(df=df, trader=utils.credentials.trader)
-                data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
-
-                s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-                r_filename = s_filename.replace('.txt', '.ack')
-
-                utils.registry.upload(data=data,
-                    s_filename= s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,
-                    sftp_dir='toreg'
-                    )
-                print(s_filename, r_filename)
-                switching.models.RRSwitch.objects.all().delete()
-                print("FORM IS VALID, UPLOADED")
-
-                form = CommentBox()
+        if 'send_rrswitch' in request.POST:
+            messages.info(request, 'Send RR switch file')
+            return redirect('/switching/send_rrswitch/')
 
 
     context = {
@@ -422,6 +108,654 @@ def home(request):
 
 
     return render(request, 'switching/home.html', context)
+
+# EXPORT VIEWS
+@login_required
+def export_ntswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.NTSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.NTSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchnt(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
+
+            s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_answitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.ANSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.ANSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchan(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
+
+            s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_nwswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.NWSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.NWSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchnw(df=df,trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
+
+            s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_awswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.AWSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.AWSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchaw(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
+
+            s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_acswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.ACSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.ACSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchac(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
+            
+            s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_csswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.CSSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+            df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+            df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
+
+            df = utils.registry.s_switchcs(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+
+            s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+@login_required
+def export_rrswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.RRSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.RRSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchrr(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
+
+            s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            response = HttpResponse(content_type='text/csv')
+
+            writer = csv.writer(response)
+
+            for entry in data:
+                writer.writerow(entry)
+
+            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+
+            return response
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/export.html', context)
+
+
+# SEND VIEWS
+@login_required
+def send_ntswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.NTSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.NTSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchnt(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
+
+            s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "Sent file: " + s_filename)
+            switching.models.NTSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_answitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.ANSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.ANSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchan(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
+
+            s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.ANSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_nwswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.NWSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.NWSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchnw(df=df,trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
+
+            s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.NWSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_awswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.AWSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.AWSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchaw(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
+
+            s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.AWSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_acswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.ACSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.ACSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchac(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
+            
+            s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.ACSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_csswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.CSSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+            df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+            df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
+
+            df = utils.registry.s_switchcs(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+
+            s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.CSSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
+
+@login_required
+def send_rrswitch(request):
+            
+    if request.method=='POST':
+
+        form = CommentBox(request.POST)
+
+        if form.is_valid():
+
+            # Initial setup of data
+            cd = form.cleaned_data
+            ref = cd.get('comment')
+
+            qs = switching.models.RRSwitch.objects.all()
+            all_fields = [f.name for f in switching.models.RRSwitch._meta.get_fields()]
+
+            # Set up data
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs), dtype=str)
+
+            df = utils.registry.s_switchrr(df=df, trader=utils.credentials.trader)
+            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
+
+            s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+
+            # CSV export
+            utils.registry.upload(data=data,
+                    s_filename=s_filename,
+                    host=utils.credentials.host_registry,
+                    user=utils.credentials.user_registry,
+                    pw=utils.credentials.pw_registry,
+                    port=utils.credentials.port_registry,                  
+                    sftp_dir='toreg'
+                    )
+            messages.success(request, "File sent: " + s_filename)
+            switching.models.RRSwitch.objects.all().delete()
+            return redirect('/switching/')
+
+    form = CommentBox()
+
+    context = {
+        "form":form
+    }
+
+    return render(request, 'switching/send.html', context)
 
 
 # UPDATE VIEWS
@@ -551,7 +885,6 @@ def updateRRSwitch(request, pk):
     context = {"form": form}
 
     return render(request, 'switching/form.html', context)
-
 
 
 # DELETE VIEWS

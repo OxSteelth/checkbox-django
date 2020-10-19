@@ -3,4 +3,7 @@ from django.contrib import admin
 from .models import *
 
 # Register your models here.
-admin.site.register(HeaderRecord)
+class EIEP1Admin(admin.ModelAdmin):
+    list_display = [f.name for f in EIEP1._meta.get_fields()]
+
+admin.site.register(EIEP1, EIEP1Admin)

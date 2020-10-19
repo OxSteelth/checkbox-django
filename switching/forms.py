@@ -4,6 +4,11 @@ from .models import NTSwitch, ANSwitch, NWSwitch, AWSwitch, ACSwitch, CSSwitch, 
 class DateInput(forms.DateInput):
     input_type = 'date'
 
+class CommentBox(forms.Form):
+    comment = forms.CharField(max_length=32, strip=True, required=False, 
+        widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
+        label='')
+
 class NTSwitchForm(forms.ModelForm):
 
     class Meta:
@@ -108,7 +113,6 @@ class ACSwitchForm(forms.ModelForm):
         widgets = {
             'actual_transfer_date' : DateInput(),
         }
-
 
 class CSSwitchForm(forms.ModelForm):
 

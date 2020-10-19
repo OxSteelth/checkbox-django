@@ -8,7 +8,7 @@ DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 CERTBOT_NAME='3tcompany'
 CERTBOT_EMAIL='msin@3tcompany.co.nz'
 # Multiple domain example: CERTBOT_DOMAINS='bort.com,www.bort.com,bort-env.eba-2kg3gsq2.us-east-2.elasticbeanstalk.com'
-CERTBOT_DOMAINS='3tcompany.co.nz,mysite-env.eba-upmihex5.ap-southeast-2.elasticbeanstalk.com'
+CERTBOT_DOMAINS='3tcompany.co.nz,www.3tcompany.co.nz,mysite-env.eba-upmihex5.ap-southeast-2.elasticbeanstalk.com'
 
 crontab_exists() {
     crontab -u root -l 2>/dev/null | grep 'certbot -q renew' >/dev/null 2>/dev/null
