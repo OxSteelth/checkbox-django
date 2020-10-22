@@ -26,7 +26,7 @@ SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
 DEBUG = True
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
-                'mysite-env.eba-upmihex5.ap-southeast-2.elasticbeanstalk.com',
+                'django-env.eba-rgyzuwgs.ap-southeast-2.elasticbeanstalk.com',
                 '3tcompany.co.nz',
                 'www.3tcompany.co.nz']
 
