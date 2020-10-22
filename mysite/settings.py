@@ -108,7 +108,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql_psycopg2',
-            'NAME': 'django_db',
+            'NAME': 'mysite_dev',
             'USER': 'postgres',
             'PASSWORD': '3Tcompany2019',
             'HOST': 'localhost',
