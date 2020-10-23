@@ -240,11 +240,10 @@ FIXED_VARIABLE = [
     (V, "Variable")
 ]
 
-VECT = pd.read_csv(r'utils/inputs/VECT_PRICECATEGORYCODES.csv', header=None)
-COUP = pd.read_csv(r'utils/inputs/COUP_PRICECATEGORYCODES.csv', header=None)
+df_category_codes = pd.read_csv(r'utils/inputs/PRICECATEGORYCODES.csv', header=None)
+df_category_codes = df_category_codes.iloc[:,0].values
+PRICE_CATEGORY = list(zip(tuple(df_category_codes), tuple(df_category_codes)))
 
-price_cat = list(zip(VECT[0], VECT[0])) + list(zip(COUP[0], COUP[0]))
-PRICE_CATEGORY = list(set(price_cat)) # Remove duplicates
-
-price_codes = list(zip(VECT[1], VECT[1])) + list(zip(COUP[1], COUP[1])) 
-PRICE_COMPONENT_CODES = list(set(price_codes)) # Remove duplicates
+df_component_codes = pd.read_csv(r'utils/inputs/PRICECOMPONENTCODES.csv', header=None)
+df_component_codes = df_component_codes.iloc[:,0].values
+PRICE_COMPONENT_CODES = list(zip(tuple(df_component_codes), tuple(df_component_codes)))
