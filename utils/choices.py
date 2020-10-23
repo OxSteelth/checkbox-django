@@ -243,16 +243,8 @@ FIXED_VARIABLE = [
 VECT = pd.read_csv(r'utils/inputs/VECT_PRICECATEGORYCODES.csv', header=None)
 COUP = pd.read_csv(r'utils/inputs/COUP_PRICECATEGORYCODES.csv', header=None)
 
-networks = [VECT, COUP]
+price_cat = list(zip(VECT[0], VECT[0])) + list(zip(COUP[0], COUP[0]))
+PRICE_CATEGORY = list(set(price_cat)) # Remove duplicates
 
-PRICE_CATEGORY = []
-for n in networks:
-    PRICE_CATEGORY.extend(list(zip(n[0], n[0])))
-
-PRICE_CATEGORY = list(set(PRICE_CATEGORY)) # Remove duplicates
-
-PRICE_COMPONENT_CODES = []
-for n in networks:
-    PRICE_COMPONENT_CODES.extend(list(zip(n[1], n[1])) )
-
-PRICE_COMPONENT_CODES = list(set(PRICE_COMPONENT_CODES)) # Remove duplicates
+price_codes = list(zip(VECT[1], VECT[1])) + list(zip(COUP[1], COUP[1])) 
+PRICE_COMPONENT_CODES = list(set(price_codes)) # Remove duplicates
