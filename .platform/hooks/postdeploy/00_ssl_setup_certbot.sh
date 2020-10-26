@@ -50,10 +50,11 @@ fi
 
 HTTP_STRING='^http\s*{$'
 NAME_LIMIT='http {\nserver_names_hash_bucket_size 192;\n'
+SERVER_NAMES_HASH='nserver_names_hash_bucket_size 192;'
 
 # Prevent replace if not clean sample app
 
-if ! grep -Fxq "$NAME_LIMIT" /etc/nginx/nginx.conf; then
+if ! grep -Fxq "SERVER_NAMES_HASH" /etc/nginx/nginx.conf; then
     # Increase size of string name for --domains (for default EB configs)
     
     if ! sed -i "s/$HTTP_STRING/$NAME_LIMIT/g" /etc/nginx/nginx.conf; then
@@ -61,13 +62,13 @@ if ! grep -Fxq "$NAME_LIMIT" /etc/nginx/nginx.conf; then
     fi
 fi
 
-# Prevent certificate installation if not clean sample app
+# # Prevent certificate installation if not clean sample app
 
-CERT_REGEX="Certificate Name:\s+$CERTBOT_NAME"
+# CERT_REGEX="Certificate Name:\s+$CERTBOT_NAME"
 
-if certbot certificates | grep -Ew "$CERT_REGEX"; then
-    log_and_exit 'INFO: Certificate already installed.'
-fi
+# if certbot certificates | grep -Ew "$CERT_REGEX"; then
+#     log_and_exit 'INFO: Certificate already installed.'
+# fi
 
 # Set up certificates
 
