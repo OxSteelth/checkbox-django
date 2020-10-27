@@ -162,7 +162,11 @@ STATIC_URL = '/staticfiles/'
 LOGIN_REDIRECT_URL = '/'
 
 # CELERY STUFF
-CELERY_BROKER_URL = "sqs://"
+if "SQS_ACCESS_KEY" in os.environ and "SQS_USER_ID" in os.environ:
+    CELERY_BROKER_URL = "sqs://{}:{}@".format(os.environ["SQS_USER_ID"], os.environ["SQS_ACCESS_KEY"])
+else:
+    CELERY_BROKER_URL = "sqs://"
+
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TASK_SERIALIZER = 'json'
