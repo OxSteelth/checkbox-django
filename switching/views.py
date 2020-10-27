@@ -1003,7 +1003,7 @@ def createNTSwitch(request):
         form = NTSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
@@ -1016,7 +1016,7 @@ def createANSwitch(request):
         form = ANSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
@@ -1029,7 +1029,7 @@ def createNWSwitch(request):
         form = NWSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')            
 
@@ -1042,7 +1042,7 @@ def createAWSwitch(request):
         form = AWSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
@@ -1055,7 +1055,7 @@ def createACSwitch(request):
         form = ACSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
@@ -1069,7 +1069,7 @@ def createCSSwitch(request):
         form = CSSwitchForm(request.POST)
         
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
@@ -1083,7 +1083,7 @@ def createRRSwitch(request):
         form = RRSwitchForm(request.POST)
 
         if form.is_valid():
-
+            messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
 
