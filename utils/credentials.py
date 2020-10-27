@@ -41,6 +41,7 @@ known_hosts_file = r'utils/known_hosts'
 def hostkey(host, user, pw, port, known_hosts=known_hosts_file):
 
     try:
+        raise RuntimeError("Temporarily disabling host key checking")
         cnopts = pysftp.CnOpts(knownhosts=known_hosts)
         cnopts.get_hostkey(host)
         with pysftp.Connection(host, username=user, password=pw, port=port, cnopts = cnopts) as sftp:
