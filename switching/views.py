@@ -896,6 +896,7 @@ def deleteNTSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -911,6 +912,7 @@ def deleteANSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -926,6 +928,7 @@ def deleteNWSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -941,6 +944,7 @@ def deleteAWSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -956,6 +960,7 @@ def deleteACSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -971,6 +976,7 @@ def deleteCSSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
@@ -986,6 +992,7 @@ def deleteRRSwitch(request, pk):
 
     if request.method == "POST":
         switch_object.delete()
+        messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
     
     context = {
