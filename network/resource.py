@@ -42,3 +42,25 @@ class EIEP1Resource(resources.ModelResource):
             'report_month',
             )
         fields = [f.name for f in EIEP1._meta.get_fields()]
+
+
+class EIEP3Resource(resources.ModelResource):
+    icp_identifier = fields.Field(column_name='icp_identifier',
+                        attribute='icp_identifier',
+                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+                        saves_null_values=False)
+    date = fields.Field(column_name='date',
+                        attribute='date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+
+    class Meta:
+        model = EIEP3
+        exclude = ('id',)
+        import_id_fields = ('icp_identifier',
+            'data_stream_id',
+            'date',
+            'trading_period',
+            'energy_flow_direction',
+            )
+        fields = [f.name for f in EIEP3._meta.get_fields()]

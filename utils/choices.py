@@ -196,6 +196,8 @@ ICPMMSP = "ICPMMSP"
 # ICPHHR = "ICPHHR"
 # ICPNHH = "ICPNHH"
 # ICPALL = "ICPALL"
+ICPHH = "ICPHH"
+
 
 FILE_TYPES = [
     (ICPMMAB, "As Billed (NHH)"),
@@ -206,6 +208,8 @@ FILE_TYPES = [
     # (ICPHHR, "Distributor to Retailer: Split billing file (HHR)"),
     # (ICPNHH, "Distributor to Retailer: Split billing file (NHH)"),
     # (ICPALL, "Distributor to Retailer: Single billing file (HHR or NHH)"),
+    (ICPHH, "ICPHHR"),
+
 ]
 
 I = "I"
@@ -247,3 +251,11 @@ PRICE_CATEGORY = list(zip(tuple(df_category_codes), tuple(df_category_codes)))
 df_component_codes = pd.read_csv(r'utils/inputs/PRICECOMPONENTCODES.csv', header=None)
 df_component_codes = df_component_codes.iloc[:,0].values
 PRICE_COMPONENT_CODES = list(zip(tuple(df_component_codes), tuple(df_component_codes)))
+
+F = "F"
+E = "E"
+
+READING_TYPE = [
+    (F, "Final"),
+    (E, "Estimate")
+]

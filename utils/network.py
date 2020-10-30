@@ -183,3 +183,58 @@ def s_eiep1(billing_month, billing_year, network):
     return df
 
 
+
+def s_eiep3(billing_month, billing_year, network):
+
+    fields = [
+        'icp_identifier__icp_identifier',
+        'channel_number',
+        'reading_type',
+        'from_datetime',
+        'interval_number',
+        'energy_flow_direction',
+    ]
+
+    # query dataset for billing month and network
+    qs = HHR.objects.filter(
+        from_datetime__year=billing_year,
+        from_datetime__month=billing_month,
+        icp_identifier__price_category_code__network=network,
+        )
+
+    # Construct data frame
+    qs = qs.values(*fields,)
+    qs = qs.annotate(
+        active_energy=Sum('consumption_value', filter=Q(uom='KWH')),
+        reactive_energy=Sum('consumption_value', filter=Q(uom='KVARH')),
+        apparent_energy=Sum('consumption_value', filter=Q(uom='KVAH')),
+        )
+
+    qs.order_by(*fields,)
+
+    df = pd.DataFrame(list(qs))
+
+    # Setting up columns
+    df['reading_type'] = df.apply(lambda x: 'E' if x['reading_type']=='E' else 'A', axis=1)
+    df['from_datetime'] = pd.to_datetime(df['from_datetime']).dt.strftime('%Y-%m-%d')
+    df.insert(0, 'detail_record_type', value='DET')
+    df['data_stream_type'] = None
+
+    cols = ['detail_record_type',
+        'icp_identifier__icp_identifier',
+        'channel_number',
+        'reading_type',
+        'from_datetime',
+        'interval_number',
+        'active_energy',
+        'reactive_energy',
+        'apparent_energy',
+        'energy_flow_direction',
+        'data_stream_type',
+        ]
+
+    df = df[cols]
+    
+    df = df.set_index(list(df.iloc[:,:5].columns))
+
+    return df

@@ -59,3 +59,23 @@ class EIEP1(models.Model):
 
     def __str__(self):
         return self.customer_no
+
+
+class EIEP3(models.Model):
+    detail_record_type = models.CharField(max_length=3, verbose_name="Detailed record type")
+    icp_identifier =  models.ForeignKey(Customers, on_delete=models.CASCADE)
+    data_stream_id = models.CharField(max_length=18, verbose_name="Data stream identifier")
+    reading_type = models.CharField(max_length=2, choices=READING_TYPE, verbose_name="Reading type")
+    date =  models.DateField(verbose_name="Date of measurement")
+    trading_period = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Trading period")
+    active_energy = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Active energy (kWh)")
+    reactive_energy = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Reactive energy (kVArh)") 
+    apparent_energy = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Apparent energy (kVAh)") 
+    energy_flow_direction = models.CharField(max_length=1, choices=[('X', 'Export'), ('I', 'Injection')], verbose_name="Energy flow direction")       #
+    data_stream_type = models.CharField(max_length=10, blank=True, null=True, verbose_name="Data stream type")
+
+    class Meta:
+        verbose_name_plural = "EIEP3 Half Hour Metering Information"
+
+    def __str__(self):
+        return self.icp_identifier.icp_identifier

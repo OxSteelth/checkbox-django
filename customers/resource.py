@@ -144,8 +144,23 @@ class NetworkPricingCategoryResource(resources.ModelResource):
 
     class Meta:
         model = NetworkPricingCategory
+        exclude = ('id',)
+        import_id_fields = ('network',
+            'price_category_code',
+            )
 
 class NetworkPricingComponentResource(resources.ModelResource):
+    price_category_code = fields.Field(column_name='price_category_code',
+                        attribute='price_category_code',
+                        widget=ForeignkeyRequiredWidget(NetworkPricingCategory, 'price_category_code'),
+                        saves_null_values=False)
 
     class Meta:
         model = NetworkPricingComponent
+        exclude = ('id',)
+        import_id_fields = ('price_component_code',
+            'price_category_code',
+            )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True

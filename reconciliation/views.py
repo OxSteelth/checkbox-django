@@ -791,7 +791,7 @@ def delete_hhrvols(request):
         's_rows':s_rows,
         }
 
-    return render(request, 'reconciliation/deleteview_hhrvols.html', context)
+    return render(request, 'reconciliation/deleteview2.html', context)
 
 @login_required
 def delete_icpdays(request, pk):
