@@ -70,11 +70,11 @@ def getfiles(ls, host, user, pw, port, remotepath, key, known_hosts, bucket=buck
 
 def deletefile(file_path, host, user, pw, port, known_hosts):
     # Delete file on SFTP server when uploaded to S3 bucket
-    # cnopts = pysftp.CnOpts(known_hosts)
-    # with pysftp.Connection(host, username=user, 
-    #     password=pw, port=port, cnopts = cnopts) as sftp:
-    #     sftp.remove(file_path)
-    #     print(file_path + " has been removed from the server")
+    cnopts = pysftp.CnOpts(known_hosts)
+    with pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
+        sftp.remove(file_path)
+        print(file_path + " has been removed from the server")
     print('Override delete for testing')
     return None
 
