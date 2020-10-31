@@ -195,8 +195,8 @@ def hhr_data(from_key='validate', to_key='archive'):
 
             # Process hhr data
             df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
-            df.columns = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
-            df_f.columns = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
+            df.columns = [f.name for f in customers.models.HalfHourReads._meta.get_fields()][1:]
+            df_f.columns = [f.name for f in customers.models.MidnightReads._meta.get_fields()][1:]
 
             # validation steps here
             task_result[f] = [file_type]
@@ -244,10 +244,10 @@ def hhr_data(from_key='validate', to_key='archive'):
                 # Upload to database
 
                 # Set headers
-                cols = [f.name for f in customers.models.HHR._meta.get_fields()][1:]
+                cols = [f.name for f in customers.models.HalfHourReads._meta.get_fields()][1:]
                 cols.insert(0,'id')
 
-                cols_f = [f.name for f in customers.models.HHREODL._meta.get_fields()][1:]
+                cols_f = [f.name for f in customers.models.MidnightReads._meta.get_fields()][1:]
                 cols_f.insert(0,'id')
 
                 data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
@@ -261,7 +261,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                 data.extend(df.to_records(index=False))
                 data_f.extend(df_f.to_records(index=False))
 
-                resource_hhr, resource_hhr_f = customers.resource.HHRResource(), customers.resource.HHREODLResource()
+                resource_hhr, resource_hhr_f = customers.resource.HalfHourReadsResource(), customers.resource.MidnightReadsResource()
 
                 # Dry run of import
                 result_hhr = resource_hhr.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
@@ -367,7 +367,7 @@ def rr_data(from_key='validate', to_key='archive'):
                 # Upload to database
 
                 # Set headers
-                cols = [f.name for f in customers.models.RR._meta.get_fields()][1:]
+                cols = [f.name for f in customers.models.RegisterReads._meta.get_fields()][1:]
                 cols.insert(0,'id')
 
                 data = Dataset(headers=cols)
@@ -379,7 +379,7 @@ def rr_data(from_key='validate', to_key='archive'):
                 
                 data.extend(df.to_records(index=False))
                 
-                resource = customers.resource.RRResource()
+                resource = customers.resource.RegisterReadsResource()
 
                 # Dry run of import
                 result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
@@ -407,7 +407,7 @@ def rr_data(from_key='validate', to_key='archive'):
     return task_result
 
 
-# RECORD ALL MISSING DATA IN OBJECT 'customers.models.MissingHHR'
+# RECORD ALL MISSING DATA IN OBJECT 'customers.models.MissingHalfHourReads'
 def custom_sql(query_statement):
     cursor = connection.cursor()
     cursor.execute(query_statement)
@@ -428,7 +428,7 @@ def missing_data():
         WITH md AS ( \
             SELECT MAX(from_datetime) end_date, \
             (MAX(from_datetime) - INTERVAL '1 DAYS') start_date \
-            FROM customers_hhr) \
+            FROM customers_halfhourreads) \
         SELECT  \
             t1.icp_identifier_id,        \
             t1.meter_serial_number, \
@@ -452,8 +452,8 @@ def missing_data():
                     meter_serial_number,    \
                     channel_number, \
                     energy_flow_direction   \
-                    FROM customers_hhr) t1  \
-        LEFT JOIN customers_hhr t2  \
+                    FROM customers_halfhourreads) t1  \
+        LEFT JOIN customers_halfhourreads t2  \
             ON (t2.meter_serial_number=t1.meter_serial_number)  \
             AND (t2.icp_identifier_id=t1.icp_identifier_id) \
             AND (t2.from_datetime=cal.timestamptz)  \
@@ -472,13 +472,13 @@ def missing_data():
         df.insert(0, 'id', value='')
         df['from_datetime'] = df['from_datetime'].dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
-        cols = [f.name for f in MissingHHR._meta.get_fields()][1:]
+        cols = [f.name for f in MissingHalfHourReads._meta.get_fields()][1:]
         cols.insert(0,'id')
 
         data = Dataset(headers=cols)
         data.extend(df.to_records(index=False))
 
-        resource_missinghhr = MissingHHRResource()
+        resource_missinghhr = MissingHalfHourReadsResource()
         result = resource_missinghhr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
 
         results = [result.has_validation_errors(), result.has_errors()]

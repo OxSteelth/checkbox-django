@@ -46,7 +46,7 @@ def s_hhrvols(billing_month, billing_year):
         'interval_number',
     ]
 
-    qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
     qs = qs.values(*fields)      # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
     df = pd.DataFrame(list(qs), dtype=str)
@@ -75,7 +75,7 @@ def s_icpdays(billing_month, billing_year):
         'from_datetime__day',
     ]
 
-    qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
     qs = qs.values(*fields).distinct()      # note * unpacks arguements from list, ** unpacks a dict
     df = pd.DataFrame(list(qs), dtype=str)
     
@@ -100,7 +100,7 @@ def s_billed(billing_month, billing_year):
         'icp_identifier__price_category_code__network',
     ]
 
-    qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
     qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
     df = pd.DataFrame(list(qs), dtype=str)
@@ -123,7 +123,7 @@ def s_hhraggr(billing_month, billing_year):
         'energy_flow_direction',
     ]
 
-    qs = customers.models.HHR.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
     qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
     df = pd.DataFrame(list(qs), dtype=str)

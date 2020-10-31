@@ -78,7 +78,7 @@ class Customers(models.Model):
         super(Customers, self).save(*args, **kwargs)
 
 
-class HHR(models.Model):
+class HalfHourReads(models.Model):
 
     icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
     meter_serial_number = models.CharField(max_length=25)
@@ -95,7 +95,7 @@ class HHR(models.Model):
     hhr_flag = models.CharField(max_length=1)
     
     class Meta:
-        verbose_name_plural = "HHR Reads, Interval Data"
+        verbose_name_plural = "Half Hour Reads / Interval Data"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
         "from_datetime","to_datetime","uom","hhr_flag"),)
@@ -103,7 +103,7 @@ class HHR(models.Model):
     def __str__(self):
         return "{}".format(self.icp_identifier)
 
-class HHREODL(models.Model):
+class MidnightReads(models.Model):
 
     icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
     meter_serial_number = models.CharField(max_length=25)
@@ -121,7 +121,7 @@ class HHREODL(models.Model):
     checksum = models.CharField(max_length=1)
 
     class Meta:
-        verbose_name_plural = "HHR Reads, End of Day Line"
+        verbose_name_plural = "Midnight Reads"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
         "from_datetime","channel_total_at_datetime","uom","hhr_flag"),)
@@ -130,7 +130,7 @@ class HHREODL(models.Model):
         return "{}".format(self.icp_identifier)
 
 
-class RR(models.Model):
+class RegisterReads(models.Model):
 
     icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
     meter_serial_number = models.CharField(max_length=25)
@@ -145,7 +145,7 @@ class RR(models.Model):
     value = models.CharField(max_length=12)
 
     class Meta:
-        verbose_name_plural = "RR Register Reads, Daily"
+        verbose_name_plural = "Register Reads"
         unique_together = (("icp_identifier", "meter_serial_number","timestamp",
         "stoptime","uom","logical_channel","energy_flow_direction",
         "rcc_period","register_number"),)
@@ -154,7 +154,7 @@ class RR(models.Model):
         return "{}".format(self.icp_identifier)
 
 
-class MissingHHR(models.Model):
+class MissingHalfHourReads(models.Model):
 
     icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
     meter_serial_number = models.CharField(max_length=25)
@@ -171,7 +171,7 @@ class MissingHHR(models.Model):
     hhr_flag = models.CharField(max_length=1, blank=True, null=True)
     
     class Meta:
-        verbose_name_plural = "Missing HHR Reads"
+        verbose_name_plural = "Missing Half Hour Reads"
         unique_together = (
             ("icp_identifier",
             "meter_serial_number",

@@ -14,7 +14,7 @@ import datetime
 @login_required
 def index(request):
 
-    missing_data = MissingHHR.objects.all().order_by('-from_datetime')
+    missing_data = MissingHalfHourReads.objects.all().order_by('-from_datetime')
 
     context = {'missing_data':missing_data,
         }
@@ -24,12 +24,12 @@ def index(request):
 
 @login_required
 def estimate(request, pk):
-    row_obj = MissingHHR.objects.get(id=pk)
+    row_obj = MissingHalfHourReads.objects.get(id=pk)
 
     if request.method == "POST":
 
         # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
-        exante_obj = RR.objects.get(
+        exante_obj = RegisterReads.objects.get(
             timestamp__year=(row_obj.from_datetime - pd.DateOffset(days=1)).year,
             timestamp__month=(row_obj.from_datetime - pd.DateOffset(days=1)).month,
             timestamp__day=(row_obj.from_datetime - pd.DateOffset(days=1)).day,
@@ -40,7 +40,7 @@ def estimate(request, pk):
             energy_flow_direction=row_obj.energy_flow_direction,
             )
 
-        expost_obj = RR.objects.get(
+        expost_obj = RegisterReads.objects.get(
             timestamp__year=(row_obj.from_datetime + pd.DateOffset(days=1)).year,
             timestamp__month=(row_obj.from_datetime + pd.DateOffset(days=1)).month,
             timestamp__day=(row_obj.from_datetime + pd.DateOffset(days=1)).day,
@@ -102,11 +102,11 @@ def estimate(request, pk):
 
 @login_required
 def update(request, pk):
-    new_obj = MissingHHR.objects.get(id=pk)
+    new_obj = MissingHalfHourReads.objects.get(id=pk)
 
     if request.method == "POST":
         
-        row_entry = HHR(
+        row_entry = HalfHourReads(
             icp_identifier = new_obj.icp_identifier,
             meter_serial_number = new_obj.meter_serial_number,
             logical_channel = new_obj.logical_channel,

@@ -12,7 +12,7 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
             raise ValueError(self.field+ " required")
 
 
-class HHRResource(resources.ModelResource):
+class HalfHourReadsResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
                         widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
@@ -27,7 +27,7 @@ class HHRResource(resources.ModelResource):
                         saves_null_values=False)
 
     class Meta:
-        model = HHR
+        model = HalfHourReads
         exclude = ('id',)
         import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
                 'channel_number','rcc_period','energy_flow_direction','interval_number',
@@ -40,7 +40,7 @@ class HHRResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
-class HHREODLResource(resources.ModelResource):
+class MidnightReadsResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
                         widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
@@ -50,7 +50,7 @@ class HHREODLResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
     class Meta:
-        model = HHREODL
+        model = MidnightReads
         exclude = ('id',)
         import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
                 'channel_number','rcc_period','energy_flow_direction','interval_number',
@@ -63,7 +63,7 @@ class HHREODLResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
-class RRResource(resources.ModelResource):
+class RegisterReadsResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
                         widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
@@ -78,7 +78,7 @@ class RRResource(resources.ModelResource):
                         saves_null_values=False)
 
     class Meta:
-        model = RR
+        model = RegisterReads
         exclude = ('id',)
         import_id_fields = ('icp_identifier', 'meter_serial_number','timestamp',
             'stoptime','uom','logical_channel','energy_flow_direction',
@@ -90,7 +90,7 @@ class RRResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
-class MissingHHRResource(resources.ModelResource):
+class MissingHalfHourReadsResource(resources.ModelResource):
     from_datetime = fields.Field(column_name='from_datetime',
                     attribute='from_datetime',
                     widget=DateTimeWidget(
@@ -113,11 +113,11 @@ class MissingHHRResource(resources.ModelResource):
                 elif field.get_value(instance) != field.get_value(original):
                     return False
 
-        return super(MissingHHRResource, self).skip_row(instance, original)
+        return super(MissingHalfHourReadsResource, self).skip_row(instance, original)
 
 
     class Meta:
-        model = MissingHHR
+        model = MissingHalfHourReads
         exclude = ('id',)
         # fields being checked for duplicates [as 'id' is excluded]
         import_id_fields = ('icp_identifier',

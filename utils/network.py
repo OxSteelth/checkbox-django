@@ -60,7 +60,7 @@ def s_eiep1(billing_month, billing_year, network):
     seasonal_ofpk_hours = [i for i in range(11,17)] + [i for i in range(21,24)]
 
     # query dataset for billing month and network
-    qs = HHR.objects.filter(
+    qs = HalfHourReads.objects.filter(
         from_datetime__year=billing_year,
         from_datetime__month=billing_month,
         icp_identifier__price_category_code__network=network,
@@ -196,7 +196,7 @@ def s_eiep3(billing_month, billing_year, network):
     ]
 
     # query dataset for billing month and network
-    qs = HHR.objects.filter(
+    qs = HalfHourReads.objects.filter(
         from_datetime__year=billing_year,
         from_datetime__month=billing_month,
         icp_identifier__price_category_code__network=network,
