@@ -1,8 +1,5 @@
 import pandas as pd
-import numpy as np
 import datetime
-
-import customers.models
 
 import zipfile as zipfile
 
@@ -13,14 +10,31 @@ from io import BytesIO
 from io import StringIO
 from stat import S_ISDIR, S_ISREG
 
-import utils.credentials
+from utils.credentials import *
 
-# SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-s3_resource = utils.credentials.boto3.resource('s3')
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_mep_ihub)
+# MEP: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+# MEP_IHUB: Input SFTP access details
+host_ihub = 'ftp-x.ihub-services.net'
+user_ihub = 'thethreetasters_u'
+pw_ihub = 'gQdHxNvs5EFM5n5ndmlZ'
+port_ihub = 6022
 
+known_hosts_ihub = hostkey(host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_file)
+
+s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+s3_resource = boto3.resource('s3')
+
+# MEP_VECTOR: Input SFTP access details
+host_vect = 'ftp.amsco.co.nz'
+user_vect = 'TTTLsftp'
+pw_vect = 'bVsX6GMmLJ7z'
+port_vect = 22
+
+known_hosts_vect = hostkey(host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_file)
+
+# Task scripts
 def get_r_portable(ls, sftp, remotedir, key, bucket):
+    # iterates through remote dir and downloads/uploads and deletes files
     for entry in sftp.listdir_attr(remotedir):
         remotepath = remotedir + "/" + entry.filename
         mode = entry.st_mode
@@ -46,20 +60,23 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
                 s3.upload_fileobj(flo, bucket, key + '/' + filename)
     return ls
 
-def get_data(ls, host, user, pw, port, remotepath, key, bucket=utils.credentials.bucket):
-    cnopts = utils.credentials.pysftp.CnOpts()    
-    with utils.credentials.pysftp.Connection(host, username=user, 
+def getfiles(ls, host, user, pw, port, remotepath, key, known_hosts, bucket=bucket):
+    # iterates through remote path set by 'ls' and retrieves data
+    cnopts = pysftp.CnOpts(known_hosts)
+    with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         ls = get_r_portable(ls, sftp, remotepath, key, bucket)
     return ls
 
-def delete_file(file_path, host, user, pw, port):
+def deletefile(file_path, host, user, pw, port, known_hosts):
     # Delete file on SFTP server when uploaded to S3 bucket
-    cnopts = utils.credentials.pysftp.CnOpts()    
-    with utils.credentials.pysftp.Connection(host, username=user, 
-        password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.remove(file_path)
-        print(file_path + " has been removed from the server")
+    # cnopts = pysftp.CnOpts(known_hosts)
+    # with pysftp.Connection(host, username=user, 
+    #     password=pw, port=port, cnopts = cnopts) as sftp:
+    #     sftp.remove(file_path)
+    #     print(file_path + " has been removed from the server")
+    print('Override delete for testing')
+    return None
 
 def move_file(f, from_bucket, from_key, to_bucket, to_key):
     # moves files from one key to another in s3
@@ -68,7 +85,7 @@ def move_file(f, from_bucket, from_key, to_bucket, to_key):
 
 
 # Process data for entry for HHR
-def gethhr(file, bucket=utils.credentials.bucket, key='validate'):
+def gethhr(file, bucket=bucket, key='validate'):
     csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
     body = csv_obj['Body']
     csv_string = body.read().decode('utf-8')
@@ -130,7 +147,7 @@ def parse_XML(xml_file, df_cols):
 
     return df
 
-def getrr(file, bucket=utils.credentials.bucket, key='validate'):
+def getrr(file, bucket=bucket, key='validate'):
     df_cols = ["RESPONSE", "ICP", "METER", "READING"]
     xml_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
     body = xml_obj['Body']

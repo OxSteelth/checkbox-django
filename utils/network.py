@@ -6,7 +6,7 @@ from django.db.models import Sum, Min, Max, F, Q, Case, When
 from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
-import utils.credentials
+from utils.credentials import *
 
 import pandas as pd
 import re
@@ -14,9 +14,17 @@ import csv
 from io import BytesIO
 from io import StringIO
 
-# SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_registry)
+# RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+host = 'ftp-x.ihub-services.net'
+user = 'thethreetasters_u'
+pw = 'gQdHxNvs5EFM5n5ndmlZ'
+port = 6022
+
+known_hosts = hostkey(host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_file)
+cnopts = pysftp.CnOpts(known_hosts)
+
+s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+s3_resource = boto3.resource('s3')
 
 def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     output = StringIO()
@@ -24,7 +32,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
-    with utils.credentials.pysftp.Connection(host, username=user, 
+    with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
 

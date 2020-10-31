@@ -6,8 +6,8 @@ from django.db.models import F, Q, Sum
 from django.db.models.functions import TruncMonth
 from django import forms
 
-import utils.reconciliation
-import utils.credentials
+from utils.reconciliation import *
+from utils.credentials import *
 
 import pandas as pd
 from tablib import Dataset
@@ -237,9 +237,9 @@ def export_hhrvols(request):
             df = df[new_cols]
             
             # add header and set up filename structure
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
@@ -283,9 +283,9 @@ def export_icpdays(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
@@ -329,9 +329,9 @@ def export_billed(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='BILLED', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
@@ -375,9 +375,9 @@ def export_hhraggr(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
@@ -448,20 +448,19 @@ def send_hhrvols(request):
             df = df[new_cols]
 
             # add header and set up filename structure
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
             ## UPLOAD CSV
-            utils.reconciliation.upload(data=data,
+            upload(data=data,
                 s_filename=s_filename,
-                host=utils.credentials.host_reconciliation,
-                user=utils.credentials.user_reconciliation,
-                pw=utils.credentials.pw_reconciliation,
-                port=utils.credentials.port_reconciliation,
-                sftp_dir='toreg'
+                host=host,
+                user=user,
+                pw=pw,
+                port=port,
                 )
 
             form = HeaderForm()
@@ -498,20 +497,19 @@ def send_icpdays(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            utils.reconciliation.upload(data=data,
+            upload(data=data,
                 s_filename=s_filename,
-                host=utils.credentials.host_reconciliation,
-                user=utils.credentials.user_reconciliation,
-                pw=utils.credentials.pw_reconciliation,
-                port=utils.credentials.port_reconciliation,
-                sftp_dir='toreg'
+                host=host,
+                user=user,
+                pw=pw,
+                port=port,
                 )
 
             form = HeaderForm()
@@ -548,20 +546,19 @@ def send_billed(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='BILLED', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            utils.reconciliation.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,
                 )
 
             form = HeaderForm()
@@ -598,20 +595,19 @@ def send_hhraggr(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            data, ts = utils.reconciliation.add_header(trader=utils.credentials.trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+            data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
-            s_filename = utils.credentials.trader + '_' + 'E' + '_' + \
+            s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## EXPORT CSV
-            utils.reconciliation.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_reconciliation,
-                    user=utils.credentials.user_reconciliation,
-                    pw=utils.credentials.pw_reconciliation,
-                    port=utils.credentials.port_reconciliation,
-                    sftp_dir='toreg'
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,
                 )
 
             form = HeaderForm()
@@ -634,7 +630,7 @@ def create_hhrvols(request):
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
 
-            df = utils.reconciliation.s_hhrvols(billing_month=billing_month, billing_year=billing_year)
+            df = s_hhrvols(billing_month=billing_month, billing_year=billing_year)
             tp = len(df.columns) + len(df.index.levels)
             cols = [f.name for f in HHRVols._meta.get_fields()][1:tp]
             cols.append(HHRVols._meta.get_fields()[-1].name)
@@ -667,7 +663,7 @@ def create_icpdays(request):
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
 
-            df = utils.reconciliation.s_icpdays(billing_month=billing_month, billing_year=billing_year)
+            df = s_icpdays(billing_month=billing_month, billing_year=billing_year)
             cols = [f.name for f in ICPDays._meta.get_fields()][1:]
 
             data = Dataset(headers=cols)
@@ -698,7 +694,7 @@ def create_billed(request):
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
 
-            df = utils.reconciliation.s_billed(billing_month=billing_month, billing_year=billing_year)
+            df = s_billed(billing_month=billing_month, billing_year=billing_year)
             cols = [f.name for f in Billed._meta.get_fields()][1:]
 
             data = Dataset(headers=cols)
@@ -730,7 +726,7 @@ def create_hhraggr(request):
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
 
-            df = utils.reconciliation.s_hhraggr(billing_month=billing_month, billing_year=billing_year)
+            df = s_hhraggr(billing_month=billing_month, billing_year=billing_year)
             cols = [f.name for f in HHRAggr._meta.get_fields()][1:]
 
             data = Dataset(headers=cols)

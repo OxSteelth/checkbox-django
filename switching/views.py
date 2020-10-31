@@ -6,8 +6,8 @@ import switching.models
 from django.contrib import messages
 from django import forms 
 
-import utils.registry
-import utils.credentials
+from utils.registry import *
+from utils.credentials import *
 
 import pandas as pd
 from .forms import *
@@ -130,8 +130,8 @@ def export_ntswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchnt(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
+            df = s_switchnt(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
 
             s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -175,8 +175,8 @@ def export_answitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchan(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
+            df = s_switchan(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
 
             s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -220,8 +220,8 @@ def export_nwswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchnw(df=df,trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
+            df = s_switchnw(df=df,trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
 
             s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -265,8 +265,8 @@ def export_awswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchaw(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
+            df = s_switchaw(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
 
             s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -310,8 +310,8 @@ def export_acswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchac(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
+            df = s_switchac(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
             
             s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -359,8 +359,8 @@ def export_csswitch(request):
             df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
             df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
 
-            df = utils.registry.s_switchcs(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+            df = s_switchcs(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
 
             s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -404,8 +404,8 @@ def export_rrswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchrr(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
+            df = s_switchrr(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
 
             s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
@@ -451,18 +451,18 @@ def send_ntswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchnt(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
+            df = s_switchnt(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHNT', data=df, ref=str(ref))
 
             s_filename = 'NT' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "Sent file: " + s_filename)
@@ -497,18 +497,18 @@ def send_answitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchan(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
+            df = s_switchan(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAN', data=df, ref=str(ref))
 
             s_filename = 'AN' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -543,18 +543,18 @@ def send_nwswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchnw(df=df,trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
+            df = s_switchnw(df=df,trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHNW', data=df, ref=str(ref))
 
             s_filename = 'NW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -589,18 +589,18 @@ def send_awswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchaw(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
+            df = s_switchaw(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAW', data=df, ref=str(ref))
 
             s_filename = 'AW' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -635,18 +635,18 @@ def send_acswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchac(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
+            df = s_switchac(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHAC', data=df, ref=str(ref))
             
             s_filename = 'AC' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -685,18 +685,18 @@ def send_csswitch(request):
             df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
             df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
 
-            df = utils.registry.s_switchcs(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+            df = s_switchcs(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
 
             s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -731,18 +731,18 @@ def send_rrswitch(request):
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = utils.registry.s_switchrr(df=df, trader=utils.credentials.trader)
-            data, ts = utils.registry.add_header(trader=utils.credentials.trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
+            df = s_switchrr(df=df, trader=trader)
+            data, ts = add_header(trader=trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
 
             s_filename = 'RR' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
             # CSV export
-            utils.registry.upload(data=data,
+            upload(data=data,
                     s_filename=s_filename,
-                    host=utils.credentials.host_registry,
-                    user=utils.credentials.user_registry,
-                    pw=utils.credentials.pw_registry,
-                    port=utils.credentials.port_registry,                  
+                    host=host,
+                    user=user,
+                    pw=pw,
+                    port=port,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)

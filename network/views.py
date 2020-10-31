@@ -8,11 +8,13 @@ from datetime import datetime
 from utils import *
 from django.http import HttpResponse
 import csv
+from tablib import Dataset
+
 from network.resource import *
 from customers.resource import *
+
 from utils.network import *
 from utils.credentials import *
-from tablib import Dataset
 
 # Create your views here.
 
@@ -522,14 +524,7 @@ def send_eiep1(request):
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
             # Send to SFTP
-            upload(data=data,
-                    s_filename=s_filename,
-                    host=host_registry,
-                    user=user_registry,
-                    pw=pw_registry,
-                    port=port_registry,
-                    sftp_dir='EIEPout'
-                    )
+            upload(data=data,s_filename=s_filename,host=host,user=user,pw=pw,port=port,)
 
             return redirect('/network/')
 
@@ -618,14 +613,7 @@ def send_eiep3(request):
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
             # Send to SFTP
-            upload(data=data,
-                    s_filename=s_filename,
-                    host=host_registry,
-                    user=user_registry,
-                    pw=pw_registry,
-                    port=port_registry,
-                    sftp_dir='EIEPout'
-                    )
+            upload(data=data,s_filename=s_filename,host=host,user=user,pw=pw,port=port,)
 
             return redirect('/network/')
 

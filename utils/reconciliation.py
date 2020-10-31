@@ -7,11 +7,18 @@ import csv
 from io import BytesIO
 from io import StringIO
 
-import utils.credentials
+from utils.credentials import *
 
-# SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_reconciliation)
+# RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+host = 'ftp-x.ihub-services.net'
+user = 'thethreetasters_u'
+pw = 'gQdHxNvs5EFM5n5ndmlZ'
+port = 6022
+
+known_hosts = hostkey(host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_file)
+
+s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+cnopts = pysftp.CnOpts(known_hosts)
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data = data.values.tolist()
@@ -21,13 +28,13 @@ def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data.insert(0, hdr)
     return data, ts
 
-def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
+def upload(data, s_filename, host, user, pw, port, sftp_dir='torm'):
     output = StringIO()
     writer = csv.writer(output, delimiter=',')
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
-    with utils.credentials.pysftp.Connection(host, username=user, 
+    with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
@@ -59,7 +66,7 @@ def s_hhrvols(billing_month, billing_year):
         columns=['interval_number'], values='total', fill_value=0)
     df.reset_index(inplace=True)
     
-    df.insert(3, 'trader', utils.credentials.trader)
+    df.insert(3, 'trader', trader)
     df['checksum'] = df.iloc[:,9:].sum(axis=1)
 
     df = df.set_index(list(df.iloc[:,:8].columns))
@@ -87,7 +94,7 @@ def s_icpdays(billing_month, billing_year):
     df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
     df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-    df.insert(4, 'trader', utils.credentials.trader)
+    df.insert(4, 'trader', trader)
     
     df = df.set_index(list(df.iloc[:,:4].columns))
 
@@ -108,7 +115,7 @@ def s_billed(billing_month, billing_year):
     df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
     df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-    df.insert(3, 'trader', utils.credentials.trader)
+    df.insert(3, 'trader', trader)
     
     df = df.set_index(list(df.iloc[:,:3].columns))
 
@@ -130,7 +137,7 @@ def s_hhraggr(billing_month, billing_year):
     
     df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
-    df.insert(0, 'trader', utils.credentials.trader)
+    df.insert(0, 'trader', trader)
     df.insert(1, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
     
     df = df.set_index(list(df.iloc[:,:5].columns))

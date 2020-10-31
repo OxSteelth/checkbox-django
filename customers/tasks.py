@@ -1,3 +1,4 @@
+from pysftp.helpers import known_hosts
 from mysite.celery import app
 from customers.models import *
 from customers.resource import *
@@ -8,165 +9,194 @@ from tablib import Dataset
 
 from django.db import connection
 from utils.data import *
+from utils.credentials import *
 
 # GET MEP EVENT FILES
 @app.task
-def meter_reports():
+def ihub_events():
     task_result = {}
 
     ls_assets, ls_deployment, ls_events, ls_eventservices, ls_loadprofile, ls_reads = \
     [], [], [], [], [], []
 
-    key = 'mep_reports'
+    key = 'mep_events/ihub'
 
     try:
-        host=utils.credentials.host_mep_ihub
-        user=utils.credentials.user_mep_ihub
-        pw=utils.credentials.pw_mep_ihub
-        port=utils.credentials.port_mep_ihub
+        host=host_ihub
+        user=user_ihub
+        pw=pw_ihub
+        port=port_ihub
 
-        ls_assets = utils.data.get_data(
+        ls_assets = getfiles(
             ls=ls_assets,
             host=host,user=user,pw=pw,port=port,                    
-            remotepath='/OUT/Assets', key=key
+            remotepath='/OUT/Assets', key=key,
+            known_hosts=known_hosts_ihub
             )
-        ls_deployment = utils.data.get_data(
+        ls_deployment = getfiles(
             ls=ls_deployment,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Deployment', key=key
+            remotepath='/OUT/Deployment', key=key,
+            known_hosts=known_hosts_ihub
             )
-        ls_events = utils.data.get_data(
+        ls_events = getfiles(
             ls=ls_events,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Events', key=key
+            remotepath='/OUT/Events', key=key,
+            known_hosts=known_hosts_ihub
             )
-        ls_eventservices = utils.data.get_data(
+        ls_eventservices = getfiles(
             ls=ls_eventservices,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/EventServices', key=key
+            remotepath='/OUT/EventServices', key=key,
+            known_hosts=known_hosts_ihub
             )
-        ls_loadprofile = utils.data.get_data(
+        ls_loadprofile = getfiles(
             ls=ls_loadprofile,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/LoadProfile', key=key
+            remotepath='/OUT/LoadProfile', key=key,
+            known_hosts=known_hosts_ihub
             )
-        ls_reads = utils.data.get_data(
+        ls_reads = getfiles(
             ls=ls_reads,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Reads', key=key
+            remotepath='/OUT/Reads', key=key,
+            known_hosts=known_hosts_ihub
             )
 
         files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
         task_result['Result'] = [str(files) + ' files have been added']
         
-        ls = [ls_assets,
-            ls_deployment,
-            ls_events,
-            ls_eventservices,
-            ls_loadprofile,
-            ls_reads
-            ]
+        ls = [ls_assets,ls_deployment,ls_events,ls_eventservices,ls_loadprofile,ls_reads]
 
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
                     
                     # record in Notifications model
-                    nt = Notifications(
-                        category='REPORTS',
-                        filename=file,
-                        date_added=ts,
-                        status='CHECK',
-                        )
-                    nt.save()                    
+                    if not file.lower().endswith('.md5'):
+                        nt = Notifications(category='EVENT',filename=file,date_added=ts,status='CHECK',)
+                        nt.save()
 
-                    utils.data.delete_file(remotepath,
-                        host=utils.credentials.host_mep_ihub,
-                        user=utils.credentials.user_mep_ihub,
-                        pw=utils.credentials.pw_mep_ihub,
-                        port=utils.credentials.port_mep_ihub
-                        )
+                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_ihub)
+
+    except Exception as e:
+        task_result['Result'] = ['Failed to process' + str(e)]
+
+    return task_result
+
+@app.task
+def vect_events():
+    task_result = {}
+    ls_events = []
+    key = 'mep_events/vect'
+
+    try:
+        host=host_vect
+        user=user_vect
+        pw=pw_vect
+        port=port_vect
+
+        ls_events = getfiles(
+            ls=ls_events,
+            host=host,user=user,pw=pw,port=port,                    
+            remotepath='/SFTP/Events', key=key,
+            known_hosts=known_hosts_vect
+            )
+
+        files = len(ls_events)
+        task_result['Result'] = [str(files) + ' files have been added']
+        
+        ls = [ls_events]
+
+        if ls:
+            for i in ls:
+                for ts, file, remotepath in i:
+                    # record in Notifications model
+                    if not file.lower().endswith('.md5'):
+                        nt = Notifications(category='EVENT', filename=file, date_added=ts, status='CHECK',)
+                        nt.save()
+
+                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + e]
 
     return task_result
 
-
-# GET HHR AND RR DATA FROM SFTP SERVER(S)
+# GET READS: HHR AND RR DATA FROM SFTP SERVER(S)
 @app.task
-def get_hhr_data():
+def ihub_reads():
     task_result = {}
-    # Get raw data files and save to s3 bucket
-    ls = []
-    host=utils.credentials.host_mep_ihub
-    user=utils.credentials.user_mep_ihub
-    pw=utils.credentials.pw_mep_ihub
-    port=utils.credentials.port_mep_ihub
+    ls_hourhourreads = []
+    ls_registerreads = []
+    host, user, pw, port = host_ihub, user_ihub, pw_ihub, port_ihub
 
-    ls = utils.data.get_data(
-        ls=ls,
-        host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/HHR', key='validate/hhr'
-        )
+    # Get raw HHR data files and save to s3 bucket
+    ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/OUT/HHR', key='validate/hhr',
+        known_hosts=known_hosts_ihub)
+
+    for ts, file, remotepath in ls_hourhourreads:
+        if not file.lower().endswith('.md5'):
+            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt.save()
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
+
+    # Get raw RR data files and save to s3 bucket
+    ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/OUT/RR', key='validate/rr',
+        known_hosts=known_hosts_ihub)
     
-    files = len(ls)
+    for ts, file, remotepath in ls_registerreads:
+        if not file.lower().endswith('.md5'):
+            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt.save()
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
+
+    # Summary of task
+    files = len(ls_hourhourreads) + len(ls_registerreads)
     task_result['RESULT'] = [str(files) + ' file(s) added']
-
-    for ts, file, remotepath in ls:
-        # record in Notifications model
-        nt = Notifications(
-            category='DATA',
-            filename=file,
-            date_added=ts,
-            status='PROCESSING',
-            )
-        nt.save()
-
-        utils.data.delete_file(remotepath,
-            host=utils.credentials.host_mep_ihub,
-            user=utils.credentials.user_mep_ihub,
-            pw=utils.credentials.pw_mep_ihub,
-            port=utils.credentials.port_mep_ihub
-            )
 
     return task_result
 
+
 @app.task
-def get_rr_data():
+def vect_reads():
     task_result = {}
-    # Get raw data files and save to s3 bucket
-    ls = []
+    ls_hourhourreads = []
+    ls_registerreads = []
+    host, user, pw, port = host_vect, user_vect, pw_vect, port_vect
 
-    host=utils.credentials.host_mep_ihub
-    user=utils.credentials.user_mep_ihub
-    pw=utils.credentials.pw_mep_ihub
-    port=utils.credentials.port_mep_ihub
+    # Get raw HHR data files and save to s3 bucket
+    ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/SFTP/HERM/Bulk', key='validate/hhr',
+        known_hosts=known_hosts_vect)
 
-    ls = utils.data.get_data(
-        ls=ls,
-        host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/RR', key='validate/rr'
-        )
+    for ts, file, remotepath in ls_hourhourreads:
+        if not file.lower().endswith('.md5'):
+            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt.save()
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
+
+    # Get raw RR data files and save to s3 bucket
+    ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/SFTP/DailyRegisterRead', key='validate/rr',
+        known_hosts=known_hosts_vect)
     
-    files = len(ls)
+    for ts, file, remotepath in ls_registerreads:
+        if not file.lower().endswith('.md5'):
+            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt.save()
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
+
+    # Summary of task
+    files = len(ls_hourhourreads) + len(ls_registerreads)
     task_result['RESULT'] = [str(files) + ' file(s) added']
 
-    for ts, file, remotepath in ls:
-        # record in Notifications model
-        nt = Notifications(
-            category='DATA',
-            filename=file,
-            date_added=ts,
-            status='PROCESSING',
-            )
-        nt.save()
-        
-        utils.data.delete_file(remotepath,
-            host=host,user=user,pw=pw,port=port
-        )
-
     return task_result
+
+
 
 
 # VALIDATE HHR/RR DATA AND UPLOAD TO DATABASE SERVER
@@ -177,7 +207,7 @@ def hhr_data(from_key='validate', to_key='archive'):
 
     from_key, to_key = from_key + '/' + 'hhr', to_key + '/' + 'hhr'
 
-    result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
+    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
 
     filenames = []
 
@@ -194,9 +224,9 @@ def hhr_data(from_key='validate', to_key='archive'):
         for f in filenames:
 
             # Process hhr data
-            df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
-            df.columns = [f.name for f in customers.models.HalfHourReads._meta.get_fields()][1:]
-            df_f.columns = [f.name for f in customers.models.MidnightReads._meta.get_fields()][1:]
+            df, df_f, file_type = gethhr(f, bucket=bucket, key=from_key)
+            df.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
+            df_f.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
 
             # validation steps here
             task_result[f] = [file_type]
@@ -210,8 +240,8 @@ def hhr_data(from_key='validate', to_key='archive'):
                 'from_datetime'
                 ])
 
-            check_intervals, check_missing, check_negatives = utils.data.valid_hhr_values(df, df_f, file_type)
-            valid_dates, valid_time = utils.data.valid_hhr_dates(df, df_f, file_type)
+            check_intervals, check_missing, check_negatives = valid_hhr_values(df, df_f, file_type)
+            valid_dates, valid_time = valid_hhr_dates(df, df_f, file_type)
 
             checks = {
                 'interval_counts_ok':check_intervals,
@@ -244,16 +274,16 @@ def hhr_data(from_key='validate', to_key='archive'):
                 # Upload to database
 
                 # Set headers
-                cols = [f.name for f in customers.models.HalfHourReads._meta.get_fields()][1:]
+                cols = [f.name for f in HalfHourReads._meta.get_fields()][1:]
                 cols.insert(0,'id')
 
-                cols_f = [f.name for f in customers.models.MidnightReads._meta.get_fields()][1:]
+                cols_f = [f.name for f in MidnightReads._meta.get_fields()][1:]
                 cols_f.insert(0,'id')
 
                 data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
 
                 # Prepare datasets
-                df, df_f, file_type = utils.data.gethhr(f, bucket=utils.credentials.bucket, key=from_key)
+                df, df_f, file_type = gethhr(f, bucket=bucket, key=from_key)
 
                 df.insert(0, 'id', value='')
                 df_f.insert(0, 'id', value='')
@@ -261,7 +291,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                 data.extend(df.to_records(index=False))
                 data_f.extend(df_f.to_records(index=False))
 
-                resource_hhr, resource_hhr_f = customers.resource.HalfHourReadsResource(), customers.resource.MidnightReadsResource()
+                resource_hhr, resource_hhr_f = HalfHourReadsResource(), MidnightReadsResource()
 
                 # Dry run of import
                 result_hhr = resource_hhr.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
@@ -292,7 +322,7 @@ def hhr_data(from_key='validate', to_key='archive'):
                     notification_object = Notifications.objects.get(filename=f)
                     notification_object.delete()
 
-                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)                
+                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)                
 
     return task_result
 
@@ -303,7 +333,7 @@ def rr_data(from_key='validate', to_key='archive'):
 
     from_key, to_key = from_key + '/' + 'rr', to_key + '/' + 'rr'
 
-    result = utils.data.s3.list_objects_v2(Bucket=utils.credentials.bucket, Prefix=from_key)
+    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
 
     filenames = []
     
@@ -319,7 +349,7 @@ def rr_data(from_key='validate', to_key='archive'):
         for f in filenames:
             
             # Process RR data
-            df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
+            df = getrr(f, bucket=bucket, key=from_key)
 
             # validation steps here
             task_result[f] = [f]
@@ -335,7 +365,7 @@ def rr_data(from_key='validate', to_key='archive'):
                 'STOPTIME',
                 ])
             
-            check_no_reads, check_missing, check_negatives, valid_dates = utils.data.valid_rr_values(df)
+            check_no_reads, check_missing, check_negatives, valid_dates = valid_rr_values(df)
 
             checks = {
                 'contains_all_reads':check_no_reads,
@@ -367,19 +397,19 @@ def rr_data(from_key='validate', to_key='archive'):
                 # Upload to database
 
                 # Set headers
-                cols = [f.name for f in customers.models.RegisterReads._meta.get_fields()][1:]
+                cols = [f.name for f in RegisterReads._meta.get_fields()][1:]
                 cols.insert(0,'id')
 
                 data = Dataset(headers=cols)
 
                 # Prepare datasets
-                df = utils.data.getrr(f, bucket=utils.credentials.bucket, key=from_key)
+                df = getrr(f, bucket=bucket, key=from_key)
                 df = df.iloc[:,12:]
                 df.insert(0, 'id', value='')
                 
                 data.extend(df.to_records(index=False))
                 
-                resource = customers.resource.RegisterReadsResource()
+                resource = RegisterReadsResource()
 
                 # Dry run of import
                 result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
@@ -402,7 +432,7 @@ def rr_data(from_key='validate', to_key='archive'):
                     notification_object = Notifications.objects.get(filename=f)
                     notification_object.delete()
 
-                    utils.data.move_file(f, from_bucket=utils.credentials.bucket, from_key=from_key, to_bucket=utils.credentials.bucket, to_key=to_key)            
+                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)            
 
     return task_result
 

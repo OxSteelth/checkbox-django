@@ -11,17 +11,26 @@ from io import BytesIO
 from io import StringIO
 from stat import S_ISDIR, S_ISREG
 
-import utils.credentials
+from utils.credentials import *
 
-# SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-s3 = utils.credentials.boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-cnopts = utils.credentials.pysftp.CnOpts(utils.credentials.known_hosts_registry)
+# RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+host = 'ftp-x.ihub-services.net'
+user = 'thethreetasters_u'
+pw = 'gQdHxNvs5EFM5n5ndmlZ'
+port = 6022
 
+known_hosts = hostkey(host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_file)
+cnopts = pysftp.CnOpts(known_hosts)
+
+s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+s3_resource = boto3.resource('s3')
+
+# Scripts
 def add_header(trader, process_identifier, data, ref, recipient='RGST'):
     if isinstance(data, pd.DataFrame):
         data = data.values.tolist()
     ts = datetime.datetime.now()
-    hdr = ['HDR', process_identifier, utils.credentials.trader, recipient, ts.strftime("%d/%m/%Y"),
+    hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
             ts.strftime('%H:%M:%S'), len(data), ref]
     data.insert(0, hdr)
     return data, ts
@@ -33,7 +42,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
     # upload request object from s3 bucket to sftp server
-    with utils.credentials.pysftp.Connection(host, username=user, 
+    with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
@@ -57,13 +66,13 @@ def rq_icplist_send(df, user_reference, host, user, pw, port, address='Y'):
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
-    with utils.credentials.pysftp.Connection(host, username=user, 
+    with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, 'toreg/' + s_filename)
     return s_filename, r_filename
 
 def process_icplist(r_filename):
-    csv_obj = s3.get_object(Bucket=utils.credentials.bucket, Key='registry/fromreg/' + r_filename)
+    csv_obj = s3.get_object(Bucket=bucket, Key='registry/fromreg/' + r_filename)
     body = csv_obj['Body']
     csv_string = body.read().decode('utf-8')
     # header
@@ -78,7 +87,7 @@ def process_icplist(r_filename):
 
 # SWITCHING TASKS
 
-def s_switchnt(df, trader=utils.credentials.trader):
+def s_switchnt(df, trader=trader):
     # compile the data
     df.insert(0, 'record_type', 'P')
     df.insert(2, 'trader', trader)
@@ -87,7 +96,7 @@ def s_switchnt(df, trader=utils.credentials.trader):
     return df
 
 
-def s_switchan(df, trader=utils.credentials.trader):
+def s_switchan(df, trader=trader):
     # compile the data
     df.insert(0, 'record_type', 'P')
     df.insert(2, 'trader', trader)
@@ -95,19 +104,19 @@ def s_switchan(df, trader=utils.credentials.trader):
     df.iloc[:,4] = df.iloc[:,4].apply(lambda x: x.strftime("%d/%m/%Y"))
     return df
 
-def s_switchnw(df, trader=utils.credentials.trader):
+def s_switchnw(df, trader=trader):
     # compile the data
     df.insert(0, 'record_type', 'P')
     df.insert(2, 'trader', trader)
     return df
 
-def s_switchaw(df, trader=utils.credentials.trader):
+def s_switchaw(df, trader=trader):
     # compile the data
     df.insert(0, 'record_type', 'P')
     df.insert(2, 'trader', trader)
     return df
 
-def s_switchac(df, trader=utils.credentials.trader):
+def s_switchac(df, trader=trader):
     # compile the data
     df.insert(0, 'record_type', 'P')
     df.insert(2, 'trader', trader)
@@ -115,7 +124,7 @@ def s_switchac(df, trader=utils.credentials.trader):
     df.iloc[:,3] = df.iloc[:,3].apply(lambda x: x.strftime("%d/%m/%Y"))
     return df
 
-def s_switchcs(df, trader=utils.credentials.trader):
+def s_switchcs(df, trader=trader):
     # compile the data
     data = []
 
@@ -159,7 +168,7 @@ def s_switchcs(df, trader=utils.credentials.trader):
     return data
 
 
-def s_switchrr(df, trader=utils.credentials.trader):
+def s_switchrr(df, trader=trader):
     # compile the data
     data = []
 
