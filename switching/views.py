@@ -11,7 +11,6 @@ import utils.credentials
 
 import pandas as pd
 from .forms import *
-from io import BytesIO  #
 
 from django.http import HttpResponse
 import csv
@@ -190,9 +189,7 @@ def export_answitch(request):
                 writer.writerow(entry)
 
             response['Content-Disposition'] = 'attachment; filename='+ s_filename
-            s3 = utils.credentials.boto3.client('s3') #
-            binary_stream =  BytesIO(b'I am a byte string \x01') #
-            s3.upload_fileobj(binary_stream, '3tcompany', 'test' + '/' + 'test') #
+
             return response
 
     form = CommentBox()
