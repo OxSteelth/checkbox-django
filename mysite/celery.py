@@ -21,3 +21,9 @@ app.autodiscover_tasks()
 @app.task(bind=True)
 def debug_task(self):
     print(f'Request: {self.request!r}')
+
+
+# Note, Celery doesn't work on Windows properly, need --pool=solo
+# RUN CELERY: 'celery -A mysite worker --pool=solo -l info'
+# RUN CELERY BEAT: 'celery -A mysite beat -l info'
+# RUN DJANGO: 'python manage.py runserver'

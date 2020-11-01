@@ -193,9 +193,3 @@ CELERY_ENABLE_UTC = False
 DJANGO_CELERY_BEAT_TZ_AWARE = False
 # Just in case anything looks at these anyway (probably not necessary):
 CELERY_TIMEZONE = 'Pacific/Auckland'
-
-
-# Note, Celery doesn't work on Windows properly, need --pool=solo
-# RUN CELERY: 'celery -A mysite worker --pool=solo -l info'
-# RUN CELERY BEAT: 'celery -A mysite beat -l info'
-# RUN DJANGO: 'python manage.py runserver'
