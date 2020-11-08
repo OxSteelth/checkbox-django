@@ -155,7 +155,7 @@ def ihub_reads():
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)
-    task_result['RESULT'] = [str(files) + ' file(s) added']
+    task_result['Result'] = [str(files) + ' file(s) added']
 
     return task_result
 
@@ -190,7 +190,7 @@ def vect_reads():
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)
-    task_result['RESULT'] = [str(files) + ' file(s) added']
+    task_result['Result'] = [str(files) + ' file(s) added']
 
     return task_result
 
@@ -208,7 +208,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='' : filenames.append(files)
     else:
-        task_result = None
+        task_result['Result'] = ['No files found']
 
     if filenames!=[]:
             
@@ -249,7 +249,7 @@ def ihub_rr(from_key='validate/rr/ihub', to_key='archive/hhr/ihub'):
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
     else:
-        task_result = None
+        task_result['Result'] = ['No files found']
     
     if filenames!=[]:
         for f in filenames:
@@ -287,7 +287,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='': filenames.append(files)
     else:
-        task_result = None
+        task_result['Result'] = ['Not files found']
 
     if filenames!=[]:
         filenames = [f for f in filenames if f.endswith('.new')]
@@ -469,7 +469,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
     else:
-        task_result = None
+        task_result['Result'] = ['Not files found']
     
     if filenames!=[]:
         for f in filenames:

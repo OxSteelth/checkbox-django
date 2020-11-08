@@ -1,3 +1,4 @@
+from customers.forms import NotificationsForm
 from django.shortcuts import render, redirect
 from sqlalchemy import create_engine
 from django.conf import settings
@@ -24,9 +25,26 @@ def index(request):
 
     return render(request, 'customers/home.html', context)
 
+@login_required
+def updateNotification(request, pk):
+
+    nt = Notifications.objects.get(id=pk)
+    form = NotificationsForm(instance=nt)
+
+    if request.method == 'POST':
+        form = NotificationsForm(request.POST, instance=nt)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/customers/')
+
+    context = {"form": form}
+
+    return render(request, 'customers/form.html', context)
 
 @login_required
-def delete_notification(request, pk):
+def deleteNotification(request, pk):
 
     notification = Notifications.objects.get(id=pk)
 
@@ -37,7 +55,7 @@ def delete_notification(request, pk):
     context = {
         'notification':notification,}
 
-    return render(request, 'customers/deleteview.html', context)
+    return render(request, 'customers/delete.html', context)
 
 @login_required
 def estimate(request, pk):

@@ -99,7 +99,8 @@
                 <td style="word-break: break-all">{{notification.filename}}</td>
                 <td>{{notification.date_added}}</td>
                 <td style="word-break: break-all">{{notification.message}}</td>
-                <td><a class="btn btn-sm" href="{% url 'delete_notification' notification.id %}">Remove</a></td>
+                <td><a class="btn btn-sm" href="{% url 'updateNotification' notification.id %}">Update</a></td>
+                <td><a class="btn btn-sm" href="{% url 'deleteNotification' notification.id %}">Remove</a></td>
             </tr>
             {% endfor %}
         </table>
