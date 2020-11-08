@@ -14,9 +14,9 @@ from customers.resource import *
 from utils.credentials import *
 
 # MEP_IHUB: Input SFTP access details
-host_ihub = 'ftp-x.ihub-services.net'
-user_ihub = 'thethreetasters_u'
-pw_ihub = 'gQdHxNvs5EFM5n5ndmlZ'
+host_ihub = 'ftp.ihub-services.net'
+user_ihub = 'thethreetasters'
+pw_ihub = 'izD1MKTHqJVde7s5vpLW'
 port_ihub = 6022
 
 known_hosts_ihub = hostkey(host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_file)
