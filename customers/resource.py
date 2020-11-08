@@ -1,5 +1,6 @@
 from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget
+from django.forms import ValidationError
 
 from customers.models import *
 
@@ -26,16 +27,18 @@ class HalfHourReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
+    def before_import(self, dataset, using_transactions, dry_run, **kwargs):
+        # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
+        if not any([int((len(dataset)) % x)==0 for x in [46, 48, 50]]):
+            raise ValidationError('Incomplete dataset')
+
     class Meta:
         model = HalfHourReads
         exclude = ('id',)
-        import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
+        import_id_fields = ('icp_identifier','meter_serial_number','logical_channel',
                 'channel_number','rcc_period','energy_flow_direction','interval_number',
                 'from_datetime','to_datetime','uom','hhr_flag')
-        fields = ('id', 'icp_identifier_id', 'meter_serial_number', 'logical_channel',
-                  'channel_number', 'rcc_period', 'energy_flow_direction',
-                  'interval_number', 'from_datetime', 'to_datetime', 'consumption_value',
-                  'reading_type', 'uom', 'hhr_flag')
+        fields = [f.name for f in HalfHourReads._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
@@ -49,16 +52,17 @@ class MidnightReadsResource(resources.ModelResource):
                         attribute='channel_total_at_datetime',
                         widget=DateTimeWidget(),
                         saves_null_values=False)
+    from_datetime = fields.Field(column_name='from_datetime',
+                        attribute='from_datetime',
+                        widget=DateTimeWidget(),
+                        saves_null_values=True)
     class Meta:
         model = MidnightReads
         exclude = ('id',)
         import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
                 'channel_number','rcc_period','energy_flow_direction','interval_number',
                 'from_datetime','channel_total_at_datetime','uom','hhr_flag')
-        fields = ('id', 'icp_identifier_id', 'meter_serial_number', 'logical_channel',
-                  'channel_number', 'rcc_period', 'energy_flow_direction',
-                  'interval_number', 'from_datetime', 'channel_total_at_datetime', 'channel_total_read',
-                  'channel_total_reading_type', 'uom', 'hhr_flag', 'checksum')
+        fields = [f.name for f in MidnightReads._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
@@ -77,15 +81,20 @@ class RegisterReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
+    def before_import_row(self, row, **kwargs):
+        # replaces all 'no readings' with 'Null'
+        if row['value']=='NR':
+            row['value'] = None
+
+        return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
+
     class Meta:
         model = RegisterReads
         exclude = ('id',)
         import_id_fields = ('icp_identifier', 'meter_serial_number','timestamp',
             'stoptime','uom','logical_channel','energy_flow_direction',
             'rcc_period','register_number')
-        fields = ('id', 'icp_identifier_id', 'meter_serial_number', 'timestamp',
-                  'stoptime', 'uom', 'logical_channel', 'energy_flow_direction',
-                  'rcc_period', 'reading_type', 'register_number', 'value')
+        fields = [f.name for f in RegisterReads._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
@@ -127,18 +136,12 @@ class MissingHalfHourReadsResource(resources.ModelResource):
             'from_datetime',
             )
         # fields updated
-        fields = ('id',
-            'icp_identifier',
-            'meter_serial_number',
-            'channel_number',
-            'energy_flow_direction',
-            'from_datetime',
-            )
+        fields = [f.name for f in MissingHalfHourReads._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
 
-# DELETE AFTER
+# NETWORK PRICING
 
 class NetworkPricingCategoryResource(resources.ModelResource):
 

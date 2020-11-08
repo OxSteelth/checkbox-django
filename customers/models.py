@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 from utils.choices import *
 import uuid
 
@@ -25,6 +26,23 @@ class NetworkPricingComponent(models.Model):
 
     def __str__(self):
         return "{}".format(self.price_component_code)
+
+class Notifications(models.Model):
+
+    filename = models.CharField(max_length=50, unique=True)
+    category = models.CharField(max_length=32, choices=[
+        ('READS','READS'),
+        ('REGISTRY','REGISTRY'),
+        ('EVENT','EVENT'),
+        ])
+    date_added = models.DateTimeField()
+    message = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name_plural = "Notifications"
+
+    def __str__(self):
+        return "{}".format(self.filename)
 
 
 class Customers(models.Model):
@@ -89,7 +107,7 @@ class HalfHourReads(models.Model):
     interval_number = models.CharField(max_length=3)
     from_datetime = models.DateTimeField()
     to_datetime = models.DateTimeField()
-    consumption_value = models.DecimalField(max_digits=12, decimal_places=4)
+    consumption_value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
     reading_type = models.CharField(max_length=1)
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
@@ -112,9 +130,9 @@ class MidnightReads(models.Model):
     rcc_period = models.CharField(max_length=20)
     energy_flow_direction = models.CharField(max_length=1)
     interval_number = models.CharField(max_length=3)
-    from_datetime = models.CharField(max_length=22, null=True, blank=True)
+    from_datetime = models.DateTimeField(null=True, blank=True)
     channel_total_at_datetime = models.DateTimeField()
-    channel_total_read = models.DecimalField(max_digits=12, decimal_places=4)
+    channel_total_read = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
     channel_total_reading_type = models.CharField(max_length=1)
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
@@ -137,12 +155,12 @@ class RegisterReads(models.Model):
     timestamp = models.DateTimeField()
     stoptime = models.DateTimeField()
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
-    logical_channel = models.CharField(max_length=16)
-    energy_flow_direction = models.CharField(max_length=1)
-    rcc_period = models.CharField(max_length=5)
+    logical_channel = models.CharField(max_length=16, blank=True, null=True)
+    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True)
+    rcc_period = models.CharField(max_length=5, blank=True, null=True)
     reading_type = models.CharField(max_length=1)
     register_number = models.DecimalField(max_digits=3, decimal_places=0)   # must contain leading zeros
-    value = models.CharField(max_length=12)
+    value = models.DecimalField(max_digits=12, decimal_places=4, blank=True, null=True, validators = [MinValueValidator(0.0)])
 
     class Meta:
         verbose_name_plural = "Register Reads"

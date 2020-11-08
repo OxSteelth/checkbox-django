@@ -15,12 +15,29 @@ import datetime
 def index(request):
 
     missing_data = MissingHalfHourReads.objects.all().order_by('-from_datetime')
+    notifications = Notifications.objects.all().order_by('-date_added')
 
-    context = {'missing_data':missing_data,
+    context = {
+        'missing_data':missing_data,
+        'notifications':notifications,
         }
 
     return render(request, 'customers/home.html', context)
 
+
+@login_required
+def delete_notification(request, pk):
+
+    notification = Notifications.objects.get(id=pk)
+
+    if request.method == "POST":
+        notification.delete()
+        return redirect('/customers/')
+    
+    context = {
+        'notification':notification,}
+
+    return render(request, 'customers/deleteview.html', context)
 
 @login_required
 def estimate(request, pk):

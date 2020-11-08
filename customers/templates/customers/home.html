@@ -81,6 +81,31 @@
     </div>
 </div>
 
+<div class="container-fluid pt-3 pb-5">
+
+    <h4 class="pb-2">Notifications</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <tr>
+                <th>Category</th>
+                <th>Filename</th>
+                <th>Date added</th>
+                <th>Message</th>
+                <th colspan="3">Actions</th>
+            </tr>
+            {% for notification in notifications %}
+            <tr>
+                <td>{{notification.category}}</td>
+                <td style="word-break: break-all">{{notification.filename}}</td>
+                <td>{{notification.date_added}}</td>
+                <td style="word-break: break-all">{{notification.message}}</td>
+                <td><a class="btn btn-sm" href="{% url 'delete_notification' notification.id %}">Remove</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
 
 <div class="col-sm-8 pt-3 pb-3">
 

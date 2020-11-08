@@ -2,7 +2,6 @@ from pysftp.helpers import known_hosts
 from mysite.celery import app
 from customers.models import *
 from customers.resource import *
-from dash.models import *
 
 import pandas as pd
 from tablib import Dataset
@@ -75,7 +74,7 @@ def ihub_events():
                     
                     # record in Notifications model
                     if not file.lower().endswith('.md5'):
-                        nt = Notifications(category='EVENT',filename=file,date_added=ts,status='CHECK',)
+                        nt = Notifications(category='EVENT',filename=file,date_added=ts,)
                         nt.save()
 
                     deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_ihub)
@@ -114,7 +113,7 @@ def vect_events():
                 for ts, file, remotepath in i:
                     # record in Notifications model
                     if not file.lower().endswith('.md5'):
-                        nt = Notifications(category='EVENT', filename=file, date_added=ts, status='CHECK',)
+                        nt = Notifications(category='EVENT', filename=file, date_added=ts,)
                         nt.save()
 
                     deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
@@ -124,7 +123,7 @@ def vect_events():
 
     return task_result
 
-# GET READS: HHR AND RR DATA FROM SFTP SERVER(S)
+# GET READS FROM SFTP SERVER(S)
 @app.task
 def ihub_reads():
     task_result = {}
@@ -134,23 +133,23 @@ def ihub_reads():
 
     # Get raw HHR data files and save to s3 bucket
     ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/HHR', key='validate/hhr',
+        remotepath='/OUT/HHR', key='validate/hhr/ihub',
         known_hosts=known_hosts_ihub)
 
     for ts, file, remotepath in ls_hourhourreads:
         if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt = Notifications(category='READS',filename=file,date_added=ts,)
             nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/RR', key='validate/rr',
+        remotepath='/OUT/RR', key='validate/rr/ihub',
         known_hosts=known_hosts_ihub)
     
     for ts, file, remotepath in ls_registerreads:
         if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt = Notifications(category='READS',filename=file,date_added=ts,)
             nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
@@ -159,7 +158,6 @@ def ihub_reads():
     task_result['RESULT'] = [str(files) + ' file(s) added']
 
     return task_result
-
 
 @app.task
 def vect_reads():
@@ -170,23 +168,23 @@ def vect_reads():
 
     # Get raw HHR data files and save to s3 bucket
     ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/SFTP/HERM/Bulk', key='validate/hhr',
+        remotepath='/SFTP/HERM/Bulk', key='validate/hhr/vect',
         known_hosts=known_hosts_vect)
 
     for ts, file, remotepath in ls_hourhourreads:
         if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt = Notifications(category='READS',filename=file,date_added=ts,)
             nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/SFTP/DailyRegisterRead', key='validate/rr',
+        remotepath='/SFTP/DailyRegisterRead', key='validate/rr/vect',
         known_hosts=known_hosts_vect)
     
     for ts, file, remotepath in ls_registerreads:
         if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READ',filename=file,date_added=ts,status='PROCESSING',)
+            nt = Notifications(category='READS',filename=file,date_added=ts,)
             nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
@@ -197,242 +195,331 @@ def vect_reads():
     return task_result
 
 
-
-
-# VALIDATE HHR/RR DATA AND UPLOAD TO DATABASE SERVER
+# UPLOAD HHR/RRs TO DATABASE
 @app.task
-def hhr_data(from_key='validate', to_key='archive'):
+def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
     
     task_result = {}
-
-    from_key, to_key = from_key + '/' + 'hhr', to_key + '/' + 'hhr'
-
     result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
 
     filenames = []
-
     if 'Contents' in result:
         for item in result['Contents']:
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='' : filenames.append(files)
-
     else:
-        task_result['RESULT'] = ['NO FILES']
+        task_result = None
 
     if filenames!=[]:
             
         for f in filenames:
+            # Get content
+            csv_obj = s3.get_object(Bucket=bucket, Key=from_key + '/' + f)
+            body = csv_obj['Body']
+            csv_string = body.read().decode('utf-8')
+            # File description
+            header = pd.read_csv(StringIO(csv_string), nrows=1, header=None, engine='python')
+            # Split rows between HHR and midnight reads
+            # file_type = header.iloc[0,0]
+            df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, skipfooter=1, header=None, engine='python', parse_dates=[7,8])
+            df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
+            task_result_1 = hhrreads(data_input=df_hhr)
 
-            # Process hhr data
-            df, df_f, file_type = gethhr(f, bucket=bucket, key=from_key)
-            df.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
-            df_f.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
+            df_mr = pd.read_csv(StringIO(csv_string), skiprows=len(df_hhr)+1, header=None, engine='python', parse_dates=[8])
+            df_mr.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
+            df_mr['from_datetime'] = None
 
-            # validation steps here
-            task_result[f] = [file_type]
+            task_result_2 = midnightreads(data_input=df_mr)
+            
+            task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
 
-            # Sort dataset df for validation
-            df.sort_values(by=[
-                'icp_identifier',
-                'meter_serial_number',
-                'channel_number',
-                'energy_flow_direction',
-                'from_datetime'
-                ])
-
-            check_intervals, check_missing, check_negatives = valid_hhr_values(df, df_f, file_type)
-            valid_dates, valid_time = valid_hhr_dates(df, df_f, file_type)
-
-            checks = {
-                'interval_counts_ok':check_intervals,
-                'no_missing_data':check_missing,
-                'no_negative_values':check_negatives,
-                'dates_valid':valid_dates,
-                'times_valid':valid_time,
-            }
-
-            check_result = {}
-            for key in checks:
-                if checks[key] == False:
-                    check_result[key] = checks[key]
-
-            if len(check_result)>0:
-                for i in check_result:
-                    task_result[f].append(str(i) + "__" + str(check_result[i]))
-                
-                task_result[f].append('NOT VALID')
-
-                # Record in Notifications model
-                notification_object = Notifications.objects.get(filename=f)
-                notification_object.status='CHECK'
-                notification_object.message=task_result
-                notification_object.save()
-
-            elif len(check_result)==0:
-                task_result[f].append('VALID')
-
-                # Upload to database
-
-                # Set headers
-                cols = [f.name for f in HalfHourReads._meta.get_fields()][1:]
-                cols.insert(0,'id')
-
-                cols_f = [f.name for f in MidnightReads._meta.get_fields()][1:]
-                cols_f.insert(0,'id')
-
-                data, data_f = Dataset(headers=cols), Dataset(headers=cols_f)
-
-                # Prepare datasets
-                df, df_f, file_type = gethhr(f, bucket=bucket, key=from_key)
-
-                df.insert(0, 'id', value='')
-                df_f.insert(0, 'id', value='')
-
-                data.extend(df.to_records(index=False))
-                data_f.extend(df_f.to_records(index=False))
-
-                resource_hhr, resource_hhr_f = HalfHourReadsResource(), MidnightReadsResource()
-
-                # Dry run of import
-                result_hhr = resource_hhr.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
-                result_hhr_f = resource_hhr_f.import_data(data_f, dry_run=True, use_transactions=True, collect_failed_rows=True)
-                
-                # Output result from dry run
-                result = [
-                    result_hhr.has_validation_errors(),
-                    result_hhr.has_errors(),
-                    result_hhr_f.has_validation_errors(),
-                    result_hhr_f.has_errors()
-                    ]
-
-                # Actual data import
-                if any(result):
-                    task_result[f].append('Import_errors__' + str(result_hhr.invalid_rows) + '_' + str(result_hhr_f.invalid_rows))
-                 
-                    notification_object = Notifications.objects.get(filename=f)
-                    notification_object.status='CHECK'
-                    notification_object.message=task_result
-                    notification_object.save()
-
-                else:
-                    result = resource_hhr.import_data(data, dry_run=False, use_transactions=True)
-                    result_f = resource_hhr_f.import_data(data_f, dry_run=False, use_transactions=True)
-                    task_result[f].append('Import successful__' + str(result) + "_" + str(result_f))
-                    
-                    notification_object = Notifications.objects.get(filename=f)
-                    notification_object.delete()
-
-                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)                
+            move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
     return task_result
 
 @app.task
-def rr_data(from_key='validate', to_key='archive'):
+def ihub_rr(from_key='validate/rr/ihub', to_key='archive/hhr/ihub'):
     
     task_result = {}
-
-    from_key, to_key = from_key + '/' + 'rr', to_key + '/' + 'rr'
-
     result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
 
-    filenames = []
-    
+    filenames = []    
     if 'Contents' in result:
         for item in result['Contents']:
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
-    
     else:
-        task_result['Result'] = ['NO FILES']
+        task_result = None
     
     if filenames!=[]:
         for f in filenames:
-            
-            # Process RR data
-            df = getrr(f, bucket=bucket, key=from_key)
 
-            # validation steps here
-            task_result[f] = [f]
+            df_cols = ["RESPONSE", "ICP", "METER", "READING"]
+            xml_obj = s3.get_object(Bucket=bucket, Key=from_key + '/' + f)
+            body = xml_obj['Body']
+            # parse XML file
+            df = parse_XML(body, df_cols)
+            # injest data
+            df_output = df
+            df.iloc[:,4] = pd.to_datetime(df_output.iloc[:,4])
+            df.iloc[:,5] = pd.to_datetime(df_output.iloc[:,5])
+            df.iloc[:,14] = pd.to_datetime(df_output.iloc[:,14])
+            df.iloc[:,15] = pd.to_datetime(df_output.iloc[:,15])
+            df = df.iloc[:,12:]
+            # Upload to database
+            task_result_append = registerreads(data_input=df, raise_errors=True)
 
-            # Sort dataset df for validation
-            df.sort_values(by=[
-                'RUNDATE',
-                'ID',
-                'SERIAL',
-                'REGISTERNUMBER',
-                'ENERGYFLOW',
-                'TIMESTAMP',
-                'STOPTIME',
-                ])
-            
-            check_no_reads, check_missing, check_negatives, valid_dates = valid_rr_values(df)
+            task_result[f] = {'RegisterReads' : task_result_append}
 
-            checks = {
-                'contains_all_reads':check_no_reads,
-                'no_missing_data':check_missing,
-                'no_negative_values':check_negatives,
-                'dates_valid':valid_dates,
-                }
+            move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
-            check_result = {}
-            for key in checks:
-                if checks[key] == False:
-                    check_result[key] = checks[key]
+    return task_result
 
-            if len(check_result)>0:
-                for i in check_result:
-                    task_result[f].append(str(i) + "__" + str(check_result[i]))
-                
-                task_result[f].append('NOT VALID')
-                
-                # Record in Notifications model
-                notification_object = Notifications.objects.get(filename=f)
-                notification_object.status='CHECK'
-                notification_object.message=task_result
-                notification_object.save()
+@app.task
+def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
+    
+    task_result = {}
+    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
 
-            elif len(check_result)==0:
-                task_result[f].append('VALID')
-                
-                # Upload to database
+    filenames = []
+    if 'Contents' in result:
+        for item in result['Contents']:
+            files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
+            if files!='': filenames.append(files)
+    else:
+        task_result = None
 
-                # Set headers
-                cols = [f.name for f in RegisterReads._meta.get_fields()][1:]
-                cols.insert(0,'id')
+    if filenames!=[]:
+        filenames = [f for f in filenames if f.endswith('.new')]
 
-                data = Dataset(headers=cols)
+        for f in filenames:
+            # Get content
+            csv_obj = s3.get_object(Bucket=bucket, Key=from_key + '/' + f)
+            body = csv_obj['Body']
+            csv_string = body.read().decode('utf-8')
+            # File description
+            header = pd.read_csv(StringIO(csv_string), nrows=1, header=None, engine='python')
+            if int(header[5])<=0:
+                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
+                task_result[f] = {'HalfHourReads' : 'No data to parse'}
+            elif int(header[5])>0:
+                # NGCM Standard HERM V1
+                if f[:3]=='AMS':
+                    # Half hour reads
+                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
+                    d_cols=[1,7,8]
+                    df.drop(labels=d_cols, axis=1, inplace=True)  # split off midnight reads / # drop MEP meter asset number
+                    df = df.melt(id_vars=[x for x in range(0,9) if x not in d_cols], var_name='interval_number', value_name='consumption_value')
+                    z = dict(zip(range(9,59), range(1,51)))
+                    df['interval_number'] = df['interval_number'].map(z)
+                    df.sort_values(by=[x for x in range(0,9) if x not in d_cols] + ['interval_number'], inplace=True)
 
-                # Prepare datasets
-                df = getrr(f, bucket=bucket, key=from_key)
-                df = df.iloc[:,12:]
-                df.insert(0, 'id', value='')
-                
-                data.extend(df.to_records(index=False))
-                
-                resource = RegisterReadsResource()
-
-                # Dry run of import
-                result = resource.import_data(data, dry_run=True, use_transactions=True, collect_failed_rows=True)
-
-                # Actual data import
-                import_valid = [result.has_validation_errors(), result.has_errors()]
-                if any(import_valid):
-                    task_result[f].append('Import_errors__' + str(result.invalid_rows))
+                    df.columns = ['icp_identifier',
+                                'meter_serial_number',
+                                'logical_channel',
+                                'channel_number',
+                                'rcc_period',
+                                'from_datetime',
+                                'interval_number',
+                                'consumption_value',
+                                ]
                     
-                    # Record in Notifications model
-                    notification_object = Notifications.objects.get(filename=f)
-                    notification_object.status='CHECK'
-                    notification_object.message=task_result
-                    notification_object.save()
+                    df['from_datetime'] =  pd.to_datetime(df['from_datetime'], format='%Y%m%d')
+                    df['to_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta(x.interval_number * 30 * 60 - 1, unit='S'), axis=1)
+                    df = df[(df['from_datetime']==df['to_datetime'].dt.date) & (df['consumption_value'].notna())]
+                    df['from_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta((x.interval_number - 1) * 30 * 60, unit='S'), axis=1)
+                    
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['uom'] = df.apply(lambda x: None if pd.isnull(x['consumption_value']) else 'KWH', axis=1)
+                    df['reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['consumption_value']) else 'A', axis=1)
+                    df['hhr_flag'] = 'Y'
 
-                else:
-                    result = resource.import_data(data, dry_run=False, use_transactions=True)
-                    task_result[f].append('Import successful__' + str(result))
+                    df = df[df['consumption_value'].notna()]    # drop all missing rows
+                    df = df.round({'consumption_value': 4})
 
-                    notification_object = Notifications.objects.get(filename=f)
-                    notification_object.delete()
+                    df = df[[f.name for f in HalfHourReads._meta.get_fields()][1:]]
 
-                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)            
+                    task_result_1 = hhrreads(data_input=df)
+
+                    # Midnight reads
+                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
+                    d_cols= [1] + [i for i in range(9,59)]
+                    df.drop(labels=d_cols, axis=1, inplace=True)
+                    df.columns = ['icp_identifier',
+                                'meter_serial_number',
+                                'logical_channel',
+                                'channel_number',
+                                'rcc_period',
+                                'channel_total_at_datetime',    # reading date
+                                'checksum',     # validation flag
+                                'channel_total_read',   # midnight reading value
+                                ]
+                    df['channel_total_at_datetime'] = pd.to_datetime(df['channel_total_at_datetime'], format='%Y%m%d')
+                    df['channel_total_at_datetime'] = df.apply(lambda x: x['channel_total_at_datetime'].replace(hour=23, minute=59, second=59), axis=1)
+                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    
+                    df['from_datetime'] = None
+                    df['interval_number'] = 'ED'
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['checksum'] = df.apply(lambda x: 'Y' if x['checksum']=='P' else 'N', axis=1)
+                    df['hhr_flag'] = 'Y'
+
+                    df['uom'] = df.apply(lambda x: None if pd.isnull(x['channel_total_read']) else 'KWH', axis=1)
+                    df['channel_total_reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['channel_total_read']) else 'A', axis=1)
+
+                    df = df[df['channel_total_read'].notna()]    # drop all missing rows
+                    df = df.round({'channel_total_read': 4})
+
+                    df = df[[f.name for f in MidnightReads._meta.get_fields()][1:]]
+
+                    task_result_2 = midnightreads(data_input=df)
+
+                    task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
+
+                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
+
+                # SMCO Standard HERM V2
+                if f[:3]=='SMC':
+                    # Half hour reads
+                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
+                    d_cols=[1,7,8,9]
+                    df.drop(labels=d_cols, axis=1, inplace=True)  # split off midnight reads / # drop MEP meter asset number
+                    df = df.melt(id_vars=[x for x in range(0,10) if x not in d_cols], var_name='interval_number', value_name='consumption_value')
+                    z = dict(zip(range(10,60), range(1,51)))
+                    df['interval_number'] = df['interval_number'].map(z)
+                    df.sort_values(by=[x for x in range(0,10) if x not in d_cols] + ['interval_number'], inplace=True)
+
+                    df.columns = ['icp_identifier',
+                                'meter_serial_number',
+                                'logical_channel',
+                                'channel_number',
+                                'rcc_period',
+                                'from_datetime',
+                                'interval_number',
+                                'consumption_value',
+                                ]
+                    
+                    df['from_datetime'] =  pd.to_datetime(df['from_datetime'], format='%Y%m%d')
+                    df['to_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta(x.interval_number * 30 * 60 - 1, unit='S'), axis=1)
+                    df = df[(df['from_datetime']==df['to_datetime'].dt.date) & (df['consumption_value'].notna())]
+                    df['from_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta((x.interval_number - 1) * 30 * 60, unit='S'), axis=1)
+                    
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['uom'] = df.apply(lambda x: None if pd.isnull(x['consumption_value']) else 'KWH', axis=1)
+                    df['reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['consumption_value']) else 'A', axis=1)
+                    df['channel_number'] = df['channel_number'].apply(lambda x: int(x[:3]) if '|' in x else int(x))     # take first register number
+                    df['hhr_flag'] = 'Y'
+
+                    df = df[df['consumption_value'].notna()]    # drop all missing rows
+                    df = df.round({'consumption_value': 4})
+
+                    df = df[[f.name for f in HalfHourReads._meta.get_fields()][1:]]
+                    
+                    task_result_1 = hhrreads(data_input=df)
+
+                    # Midnight reads
+                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
+                    d_cols= [1,8] + [i for i in range(10,60)]
+                    df.drop(labels=d_cols, axis=1, inplace=True)
+                    df.columns = ['icp_identifier',
+                                'meter_serial_number',
+                                'logical_channel',
+                                'channel_number',
+                                'rcc_period',
+                                'channel_total_at_datetime',    # reading date
+                                'checksum',     # validation flag
+                                'channel_total_read',   # midnight reading value
+                                ]
+                    df['channel_total_at_datetime'] = pd.to_datetime(df['channel_total_at_datetime'], format='%Y%m%d')
+                    df['channel_total_at_datetime'] = df.apply(lambda x: x['channel_total_at_datetime'].replace(hour=23, minute=59, second=59), axis=1)
+                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    
+                    df['from_datetime'] = None
+                    df['interval_number'] = 'ED'
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['checksum'] = df.apply(lambda x: 'Y' if x['checksum']=='P' else 'N', axis=1)
+                    df['channel_number'] = df['channel_number'].apply(lambda x: int(x[:3]) if '|' in x else int(x))     # take first register number
+                    df['hhr_flag'] = 'Y'
+
+                    df['uom'] = df.apply(lambda x: None if pd.isnull(x['channel_total_read']) else 'KWH', axis=1)
+                    df['channel_total_reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['channel_total_read']) else 'A', axis=1)
+
+                    df = df[df['channel_total_read'].notna()]    # drop all missing rows
+                    df = df.round({'channel_total_read': 4})
+
+                    df = df[[f.name for f in MidnightReads._meta.get_fields()][1:]]
+
+                    task_result_2 = midnightreads(data_input=df)
+                    
+                    task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
+                    
+                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
+
+    return task_result
+
+@app.task
+def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
+    
+    task_result = {}
+    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
+
+    filenames = []    
+    if 'Contents' in result:
+        for item in result['Contents']:
+            files = item['Key'].split(from_key + "/")[1]
+            if files!='' : filenames.append(files)
+    else:
+        task_result = None
+    
+    if filenames!=[]:
+        for f in filenames:
+            # Get content
+            csv_obj = s3.get_object(Bucket=bucket, Key=from_key + '/' + f)
+            body = csv_obj['Body']
+            csv_string = body.read().decode('utf-8')
+            # Standard DRR Specification
+            try:
+                df = pd.read_csv(StringIO(csv_string), header=None, engine='python')
+
+                d_cols= [2,6,8,9]
+                df.drop(labels=d_cols, axis=1, inplace=True)
+                df.columns = ['icp_identifier',
+                                'reading_date',    # reading date CCYYMMDD
+                                'register_number',
+                                'value',        # round to 4 decimals
+                                'reading_type', # convert R/E to A/E/M
+                                'reading_time',     # reading time HH24MMSS
+                                'meter_serial_number',
+                                ]
+
+                df['reading_date'] = pd.to_datetime(df['reading_date'], format='%Y%m%d')
+                df['reading_time'] = pd.to_datetime(df['reading_time'], format='%H%M%S')
+                df['reading_time'] = df.apply(lambda x: x['reading_date'].replace(hour=23, minute=59, second=59) if pd.isnull(x['reading_time']) else x['reading_time'], axis=1)
+                df['timestamp'] = df.apply(lambda x: x['reading_date'].replace(hour=x['reading_time'].hour, minute=x['reading_time'].minute, second=x['reading_time'].second), axis=1)
+                df['timestamp'] = df['timestamp'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                df['stoptime'] = df['timestamp']
+                
+                df['reading_type'] = df.apply(lambda x: 'A' if x['reading_type']=='R' else 'M', axis=1)
+                df['uom'] = df.apply(lambda x: None if pd.isnull(x['value']) else 'KWH', axis=1)
+                df['energy_flow_direction'] = None
+                df['logical_channel'] = None
+                df['rcc_period'] = None
+
+                df = df[df['value'].notna()]    # drop all missing rows
+                df = df.round({'value': 4})
+
+                df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
+
+                # Upload to database
+                output = registerreads(data_input=df)
+
+                task_result[f] = {'RegisterReads' : output}
+
+                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
+
+            except Exception as e:
+                task_result[f] = {'RegisterReads': str(e)}
+                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
     return task_result
 
