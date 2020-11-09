@@ -49,20 +49,20 @@
 		  <br>
 
 		  <br>
-			<div class="sidenav list-group">
+			<div class="sidenav list-group-flush">
 				<a href='/'><li class="list-group-item list-group-item-action">HOME</li></a>
 				<a href='/blog/'><li class="list-group-item list-group-item-action">BLOG</li></a>
-				<a href=''><li class="list-group-item list-group-item-action">PRICES</li></a>					
-				<a href=''><li class="list-group-item list-group-item-action">LEGAL</li></a>
+				<a href='/prices/'><li class="list-group-item list-group-item-action">PRICES</li></a>
+				<a href='/legals/'><li class="list-group-item list-group-item-action">LEGALS</li></a>
 				<a href='/contact/'><li class="list-group-item list-group-item-action">CONTACT</li></a>
-				<hr>
+				<br>
 				{% if user.is_authenticated %}
 					<a href='/customers'><li class="list-group-item list-group-item-action">CUSTOMERS</li></a>
 					<a href='/switching'><li class="list-group-item list-group-item-action">SWITCHING</li></a>
 					<a href='/reconciliation'><li class="list-group-item list-group-item-action">RECONCILIATION</li></a>
 					<a href='/network'><li class="list-group-item list-group-item-action">NETWORK</li></a>
 					{% endif %}
-				<div class="container mt-auto py-5">
+				<div class="container mt-auto pt-5">
 					{% if user.is_authenticated %}
 						<p>{{ user.get_username }} | <a href="{% url 'logout'%}">Logout</a></p>
 					{% else %}
