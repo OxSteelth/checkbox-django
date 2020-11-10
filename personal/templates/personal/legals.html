@@ -1,9 +1,11 @@
 {% extends "personal/header.html" %}
 
 {% block content %}
+<h3 class="pb-3">LEGALS</h3>
 
-<li class="list-group-item" style="border-style: none;"><a href="{% url 'terms'%}">Terms and conditions</a></li>
-<li class="list-group-item" style="border-style: none;"><a href="{% url 'privacy'%}">Privacy policy</a></li>
-
+<ul class="list-unstyled">
+    <li style="margin-bottom: 1%"><a href="{% url 'terms'%}">Our terms and conditions</a></li>
+    <li><a href="{% url 'privacy'%}">Our privacy policy</a></li>
+</ul>
 
 {% endblock %}
