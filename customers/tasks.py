@@ -329,7 +329,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[(df['from_datetime']==df['to_datetime'].dt.date) & (df['consumption_value'].notna())]
                     df['from_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta((x.interval_number - 1) * 30 * 60, unit='S'), axis=1)
                     
-                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'X')
                     df['uom'] = df.apply(lambda x: None if pd.isnull(x['consumption_value']) else 'KWH', axis=1)
                     df['reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['consumption_value']) else 'A', axis=1)
                     df['hhr_flag'] = 'Y'
@@ -360,7 +360,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     
                     df['from_datetime'] = None
                     df['interval_number'] = 'ED'
-                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'X')
                     df['checksum'] = df.apply(lambda x: 'Y' if x['checksum']=='P' else 'N', axis=1)
                     df['hhr_flag'] = 'Y'
 
@@ -404,7 +404,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[(df['from_datetime']==df['to_datetime'].dt.date) & (df['consumption_value'].notna())]
                     df['from_datetime'] = df.apply(lambda x: pd.Timestamp(x['from_datetime'], tz='Pacific/Auckland') + pd.to_timedelta((x.interval_number - 1) * 30 * 60, unit='S'), axis=1)
                     
-                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'X')
                     df['uom'] = df.apply(lambda x: None if pd.isnull(x['consumption_value']) else 'KWH', axis=1)
                     df['reading_type'] = df.apply(lambda x: 'M' if pd.isnull(x['consumption_value']) else 'A', axis=1)
                     df['channel_number'] = df['channel_number'].apply(lambda x: int(x[:3]) if '|' in x else int(x))     # take first register number
@@ -436,7 +436,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     
                     df['from_datetime'] = None
                     df['interval_number'] = 'ED'
-                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'E')
+                    df['energy_flow_direction'] = df['rcc_period'].apply(lambda x: 'I' if x=='EG24' else 'X')
                     df['checksum'] = df.apply(lambda x: 'Y' if x['checksum']=='P' else 'N', axis=1)
                     df['channel_number'] = df['channel_number'].apply(lambda x: int(x[:3]) if '|' in x else int(x))     # take first register number
                     df['hhr_flag'] = 'Y'
