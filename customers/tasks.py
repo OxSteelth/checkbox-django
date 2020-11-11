@@ -218,7 +218,10 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            header = pd.read_csv(StringIO(csv_string), nrows=1, header=None, engine='python')
+            header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
+            row = pd.Series(header.columns)
+            header = pd.DataFrame()
+            header = header.append(row, ignore_index=True)
             # Split rows between HHR and midnight reads
             # file_type = header.iloc[0,0]
             df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, skipfooter=1, header=None, engine='python', parse_dates=[7,8])
@@ -298,11 +301,15 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            header = pd.read_csv(StringIO(csv_string), nrows=1, header=None, engine='python')
-            if int(header[5])<=0:
+            header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
+            row = pd.Series(header.columns)
+            header = pd.DataFrame()
+            header = header.append(row, ignore_index=True)
+            RowCount = header.iloc[0,5]
+            if int(RowCount)<=0:
                 move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
                 task_result[f] = {'HalfHourReads' : 'No data to parse'}
-            elif int(header[5])>0:
+            elif int(RowCount)>0:
                 # NGCM Standard HERM V1
                 if f[:3]=='AMS':
                     # Half hour reads
