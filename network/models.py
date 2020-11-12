@@ -55,7 +55,7 @@ class EIEP1(models.Model):
     energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, verbose_name="Energy flow direction")       #
 
     class Meta:
-        verbose_name_plural = "EIEP1 Detailed Billing and Volume Information"
+        verbose_name_plural = "Detailed Billing and Volume Information (EIEP1)"
 
     def __str__(self):
         return self.customer_no
@@ -75,7 +75,7 @@ class EIEP3(models.Model):
     data_stream_type = models.CharField(max_length=10, blank=True, null=True, verbose_name="Data stream type")
 
     class Meta:
-        verbose_name_plural = "EIEP3 Half Hour Metering Information"
+        verbose_name_plural = "Half Hour Metering Information (EIEP3)"
 
     def __str__(self):
         return self.icp_identifier.icp_identifier
