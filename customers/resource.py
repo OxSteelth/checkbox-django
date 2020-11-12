@@ -81,12 +81,12 @@ class RegisterReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
-    def before_import_row(self, row, **kwargs):
-        # replaces all 'no readings' with 'Null'
-        if row['value']=='NR':
-            row['value'] = None
+    # def before_import_row(self, row, **kwargs):
+    #     # replaces all 'no readings' with 'Null'
+    #     if row['value']=='NR':
+    #         row['value'] = None
 
-        return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
+    #     return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
 
     class Meta:
         model = RegisterReads

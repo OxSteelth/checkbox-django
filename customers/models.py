@@ -116,7 +116,7 @@ class HalfHourReads(models.Model):
         verbose_name_plural = "Half Hour Reads / Interval Data"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
-        "from_datetime","to_datetime","uom","hhr_flag"),)
+        "from_datetime","to_datetime","uom"),)
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
@@ -142,7 +142,7 @@ class MidnightReads(models.Model):
         verbose_name_plural = "Midnight Reads"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
-        "from_datetime","channel_total_at_datetime","uom","hhr_flag"),)
+        "from_datetime","channel_total_at_datetime","uom"),)
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
@@ -160,7 +160,7 @@ class RegisterReads(models.Model):
     rcc_period = models.CharField(max_length=5, blank=True, null=True)
     reading_type = models.CharField(max_length=1)
     register_number = models.DecimalField(max_digits=3, decimal_places=0)   # must contain leading zeros
-    value = models.DecimalField(max_digits=12, decimal_places=4, blank=True, null=True, validators = [MinValueValidator(0.0)])
+    value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
 
     class Meta:
         verbose_name_plural = "Register Reads"

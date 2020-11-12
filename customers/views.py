@@ -1,5 +1,6 @@
 from customers.forms import NotificationsForm
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from sqlalchemy import create_engine
 from django.conf import settings
 
@@ -10,6 +11,7 @@ from customers.resource import *
 import pandas as pd
 from tablib import Dataset
 import datetime
+import pytz
 
 # Create your views here.
 @login_required
@@ -63,69 +65,119 @@ def estimate(request, pk):
 
     if request.method == "POST":
 
-        # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
-        exante_obj = RegisterReads.objects.get(
-            timestamp__year=(row_obj.from_datetime - pd.DateOffset(days=1)).year,
-            timestamp__month=(row_obj.from_datetime - pd.DateOffset(days=1)).month,
-            timestamp__day=(row_obj.from_datetime - pd.DateOffset(days=1)).day,
+        try:
+            # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
+            exante_obj = RegisterReads.objects.get(
+                timestamp__year=(row_obj.from_datetime - pd.DateOffset(days=1)).year,
+                timestamp__month=(row_obj.from_datetime - pd.DateOffset(days=1)).month,
+                timestamp__day=(row_obj.from_datetime - pd.DateOffset(days=1)).day,
 
-            icp_identifier__icp_identifier=row_obj.icp_identifier,
-            meter_serial_number=row_obj.meter_serial_number,
-            register_number=row_obj.channel_number,
-            energy_flow_direction=row_obj.energy_flow_direction,
-            )
+                icp_identifier__icp_identifier=row_obj.icp_identifier,
+                meter_serial_number=row_obj.meter_serial_number,
+                register_number=row_obj.channel_number,
+                energy_flow_direction=row_obj.energy_flow_direction,
+                )
 
-        expost_obj = RegisterReads.objects.get(
-            timestamp__year=(row_obj.from_datetime + pd.DateOffset(days=1)).year,
-            timestamp__month=(row_obj.from_datetime + pd.DateOffset(days=1)).month,
-            timestamp__day=(row_obj.from_datetime + pd.DateOffset(days=1)).day,
+            expost_obj = RegisterReads.objects.get(
+                timestamp__year=(row_obj.from_datetime + pd.DateOffset(days=1)).year,
+                timestamp__month=(row_obj.from_datetime + pd.DateOffset(days=1)).month,
+                timestamp__day=(row_obj.from_datetime + pd.DateOffset(days=1)).day,
 
-            icp_identifier__icp_identifier=row_obj.icp_identifier,
-            meter_serial_number=row_obj.meter_serial_number,
-            register_number=row_obj.channel_number,
-            energy_flow_direction=row_obj.energy_flow_direction,
-            )
+                icp_identifier__icp_identifier=row_obj.icp_identifier,
+                meter_serial_number=row_obj.meter_serial_number,
+                register_number=row_obj.channel_number,
+                energy_flow_direction=row_obj.energy_flow_direction,
+                )
 
-        daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
+            daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
 
-        x = datetime.datetime(
-            year=row_obj.from_datetime.year,
-            month=row_obj.from_datetime.month,
-            day=row_obj.from_datetime.day,
-            hour=23,
-            minute=59,
-            )
-        
-        y = datetime.datetime(
-            year=row_obj.from_datetime.year,
-            month=row_obj.from_datetime.month,
-            day=row_obj.from_datetime.day,
-            hour=0,
-            minute=0,
-            )
+            start_time = datetime.datetime(
+                year=row_obj.from_datetime.year,
+                month=row_obj.from_datetime.month,
+                day=row_obj.from_datetime.day,
+                hour=23,
+                minute=59,
+                )
+            
+            end_time = datetime.datetime(
+                year=row_obj.from_datetime.year,
+                month=row_obj.from_datetime.month,
+                day=row_obj.from_datetime.day,
+                hour=0,
+                minute=0,
+                )
 
-        z = x - y
-        intervals = int(round(z.seconds / 60 / 60)) * 2
-        
-        value = round(daily_change / intervals, 4)
-        row_obj.consumption_value = value
-        row_obj.uom = exante_obj.uom
-        
-        row_obj.logical_channel = exante_obj.logical_channel
-        row_obj.rcc_period = exante_obj.rcc_period
-        row_obj.hhr_flag = 'Y'
-        row_obj.reading_type = 'E'
-        row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)
-        
-        a = row_obj.from_datetime - y
-        int_datetime = int(((a.seconds / 60) / 30) + 1)
-        row_obj.interval_number = int_datetime
-        
-        row_obj.save()
+            timezone = pytz.timezone(settings.TIME_ZONE)
+            start_time = timezone.localize(start_time)
+            end_time = timezone.localize(end_time)
+            obj_datetime = timezone.localize(row_obj.from_datetime)
 
-        # If no midnight reads available, second order estimate:
-        # estimate based on the same day of week using most recent week with actual data
-        # TBC
+            total_time = start_time - end_time
+            total_intervals = int(round(total_time.seconds / 60 / 60)) * 2
+            
+            value = round(daily_change / total_intervals, 4)
+            row_obj.consumption_value = value
+            row_obj.uom = exante_obj.uom
+            
+            row_obj.logical_channel = exante_obj.logical_channel
+            row_obj.rcc_period = exante_obj.rcc_period
+            row_obj.hhr_flag = exante_obj.hhr_flag
+            row_obj.reading_type = 'E'
+            row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)
+            
+            td = obj_datetime - y
+            int_datetime = int(((td.seconds / 60) / 30) + 1)
+            row_obj.interval_number = int_datetime
+            
+            row_obj.save()
+            messages.success(request, 'Estimated based on Register Reads on either side')
+
+        except Exception as e:
+            # If no midnight reads available, second order estimate:
+            # Estimate based on most recent weekday with actual data
+            print('No Midnight Reads to interpolate data, using latest half hour data', e)
+            
+            PrevWeekValue = HalfHourReads.objects.filter(
+                        # from_datetime__year=(row_obj.from_datetime).year,
+                        # from_datetime__month=(row_obj.from_datetime).month,
+
+                        from_datetime__hour=(row_obj.from_datetime).hour,
+                        from_datetime__minute=(row_obj.from_datetime).minute,
+                        from_datetime__second=(row_obj.from_datetime).second,
+
+                        from_datetime__week_day=[1,2,3,4,5,6,7,1][row_obj.from_datetime.isoweekday()],
+
+                        icp_identifier__icp_identifier=row_obj.icp_identifier,
+                        meter_serial_number=row_obj.meter_serial_number,
+                        channel_number=row_obj.channel_number,
+                        energy_flow_direction=row_obj.energy_flow_direction,
+                ).order_by('-from_datetime').first()
+
+            row_obj.consumption_value = PrevWeekValue.consumption_value
+            row_obj.uom = PrevWeekValue.uom
+            
+            row_obj.logical_channel = PrevWeekValue.logical_channel
+            row_obj.rcc_period = PrevWeekValue.rcc_period
+            row_obj.hhr_flag = PrevWeekValue.hhr_flag
+            row_obj.reading_type = 'E'
+            row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)
+
+            start_time = datetime.datetime(
+                year=row_obj.from_datetime.year,
+                month=row_obj.from_datetime.month,
+                day=row_obj.from_datetime.day,
+                hour=0,
+                minute=0,
+                )
+
+            timezone = pytz.timezone(settings.TIME_ZONE)
+            start_time = timezone.localize(start_time)
+            from_time = timezone.localize(row_obj.from_datetime)
+            td = from_time - start_time
+            interval = int(((td.total_seconds() / 60) / 30) + 1)
+            row_obj.interval_number = interval
+            row_obj.save()
+            messages.success(request, 'Estimated based on latest Half Hour Read')
         
         return redirect('/customers/')    
 

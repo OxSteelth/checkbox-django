@@ -53,21 +53,23 @@
         <table class="table table-hover table-sm">
             <tr>
                 <th>Datetime</th>
+                <th>Interval</th>
                 <th>ICP ID</th>
                 <th>Meter Serial Number</th>
                 <th>Channel Number</th>
-                <th>Consumption Value</th>
-                <th>Energy Flow Direction</th>
+                <th>Value</th>
+                <th>UOM</th>
                 <th colspan="2">Actions</th>
             </tr>
             {% for data in missing_data %}
                 <tr>
                     <td>{{data.from_datetime}}</td>
+                    <td>{{data.interval_number}}</td>
                     <td>{{data.icp_identifier}}</td>
                     <td>{{data.meter_serial_number}}</td>
                     <td>{{data.channel_number}}</td>
                     <td>{{data.consumption_value}}</td>
-                    <td>{{data.energy_flow_direction}}</td>
+                    <td>{{data.uom}}</td>
                     <td><a class="btn btn-sm" href="{% url 'estimate' data.id %}">Estimate</a></td>
                     <td><a class="btn btn-sm" href="{% url 'update' data.id %}">Update</a></td>
                 </tr>

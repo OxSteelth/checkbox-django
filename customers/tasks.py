@@ -232,7 +232,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             df_mr.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
             df_mr['from_datetime'] = None
 
-            task_result_2 = midnightreads(data_input=df_mr)
+            task_result_2 = midnightreads(data_input=df_mr, raise_errors=True)
             
             task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
 
@@ -269,6 +269,12 @@ def ihub_rr(from_key='validate/rr/ihub', to_key='archive/hhr/ihub'):
             df.iloc[:,14] = pd.to_datetime(df_output.iloc[:,14])
             df.iloc[:,15] = pd.to_datetime(df_output.iloc[:,15])
             df = df.iloc[:,12:]
+
+            # Remove all missing rows 'NR' no reads
+            df.columns = [f.name for f in RegisterReads._meta.get_fields()][1:]
+            df['value'] = df.apply(lambda x: None if x['value']=='NR' else x['value'], axis=1)
+            df = df[df['value'].notna()]
+            df = df.round({'value': 4})
             # Upload to database
             task_result_append = registerreads(data_input=df, raise_errors=True)
 
@@ -346,7 +352,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     df = df[[f.name for f in HalfHourReads._meta.get_fields()][1:]]
 
-                    task_result_1 = hhrreads(data_input=df)
+                    task_result_1 = hhrreads(data_input=df, raise_errors=True)
 
                     # Midnight reads
                     df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
@@ -508,9 +514,9 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                 
                 df['reading_type'] = df.apply(lambda x: 'A' if x['reading_type']=='R' else 'M', axis=1)
                 df['uom'] = df.apply(lambda x: None if pd.isnull(x['value']) else 'KWH', axis=1)
-                df['energy_flow_direction'] = None
-                df['logical_channel'] = None
-                df['rcc_period'] = None
+                df['energy_flow_direction'] = 'X'      # Note VECT data does not explicitly provide this
+                df['logical_channel'] = None           # Note VECT data does not explicitly provide this
+                df['rcc_period'] = None                # Note VECT data does not explicitly provide this
 
                 df = df[df['value'].notna()]    # drop all missing rows
                 df = df.round({'value': 4})
@@ -518,7 +524,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                 df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
 
                 # Upload to database
-                output = registerreads(data_input=df)
+                output = registerreads(data_input=df, raise_errors=True)
 
                 task_result[f] = {'RegisterReads' : output}
 
