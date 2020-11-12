@@ -73,9 +73,9 @@ def ihub_events():
                 for ts, file, remotepath in i:
                     
                     # record in Notifications model
-                    if not file.lower().endswith('.md5'):
-                        nt = Notifications(category='EVENT',filename=file,date_added=ts,)
-                        nt.save()
+                    # if not file.lower().endswith('.md5'):
+                    #     nt = Notifications(category='EVENT',filename=file,date_added=ts,)
+                    #     nt.save()
 
                     deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_ihub)
 
@@ -112,9 +112,9 @@ def vect_events():
             for i in ls:
                 for ts, file, remotepath in i:
                     # record in Notifications model
-                    if not file.lower().endswith('.md5'):
-                        nt = Notifications(category='EVENT', filename=file, date_added=ts,)
-                        nt.save()
+                    # if not file.lower().endswith('.md5'):
+                    #     nt = Notifications(category='EVENT', filename=file, date_added=ts,)
+                    #     nt.save()
 
                     deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
 
@@ -137,9 +137,9 @@ def ihub_reads():
         known_hosts=known_hosts_ihub)
 
     for ts, file, remotepath in ls_hourhourreads:
-        if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READS',filename=file,date_added=ts,)
-            nt.save()
+        # if not file.lower().endswith('.md5'):
+        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
+        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
     # Get raw RR data files and save to s3 bucket
@@ -148,9 +148,9 @@ def ihub_reads():
         known_hosts=known_hosts_ihub)
     
     for ts, file, remotepath in ls_registerreads:
-        if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READS',filename=file,date_added=ts,)
-            nt.save()
+        # if not file.lower().endswith('.md5'):
+        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
+        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
     # Summary of task
@@ -172,9 +172,9 @@ def vect_reads():
         known_hosts=known_hosts_vect)
 
     for ts, file, remotepath in ls_hourhourreads:
-        if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READS',filename=file,date_added=ts,)
-            nt.save()
+        # if not file.lower().endswith('.md5'):
+        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
+        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
     # Get raw RR data files and save to s3 bucket
@@ -183,9 +183,9 @@ def vect_reads():
         known_hosts=known_hosts_vect)
     
     for ts, file, remotepath in ls_registerreads:
-        if not file.lower().endswith('.md5'):
-            nt = Notifications(category='READS',filename=file,date_added=ts,)
-            nt.save()
+        # if not file.lower().endswith('.md5'):
+        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
+        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
     # Summary of task
