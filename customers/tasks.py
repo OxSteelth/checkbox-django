@@ -546,51 +546,44 @@ def custom_sql(query_statement):
     return df
 
 @app.task
-def missing_data():
+def MissingRows():
+
+    taskresult = {}
+    MissingHalfHourReads.objects.all().delete()
 
     df = custom_sql("   \
-        WITH md AS ( \
-            SELECT MAX(from_datetime) end_date, \
-            (MAX(from_datetime) - INTERVAL '1 DAYS') start_date \
-            FROM customers_halfhourreads) \
+        WITH md AS (SELECT MIN(from_datetime) start_date, MAX(from_datetime) end_date FROM customers_halfhourreads) \
         SELECT  \
-            t1.icp_identifier_id,        \
-            t1.meter_serial_number, \
-            t2.logical_channel, \
-            t1.channel_number,  \
-            t2.rcc_period,  \
-            t1.energy_flow_direction,   \
-            t2.interval_number, \
-            cal.timestamptz from_datetime,  \
-            t2.to_datetime,     \
-            t2.consumption_value,       \
-            t2.reading_type,        \
-            t2.uom,     \
-            t2.hhr_flag        \
-        FROM generate_series    \
-            ( (SELECT start_date from md)::timestamptz  \
-            , (SELECT end_date from md)::timestamptz    \
-            , '30 minutes'::interval) cal   \
-        CROSS JOIN (SELECT DISTINCT \
-                    icp_identifier_id,  \
-                    meter_serial_number,    \
-                    channel_number, \
-                    energy_flow_direction   \
-                    FROM customers_halfhourreads) t1  \
-        LEFT JOIN customers_halfhourreads t2  \
-            ON (t2.meter_serial_number=t1.meter_serial_number)  \
-            AND (t2.icp_identifier_id=t1.icp_identifier_id) \
-            AND (t2.from_datetime=cal.timestamptz)  \
-            AND (t2.channel_number=t1.channel_number)   \
-            AND (t2.energy_flow_direction=t1.energy_flow_direction) \
-        WHERE t2.consumption_value IS NULL  \
-        ORDER BY    \
-            t1.icp_identifier_id,   \
-            t1.meter_serial_number, \
-            t1.channel_number,  \
-            t1.energy_flow_direction,   \
-            cal.date;"
-    )
+            t1.icp_identifier_id,       \
+	        t1.meter_serial_number,     \
+	        t2.logical_channel,         \
+	        t1.channel_number,          \
+	        t2.rcc_period,              \
+	        t1.energy_flow_direction,   \
+	        t2.interval_number,         \
+	        cal.timestamptz from_datetime,      \
+	        t2.to_datetime,             \
+	        t2.consumption_value,       \
+	        t2.reading_type,            \
+	        t2.uom,                     \
+	        t2.hhr_flag                 \
+        FROM generate_series( (SELECT start_date from md)::timestamptz,     \
+					        (SELECT end_date from md)::timestamptz,         \
+					            '30 minutes'::interval) cal                 \
+        CROSS JOIN (SELECT icp_identifier_id, meter_serial_number, channel_number, energy_flow_direction, MIN(from_datetime) start_date, MAX(from_datetime) end_date    \
+			        FROM customers_halfhourreads    \
+		   	        GROUP BY icp_identifier_id, meter_serial_number, channel_number, energy_flow_direction) t1      \
+        LEFT JOIN customers_halfhourreads t2    \
+	        ON (t2.meter_serial_number=t1.meter_serial_number)      \
+		        AND (t2.icp_identifier_id=t1.icp_identifier_id)     \
+		        AND (t2.from_datetime=cal.timestamptz)              \
+		        AND (t2.channel_number=t1.channel_number)           \
+		        AND (t2.energy_flow_direction=t1.energy_flow_direction)     \
+        WHERE t2.consumption_value IS NULL      \
+	            AND t1.start_date < cal.timestamptz     \
+	            AND t1.end_date > cal.timestamptz       \
+        ORDER BY t1.icp_identifier_id, t1.meter_serial_number, t1.channel_number, t1.energy_flow_direction, cal.date;"
+        )
 
     if len(df)!=0:
         df.insert(0, 'id', value='')
@@ -602,13 +595,17 @@ def missing_data():
         data = Dataset(headers=cols)
         data.extend(df.to_records(index=False))
 
-        resource_missinghhr = MissingHalfHourReadsResource()
-        result = resource_missinghhr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+        obj = MissingHalfHourReadsResource()
+        result = obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
 
         results = [result.has_validation_errors(), result.has_errors()]
         if any(results):
-            print('Errors', result.invalid_rows)
+            taskresult['Result'] = [{'Errors': result.invalid_rows}]
 
         else:
-            result = resource_missinghhr.import_data(data, dry_run=False, use_transactions=True)
-            print(result.totals)
+            result = obj.import_data(data, dry_run=False, use_transactions=True)
+            taskresult['Result'] = [{'Imported rows': result.totals}]
+    else:
+        taskresult['Result'] = 'No missing data rows'
+
+    return taskresult
