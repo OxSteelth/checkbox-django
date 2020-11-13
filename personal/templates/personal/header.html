@@ -34,67 +34,92 @@
 
 <body>
 	
-	<div class="container-fluid">
-	
-		<div class="navbar">
-			{% include "personal/includes/messages.html" %}
-			<div class="ml-auto">
-				<div class="col-md">
-					<h3 class="mt-4">3T COMPANY LIMITED</h3>
-				</div>
-			</div>
+<!--Navbar-->
+<div class="container">
+	<nav class="navbar navbar-light navbar-expand-md bg-light">
+		<div class="col pr-5">
+
+		<div class="collapse navbar-collapse"></div>
+			<a class="navbar-brand mb-2" href="#">
+				<img src="{% static 'img/profile.png' %}" height="45" alt="">
+			</a>
 		</div>
+		<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
 		
-		<hr>
-
-		<div class="row">
-		  <div class="col-sm-2">
-		  <br>
-
-		  <br>
-			<div class="sidenav list-group-flush">
-				<a href='/'><li class="list-group-item list-group-item-action">HOME</li></a>
-				<a href='/blog/'><li class="list-group-item list-group-item-action">BLOG</li></a>
-				<a href='/prices/'><li class="list-group-item list-group-item-action">PRICES</li></a>
-				<a href='/legals/'><li class="list-group-item list-group-item-action">LEGALS</li></a>
-				<a href='/contact/'><li class="list-group-item list-group-item-action">CONTACT</li></a>
-				<br>
-				{% if user.is_authenticated %}
-					<a href='/customers'><li class="list-group-item list-group-item-action">CUSTOMERS</li></a>
-					<a href='/switching'><li class="list-group-item list-group-item-action">SWITCHING</li></a>
-					<a href='/reconciliation'><li class="list-group-item list-group-item-action">RECONCILIATION</li></a>
-					<a href='/network'><li class="list-group-item list-group-item-action">NETWORK</li></a>
-					{% endif %}
-				<div class="container mt-auto pt-5">
-					{% if user.is_authenticated %}
-						<p>{{ user.get_username }} | <a href="{% url 'logout'%}">Logout</a></p>
-					{% else %}
-						<p><a href="{% url 'login'%}">Login</a></p>
-					{% endif %}
+		<div class="collapse navbar-collapse" id="navbarNavDropdown">
+			<ul class="navbar-nav mr-auto">
+			<li class="nav-item">
+				<a class="nav-link" href='/'>HOME</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href='/blog/'>BLOG</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href='/prices/'>PRICES</a>
+			</li>
+			<li class="nav-item dropdown">
+				<a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				LEGALS
+				</a>
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+				<a class="dropdown-item" href="{% url 'terms'%}">TERMS AND CONDITIONS</a>
+				<a class="dropdown-item" href="{% url 'privacy'%}">PRIVACY POLICY</a>
 				</div>
-			</div>
-		  </div>
+			</li>
+			<li class="nav-item dropdown">
+				{% if user.is_authenticated %}
+				<a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				STAFF
+				</a>
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+				<a class="dropdown-item" href='/customers/'>CUSTOMERS</a>
+				<a class="dropdown-item" href='/switching/'>SWITCHING</a>
+				<a class="dropdown-item" href='/reconciliation/'>RECONCILIATION</a>
+				<a class="dropdown-item" href='/network/'>NETWORK</a>
+				</div>
+			</li>
+			{% else %}
+			<li class="nav-item">
+				<a class="nav-link dropdown-toggle disabled" href="#" tabindex="-1" aria-disabled="true">STAFF</a>
+			</li>	
+			{% endif %}
+			<li class="nav-item">
+				<a class="nav-link" href='/contact/'>CONTACT</a>
+			</li>
+			</ul>
+			<ul class="navbar-nav ml-auto">
+				{% if user.is_authenticated %}
+					<li class="nav-item">{{ user.get_username }} | <a href="{% url 'logout'%}">LOGOUT</a></li>
+				{% else %}
+					<li class="nav-item"><a href="{% url 'login'%}">LOGIN</a></li>
+				{% endif %}
+			</ul>
+		</div>
+	</nav>
+</div>
 
-		  <div class="col-sm-10">
-		  
-			<div class='container-fluid'>
-			<br><br>
-			   {% block content %}
-			   {% endblock %}	
-			</div>
-		  </div>
+	
+<div class="container" style="padding-top: 56px;">
 
-		</div> 
+			{% block content %}
+			{% endblock %}	
+
+</div>
+
+<footer class="footer">
+	<div class="container">
+
+		{% include "personal/includes/htmlsnippet.html" %}
 	</div>
 
-	
-	<footer class="footer">
-	</footer>	
-	
-	<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-	<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
-	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
-	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+</footer>	
+
+<!-- jQuery first, then Popper.js, then Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 
 
 </body>

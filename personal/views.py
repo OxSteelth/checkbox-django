@@ -8,9 +8,6 @@ def index(request):
 def prices(request):
     return render(request, 'personal/prices.html')
 
-def legals(request):
-    return render(request, 'personal/legals.html')
-
 def terms(request):
     return render(request, 'personal/terms.html')
 
