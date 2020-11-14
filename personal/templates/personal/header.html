@@ -102,9 +102,12 @@
 
 	
 <div class="container" style="padding-top: 56px;">
-
-	{% block content %}
-	{% endblock %}	
+	<div class="float-right">
+		{% include "personal/includes/messages.html" %}
+	</div>
+	
+		{% block content %}
+		{% endblock %}	
 
 </div>
 

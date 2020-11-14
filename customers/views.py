@@ -75,6 +75,8 @@ def estimate(request, pk):
                 icp_identifier__icp_identifier=row_obj.icp_identifier,
                 meter_serial_number=row_obj.meter_serial_number,
                 register_number=row_obj.channel_number,
+                logical_channel=row_obj.logical_channel,
+                rcc_period=row_obj.rcc_period,
                 energy_flow_direction=row_obj.energy_flow_direction,
                 )
 
@@ -86,6 +88,8 @@ def estimate(request, pk):
                 icp_identifier__icp_identifier=row_obj.icp_identifier,
                 meter_serial_number=row_obj.meter_serial_number,
                 register_number=row_obj.channel_number,
+                logical_channel=row_obj.logical_channel,
+                rcc_period=row_obj.rcc_period,
                 energy_flow_direction=row_obj.energy_flow_direction,
                 )
 
@@ -119,8 +123,6 @@ def estimate(request, pk):
             row_obj.consumption_value = value
             row_obj.uom = exante_obj.uom
             
-            row_obj.logical_channel = exante_obj.logical_channel
-            row_obj.rcc_period = exante_obj.rcc_period
             row_obj.hhr_flag = exante_obj.hhr_flag
             row_obj.reading_type = 'E'
             row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)
@@ -150,14 +152,14 @@ def estimate(request, pk):
                         icp_identifier__icp_identifier=row_obj.icp_identifier,
                         meter_serial_number=row_obj.meter_serial_number,
                         channel_number=row_obj.channel_number,
+                        logical_channel=row_obj.logical_channel,
+                        rcc_period=row_obj.rcc_period,
                         energy_flow_direction=row_obj.energy_flow_direction,
                 ).order_by('-from_datetime').first()
 
             row_obj.consumption_value = PrevWeekValue.consumption_value
             row_obj.uom = PrevWeekValue.uom
             
-            row_obj.logical_channel = PrevWeekValue.logical_channel
-            row_obj.rcc_period = PrevWeekValue.rcc_period
             row_obj.hhr_flag = PrevWeekValue.hhr_flag
             row_obj.reading_type = 'E'
             row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)

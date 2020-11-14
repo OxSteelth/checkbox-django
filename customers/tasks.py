@@ -562,9 +562,9 @@ def MissingRows():
         SELECT  \
             t1.icp_identifier_id,       \
 	        t1.meter_serial_number,     \
-	        t2.logical_channel,         \
+	        t1.logical_channel,         \
 	        t1.channel_number,          \
-	        t2.rcc_period,              \
+	        t1.rcc_period,              \
 	        t1.energy_flow_direction,   \
 	        t2.interval_number,         \
 	        cal.timestamptz from_datetime,      \
@@ -576,19 +576,21 @@ def MissingRows():
         FROM generate_series( (SELECT start_date from md)::timestamptz,     \
 					        (SELECT end_date from md)::timestamptz,         \
 					            '30 minutes'::interval) cal                 \
-        CROSS JOIN (SELECT icp_identifier_id, meter_serial_number, channel_number, energy_flow_direction, MIN(from_datetime) start_date, MAX(from_datetime) end_date    \
+        CROSS JOIN (SELECT icp_identifier_id, meter_serial_number, logical_channel, channel_number, rcc_period, energy_flow_direction, MIN(from_datetime) start_date, MAX(from_datetime) end_date    \
 			        FROM customers_halfhourreads    \
-		   	        GROUP BY icp_identifier_id, meter_serial_number, channel_number, energy_flow_direction) t1      \
+		   	        GROUP BY icp_identifier_id, meter_serial_number, logical_channel, channel_number, rcc_period, energy_flow_direction) t1      \
         LEFT JOIN customers_halfhourreads t2    \
 	        ON (t2.meter_serial_number=t1.meter_serial_number)      \
 		        AND (t2.icp_identifier_id=t1.icp_identifier_id)     \
 		        AND (t2.from_datetime=cal.timestamptz)              \
+                AND (t2.logical_channel=t1.logical_channel)         \
 		        AND (t2.channel_number=t1.channel_number)           \
+                AND (t2.rcc_period=t1.rcc_period)                   \
 		        AND (t2.energy_flow_direction=t1.energy_flow_direction)     \
         WHERE t2.consumption_value IS NULL      \
-	            AND t1.start_date < cal.timestamptz     \
-	            AND t1.end_date > cal.timestamptz       \
-        ORDER BY t1.icp_identifier_id, t1.meter_serial_number, t1.channel_number, t1.energy_flow_direction, cal.date;"
+	            AND t1.start_date <= cal.timestamptz     \
+	            AND t1.end_date >= cal.timestamptz       \
+        ORDER BY t1.icp_identifier_id, t1.meter_serial_number, t1.logical_channel, t1.channel_number, t1.rcc_period, t1.energy_flow_direction, cal.date;"
         )
 
     if len(df)!=0:

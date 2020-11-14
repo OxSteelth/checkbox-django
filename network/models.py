@@ -45,7 +45,7 @@ class EIEP1(models.Model):
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
     chargeable_days = models.DecimalField(max_digits=7, blank=True, null=True, decimal_places=0, verbose_name="Chargeable days")   
     network_charge = models.DecimalField(max_digits=13, decimal_places=2, blank=True, null=True, verbose_name="Network charge")
-    register_content_code = models.CharField(max_length=6, blank=True, null=True, verbose_name="Register content code")
+    register_content_code = models.CharField(max_length=6, blank=True, null=True, choices=RCC, verbose_name="Register content code")
     period_of_availability = models.DecimalField(max_digits=2, decimal_places=0, blank=True, null=True, verbose_name="Period of availability")
     report_month = models.CharField(max_length=6, verbose_name="Report month")
     customer_no = models.CharField(max_length=15, blank=True, null=True, verbose_name="Customer no.")     #

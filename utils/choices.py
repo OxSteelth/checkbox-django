@@ -259,3 +259,32 @@ READING_TYPE = [
     (F, "Final"),
     (E, "Estimate")
 ]
+
+# Register Content Codes
+IN = "IN"
+UN = "UN"
+CN = "CN"
+D = "D"
+N = "N"
+EG = "EG"
+KVAH30 = "7302"
+KWH30 = "7304"
+KVARH30 = "7306"
+KVAH5 = "7052"
+KWH5 = "7054"
+KVARH5 = "7056"
+
+RCC = [
+    (IN,"Inclusive"),
+    (UN,"Uncontrolled"),
+    (CN,"Controlled"),
+    (D,"Day"),
+    (N,"Night"),
+    (EG,"Embedded Generation"),
+    (KVAH30,"30 minute recorded channel kVAh"),
+    (KWH30,"30 minute recorded channel kWh"),
+    (KVARH30,"30 minute recorded channel kVArh"),
+    (KVAH5,"5 minute recorded channel kVAh"),
+    (KWH5,"5 minute recorded channel kWh"),
+    (KVARH5,"5 minute recorded channel kVArh"),
+]

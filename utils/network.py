@@ -55,7 +55,7 @@ def s_eiep1(billing_month, billing_year, network):
         'rcc_period',
     ]
 
-    # offpeak and peak hour definitions
+    # Hour and seasonal definitions
     peak_hours = [i for i in range(7,11)] + [i for i in range(17,21)]
     ofpk_hours = [i for i in range(0,24) if i not in peak_hours]
 
@@ -67,14 +67,14 @@ def s_eiep1(billing_month, billing_year, network):
     evening_peak_hours = [i for i in range(17,21)]
     seasonal_ofpk_hours = [i for i in range(11,17)] + [i for i in range(21,24)]
 
-    # query dataset for billing month and network
+    # Query dataset for billing month and network
     qs = HalfHourReads.objects.filter(
         from_datetime__year=billing_year,
         from_datetime__month=billing_month,
         icp_identifier__price_category_code__network=network,
         )
 
-    # Construct pricing component codes and aggregate unit quantities
+    # Aggregate sums for each Pricing Category Code
     qs = qs.values(*fields,)
     qs = qs.annotate(
         start_date=TruncDate(Min('from_datetime')),
@@ -98,7 +98,7 @@ def s_eiep1(billing_month, billing_year, network):
         deft=Sum('consumption_value', filter=(Q(rcc_period__contains='UN') & Q(energy_flow_direction='X') )),
         )
 
-    # Calculates single quantity column for all price component codes
+    # Total $ billing amount for each Price Category Code 
     qs = qs.annotate(
         unit_quantity = Case(
             When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PEAK', then='peak'),
@@ -141,8 +141,9 @@ def s_eiep1(billing_month, billing_year, network):
         df.columns.values[i] = col_name
 
     # Setting up columns
-    df['rcc'] = df.apply(lambda x: re.findall(r'[a-zA-Z]+', x['rcc_period'])[0] if x['fixed_variable']=='V' else None, axis=1)
-    df['period'] = df.apply(lambda x: re.findall(r'\B\d+\b', x['rcc_period'])[0] if x['fixed_variable']=='V' else None, axis=1)
+    mapper = {'KVAH':'7302', 'KWH':'7304', 'KVARH':'7306'}
+    df['rcc'] = df.apply(lambda x: str(mapper[x['uom']]) if x['fixed_variable']=='V' else None, axis=1)
+    df['period'] = df.apply(lambda x: str(24) if x['fixed_variable']=='V' else None, axis=1)
     df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
     df['consumer_no'] = df['customer_no']
     df.insert(0, 'detail_record_type', value='DET')
