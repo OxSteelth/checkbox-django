@@ -83,7 +83,7 @@ def switchnotify(from_key='fromreg', to_key='switchreceived'):
                         filename=f,
                         icp_identifier=i)
                     addrow.save()
-                    taskresult[f] = {str(f[:2]) : str(i)}
+                    taskresult[f] = {str(i): str(f[:2])}
 
                 move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
