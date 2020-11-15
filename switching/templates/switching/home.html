@@ -33,14 +33,14 @@
                     {% elif f.switch_type == 'AN' %}
                         <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
                     {% elif f.switch_type == 'CS' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id%}">Send NW file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_rrswitch' f.id%}">Send RR file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_rrswitch' f.id %}">Send RR file</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (Accept)</a></td>
                     {% elif f.switch_type == 'RR' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_acswitch' f.id%}">Send AC file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_acswitch' f.id %}">Send AC file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AC)</a></td> -->
                     {% elif f.switch_type == 'NW' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_awswitch' f.id%}">Send AW file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_awswitch' f.id %}">Send AW file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AW)</a></td> -->
                     {% elif f.switch_type == 'AW' %}
                         <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
@@ -67,21 +67,15 @@
             <table class="table table-hover table-sm">
                 <tr>
                     <th>Transfer Date</th>
-                    <th>Property Name</th>
                     <th>ICP ID</th>
                     <th>Switch Type</th>
-                    <th>Proposed Profiles</th>
-                    <th>User Reference</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for nt in switch_nt %}
                     <tr>
                         <td>{{nt.transfer_date}}</td>
-                        <td>{{nt.property_name}}</td>                        
                         <td>{{nt.icp_identifier}}</td>
                         <td>{{nt.switch_type}}</td>
-                        <td>{{nt.proposed_profiles}}</td>
-                        <td>{{nt.user_reference}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_ntswitch' nt.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_ntswitch' nt.id %}">Delete</a></td>
                     </tr>
@@ -114,7 +108,6 @@
                     <th>Transfer Date</th>
                     <th>ICP ID</th>
                     <th>Response Code</th>
-                    <th>User Reference</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for an in switch_an %}
@@ -122,7 +115,6 @@
                         <td>{{an.transfer_date}}</td>
                         <td>{{an.icp_identifier}}</td>
                         <td>{{an.response_code}}</td>
-                        <td>{{an.user_reference}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_answitch' an.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_answitch' an.id %}">Delete</a></td>
                     </tr>
@@ -159,8 +151,6 @@
                     <th>Meter Installation ID</th>
                     <th>Meter Serial ID</th>
                     <th>Channel Number</th>
-                    <th>Reading</th>
-                    <th>Actual or Estimate</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for cs in switch_cs %}
@@ -170,8 +160,6 @@
                         <td>{{cs.meter_installation_id}}</td>
                         <td>{{cs.meter_serial_id}}</td>
                         <td>{{cs.channel_number}}</td>
-                        <td>{{cs.reading}}</td>
-                        <td>{{cs.actual_estimate}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_csswitch' cs.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_csswitch' cs.id %}">Delete</a></td>
                     </tr>
@@ -204,8 +192,6 @@
                     <th>Meter Installation ID</th>
                     <th>Meter Serial ID</th>
                     <th>Channel Number</th>
-                    <th>Reading</th>
-                    <th>Actual or Estimate</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for rr in switch_rr %}
@@ -215,8 +201,6 @@
                         <td>{{rr.meter_installation_id}}</td>
                         <td>{{rr.meter_serial_id}}</td>
                         <td>{{rr.channel_number}}</td>
-                        <td>{{rr.reading}}</td>
-                        <td>{{rr.actual_estimate}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_rrswitch' rr.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_rrswitch' rr.id %}">Delete</a></td>
                     </tr>
@@ -247,14 +231,12 @@
                 <tr>
                     <th>ICP ID</th>
                     <th>Withdrawal Advisory Code</th>
-                    <th>User Reference</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for nw in switch_nw %}
                     <tr>
                         <td>{{nw.icp_identifier}}</td>
                         <td>{{nw.withdrawal_advisory_code}}</td>
-                        <td>{{nw.user_reference}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_nwswitch' nw.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_nwswitch' nw.id %}">Delete</a></td>
                     </tr>
@@ -285,14 +267,12 @@
                 <tr>
                     <th>ICP ID</th>
                     <th>Withdrawal Advisory Status</th>
-                    <th>User Reference</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for aw in switch_aw %}
                     <tr>
                         <td>{{aw.icp_identifier}}</td>
                         <td>{{aw.withdrawal_transfer_status}}</td>
-                        <td>{{aw.user_reference}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_awswitch' aw.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_awswitch' aw.id %}">Delete</a></td>
                     </tr>
@@ -324,7 +304,6 @@
                     <th>Actual Transfer Date</th>
                     <th>ICP ID</th>
                     <th>Switch Read Acknowledgement</th>
-                    <th>User Reference</th>
                     <th colspan="2">Actions</th>
                 </tr>
                 {% for ac in switch_ac %}
@@ -332,7 +311,6 @@
                         <td>{{ac.actual_transfer_date}}</td>
                         <td>{{ac.icp_identifier}}</td>
                         <td>{{ac.switch_read_ack}}</td>
-                        <td>{{ac.user_reference}}</td>
                         <td><a class="btn btn-sm" href="{% url 'update_acswitch' ac.id %}">Update</a></td>
                         <td><a class="btn btn-sm" href="{% url 'delete_acswitch' ac.id %}">Delete</a></td>
                     </tr>
