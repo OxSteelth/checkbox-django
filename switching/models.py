@@ -19,7 +19,7 @@ class SwitchFiles(models.Model):
 
 class NTSwitch(models.Model):
 
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
 
     address_unit = models.CharField(max_length=20, blank=True)
     address_number = models.CharField(max_length=25, blank=True)
@@ -45,7 +45,7 @@ class NTSwitch(models.Model):
 
 class ANSwitch(models.Model):
 
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
     response_code = models.CharField(max_length=2, choices=AN_RESPONSE_CHOICES)
     transfer_date = models.DateField()
     user_reference = models.CharField(max_length=32, blank=True, null=True)
@@ -102,7 +102,7 @@ class RRSwitch(models.Model):
 
 class NWSwitch(models.Model):
 
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
     withdrawal_advisory_code = models.CharField(max_length=15, choices=NW_RESPONSE_CHOICES)
     user_reference = models.CharField(max_length=32, blank=True, null=True)
     
@@ -114,7 +114,7 @@ class NWSwitch(models.Model):
 
 class AWSwitch(models.Model):
 
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
     withdrawal_transfer_status = models.CharField(max_length=15, choices=[('A', 'Withdrawal accepted'), ('R', 'Withdrawal rejected')])
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
@@ -126,7 +126,7 @@ class AWSwitch(models.Model):
 
 class ACSwitch(models.Model):
 
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
     actual_transfer_date = models.DateField()
     switch_read_ack = models.CharField(max_length=15, choices=[('A', 'Change accepted'), ('R', 'Change rejected')])
     user_reference = models.CharField(max_length=32, blank=True, null=True)
