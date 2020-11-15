@@ -14,18 +14,75 @@ from stat import S_ISDIR, S_ISREG
 from utils.credentials import *
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host = 'ftp-x.ihub-services.net'
-user = 'thethreetasters_u'
-pw = 'gQdHxNvs5EFM5n5ndmlZ'
-port = 6022
+host_reg = 'ftp-x.ihub-services.net'
+user_reg = 'thethreetasters_u'
+pw_reg = 'gQdHxNvs5EFM5n5ndmlZ'
+port_reg = 6022
 
-known_hosts = hostkey(host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_file)
-cnopts = pysftp.CnOpts(known_hosts)
+known_hosts_reg = hostkey(host=host_reg,user=user_reg,pw=pw_reg,port=port_reg,known_hosts=known_hosts_file)
+cnopts = pysftp.CnOpts(known_hosts_reg)
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 s3_resource = boto3.resource('s3')
 
-# Scripts
+# Task scripts
+def get_r_portable(ls, sftp, remotedir, key, bucket):
+    # iterates through remote dir and downloads/uploads and deletes files
+    for entry in sftp.listdir_attr(remotedir):
+        remotepath = remotedir + "/" + entry.filename
+        mode = entry.st_mode
+        timestamp = datetime.datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+        if S_ISDIR(mode):
+            get_r_portable(ls, sftp, remotepath, key, bucket)
+        elif S_ISREG(mode):
+            # Store file to memory and upload to S3 bucket
+            flo = BytesIO()
+            sftp.getfo(remotepath, flo)
+            # All files are zipped by default with only one file
+            if zipfile.is_zipfile(flo):
+                z = zipfile.ZipFile(flo)
+                for file in z.namelist():
+                    filename = z.getinfo(file).filename
+                    ls.append([timestamp,filename,remotepath])
+                    flo.seek(0)
+                    s3.upload_fileobj(z.open(file), bucket, key + '/'+ filename)
+            else:
+                filename = os.path.basename(remotepath)
+                ls.append([timestamp,filename,remotepath])
+                flo.seek(0)
+                s3.upload_fileobj(flo, bucket, key + '/' + filename)
+    return ls
+
+def getfiles(ls, host, user, pw, port, remotepath, key, known_hosts, bucket=bucket):
+    # iterates through remote path set by 'ls' and retrieves data
+    cnopts = pysftp.CnOpts(known_hosts)
+    with pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
+        ls = get_r_portable(ls, sftp, remotepath, key, bucket)
+    return ls
+
+def deletefile(file_path, host, user, pw, port, known_hosts):
+    # Delete file on SFTP server when uploaded to S3 bucket
+    cnopts = pysftp.CnOpts(known_hosts)
+    with pysftp.Connection(host, username=user, 
+        password=pw, port=port, cnopts = cnopts) as sftp:
+        sftp.remove(file_path)
+        print(file_path + " has been removed from the server")
+    # print('Override delete for testing')
+    return None
+
+def move_file(f, from_bucket, from_key, to_bucket, to_key):
+    # moves files from one key to another in s3
+    s3_resource.Bucket(to_bucket).Object(to_key + '/' + f).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f)
+    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+
+    try:
+        s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
+        s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
+
+    except Exception as e:
+        print('No .MD5 file', e)
+
 def add_header(trader, process_identifier, data, ref, recipient='RGST'):
     if isinstance(data, pd.DataFrame):
         data = data.values.tolist()
@@ -45,45 +102,6 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
-
-# REGISTRY METHODS
-# [RQICPLIST] PR-010 request for ICP list
-def rq_icplist_send(df, user_reference, host, user, pw, port, address='Y'):
-    # compile the data
-    mylist = df['icp_identifier'].tolist()
-    mylist = list(dict.fromkeys(mylist))
-    data = [["PRAM01","P"],["PRAM02", address]]
-    mydata = [['DET', x] for x in mylist]
-    data.extend(mydata)
-    # add standard registry header
-    data, ts = add_header(data, 'RQICPLIST', user_reference)
-    # set filenames for sending to and recieving from the registry
-    s_filename = 'REQ' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
-    r_filename = s_filename.replace('REQ', 'LIS')
-    # save request to s3 bucket for logging
-    output = StringIO()
-    writer = csv.writer(output, delimiter=',')
-    writer.writerows(data)
-    flo = BytesIO(output.getvalue().encode())
-    flo.seek(0)
-    with pysftp.Connection(host, username=user, 
-        password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.putfo(flo, 'toreg/' + s_filename)
-    return s_filename, r_filename
-
-def process_icplist(r_filename):
-    csv_obj = s3.get_object(Bucket=bucket, Key='registry/fromreg/' + r_filename)
-    body = csv_obj['Body']
-    csv_string = body.read().decode('utf-8')
-    # header
-    header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
-    row = pd.Series(header.columns)
-    header = pd.DataFrame()
-    header = header.append(row, ignore_index=True)
-    print(header)
-    # row data
-    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
-    return df
 
 # SWITCHING TASKS
 

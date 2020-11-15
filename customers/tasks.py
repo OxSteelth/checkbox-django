@@ -296,7 +296,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
             if files!='': filenames.append(files)
     else:
-        task_result['Result'] = ['Not files found']
+        task_result['Result'] = ['No files found']
 
     if filenames!=[]:
         filenames = [f for f in filenames if f.endswith('.new')]

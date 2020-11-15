@@ -3,6 +3,20 @@ from utils.choices import REGION_CHOICES, NT_RESPONSE_CHOICES, ANZSIC_TYPE_CHOIC
 from utils.choices import AN_RESPONSE_CHOICES, NW_RESPONSE_CHOICES
 
 
+class SwitchFiles(models.Model):
+
+    switch_type = models.CharField(max_length=2)
+    timestamp = models.DateTimeField()
+    filename = models.CharField(max_length=50)
+    icp_identifier = models.CharField(max_length=15)
+
+    class Meta:
+        verbose_name_plural = "Switch files"
+
+    def __str__(self):
+        return self.filename
+
+
 class NTSwitch(models.Model):
 
     icp_identifier = models.CharField(max_length=15)

@@ -4,13 +4,21 @@ from . import views
 urlpatterns = [
     path('', views.home, name='switching_home'),
     
-    path('create_ntswitch/', views.createNTSwitch, name='create_ntswitch'),
-    path('create_answitch/', views.createANSwitch, name='create_answitch'),
-    path('create_nwswitch/', views.createNWSwitch, name='create_nwswitch'),
-    path('create_awswitch/', views.createAWSwitch, name='create_awswitch'),
-    path('create_acswitch/', views.createACSwitch, name='create_acswitch'),
-    path('create_csswitch/', views.createCSSwitch, name='create_csswitch'),
-    path('create_rrswitch/', views.createRRSwitch, name='create_rrswitch'),
+    path('create_ntswitch/<str:pk>/', views.createNTSwitch, name='create_ntswitch'),
+    path('create_answitch/<str:pk>/', views.createANSwitch, name='create_answitch'),
+    path('create_nwswitch/<str:pk>/', views.createNWSwitch, name='create_nwswitch'),
+    path('create_awswitch/<str:pk>/', views.createAWSwitch, name='create_awswitch'),
+    path('create_acswitch/<str:pk>/', views.createACSwitch, name='create_acswitch'),
+    path('create_csswitch/<str:pk>/', views.createCSSwitch, name='create_csswitch'),
+    path('create_rrswitch/<str:pk>/', views.createRRSwitch, name='create_rrswitch'),
+
+    path('create_ntswitch/', views.createNTSwitch, kwargs={'pk': ''}),
+    path('create_answitch/', views.createANSwitch, kwargs={'pk': ''}),
+    path('create_nwswitch/', views.createNWSwitch, kwargs={'pk': ''}),
+    path('create_awswitch/', views.createAWSwitch, kwargs={'pk': ''}),
+    path('create_acswitch/', views.createACSwitch, kwargs={'pk': ''}),
+    path('create_csswitch/', views.createCSSwitch, kwargs={'pk': ''}),
+    path('create_rrswitch/', views.createRRSwitch, kwargs={'pk': ''}),
 
     path('update_ntswitch/<str:pk>/', views.updateNTSwitch, name='update_ntswitch'),
     path('update_answitch/<str:pk>/', views.updateANSwitch, name='update_answitch'),
@@ -19,6 +27,8 @@ urlpatterns = [
     path('update_acswitch/<str:pk>/', views.updateACSwitch, name='update_acswitch'),
     path('update_csswitch/<str:pk>/', views.updateCSSwitch, name='update_csswitch'),
     path('update_rrswitch/<str:pk>/', views.updateRRSwitch, name='update_rrswitch'),
+
+    path('delete_switchfile/<str:pk>/', views.delete_switchfile, name='delete_switchfile'),
 
     path('delete_ntswitch/<str:pk>/', views.deleteNTSwitch, name='delete_ntswitch'),
     path('delete_answitch/<str:pk>/', views.deleteANSwitch, name='delete_answitch'),

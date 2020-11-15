@@ -25,6 +25,8 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def home(request):
 
+    switch_files = SwitchFiles.objects.all().order_by('-timestamp')
+
     switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
     switch_an = switching.models.ANSwitch.objects.all().order_by('-transfer_date')
     switch_nw = switching.models.NWSwitch.objects.all().order_by('-icp_identifier')
@@ -95,7 +97,8 @@ def home(request):
 
 
     context = {
-        "form": form,
+        'form': form,
+        'switch_files': switch_files,
         'switch_nt':switch_nt,
         'switch_an':switch_an,
         'switch_nw':switch_nw,
@@ -888,6 +891,21 @@ def updateRRSwitch(request, pk):
 
 
 # DELETE VIEWS
+@login_required
+def delete_switchfile(request, pk):
+    url_name = 'delete_switchfile'
+    switch_file = SwitchFiles.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_file.delete()
+        messages.info(request, 'Switch file deleted')
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_file,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
 
 @login_required
 def deleteNTSwitch(request, pk):
@@ -1005,7 +1023,14 @@ def deleteRRSwitch(request, pk):
 # CREATE VIEWS
 
 @login_required
-def createNTSwitch(request):
+def createNTSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = NTSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = NTSwitchForm()
+
     if request.method == 'POST':
         form = NTSwitchForm(request.POST)
 
@@ -1013,12 +1038,18 @@ def createNTSwitch(request):
             messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')
-
-    form = NTSwitchForm()
+    
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def createANSwitch(request):
+def createANSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = ANSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = ANSwitchForm()
+
     if request.method == 'POST':
         form = ANSwitchForm(request.POST)
 
@@ -1027,11 +1058,17 @@ def createANSwitch(request):
             form.save()
             return redirect('/switching/')
 
-    form = ANSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def createNWSwitch(request):
+def createNWSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = NWSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = NWSwitchForm()
+
     if request.method == 'POST':
         form = NWSwitchForm(request.POST)
 
@@ -1039,38 +1076,59 @@ def createNWSwitch(request):
             messages.success(request, 'Switch file created')
             form.save()
             return redirect('/switching/')            
-
-    form = NWSwitchForm()
+    
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def createAWSwitch(request):
+def createAWSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = AWSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = AWSwitchForm()
+
     if request.method == 'POST':
         form = AWSwitchForm(request.POST)
 
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            switch_object = SwitchFiles.objects.get(id=pk)
+            switch_object.delete()
             return redirect('/switching/')
 
-    form = AWSwitchForm()
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def createACSwitch(request):
+def createACSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = ACSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = ACSwitchForm()
+
     if request.method == 'POST':
         form = ACSwitchForm(request.POST)
 
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            switch_object = SwitchFiles.objects.get(id=pk)
+            switch_object.delete()
             return redirect('/switching/')
-
-    form = ACSwitchForm()
+    
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
-def createCSSwitch(request):
+def createCSSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = CSSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = CSSwitchForm()
 
     if request.method == 'POST':
         form = CSSwitchForm(request.POST)
@@ -1078,13 +1136,20 @@ def createCSSwitch(request):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            switch_object = SwitchFiles.objects.get(id=pk)
+            switch_object.delete()
             return redirect('/switching/')
 
-    form = CSSwitchForm()
     return render(request, 'switching/form.html', {'form':form})
 
 @login_required
-def createRRSwitch(request):
+def createRRSwitch(request, pk):
+    if pk!='':
+        switch_object = SwitchFiles.objects.get(id=pk)
+        icp_identifier = switch_object.icp_identifier
+        form = RRSwitchForm(initial={'icp_identifier': icp_identifier})
+    else:
+        form = RRSwitchForm()
 
     if request.method == 'POST':
         form = RRSwitchForm(request.POST)
@@ -1094,5 +1159,4 @@ def createRRSwitch(request):
             form.save()
             return redirect('/switching/')
 
-    form = RRSwitchForm()
     return render(request, 'switching/form.html', {'form':form})
