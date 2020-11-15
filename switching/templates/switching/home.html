@@ -26,9 +26,9 @@
                     <td>{{f.icp_identifier}}</td>
                     <td>{{f.filename}}</td>
                     {% if f.switch_type == 'NT' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_answitch' f.id%}">Send AN file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id%}">Send NW file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_csswitch' f.id%}">Send CS file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_answitch' f.id %}">Send AN file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
+                        <td><a class="btn btn-sm" href="{% url 'create_csswitch' f.id %}">Send CS file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after CS)</a></td> -->
                     {% elif f.switch_type == 'AN' %}
                         <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
