@@ -1094,8 +1094,9 @@ def createAWSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            switch_object = SwitchFiles.objects.get(id=pk)
-            switch_object.delete()
+            if pk!='':
+                switch_object = SwitchFiles.objects.get(id=pk)
+                switch_object.delete()
             return redirect('/switching/')
 
     return render(request, 'switching/form.html', {"form": form})
@@ -1115,8 +1116,9 @@ def createACSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            switch_object = SwitchFiles.objects.get(id=pk)
-            switch_object.delete()
+            if pk!='':
+                switch_object = SwitchFiles.objects.get(id=pk)
+                switch_object.delete()
             return redirect('/switching/')
     
     return render(request, 'switching/form.html', {"form": form})
@@ -1136,8 +1138,9 @@ def createCSSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            switch_object = SwitchFiles.objects.get(id=pk)
-            switch_object.delete()
+            if pk!='':
+                switch_object = SwitchFiles.objects.get(id=pk)
+                switch_object.delete()
             return redirect('/switching/')
 
     return render(request, 'switching/form.html', {'form':form})
