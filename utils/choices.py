@@ -288,3 +288,21 @@ RCC = [
     (KWH5,"5 minute recorded channel kWh"),
     (KVARH5,"5 minute recorded channel kVArh"),
 ]
+
+NT = "NT"
+AN = "AN"
+CS = "CS"
+RR = "RR"
+NW = "NW"
+AW = "AW"
+AC = "AC"
+
+SWITCHTYPES = [
+    (NT, "Switch notification"),
+    (AN, "Switch acknowledgement"),
+    (CS, "Complete switch"),
+    (RR, "Replace switch reading"),
+    (NW, "Make withdrawal request"),
+    (AW, "Acknowledge withdrawal request"),
+    (AC, "Acknowledge switch read request"),
+]

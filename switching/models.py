@@ -1,20 +1,19 @@
 from django.db import models
-from utils.choices import REGION_CHOICES, NT_RESPONSE_CHOICES, ANZSIC_TYPE_CHOICES
-from utils.choices import AN_RESPONSE_CHOICES, NW_RESPONSE_CHOICES
+from utils.choices import *
 
 
 class SwitchFiles(models.Model):
 
-    switch_type = models.CharField(max_length=2)
+    switch_type = models.CharField(max_length=2, choices=SWITCHTYPES)
     timestamp = models.DateTimeField()
     filename = models.CharField(max_length=50)
-    icp_identifier = models.CharField(max_length=15)
+    icp_identifier = models.CharField(max_length=15, unique=True)
 
     class Meta:
         verbose_name_plural = "Switch files"
 
     def __str__(self):
-        return self.filename
+        return self.icp_identifier
 
 
 class NTSwitch(models.Model):
