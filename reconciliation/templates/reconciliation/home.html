@@ -24,12 +24,8 @@
                     <th>Period</th>
                     <th>POC</th>
                     <th>Network</th>
-                    <th>Reconciliation Type</th>
                     <th>Participant</th>
-                    <th>Profiles</th>
-                    <th>Loss Category Code</th>
                     <th>Flow Direction</th>
-                    <th>Dedicated NSP</th>
                     <th>Value</th>
                     <th>Include</th>
                 </tr>
@@ -38,12 +34,8 @@
                         <td>{{hhrvols.date_label|date:"m/Y"}}</td>
                         <td>{{hhrvols.poc}}</td>
                         <td>{{hhrvols.network}}</td>
-                        <td>{{hhrvols.rec_type}}</td>
                         <td>{{hhrvols.rec_participant}}</td>
-                        <td>{{hhrvols.profiles}}</td>
-                        <td>{{hhrvols.loss_category_code}}</td>
                         <td>{{hhrvols.flow_direction}}</td>
-                        <td>{{hhrvols.dedicated_nsp}}</td>
                         <td>{{hhrvols.total}}</td>
                         <td><input type="checkbox" name="s_rows_hhrvols" value="
                             {{ hhrvols.date_label|date:'m/Y' }}
@@ -86,7 +78,6 @@
                     <th>Period</th>
                     <th>POC</th>
                     <th>Network</th>
-                    <th>Metering Type</th>
                     <th>Participant</th>
                     <th>Active ICP Days</th>
                     <th>Include</th>
@@ -97,7 +88,6 @@
                         <td>{{icpdays.consumption_period}}</td>
                         <td>{{icpdays.poc}}</td>
                         <td>{{icpdays.network}}</td>
-                        <td>{{icpdays.metering_type}}</td>
                         <td>{{icpdays.rec_participant}}</td>
                         <td>{{icpdays.active_icp_days}}</td>
                         <td><input type="checkbox" name="s_rows_icpdays" value="
