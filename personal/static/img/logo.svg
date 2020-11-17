@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg width="609.8mm" height="135.79mm" version="1.1" viewBox="0 0 609.8 135.79" xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+ <metadata>
+  <rdf:RDF>
+   <cc:Work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title/>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <g transform="translate(335.14 -150.48)" fill="#e33056">
+  <text x="-206.51666" y="256.47815" font-family="sans-serif" font-size="37.922px" letter-spacing="0px" stroke-width=".94805" word-spacing="0px" style="line-height:1.25" xml:space="preserve"><tspan x="-206.51666" y="256.47815" stroke-width=".94805"><tspan x="-206.51666" y="256.47815" fill="#e33056" font-family="Montserrat" font-size="70.788px" font-weight="500" stroke-width=".94805">3T COMPANY</tspan></tspan></text>
+  <path d="m-279.09 174.02c-2.2913-1e-3 -4.5918 0.0692-5.9068 0.21285-12.751 1.3956-24.66 7.1095-33.741 16.191-9.085 9.085-14.792 20.978-16.191 33.739-0.28343 2.5861-0.28343 9.3368 0 11.923 2.5186 22.976 18.846 42.132 41.135 48.258 2.7714 0.76168 6.2478 1.4092 8.8158 1.6425 1.0947 0.0993 2.3058 0.21105 2.6923 0.25011v2e-3c1.185 0.11968 7.6251-0.0523 9.4861-0.25369 17.274-1.8675 33.131-12.134 42.101-27.258 11.46-19.324 10.268-43.759-3.0089-61.714-1.4784-1.9992-3.5735-4.4854-4.7347-5.6179l-0.89623-0.87583-0.0795 0.0795-6.7845 11.751c5.4025 6.4784 8.5168 13.424 9.7971 21.805 0.43342 2.8368 0.4355 9.149 4e-3 11.945-0.73308 4.7468-2.0576 9.0054-4.0699 13.088-6.2951 12.77-18.177 21.364-32.591 23.572-2.8144 0.43106-9.1306 0.43106-11.945 0-14.414-2.2077-26.298-10.802-32.593-23.572-2.0131-4.0837-3.3378-8.3472-4.0681-13.088-0.43417-2.8182-0.43417-9.1269 0-11.945 1.6768-10.884 6.9417-20.335 15.102-27.11 6.0884-5.0548 13.432-8.307 21.559-9.5472 2.2473-0.34506 6.3803-0.41643 9.5453-0.22395l7.0067-12.136c-4e-3 -7e-3 -3e-3 -0.0323-7e-3 -0.0369-0.22144-0.22108-2.024-0.54529-4.7754-0.85917-1.2784-0.14512-3.5599-0.21894-5.8512-0.22037z" stroke-width=".17568"/>
+  <g transform="matrix(4.7097 0 0 4.7097 -567.34 923.11)">
+   <rect transform="rotate(30)" x="-23.662" y="-174.3" width="1.4518" height="13.248" stroke-width=".11743"/>
+   <rect transform="rotate(30)" x="-21.666" y="-176.92" width="1.4523" height="18.496" stroke-width=".11743"/>
+   <rect transform="rotate(30)" x="-19.618" y="-174.34" width="1.4519" height="13.413" stroke-width=".11743"/>
+  </g>
+ </g>
+</svg>
