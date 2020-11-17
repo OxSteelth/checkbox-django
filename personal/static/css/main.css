@@ -51,3 +51,54 @@ p, li, td, th{
   padding-left: 0;
   margin-bottom: 6px;
 }
+
+
+/* The hero image */
+@media (min-width: 1200px){
+  .hero-image {
+    /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
+
+    /* Set a specific height */
+    width: 100%;
+    height: 600px;
+
+    /* Position and center the image to scale nicely on all screens */
+    position: relative;
+
+  }
+
+  .hero-image::before {
+    /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
+    content: "";
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+
+    background-image: url("/staticfiles/img/img.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    
+    filter: grayscale(70%) opacity(90%);
+    
+
+  }
+
+  /* Place text in the middle of the image */
+  .hero-text {
+    text-align: left;
+    position: absolute;
+    top: 40%;
+    left: 10%;
+    
+  }
+
+  .hero-text p {
+    color: white;
+    font-size:25px;
+    font-weight: bolder;
+    /* background-color: #f7e39cff; */
+  }
+}
