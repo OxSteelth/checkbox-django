@@ -106,7 +106,9 @@ def vect_events():
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
-                    
+
+                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
+
                     # Get content
                     csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
                     body = csv_obj['Body']
@@ -116,9 +118,7 @@ def vect_events():
                     # Delete if no content
                     if ('EVENTSUMMARY' in file and len(df)==1) or len(df)==0:
                         s3_deletefile(file, from_bucket=bucket, from_key=key)
-                        task_result['Result'] = ['No data to parse from file']
-
-                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
+                        task_result[file] = ['No data to parse from file']
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + e]
