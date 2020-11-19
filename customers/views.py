@@ -1,4 +1,3 @@
-from customers.forms import NotificationsForm
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from sqlalchemy import create_engine
@@ -18,46 +17,13 @@ import pytz
 def index(request):
 
     missing_data = MissingHalfHourReads.objects.all().order_by('-from_datetime')
-    notifications = Notifications.objects.all().order_by('-date_added')
 
     context = {
         'missing_data':missing_data,
-        'notifications':notifications,
         }
 
     return render(request, 'customers/home.html', context)
 
-@login_required
-def updateNotification(request, pk):
-
-    nt = Notifications.objects.get(id=pk)
-    form = NotificationsForm(instance=nt)
-
-    if request.method == 'POST':
-        form = NotificationsForm(request.POST, instance=nt)
-
-        if form.is_valid():
-
-            form.save()
-            return redirect('/customers/')
-
-    context = {"form": form}
-
-    return render(request, 'customers/form.html', context)
-
-@login_required
-def deleteNotification(request, pk):
-
-    notification = Notifications.objects.get(id=pk)
-
-    if request.method == "POST":
-        notification.delete()
-        return redirect('/customers/')
-    
-    context = {
-        'notification':notification,}
-
-    return render(request, 'customers/delete.html', context)
 
 @login_required
 def estimate(request, pk):

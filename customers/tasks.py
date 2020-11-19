@@ -72,11 +72,6 @@ def ihub_events():
             for i in ls:
                 for ts, file, remotepath in i:
                     
-                    # record in Notifications model
-                    # if not file.lower().endswith('.md5'):
-                    #     nt = Notifications(category='EVENT',filename=file,date_added=ts,)
-                    #     nt.save()
-
                     deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_ihub)
 
     except Exception as e:
@@ -111,10 +106,17 @@ def vect_events():
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
-                    # record in Notifications model
-                    # if not file.lower().endswith('.md5'):
-                    #     nt = Notifications(category='EVENT', filename=file, date_added=ts,)
-                    #     nt.save()
+                    
+                    # Get content
+                    csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
+                    body = csv_obj['Body']
+                    csv_string = body.read().decode('utf-8')
+                    # Store as df
+                    df = pd.read_csv(StringIO(csv_string), engine='python')
+                    # Delete if no content
+                    if ('EVENTSUMMARY' in file and len(df)==1) or len(df)==0:
+                        s3_deletefile(file, from_bucket=bucket, from_key=key)
+                        task_result['Result'] = ['No data to parse from file']
 
                     deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
 
@@ -137,9 +139,6 @@ def ihub_reads():
         known_hosts=known_hosts_ihub)
 
     for ts, file, remotepath in ls_hourhourreads:
-        # if not file.lower().endswith('.md5'):
-        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
-        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
     # Get raw RR data files and save to s3 bucket
@@ -148,9 +147,6 @@ def ihub_reads():
         known_hosts=known_hosts_ihub)
     
     for ts, file, remotepath in ls_registerreads:
-        # if not file.lower().endswith('.md5'):
-        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
-        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
 
     # Summary of task
@@ -172,9 +168,6 @@ def vect_reads():
         known_hosts=known_hosts_vect)
 
     for ts, file, remotepath in ls_hourhourreads:
-        # if not file.lower().endswith('.md5'):
-        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
-        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
     # Get raw RR data files and save to s3 bucket
@@ -183,9 +176,6 @@ def vect_reads():
         known_hosts=known_hosts_vect)
     
     for ts, file, remotepath in ls_registerreads:
-        # if not file.lower().endswith('.md5'):
-        #     nt = Notifications(category='READS',filename=file,date_added=ts,)
-        #     nt.save()
         deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
 
     # Summary of task
@@ -223,7 +213,6 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             header = pd.DataFrame()
             header = header.append(row, ignore_index=True)
             # Split rows between HHR and midnight reads
-            # file_type = header.iloc[0,0]
             df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, skipfooter=1, header=None, engine='python', parse_dates=[7,8])
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
             task_result_1 = hhrreads(data_input=df_hhr)
@@ -313,8 +302,8 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             header = header.append(row, ignore_index=True)
             RowCount = header.iloc[0,5]
             if int(RowCount)<=0:
-                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
-                task_result[f] = {'HalfHourReads' : 'No data to parse'}
+                s3_deletefile(f, from_bucket=bucket, from_key=from_key)
+                task_result[f] = {'HalfHourReads' : 'No data to parse from file'}
             elif int(RowCount)>0:
                 # NGCM Standard HERM V1
                 if f[:3]=='AMS':
@@ -491,49 +480,55 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # Standard DRR Specification
-            try:
-                df = pd.read_csv(StringIO(csv_string), header=None, engine='python')
+            if not csv_string:
+                s3_deletefile(f=f, from_bucket=bucket, from_key=from_key)
+                task_result[f] = {'RegisterReads' : 'No data to parse from file'}
 
-                d_cols= [2,6,8,9]
-                df.drop(labels=d_cols, axis=1, inplace=True)
-                df.columns = ['icp_identifier',
-                                'reading_date',    # reading date CCYYMMDD
-                                'register_number',
-                                'value',        # round to 4 decimals
-                                'reading_type', # convert R/E to A/E/M
-                                'reading_time',     # reading time HH24MMSS
-                                'meter_serial_number',
-                                ]
+            else:
 
-                df['reading_date'] = pd.to_datetime(df['reading_date'], format='%Y%m%d')
-                df['reading_time'] = pd.to_datetime(df['reading_time'], format='%H%M%S')
-                df['reading_time'] = df.apply(lambda x: x['reading_date'].replace(hour=23, minute=59, second=59) if pd.isnull(x['reading_time']) else x['reading_time'], axis=1)
-                df['timestamp'] = df.apply(lambda x: x['reading_date'].replace(hour=x['reading_time'].hour, minute=x['reading_time'].minute, second=x['reading_time'].second), axis=1)
-                df['timestamp'] = df['timestamp'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
-                df['stoptime'] = df['timestamp']
+                try:
+                    df = pd.read_csv(StringIO(csv_string), header=None, engine='python')
+
+                    d_cols= [2,6,8,9]
+                    df.drop(labels=d_cols, axis=1, inplace=True)
+                    df.columns = ['icp_identifier',
+                                    'reading_date',    # reading date CCYYMMDD
+                                    'register_number',
+                                    'value',        # round to 4 decimals
+                                    'reading_type', # convert R/E to A/E/M
+                                    'reading_time',     # reading time HH24MMSS
+                                    'meter_serial_number',
+                                    ]
+
+                    df['reading_date'] = pd.to_datetime(df['reading_date'], format='%Y%m%d')
+                    df['reading_time'] = pd.to_datetime(df['reading_time'], format='%H%M%S')
+                    df['reading_time'] = df.apply(lambda x: x['reading_date'].replace(hour=23, minute=59, second=59) if pd.isnull(x['reading_time']) else x['reading_time'], axis=1)
+                    df['timestamp'] = df.apply(lambda x: x['reading_date'].replace(hour=x['reading_time'].hour, minute=x['reading_time'].minute, second=x['reading_time'].second), axis=1)
+                    df['timestamp'] = df['timestamp'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    df['stoptime'] = df['timestamp']
+                    
+                    df['reading_type'] = df.apply(lambda x: 'A' if x['reading_type']=='R' else 'M', axis=1)
+                    df['uom'] = df.apply(lambda x: None if pd.isnull(x['value']) else 'KWH', axis=1)
+                    df['energy_flow_direction'] = 'X'      # Note VECT data does not explicitly provide this
+                    df['logical_channel'] = None           # Note VECT data does not explicitly provide this
+                    df['rcc_period'] = None                # Note VECT data does not explicitly provide this
+
+                    df = df[df['value'].notna()]    # drop all missing rows
+                    df = df.round({'value': 4})
+
+                    df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
+
+                    # Upload to database
+                    output = registerreads(data_input=df, raise_errors=True)
+
+                    task_result[f] = {'RegisterReads' : output}
+
+                    move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
+
+                except Exception as e:
+                    task_result[f] = {'RegisterReads': str(e)}
                 
-                df['reading_type'] = df.apply(lambda x: 'A' if x['reading_type']=='R' else 'M', axis=1)
-                df['uom'] = df.apply(lambda x: None if pd.isnull(x['value']) else 'KWH', axis=1)
-                df['energy_flow_direction'] = 'X'      # Note VECT data does not explicitly provide this
-                df['logical_channel'] = None           # Note VECT data does not explicitly provide this
-                df['rcc_period'] = None                # Note VECT data does not explicitly provide this
-
-                df = df[df['value'].notna()]    # drop all missing rows
-                df = df.round({'value': 4})
-
-                df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
-
-                # Upload to database
-                output = registerreads(data_input=df, raise_errors=True)
-
-                task_result[f] = {'RegisterReads' : output}
-
-                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
-
-            except Exception as e:
-                task_result[f] = {'RegisterReads': str(e)}
-                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
-
+                
     return task_result
 
 

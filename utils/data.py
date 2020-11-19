@@ -90,6 +90,16 @@ def move_file(f, from_bucket, from_key, to_bucket, to_key):
     except Exception as e:
         print('No .MD5 file', e)
 
+def s3_deletefile(f, from_bucket, from_key):
+    # deletes files from key in s3
+    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+
+    try:
+        s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
+
+    except Exception as e:
+        print('No .MD5 file', e)
+
 def hhrreads(data_input, raise_errors=False):
     # Set headers
     cols = [f.name for f in HalfHourReads._meta.get_fields()][1:]

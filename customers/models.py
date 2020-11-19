@@ -27,24 +27,6 @@ class NetworkPricingComponent(models.Model):
     def __str__(self):
         return "{}".format(self.price_component_code)
 
-class Notifications(models.Model):
-
-    filename = models.CharField(max_length=50, unique=True)
-    category = models.CharField(max_length=32, choices=[
-        ('READS','READS'),
-        ('REGISTRY','REGISTRY'),
-        ('EVENT','EVENT'),
-        ])
-    date_added = models.DateTimeField()
-    message = models.TextField(blank=True)
-
-    class Meta:
-        verbose_name_plural = "Notifications"
-
-    def __str__(self):
-        return "{}".format(self.filename)
-
-
 class Customers(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
