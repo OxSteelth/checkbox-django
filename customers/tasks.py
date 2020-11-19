@@ -116,7 +116,7 @@ def vect_events():
                     # Store as df
                     df = pd.read_csv(StringIO(csv_string), engine='python')
                     # Delete if no content
-                    if ('EVENTSUMMARY' in file and len(df)==1) or len(df)==0:
+                    if ('EVENTSUMMARY' in file and len(df)==1 and file[-4:]!='.md5') or (len(df)==0 and file[-4:]!='.md5'):
                         s3_deletefile(file, from_bucket=bucket, from_key=key)
                         task_result[file] = ['No data to parse from file']
 
@@ -471,7 +471,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
             files = item['Key'].split(from_key + "/")[1]
             if files!='' : filenames.append(files)
     else:
-        task_result['Result'] = ['Not files found']
+        task_result['Result'] = ['No files found']
     
     if filenames!=[]:
         for f in filenames:
