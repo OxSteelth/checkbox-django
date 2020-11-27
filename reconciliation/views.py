@@ -454,14 +454,7 @@ def send_hhrvols(request):
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-            ## UPLOAD CSV
-            upload(data=data,
-                s_filename=s_filename,
-                host=host,
-                user=user,
-                pw=pw,
-                port=port,
-                )
+            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -504,13 +497,7 @@ def send_icpdays(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            upload(data=data,
-                s_filename=s_filename,
-                host=host,
-                user=user,
-                pw=pw,
-                port=port,
-                )
+            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -553,13 +540,7 @@ def send_billed(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            upload(data=data,
-                    s_filename=s_filename,
-                    host=host,
-                    user=user,
-                    pw=pw,
-                    port=port,
-                )
+            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -602,13 +583,7 @@ def send_hhraggr(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## EXPORT CSV
-            upload(data=data,
-                    s_filename=s_filename,
-                    host=host,
-                    user=user,
-                    pw=pw,
-                    port=port,
-                )
+            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 

@@ -1,8 +1,14 @@
 import pandas as pd
+import pexpect
+import wexpect
+
 import customers.models
 from datetime import date, datetime
 from django.db.models import Sum, Count
+
 import csv
+import sys
+import os
 
 from io import BytesIO
 from io import StringIO
@@ -10,15 +16,11 @@ from io import StringIO
 from utils.credentials import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host = 'ftp-x.ihub-services.net'
-user = 'thethreetasters_u'
-pw = 'gQdHxNvs5EFM5n5ndmlZ'
-port = 6022
-
-known_hosts = hostkey(host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_file)
+host = 'sftpuat.energy.nzx.com'
+user = 'tttlsftp'
+pw = r'2!d_"tD7,[V&'
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
-cnopts = pysftp.CnOpts(known_hosts)
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data = data.values.tolist()
@@ -28,16 +30,112 @@ def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data.insert(0, hdr)
     return data, ts
 
-def upload(data, s_filename, host, user, pw, port, sftp_dir='torm'):
-    output = StringIO()
-    writer = csv.writer(output, delimiter=',')
-    writer.writerows(data)
-    flo = BytesIO(output.getvalue().encode())
-    flo.seek(0)
-    with pysftp.Connection(host, username=user, 
-        password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.putfo(flo, sftp_dir + '/' + s_filename)
+def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', savepath='reconciliation/from_rm'):
 
+	result = {}
+	ec2_path = 'utils'
+	if not os.path.isdir(ec2_path):
+		ec2_path = r'home/ec2-user/reconciliation/from_rm'
+
+	# Spawn sftp client
+	try:
+		p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect in linux
+	except:
+		p = pexpect.spawn('sftp %s@%s' %(user,host))
+	p.logfile = sys.stdout
+
+	p.expect('(?i)password:')
+	x = p.sendline(password)
+	x = p.expect(['Permission denied','sftp> '])
+	if x==0:
+		print('Permission denied with password: ' + password)
+		ls, result['SFTP connection'] = [], ['Permission denied with password: ' + password]
+	elif x==1:
+		print('Connected successfully to SFTP')
+		# Get list of files
+		p.sendline('ls' + ' ' + remotepath)
+		p.expect('sftp> ')
+		ls = [os.path.basename(a) for a in p.before.split()[2:]]
+
+		# Download files from list
+		if ls:
+			for f in ls:
+				try:
+					print('adding ' + f)
+					p.sendline('get ' + remotepath + '/' + f + ' ' + ec2_path + '/')
+					p.expect('100%')
+					print(f + ' added', p.before, p.after)
+					p.sendline('rm ' + remotepath + '/' + f)
+					print(f + ' removed from server: ', p.before, p.after)
+					result[f] = ['File fetched from server']
+				except Exception as e:
+					result[f] = [str(e)]
+
+			p.expect('sftp> ')
+			p.sendline('exit')
+			if p.isalive() == True:
+				p.close()
+
+			for f in ls:
+				try:
+					localfile = ec2_path + '/' + f
+					s3.upload_file(localfile, bucket, savepath + '/' + f)
+					os.remove(ec2_path + '/' + f)
+					result[f].append('File successfully added')
+				except Exception as e:
+					result[f].append(str(e))
+
+		return ls, result
+
+
+def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):
+
+	result = {}
+	ec2_path = 'utils'
+	if not os.path.isdir(ec2_path):
+		ec2_path = r'home/ec2-user/reconciliation/to_rm'
+
+	# Create file on ec2 instance
+	output = ec2_path + '/' + s_filename
+
+	with open(output, 'w+', newline='') as f_output:
+		writer = csv.writer(f_output, delimiter=',')
+		writer.writerows(data)
+
+	# Spawn sftp client
+	try:
+		p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect when deploying in linux
+	except:
+		p = pexpect.spawn('sftp %s@%s' %(user,host))
+	p.logfile = sys.stdout
+
+	p.expect('(?i)password:')
+	x = p.sendline(password)
+	x = p.expect(['Permission denied','sftp> '])
+	if x==0:
+		print('Permission denied with password: ' + password)
+		result[s_filename] = ['Permission denied with password: ' + password]
+	elif x==1:
+		print('Connected successfully to SFTP')
+
+		# Upload file to sftp dir 'reconciliation/to_rm'
+		try:
+			p.sendline('put ' + ec2_path + '/' + s_filename + ' ' + remotepath)
+			p.expect('sftp> ')
+			print('File upload: ', s_filename, p.before, p.after)
+			result[s_filename] = [p.before, p.after]
+			p.sendline('exit')
+		
+			if p.isalive() == True:
+				p.close()
+
+			os.remove(ec2_path + '/' + s_filename)
+		
+		except Exception as e:
+			result[s_filename] = [str(e)]
+
+	return result
+		
 
 # RECONCILIATION METHODS
 def s_hhrvols(billing_month, billing_year):
