@@ -1,6 +1,6 @@
 import pandas as pd
 import pexpect
-import wexpect
+# import wexpect
 
 import customers.models
 from datetime import date, datetime
@@ -38,10 +38,10 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 		ec2_path = r'home/ec2-user/reconciliation/from_rm'
 
 	# Spawn sftp client
-	try:
-		p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect in linux
-	except:
-		p = pexpect.spawn('sftp %s@%s' %(user,host))
+	# try:
+	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect in linux
+	# except:
+	p = pexpect.spawn('sftp %s@%s' %(user,host))
 	p.logfile = sys.stdout
 
 	p.expect('(?i)password:')
@@ -103,10 +103,10 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 		writer.writerows(data)
 
 	# Spawn sftp client
-	try:
-		p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect when deploying in linux
-	except:
-		p = pexpect.spawn('sftp %s@%s' %(user,host))
+	# try:
+	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect when deploying in linux
+	# except:
+	p = pexpect.spawn('sftp %s@%s' %(user,host))
 	p.logfile = sys.stdout
 
 	p.expect('(?i)password:')
