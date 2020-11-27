@@ -11,7 +11,7 @@ from utils.credentials import *
 @app.task
 def from_rm():
 
-	ls, result = alt_sftp_get(host=host, user=user, password=pw)
+	ls, result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm)
 
 	files = len(ls)
 	print(ls, result)

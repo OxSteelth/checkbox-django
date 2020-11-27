@@ -454,7 +454,7 @@ def send_hhrvols(request):
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
+            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -497,7 +497,7 @@ def send_icpdays(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
+            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -540,7 +540,7 @@ def send_billed(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## SEND CSV
-            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
+            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
@@ -583,7 +583,7 @@ def send_hhraggr(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
             
             ## EXPORT CSV
-            result = alt_sftp_put(host=host, user=user, password=pw, data=data, s_filename=s_filename)
+            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 
             form = HeaderForm()
 
