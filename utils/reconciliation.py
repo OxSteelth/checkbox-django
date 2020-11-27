@@ -44,8 +44,13 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 	p = pexpect.spawn('sftp %s@%s' %(user,host))
 	p.logfile = sys.stdout
 
-	p.expect('(?i)password:')
-	x = p.sendline(password)
+	conn = p.expect(["(?i)Are you sure you want to continue connecting", '(?i)password:'])
+	if conn==0:
+		p.sendline('yes')
+		p.expect('(?i)password:')
+		x = p.sendline(password)
+	elif conn==1:
+		x = p.sendline(password)
 	x = p.expect(['Permission denied','sftp> '])
 	if x==0:
 		print('Permission denied with password: ' + password)
