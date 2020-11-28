@@ -455,7 +455,7 @@ def send_hhrvols(request):
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-
+            messages.info(request, result)
             form = HeaderForm()
 
             return redirect('/reconciliation/')
