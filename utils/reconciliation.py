@@ -109,7 +109,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	flo = BytesIO(output.getvalue().encode())
 	flo.seek(0)
 
-	with open(loc, 'w') as fd:
+	with open(loc, 'wb') as fd:
 		shutil.copyfileobj(flo, fd)
 
 	# with open(output, 'w+', newline='') as f_output:
