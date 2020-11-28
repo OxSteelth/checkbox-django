@@ -42,8 +42,8 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect in linux
 	# except:
 	p = pexpect.spawn('sftp %s@%s' %(user,host))
-	x = p.expect(['(?i)yes/no', '(?i)password:'])
 	p.logfile = sys.stdout
+	x = p.expect(['(?i)yes/no', '(?i)password:'])
 	if x==0:
 		p.sendline('yes')
 		p.expect('(?i)password:')
@@ -59,18 +59,18 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 		# Get list of files
 		p.sendline('ls' + ' ' + remotepath)
 		p.expect('sftp> ')
-		ls = [os.path.basename(a) for a in p.before.split()[2:]]
+		ls = [os.path.basename(a).decode('utf-8') for a in p.before.split()[2:]]
 
 		# Download files from list
 		if ls:
 			for f in ls:
 				try:
 					print('adding ' + f)
-					p.sendline('get ' + remotepath + '/' + f + ' ' + ec2_path + '/')
+					p.sendline('get ' + remotepath + '/' + f + ' ' + '/' + ec2_path + '/')
 					p.expect('100%')
 					print(f + ' added', p.before, p.after)
-					p.sendline('rm ' + remotepath + '/' + f)
-					print(f + ' removed from server: ', p.before, p.after)
+					# p.sendline('rm ' + remotepath + '/' + f)		# no permissions to remove
+					# print(f + ' removed from server: ', p.before, p.after)
 					result[f] = ['File fetched from server']
 				except Exception as e:
 					result[f] = [str(e)]
@@ -112,10 +112,14 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# except:
 	p = pexpect.spawn('sftp %s@%s' %(user,host))
 	p.logfile = sys.stdout
-
-	p.expect('(?i)password:')
-	x = p.sendline(password)
-	x = p.expect(['Permission denied','sftp> '])
+	x = p.expect(['(?i)yes/no', '(?i)password:'])
+	if x==0:
+		p.sendline('yes')
+		p.expect('(?i)password:')
+		x = p.sendline(password)
+	elif x==1:
+		x = p.sendline(password)
+	x = p.expect(["(?i)Permission denied","(?i)sftp> "])
 	if x==0:
 		print('Permission denied with password: ' + password)
 		result[s_filename] = ['Permission denied with password: ' + password]
@@ -124,7 +128,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 
 		# Upload file to sftp dir 'reconciliation/to_rm'
 		try:
-			p.sendline('put ' + ec2_path + '/' + s_filename + ' ' + remotepath)
+			p.sendline('put ' + '/' + ec2_path + '/' + s_filename + ' ' + '/' + remotepath + '/')
 			p.expect('sftp> ')
 			print('File upload: ', s_filename, p.before, p.after)
 			result[s_filename] = [p.before, p.after]
