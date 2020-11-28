@@ -33,7 +33,7 @@ def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
 def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', savepath='reconciliation/from_rm'):
 
 	result = {}
-	ec2_path = r'home/ec2-user/reconciliation/from_rm'
+	ec2_path = r'tmp'
 	# if not os.path.isdir('/' + ec2_path + '/'):
 	# 	ec2_path = r'utils'
 
@@ -95,7 +95,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):
 
 	result = {}
-	ec2_path = r'home/ec2-user/reconciliation/to_rm'
+	ec2_path = r'tmp'
 	# if not os.path.isdir('/' + ec2_path + '/'):
 	# 	ec2_path = r'utils'
 
