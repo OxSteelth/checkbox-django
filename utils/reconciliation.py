@@ -94,7 +94,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 						os.remove(localfile)
 						s3.upload_file(localfile.strip('.gz'), bucket, savepath + '/' + f.strip('.gz'))
 						os.remove(localfile.strip('.gz'))
-						result[f].append(f.strip('.gz') + ' successfully added')
+						result[f].append('File successfully added')
 					# If file is unarchived
 					else:
 						s3.upload_file(localfile, bucket, savepath + '/' + f)
