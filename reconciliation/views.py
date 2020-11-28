@@ -498,7 +498,7 @@ def send_icpdays(request):
             
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-
+            messages.info(request, result)
             form = HeaderForm()
 
             return redirect('/reconciliation/')
@@ -541,7 +541,7 @@ def send_billed(request):
             
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-
+            messages.info(request, result)
             form = HeaderForm()
 
             return redirect('/reconciliation/')
@@ -584,7 +584,7 @@ def send_hhraggr(request):
             
             ## EXPORT CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-
+            messages.info(request, result)
             form = HeaderForm()
 
             return redirect('/reconciliation/')
