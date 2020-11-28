@@ -14,13 +14,13 @@ from stat import S_ISDIR, S_ISREG
 from utils.credentials import *
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_reg = 'ftp-x.ihub-services.net'
-user_reg = 'thethreetasters_u'
-pw_reg = 'gQdHxNvs5EFM5n5ndmlZ'
-port_reg = 6022
+host_rgst = 'ftp-x.ihub-services.net'
+user_rgst = 'thethreetasters_u'
+pw_rgst = 'gQdHxNvs5EFM5n5ndmlZ'
+port_rgst = 6022
 
-known_hosts_reg = hostkey(host=host_reg,user=user_reg,pw=pw_reg,port=port_reg,known_hosts=known_hosts_file)
-cnopts = pysftp.CnOpts(known_hosts_reg)
+known_hosts_rgst = hostkey(host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,known_hosts=known_hosts_file)
+cnopts = pysftp.CnOpts(known_hosts_rgst)
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 s3_resource = boto3.resource('s3')

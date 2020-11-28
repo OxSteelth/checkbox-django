@@ -462,10 +462,10 @@ def send_ntswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "Sent file: " + s_filename)
@@ -508,10 +508,10 @@ def send_answitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -554,10 +554,10 @@ def send_nwswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -600,10 +600,10 @@ def send_awswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -646,10 +646,10 @@ def send_acswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -696,10 +696,10 @@ def send_csswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
@@ -742,10 +742,10 @@ def send_rrswitch(request):
             # CSV export
             upload(data=data,
                     s_filename=s_filename,
-                    host=host_reg,
-                    user=user_reg,
-                    pw=pw_reg,
-                    port=port_reg,                  
+                    host=host_rgst,
+                    user=user_rgst,
+                    pw=pw_rgst,
+                    port=port_rgst,                  
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)

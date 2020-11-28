@@ -524,7 +524,7 @@ def send_eiep1(request):
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
             # Send to SFTP
-            upload(data=data,s_filename=s_filename,host=host,user=user,pw=pw,port=port,)
+            upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
 
             return redirect('/network/')
 
@@ -613,7 +613,7 @@ def send_eiep3(request):
                 file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
             # Send to SFTP
-            upload(data=data,s_filename=s_filename,host=host,user=user,pw=pw,port=port,)
+            upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
 
             return redirect('/network/')
 
