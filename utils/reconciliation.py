@@ -121,7 +121,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect when deploying in linux
 	# except:
 	p = pexpect.spawn('sftp %s@%s' %(user,host))
-	p.logfile = sys.stdout
+	# p.logfile = sys.stdout
 	x = p.expect(['(?i)yes/no', '(?i)password:'])
 	if x==0:
 		p.sendline('yes')
