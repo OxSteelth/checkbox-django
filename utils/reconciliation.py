@@ -147,7 +147,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 			if p.isalive() == True:
 				p.close()
 
-			os.remove('/' + ec2_path + '/' + s_filename)
+			# os.remove('/' + ec2_path + '/' + s_filename)
 		
 		except Exception as e:
 			result[s_filename] = [str(e)]
