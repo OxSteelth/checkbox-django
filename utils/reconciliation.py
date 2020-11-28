@@ -82,9 +82,9 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 
 			for f in ls:
 				try:
-					localfile = ec2_path + '/' + f
+					localfile = '/' + ec2_path + '/' + f
 					s3.upload_file(localfile, bucket, savepath + '/' + f)
-					os.remove(ec2_path + '/' + f)
+					os.remove('/' + ec2_path + '/' + f)
 					result[f].append('File successfully added')
 				except Exception as e:
 					result[f].append(str(e))
@@ -100,7 +100,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# 	ec2_path = r'utils'
 
 	# Create file on ec2 instance
-	output = ec2_path + '/' + s_filename
+	output = '/' + ec2_path + '/' + s_filename
 
 	with open(output, 'w+', newline='') as f_output:
 		writer = csv.writer(f_output, delimiter=',')
@@ -137,7 +137,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 			if p.isalive() == True:
 				p.close()
 
-			os.remove(ec2_path + '/' + s_filename)
+			os.remove('/' + ec2_path + '/' + s_filename)
 		
 		except Exception as e:
 			result[s_filename] = [str(e)]
