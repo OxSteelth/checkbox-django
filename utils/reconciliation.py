@@ -33,9 +33,9 @@ def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
 def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', savepath='reconciliation/from_rm'):
 
 	result = {}
-	ec2_path = 'utils'
-	if not os.path.isdir(ec2_path):
-		ec2_path = r'home/ec2-user/reconciliation/from_rm'
+	ec2_path = r'home/ec2-user/reconciliation/from_rm'
+	if not os.path.isdir('/' + ec2_path + '/'):
+		ec2_path = r'utils'
 
 	# Spawn sftp client
 	# try:
@@ -95,9 +95,9 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):
 
 	result = {}
-	ec2_path = 'utils'
-	if not os.path.isdir(ec2_path):
-		ec2_path = r'home/ec2-user/reconciliation/to_rm'
+	ec2_path = r'home/ec2-user/reconciliation/to_rm'
+	if not os.path.isdir('/' + ec2_path + '/'):
+		ec2_path = r'utils'
 
 	# Create file on ec2 instance
 	output = ec2_path + '/' + s_filename
