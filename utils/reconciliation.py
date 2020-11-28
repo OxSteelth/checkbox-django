@@ -104,7 +104,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 
 	with open(output, 'w+', newline='') as f_output:
 		writer = csv.writer(f_output, delimiter=',')
-		writer.writerows(data.decode("utf-8"))
+		writer.writerows(data)
 
 	# Spawn sftp client
 	# try:
