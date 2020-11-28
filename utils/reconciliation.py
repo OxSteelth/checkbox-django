@@ -84,9 +84,19 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 			for f in ls:
 				try:
 					localfile = '/' + ec2_path + '/' + f
-					s3.upload_file(localfile, bucket, savepath + '/' + f)
-					os.remove('/' + ec2_path + '/' + f)
-					result[f].append('File successfully added')
+					if f.endswith(".gz"):
+						with open(localfile.strip('.gz'), 'wb+') as fp:
+							with gzip.open(localfile, "rb") as fi:
+								bindata = fi.read()
+								fp.write(bindata)
+						os.remove(localfile)
+						s3.upload_file(localfile.strip('.gz'), bucket, savepath + '/' + f.strip('.gz'))
+						os.remove(localfile.strip('.gz'))
+						result[f.strip('.gz')].append('File successfully added')
+					else:
+						s3.upload_file(localfile, bucket, savepath + '/' + f)
+						os.remove(localfile)
+						result[f].append('File successfully added')
 				except Exception as e:
 					result[f].append(str(e))
 
