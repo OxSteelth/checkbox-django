@@ -102,9 +102,9 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# Create file on ec2 instance
 	output = '/' + ec2_path + '/' + s_filename
 
-	with open(output, 'wb') as f_output:
+	with open(output, 'w+', newline='') as f_output:
 		writer = csv.writer(f_output, delimiter=',')
-		writer.writerows(data)
+		writer.writerows(data.decode("utf-8"))
 
 	# Spawn sftp client
 	# try:
