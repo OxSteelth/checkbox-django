@@ -97,8 +97,6 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 
 	result = {}
 	ec2_path = r'tmp'
-	# if not os.path.isdir('/' + ec2_path + '/'):
-	# 	ec2_path = r'utils'
 
 	# Create file on ec2 instance
 	loc = '/' + ec2_path + '/' + s_filename
@@ -112,16 +110,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	with open(loc, 'wb+') as fd:
 		shutil.copyfileobj(flo, fd)
 
-	# with open(output, 'w+', newline='') as f_output:
-	# 	writer = csv.writer(f_output, delimiter=',')
-	# 	writer.writerows(data)
-
-	# Spawn sftp client
-	# try:
-	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect when deploying in linux
-	# except:
 	p = pexpect.spawn('sftp %s@%s' %(user,host))
-	# p.logfile = sys.stdout
 	x = p.expect(['(?i)yes/no', '(?i)password:'])
 	if x==0:
 		p.sendline('yes')
@@ -135,19 +124,20 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 		result[s_filename] = ['Permission denied with password: ' + password]
 	elif x==1:
 		print('Connected successfully to SFTP')
+		result['Connection'] = ['Success']
 
 		# Upload file to sftp dir 'reconciliation/to_rm'
 		try:
-			p.sendline('put ' + '/' + ec2_path + '/' + s_filename + ' ' + '/' + remotepath + '/')
-			p.expect('sftp> ')
-			print('File upload: ', s_filename, p.before, p.after)
+			p.sendline('put ' + '/' + ec2_path + '/' + s_filename + ' ' + remotepath + '/')
+			p.expect('100%')
+			print('File uploaded successfully: ', s_filename, p.before, p.after)
 			result[s_filename] = [p.before, p.after]
 			p.sendline('exit')
 		
 			if p.isalive() == True:
 				p.close()
 
-			# os.remove('/' + ec2_path + '/' + s_filename)
+			os.remove('/' + ec2_path + '/' + s_filename)
 		
 		except Exception as e:
 			result[s_filename] = [str(e)]
