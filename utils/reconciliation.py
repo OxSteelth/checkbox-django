@@ -106,11 +106,11 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	output = StringIO()
 	writer = csv.writer(output, delimiter=',')
 	writer.writerows(data)
-    flo = BytesIO(output.getvalue().encode())
-    flo.seek(0)
+	flo = BytesIO(output.getvalue().encode())
+	flo.seek(0)
 
 	with open(loc, 'w') as fd:
-  		shutil.copyfileobj(flo, fd)
+		shutil.copyfileobj(flo, fd)
 
 	# with open(output, 'w+', newline='') as f_output:
 	# 	writer = csv.writer(f_output, delimiter=',')
