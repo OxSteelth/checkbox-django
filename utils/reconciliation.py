@@ -9,6 +9,7 @@ from django.db.models import Sum, Count
 import csv
 import sys
 import os
+import gzip
 
 from io import BytesIO
 from io import StringIO
