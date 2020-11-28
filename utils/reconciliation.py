@@ -12,6 +12,7 @@ import os
 
 from io import BytesIO
 from io import StringIO
+import shutil
 
 from utils.credentials import *
 
@@ -100,11 +101,20 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# 	ec2_path = r'utils'
 
 	# Create file on ec2 instance
-	output = '/' + ec2_path + '/' + s_filename
+	loc = '/' + ec2_path + '/' + s_filename
 
-	with open(output, 'w+', newline='') as f_output:
-		writer = csv.writer(f_output, delimiter=',')
-		writer.writerows(data.getvalue().encode())
+	output = StringIO()
+	writer = csv.writer(output, delimiter=',')
+	writer.writerows(data)
+    flo = BytesIO(output.getvalue().encode())
+    flo.seek(0)
+
+	with open(loc, 'w') as fd:
+  		shutil.copyfileobj(flo, fd)
+
+	# with open(output, 'w+', newline='') as f_output:
+	# 	writer = csv.writer(f_output, delimiter=',')
+	# 	writer.writerows(data)
 
 	# Spawn sftp client
 	# try:
