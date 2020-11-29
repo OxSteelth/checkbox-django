@@ -15,16 +15,15 @@ def getregistryfiles():
     key = 'fromreg'
 
     try:
-        host=host_reg
-        user=user_reg
-        pw=pw_reg
-        port=port_reg
+        host=host_rgst
+        user=user_rgst
+        pw=pw_rgst
+        port=port_rgst
 
         ls = getfiles(
             ls=ls,
             host=host,user=user,pw=pw,port=port,
             remotepath='/fromreg', key=key,
-            known_hosts=known_hosts_reg
             )
 
         files = len(ls)
@@ -33,7 +32,7 @@ def getregistryfiles():
         for i in ls:
             for ts, file, remotepath in i:
                 
-                deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_reg)
+                deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     except Exception as e:
         taskresult['Result'] = ['Failed to process' + str(e)]

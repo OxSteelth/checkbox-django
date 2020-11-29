@@ -1,4 +1,3 @@
-from pysftp.helpers import known_hosts
 from mysite.celery import app
 from customers.models import *
 from customers.resource import *
@@ -29,38 +28,32 @@ def ihub_events():
         ls_assets = getfiles(
             ls=ls_assets,
             host=host,user=user,pw=pw,port=port,                    
-            remotepath='/OUT/Assets', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/Assets', key=key
             )
         ls_deployment = getfiles(
             ls=ls_deployment,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Deployment', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/Deployment', key=key
             )
         ls_events = getfiles(
             ls=ls_events,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Events', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/Events', key=key
             )
         ls_eventservices = getfiles(
             ls=ls_eventservices,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/EventServices', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/EventServices', key=key
             )
         ls_loadprofile = getfiles(
             ls=ls_loadprofile,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/LoadProfile', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/LoadProfile', key=key
             )
         ls_reads = getfiles(
             ls=ls_reads,
             host=host,user=user,pw=pw,port=port,
-            remotepath='/OUT/Reads', key=key,
-            known_hosts=known_hosts_ihub
+            remotepath='/OUT/Reads', key=key
             )
 
         files = len(ls_assets) + len(ls_deployment) + len(ls_events) + len(ls_eventservices) + len(ls_loadprofile) + len(ls_reads)
@@ -72,7 +65,7 @@ def ihub_events():
             for i in ls:
                 for ts, file, remotepath in i:
                     
-                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub,known_hosts=known_hosts_ihub)
+                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
@@ -93,9 +86,8 @@ def vect_events():
 
         ls_events = getfiles(
             ls=ls_events,
-            host=host,user=user,pw=pw,port=port,                    
+            host=host,user=user,pw=pw,port=port,
             remotepath='/SFTP/Events', key=key,
-            known_hosts=known_hosts_vect
             )
 
         files = len(ls_events)
@@ -107,7 +99,7 @@ def vect_events():
             for i in ls:
                 for ts, file, remotepath in i:
 
-                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect,known_hosts=known_hosts_vect)
+                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect)
 
                     # Get content
                     csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
@@ -135,19 +127,17 @@ def ihub_reads():
 
     # Get raw HHR data files and save to s3 bucket
     ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/HHR', key='validate/hhr/ihub',
-        known_hosts=known_hosts_ihub)
+        remotepath='/OUT/HHR', key='validate/hhr/ihub')
 
     for ts, file, remotepath in ls_hourhourreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/OUT/RR', key='validate/rr/ihub',
-        known_hosts=known_hosts_ihub)
+        remotepath='/OUT/RR', key='validate/rr/ihub')
     
     for ts, file, remotepath in ls_registerreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_ihub)
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)
@@ -164,19 +154,17 @@ def vect_reads():
 
     # Get raw HHR data files and save to s3 bucket
     ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/SFTP/HERM/Bulk', key='validate/hhr/vect',
-        known_hosts=known_hosts_vect)
+        remotepath='/SFTP/HERM/Bulk', key='validate/hhr/vect')
 
     for ts, file, remotepath in ls_hourhourreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
-        remotepath='/SFTP/DailyRegisterRead', key='validate/rr/vect',
-        known_hosts=known_hosts_vect)
+        remotepath='/SFTP/DailyRegisterRead', key='validate/rr/vect')
     
     for ts, file, remotepath in ls_registerreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port,known_hosts=known_hosts_vect)
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)

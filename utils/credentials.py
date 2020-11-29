@@ -8,17 +8,16 @@ import pysftp
 
 trader = 'TTTL'
 bucket = '3tcompany'
-known_hosts_file = r'utils/known_hosts'
 
 ##################################
 # SECURITY CHECKS AND VALIDATION #
 ##################################
 
-def hostkey(host, user, pw, port, known_hosts=known_hosts_file):
+def hostkey(host, user, pw, port):
 
     try:
-        raise RuntimeError("Temporarily disabling host key checking")
-        cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+        # raise RuntimeError("Temporarily disabling host key checking")
+        cnopts = pysftp.CnOpts()
         cnopts.get_hostkey(host)
         with pysftp.Connection(host, username=user, password=pw, port=port, cnopts = cnopts) as sftp:
             print('Connected to SFTP - hostkey exists')
@@ -34,4 +33,4 @@ def hostkey(host, user, pw, port, known_hosts=known_hosts_file):
         #         print("Connected to new host, caching its hostkey")
         #         hostkeys.add(host, sftp.remote_server_key.get_name(), sftp.remote_server_key)
         #         hostkeys.save(pysftp.helpers.known_hosts())
-    return known_hosts
+    return None
