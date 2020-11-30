@@ -20,7 +20,7 @@ pw_rgst = 'gQdHxNvs5EFM5n5ndmlZ'
 port_rgst = 6022
 
 # known_hosts_rgst = hostkey(host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst)
-cnopts = pysftp.CnOpts()
+cnopts = pysftp.CnOpts(knownhosts='~/.ssh/known_hosts')
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 s3_resource = boto3.resource('s3')
