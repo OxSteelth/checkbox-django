@@ -8,7 +8,7 @@ import pysftp
 
 trader = 'TTTL'
 bucket = '3tcompany'
-
+known_hosts = r'utils/known_hosts'
 ##################################
 # SECURITY CHECKS AND VALIDATION #
 ##################################
@@ -17,7 +17,7 @@ def hostkey(host, user, pw, port):
 
     try:
         # raise RuntimeError("Temporarily disabling host key checking")
-        cnopts = pysftp.CnOpts()
+        cnopts = pysftp.CnOpts(knownhosts=known_hosts)
         cnopts.get_hostkey(host)
         with pysftp.Connection(host, username=user, password=pw, port=port, cnopts = cnopts) as sftp:
             print('Connected to SFTP - hostkey exists')

@@ -62,7 +62,7 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
 
 def getfiles(ls, host, user, pw, port, remotepath, key, bucket=bucket):
     # iterates through remote path set by 'ls' and retrieves data
-    cnopts = pysftp.CnOpts()
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         ls = get_r_portable(ls, sftp, remotepath, key, bucket)
@@ -70,7 +70,7 @@ def getfiles(ls, host, user, pw, port, remotepath, key, bucket=bucket):
 
 def deletefile(file_path, host, user, pw, port):
     # Delete file on SFTP server when uploaded to S3 bucket
-    cnopts = pysftp.CnOpts()
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.remove(file_path)

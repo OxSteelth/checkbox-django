@@ -21,7 +21,7 @@ pw_rgst = 'gQdHxNvs5EFM5n5ndmlZ'
 port_rgst = 6022
 
 # known_hosts_rgst = hostkey(host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst)
-cnopts = pysftp.CnOpts()
+cnopts = pysftp.CnOpts(knownhosts=known_hosts)
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 s3_resource = boto3.resource('s3')
@@ -32,6 +32,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
         sftp.putfo(flo, sftp_dir + '/' + s_filename)
