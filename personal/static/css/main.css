@@ -13,7 +13,7 @@ a:hover {
 
   .navbar
   {
-      border-bottom:1px solid #333333;
+      border-bottom:1px solid #aaa;
   }
 
 
@@ -54,6 +54,55 @@ p, li, td, th{
 
 
 /* The hero image */
+@media (max-width: 1200px){
+  .hero-image {
+    /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
+
+    /* Set a specific height */
+    width: 100%;
+    height: 600px;
+
+    /* Position and center the image to scale nicely on all screens */
+    position: relative;
+
+  }
+
+  .hero-image::before {
+    /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
+    content: "";
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+
+    background-image: url("/staticfiles/img/wind_img.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    
+    filter: grayscale(70%) opacity(90%);
+    
+
+  }
+
+  /* Place text in the middle of the image */
+  .hero-text {
+    text-align: left;
+    position: absolute;
+    top: 30%;
+    left: 10%;
+    
+  }
+
+  .hero-text p {
+    color: #fff;
+    font-size:120%;
+    font-weight: 500;
+    /* background-color: #f7e39cff; */
+  }
+}
+
 @media (min-width: 1200px){
   .hero-image {
     /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
@@ -90,7 +139,7 @@ p, li, td, th{
   .hero-text {
     text-align: left;
     position: absolute;
-    top: 40%;
+    top: 30%;
     left: 10%;
     
   }
