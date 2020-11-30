@@ -40,7 +40,7 @@ def home(request):
         ).order_by(
             *fields,
         )
-    
+
     # ICPDAYS AND BILLED TABLES
     icpdays_object = ICPDays.objects.all().order_by('consumption_period')
     billed_object = Billed.objects.all().order_by('consumption_period')
@@ -51,7 +51,7 @@ def home(request):
     form = HeaderForm(request.POST)
 
     if request.method=='POST':
-        
+
         s_rows_hhrvols = request.POST.getlist('s_rows_hhrvols')
         s_rows_hhrvols = [s_rows_hhrvols[i].split() for i, value in enumerate(s_rows_hhrvols,0)]
 
@@ -71,7 +71,7 @@ def home(request):
 
 
         if 'export_hhrvols' in request.POST:
-            
+
             if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
                 s_rows_hhrvols = request.session['s_rows_hhrvols']
                 messages.info(request, [s for s in s_rows_hhrvols])
@@ -104,7 +104,7 @@ def home(request):
                 return redirect('/reconciliation/')
 
             return redirect('/reconciliation/')
-          
+
         if 'export_icpdays' in request.POST:
 
             if 's_rows_icpdays' in request.session and request.session['s_rows_icpdays']!=[]:
@@ -191,10 +191,10 @@ def export_hhrvols(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_hhrvols']
-            
+
             dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
                         datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
 
@@ -203,7 +203,7 @@ def export_hhrvols(request):
 
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = HHRVols.objects.filter(
                 poc__in=[item[1] for item in s_rows],
                 network__in=[item[2] for item in s_rows],
@@ -214,7 +214,7 @@ def export_hhrvols(request):
                 flow_direction__in=[item[7] for item in s_rows],
                 dedicated_nsp__in=[item[8] for item in s_rows],
                 )
-            
+
             date_query = Q(date__range=dt_range[0])
 
             for t in dt_range[1:]:
@@ -235,7 +235,7 @@ def export_hhrvols(request):
             dropped_cols = [col for col in cols if col not in filtered_cols]
             new_cols = [col for col in df if col not in dropped_cols]
             df = df[new_cols]
-            
+
             # add header and set up filename structure
             data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
@@ -262,13 +262,13 @@ def export_icpdays(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_icpdays']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = ICPDays.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -288,7 +288,7 @@ def export_icpdays(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## EXPORT CSV
             response = HttpResponse(content_type='text/csv')
             writer = csv.writer(response)
@@ -308,13 +308,13 @@ def export_billed(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_billed']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = Billed.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -334,7 +334,7 @@ def export_billed(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## EXPORT CSV
             response = HttpResponse(content_type='text/csv')
             writer = csv.writer(response)
@@ -354,13 +354,13 @@ def export_hhraggr(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_hhraggr']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = HHRAggr.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -380,7 +380,7 @@ def export_hhraggr(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## EXPORT CSV
             response = HttpResponse(content_type='text/csv')
             writer = csv.writer(response)
@@ -402,10 +402,10 @@ def send_hhrvols(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_hhrvols']
-            
+
             dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
                         datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
 
@@ -414,7 +414,7 @@ def send_hhrvols(request):
 
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = HHRVols.objects.filter(
                 poc__in=[item[1] for item in s_rows],
                 network__in=[item[2] for item in s_rows],
@@ -425,7 +425,7 @@ def send_hhrvols(request):
                 flow_direction__in=[item[7] for item in s_rows],
                 dedicated_nsp__in=[item[8] for item in s_rows],
                 )
-            
+
             date_query = Q(date__range=dt_range[0])
 
             for t in dt_range[1:]:
@@ -469,13 +469,13 @@ def send_icpdays(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_icpdays']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = ICPDays.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -495,7 +495,7 @@ def send_icpdays(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
             messages.info(request, result)
@@ -512,13 +512,13 @@ def send_billed(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_billed']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = Billed.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -538,7 +538,7 @@ def send_billed(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
             messages.info(request, result)
@@ -555,13 +555,13 @@ def send_hhraggr(request):
     if request.method=='POST':
 
         if form.is_valid():
-            
+
             # Get data
             s_rows = request.session['s_rows_hhraggr']
-            
+
             cd = form.cleaned_data
             ref = cd.get('comment')
-            
+
             qs = HHRAggr.objects.filter(
                 id__in=[item[0] for item in s_rows],
                 )
@@ -581,7 +581,7 @@ def send_hhraggr(request):
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-            
+
             ## EXPORT CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
             messages.info(request, result)
@@ -617,7 +617,7 @@ def create_hhrvols(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", errors.invalid_rows)
+                print("Error", result.invalid_rows)
 
             else:
                 result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
@@ -648,11 +648,11 @@ def create_icpdays(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", errors.invalid_rows)
+                print("Error", result.invalid_rows)
 
             else:
                 result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
-            
+
             form = BillingForm()
 
             return redirect('/reconciliation/')
@@ -679,11 +679,11 @@ def create_billed(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", errors.invalid_rows)
+                print("Error", result.invalid_rows)
 
             else:
                 result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
-            
+
             form = BillingForm()
 
             return redirect('/reconciliation/')
@@ -711,11 +711,11 @@ def create_hhraggr(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", errors.invalid_rows)
+                print("Error", result.invalid_rows)
 
             else:
                 result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
-            
+
             form = BillingForm()
 
             return redirect('/reconciliation/')
@@ -730,7 +730,7 @@ def create_hhraggr(request):
 def delete_hhrvols(request):
 
     s_rows = request.session['s_rows_hhrvols']
-            
+
     dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
                 datetime.datetime.strptime(item[0],'%m/%Y') + pd.offsets.MonthEnd(0)] for item in s_rows]
 
@@ -744,7 +744,7 @@ def delete_hhrvols(request):
                 flow_direction__in=[item[7] for item in s_rows],
                 dedicated_nsp__in=[item[8] for item in s_rows],
                 )
-            
+
     date_query = Q(date__range=dt_range[0])
 
     for t in dt_range[1:]:
@@ -757,7 +757,7 @@ def delete_hhrvols(request):
         qs.delete()
 
         return redirect('/reconciliation/')
-    
+
     context = {
         's_rows':s_rows,
         }
@@ -766,13 +766,13 @@ def delete_hhrvols(request):
 
 @login_required
 def delete_icpdays(request, pk):
-    url_name = 'delete_icpdays'    
+    url_name = 'delete_icpdays'
     rec_object = ICPDays.objects.get(id=pk)
 
     if request.method == "POST":
         rec_object.delete()
         return redirect('/reconciliation/')
-    
+
     context = {
         'rec_object':rec_object,
         'url_name':url_name,}
@@ -781,13 +781,13 @@ def delete_icpdays(request, pk):
 
 @login_required
 def delete_billed(request, pk):
-    url_name = 'delete_billed'    
+    url_name = 'delete_billed'
     rec_object = Billed.objects.get(id=pk)
 
     if request.method == "POST":
         rec_object.delete()
         return redirect('/reconciliation/')
-    
+
     context = {
         'rec_object':rec_object,
         'url_name':url_name,}
@@ -796,13 +796,13 @@ def delete_billed(request, pk):
 
 @login_required
 def delete_hhraggr(request, pk):
-    url_name = 'delete_hhraggr'    
+    url_name = 'delete_hhraggr'
     rec_object = HHRAggr.objects.get(id=pk)
 
     if request.method == "POST":
         rec_object.delete()
         return redirect('/reconciliation/')
-    
+
     context = {
         'rec_object':rec_object,
         'url_name':url_name,}
