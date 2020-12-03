@@ -122,8 +122,6 @@ def hhrreads(data_input, raise_errors=False):
     # Actual data import and report errors
     if any(summary_result):
         task_result = result.totals
-        # task_result[f].append(str(result_hhr.invalid_rows))       # alternatively could iterate row_result
-        # task_result[f].append(str(result_mr.invalid_rows))
     else:
         result = resource.import_data(data, dry_run=False, use_transactions=True)
         task_result = result.totals
@@ -152,8 +150,6 @@ def midnightreads(data_input, raise_errors=False):
     # Actual data import and report errors
     if any(summary_result):
         task_result = result.totals
-        # task_result[f].append(str(result_hhr.invalid_rows))       # alternatively could iterate row_result
-        # task_result[f].append(str(result_mr.invalid_rows))
     else:
         result = resource.import_data(data, dry_run=False, use_transactions=True)
         task_result = result.totals
@@ -204,7 +200,6 @@ def registerreads(data_input, raise_errors=False):
     summary_result = [result.has_validation_errors(), result.has_errors()]
     if any(summary_result):
         task_result = result.totals
-        # task_result[file].append(str(result.invalid_rows))       # alternatively could iterate row_result
 
     else:
         result = resource.import_data(data, dry_run=False, use_transactions=True)

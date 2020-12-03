@@ -56,6 +56,29 @@ class MidnightReadsResource(resources.ModelResource):
                         attribute='from_datetime',
                         widget=DateTimeWidget(),
                         saves_null_values=True)
+
+    def before_import_row(self, row, **kwargs):
+        try:
+            # Check if row is monotonically increasing
+            p_row = MidnightReads.objects.get(
+                icp_identifier__icp_identifier=row['icp_identifier'],
+                meter_serial_number=row['meter_serial_number'],
+                channel_number=int(row['channel_number']),
+                rcc_period=row['rcc_period'],
+                energy_flow_direction=row['energy_flow_direction'],
+                channel_total_at_datetime=row['channel_total_at_datetime'] + pd.DateOffset(-1),
+                uom=row['uom'])
+            
+            if float(row['channel_total_read']) < float(p_row.channel_total_read):
+                raise ValidationError('Not monotonic')
+            else:
+                pass
+        
+        except MidnightReads.DoesNotExist as e:
+            print(e)
+
+        return super(MidnightReadsResource, self).before_import_row(row, **kwargs)
+
     class Meta:
         model = MidnightReads
         exclude = ('id',)
@@ -81,12 +104,25 @@ class RegisterReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
-    # def before_import_row(self, row, **kwargs):
-    #     # replaces all 'no readings' with 'Null'
-    #     if row['value']=='NR':
-    #         row['value'] = None
+    def before_import_row(self, row, **kwargs):
+        try:
+            # Check if row is monotonically increasing
+            p_row = RegisterReads.objects.get(
+                icp_identifier__icp_identifier=row['icp_identifier'],
+                meter_serial_number=row['meter_serial_number'],
+                register_number=row['register_number'],
+                energy_flow_direction=row['energy_flow_direction'],
+                stoptime=row['stoptime'] + pd.DateOffset(-1))
 
-    #     return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
+            if (float(row['value']) < float(p_row.value)):
+                raise ValidationError('Not monotonic')
+            else:
+                pass
+
+        except RegisterReads.DoesNotExist as e:
+            print(e)
+
+        return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
 
     class Meta:
         model = RegisterReads
