@@ -7,7 +7,7 @@ class SwitchFiles(models.Model):
     switch_type = models.CharField(max_length=2, choices=SWITCHTYPES)
     timestamp = models.DateTimeField()
     filename = models.CharField(max_length=50)
-    icp_identifier = models.CharField(max_length=15, unique=True)
+    icp_identifier = models.CharField(max_length=15)
 
     class Meta:
         verbose_name_plural = "Switch files"

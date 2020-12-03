@@ -74,8 +74,9 @@ class Customers(models.Model):
         return "{}".format(self.icp_identifier)
 
     def save(self, *args, **kwargs):
-        self.customer_no = uuid.uuid4().hex[:8].upper()
-        super(Customers, self).save(*args, **kwargs)
+        if not self.id:
+            self.customer_no = uuid.uuid4().hex[:8].upper()
+            super(Customers, self).save(*args, **kwargs)
 
 
 class HalfHourReads(models.Model):
