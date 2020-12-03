@@ -77,6 +77,9 @@ class Customers(models.Model):
         if self._state.adding:
             self.customer_no = uuid.uuid4().hex[:8].upper()
             super(Customers, self).save(*args, **kwargs)
+        else:
+            self.customer_no = self.customer_no
+            super(Customers, self).save(*args, **kwargs)
 
 
 class HalfHourReads(models.Model):
