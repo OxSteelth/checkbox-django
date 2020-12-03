@@ -94,7 +94,7 @@
                             {{ icpdays.id }}
                             ">
                         </td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_icpdays' icpdays.id %}">Delete</a></td>
+                        <td><a href="{% url 'delete_icpdays' icpdays.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -137,7 +137,7 @@
                             {{ billed.id }}
                             ">
                         </td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_billed' billed.id %}">Delete</a></td>
+                        <td><a href="{% url 'delete_billed' billed.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -186,7 +186,7 @@
                             {{ hhraggr.id }}
                             ">
                         </td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_hhraggr' hhraggr.id %}">Delete</a></td>
+                        <td><a href="{% url 'delete_hhraggr' hhraggr.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>

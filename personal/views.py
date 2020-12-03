@@ -1,4 +1,8 @@
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+
+from customers.models import MissingHalfHourReads
+from switching.models import SwitchFiles
 
 # Create your views here.
 def index(request):
@@ -17,3 +21,14 @@ def privacy(request):
 def contact(request):
     return render(request, 'personal/basic.html', {'content':['If you would like to contact us, please email us at', 'info@3tcompany.co.nz']})
 
+
+@login_required
+def notification_context(request):
+
+    missing_data = MissingHalfHourReads.objects.all()
+    switch_notifications = SwitchFiles.objects.all()
+
+    return {
+        'missing_data': missing_data,
+        'switch_notifications': switch_notifications,
+    }

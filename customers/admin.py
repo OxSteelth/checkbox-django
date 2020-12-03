@@ -14,6 +14,7 @@ class HalfHourReadsAdmin(admin.ModelAdmin):
 admin.site.register(HalfHourReads, HalfHourReadsAdmin)
 admin.site.register(MidnightReads)
 admin.site.register(RegisterReads)
+admin.site.register(MissingHalfHourReads)
 
 
 class NetworkPricingComponentAdmin(admin.TabularInline):

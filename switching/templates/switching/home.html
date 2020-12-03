@@ -26,26 +26,26 @@
                     <td>{{f.icp_identifier}}</td>
                     <td>{{f.filename}}</td>
                     {% if f.switch_type == 'NT' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_answitch' f.id %}">Send AN file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_csswitch' f.id %}">Send CS file</a></td>
+                        <td><a href="{% url 'create_answitch' f.id %}">Send AN file</a></td>
+                        <td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
+                        <td><a href="{% url 'create_csswitch' f.id %}">Send CS file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after CS)</a></td> -->
                     {% elif f.switch_type == 'AN' %}
-                        <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
                     {% elif f.switch_type == 'CS' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'create_rrswitch' f.id %}">Send RR file</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (Accept)</a></td>
+                        <td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
+                        <td><a href="{% url 'create_rrswitch' f.id %}">Send RR file</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (Accept)</a></td>
                     {% elif f.switch_type == 'RR' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_acswitch' f.id %}">Send AC file</a></td>
+                        <td><a href="{% url 'create_acswitch' f.id %}">Send AC file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AC)</a></td> -->
                     {% elif f.switch_type == 'NW' %}
-                        <td><a class="btn btn-sm" href="{% url 'create_awswitch' f.id %}">Send AW file</a></td>
+                        <td><a href="{% url 'create_awswitch' f.id %}">Send AW file</a></td>
                         <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AW)</a></td> -->
                     {% elif f.switch_type == 'AW' %}
-                        <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
                     {% elif f.switch_type == 'AC' %}
-                        <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
 
                     {% endif %}
                 </tr>
@@ -76,8 +76,8 @@
                         <td>{{nt.transfer_date}}</td>
                         <td>{{nt.icp_identifier}}</td>
                         <td>{{nt.switch_type}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_ntswitch' nt.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_ntswitch' nt.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_ntswitch' nt.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_ntswitch' nt.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -115,8 +115,8 @@
                         <td>{{an.transfer_date}}</td>
                         <td>{{an.icp_identifier}}</td>
                         <td>{{an.response_code}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_answitch' an.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_answitch' an.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_answitch' an.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_answitch' an.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -160,8 +160,8 @@
                         <td>{{cs.meter_installation_id}}</td>
                         <td>{{cs.meter_serial_id}}</td>
                         <td>{{cs.channel_number}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_csswitch' cs.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_csswitch' cs.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_csswitch' cs.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_csswitch' cs.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -201,8 +201,8 @@
                         <td>{{rr.meter_installation_id}}</td>
                         <td>{{rr.meter_serial_id}}</td>
                         <td>{{rr.channel_number}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_rrswitch' rr.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_rrswitch' rr.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_rrswitch' rr.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_rrswitch' rr.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -237,8 +237,8 @@
                     <tr>
                         <td>{{nw.icp_identifier}}</td>
                         <td>{{nw.withdrawal_advisory_code}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_nwswitch' nw.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_nwswitch' nw.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_nwswitch' nw.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_nwswitch' nw.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -273,8 +273,8 @@
                     <tr>
                         <td>{{aw.icp_identifier}}</td>
                         <td>{{aw.withdrawal_transfer_status}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_awswitch' aw.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_awswitch' aw.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_awswitch' aw.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_awswitch' aw.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -311,8 +311,8 @@
                         <td>{{ac.actual_transfer_date}}</td>
                         <td>{{ac.icp_identifier}}</td>
                         <td>{{ac.switch_read_ack}}</td>
-                        <td><a class="btn btn-sm" href="{% url 'update_acswitch' ac.id %}">Update</a></td>
-                        <td><a class="btn btn-sm" href="{% url 'delete_acswitch' ac.id %}">Delete</a></td>
+                        <td><a href="{% url 'update_acswitch' ac.id %}">Update</a></td>
+                        <td><a href="{% url 'delete_acswitch' ac.id %}">Delete</a></td>
                     </tr>
                 {% endfor %}
             </table>
