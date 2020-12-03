@@ -8,6 +8,14 @@ class SwitchFiles(models.Model):
     timestamp = models.DateTimeField()
     filename = models.CharField(max_length=50)
     icp_identifier = models.CharField(max_length=15)
+    
+    nt_switch = models.DateTimeField(blank=True, null=True)
+    an_switch = models.DateTimeField(blank=True, null=True)
+    cs_switch = models.DateTimeField(blank=True, null=True)
+    rr_switch = models.DateTimeField(blank=True, null=True)
+    nw_switch = models.DateTimeField(blank=True, null=True)
+    aw_switch = models.DateTimeField(blank=True, null=True)
+    ac_switch = models.DateTimeField(blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "Switch files"

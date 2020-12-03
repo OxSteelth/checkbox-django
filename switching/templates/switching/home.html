@@ -26,26 +26,26 @@
                     <td>{{f.icp_identifier}}</td>
                     <td>{{f.filename}}</td>
                     {% if f.switch_type == 'NT' %}
-                        <td><a href="{% url 'create_answitch' f.id %}">Send AN file</a></td>
-                        <td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
-                        <td><a href="{% url 'create_csswitch' f.id %}">Send CS file</a></td>
-                        <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after CS)</a></td> -->
+                        {% if f.an_switch == None %}<td><a href="{% url 'create_answitch' f.id %}">Send AN file</a></td>{% endif%}
+                        {% if f.nw_switch == None %}<td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>{% endif%}
+                        {% if f.cs_switch == None %}<td><a href="{% url 'create_csswitch' f.id %}">Send CS file</a></td>{% endif%}
+                        {% if f.cs_switch != None %}<td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>{% endif%}
                     {% elif f.switch_type == 'AN' %}
-                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>
                     {% elif f.switch_type == 'CS' %}
-                        <td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>
-                        <td><a href="{% url 'create_rrswitch' f.id %}">Send RR file</a></td>
-                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (Accept)</a></td>
+                        {% if f.nw_switch == None %}<td><a href="{% url 'create_nwswitch' f.id %}">Send NW file</a></td>{% endif%}
+                        {% if f.rr_switch == None %}<td><a href="{% url 'create_rrswitch' f.id %}">Send RR file</a></td>{% endif%}
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>
                     {% elif f.switch_type == 'RR' %}
-                        <td><a href="{% url 'create_acswitch' f.id %}">Send AC file</a></td>
-                        <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AC)</a></td> -->
+                        {% if f.ac_switch == None %}<td><a href="{% url 'create_acswitch' f.id %}">Send AC file</a></td>{% endif%}
+                        {% if f.ac_switch != None %}<td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>{% endif%}
                     {% elif f.switch_type == 'NW' %}
-                        <td><a href="{% url 'create_awswitch' f.id %}">Send AW file</a></td>
-                        <!-- <td><a class="btn btn-sm" href="{% url 'delete_switchfile' f.id %}">Delete (after AW)</a></td> -->
+                        {% if f.aw_switch == None %}<td><a href="{% url 'create_awswitch' f.id %}">Send AW file</a></td>{% endif%}
+                        {% if f.aw_switch != None %}<td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>{% endif%}
                     {% elif f.switch_type == 'AW' %}
-                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>
                     {% elif f.switch_type == 'AC' %}
-                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete (OK)</a></td>
+                        <td><a href="{% url 'delete_switchfile' f.id %}">Delete</a></td>
 
                     {% endif %}
                 </tr>

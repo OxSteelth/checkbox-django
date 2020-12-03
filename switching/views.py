@@ -14,7 +14,7 @@ from .forms import *
 
 from django.http import HttpResponse
 import csv
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from django.contrib.auth.decorators import login_required
 
@@ -1037,6 +1037,9 @@ def createNTSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            if pk!='':
+                switch_object.nt_switch = datetime.now(timezone.utc)
+                switch_object.save()
             return redirect('/switching/')
     
     return render(request, 'switching/form.html', {"form": form})
@@ -1056,6 +1059,9 @@ def createANSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            if pk!='':
+                switch_object.an_switch = datetime.now(timezone.utc)
+                switch_object.save()
             return redirect('/switching/')
 
     return render(request, 'switching/form.html', {"form": form})
@@ -1075,6 +1081,9 @@ def createNWSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            if pk!='':
+                switch_object.nw_switch = datetime.now(timezone.utc)
+                switch_object.save()
             return redirect('/switching/')            
     
     return render(request, 'switching/form.html', {"form": form})
@@ -1095,9 +1104,14 @@ def createAWSwitch(request, pk):
             messages.success(request, 'Switch file created')
             form.save()
             if pk!='':
-                switch_object = SwitchFiles.objects.get(id=pk)
-                switch_object.delete()
-            return redirect('/switching/')
+                switch_object.aw_switch = datetime.now(timezone.utc)
+                switch_object.save()
+                if pk!='':
+                    switch_object.aw_switch = datetime.now(timezone.utc)
+                    switch_object.save()
+                return redirect('delete_switchfile', pk=pk)
+            else:
+                return redirect('/switching/')
 
     return render(request, 'switching/form.html', {"form": form})
 
@@ -1117,9 +1131,11 @@ def createACSwitch(request, pk):
             messages.success(request, 'Switch file created')
             form.save()
             if pk!='':
-                switch_object = SwitchFiles.objects.get(id=pk)
-                switch_object.delete()
-            return redirect('/switching/')
+                switch_object.ac_switch = datetime.now(timezone.utc)
+                switch_object.save()
+                return redirect('delete_switchfile', pk=pk)
+            else:
+                return redirect('/switching/')
     
     return render(request, 'switching/form.html', {"form": form})
 
@@ -1139,9 +1155,11 @@ def createCSSwitch(request, pk):
             messages.success(request, 'Switch file created')
             form.save()
             if pk!='':
-                switch_object = SwitchFiles.objects.get(id=pk)
-                switch_object.delete()
-            return redirect('/switching/')
+                switch_object.cs_switch = datetime.now(timezone.utc)
+                switch_object.save()
+                return redirect('delete_switchfile', pk=pk)
+            else:
+                return redirect('/switching/')
 
     return render(request, 'switching/form.html', {'form':form})
 
@@ -1160,6 +1178,9 @@ def createRRSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
+            if pk!='':
+                switch_object.rr_switch = datetime.now(timezone.utc)
+                switch_object.save()
             return redirect('/switching/')
 
     return render(request, 'switching/form.html', {'form':form})
