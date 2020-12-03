@@ -74,7 +74,7 @@ class Customers(models.Model):
         return "{}".format(self.icp_identifier)
 
     def save(self, *args, **kwargs):
-        if not self.id:
+        if self._state.adding:
             self.customer_no = uuid.uuid4().hex[:8].upper()
             super(Customers, self).save(*args, **kwargs)
 

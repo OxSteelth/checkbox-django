@@ -11,6 +11,7 @@ class SwitchFiles(models.Model):
 
     class Meta:
         verbose_name_plural = "Switch files"
+        unique_together = (("switch_type", "filename","icp_identifier"),)
 
     def __str__(self):
         return self.icp_identifier
