@@ -15,193 +15,227 @@
 </div>
 
 
-<div class="container-fluid pt-3 pb-3">
-    <h4 class="pb-3"><a href="{% url 'create_hhrvols' %}">AV-090 HHR submission information [HHRVOLS]</a></h4>
-    <form method="post">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm">
-                <tr>
-                    <th>Period</th>
-                    <th>POC</th>
-                    <th>Network</th>
-                    <th>Participant</th>
-                    <th>Flow Direction</th>
-                    <th>Value</th>
-                    <th>Include</th>
-                </tr>
-                {% for hhrvols in hhrvols_object %}
+<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+  <div class="card">
+    <div class="card-header" id="headingOne" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+        <p class="mb-0 float-left">
+          AV-090 HHR submission information [HHRVOLS]
+        </p>
+    </div>
+
+    <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+      <div class="card-body">
+        <form method="post">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
                     <tr>
-                        <td>{{hhrvols.date_label|date:"m/Y"}}</td>
-                        <td>{{hhrvols.poc}}</td>
-                        <td>{{hhrvols.network}}</td>
-                        <td>{{hhrvols.rec_participant}}</td>
-                        <td>{{hhrvols.flow_direction}}</td>
-                        <td>{{hhrvols.total}}</td>
-                        <td><input type="checkbox" name="s_rows_hhrvols" value="
-                            {{ hhrvols.date_label|date:'m/Y' }}
-                            {{ hhrvols.poc }}
-                            {{ hhrvols.network }}
-                            {{ hhrvols.rec_type }}
-                            {{ hhrvols.rec_participant }}
-                            {{ hhrvols.profiles }}
-                            {{ hhrvols.loss_category_code }}
-                            {{ hhrvols.flow_direction }}
-                            {{ hhrvols.dedicated_nsp }}                            
-                            ">
-                        </td>
+                        <th>Period</th>
+                        <th>POC</th>
+                        <th>Network</th>
+                        <th>Participant</th>
+                        <th>Flow Direction</th>
+                        <th>Value</th>
+                        <th>Include</th>
                     </tr>
-                {% endfor %}
-            </table>
-
-            <div class="form-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-secondary", name="export_hhrvols">Export CSV</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhrvols">Send</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_hhrvols">Delete</button>
-                <a class="ml-3" href="{% url 'create_hhrvols' %}">Add entry</a>
+                    {% for hhrvols in hhrvols_object %}
+                        <tr>
+                            <td>{{hhrvols.date_label|date:"m/Y"}}</td>
+                            <td>{{hhrvols.poc}}</td>
+                            <td>{{hhrvols.network}}</td>
+                            <td>{{hhrvols.rec_participant}}</td>
+                            <td>{{hhrvols.flow_direction}}</td>
+                            <td>{{hhrvols.total}}</td>
+                            <td><input type="checkbox" name="s_rows_hhrvols" value="
+                                {{ hhrvols.date_label|date:'m/Y' }}
+                                {{ hhrvols.poc }}
+                                {{ hhrvols.network }}
+                                {{ hhrvols.rec_type }}
+                                {{ hhrvols.rec_participant }}
+                                {{ hhrvols.profiles }}
+                                {{ hhrvols.loss_category_code }}
+                                {{ hhrvols.flow_direction }}
+                                {{ hhrvols.dedicated_nsp }}                            
+                                ">
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+    
+                <div class="form-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-secondary", name="export_hhrvols">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhrvols">Send</button>
+                    <button type="submit" class="btn btn-outline-secondary ml-3", name="delete_hhrvols">Delete</button>
+                    <a class="ml-3" href="{% url 'create_hhrvols' %}">Add entry</a>
+                </div>
             </div>
-
-        </div>
-    </form>
-    
-    
-
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 
 
-<div class="container-fluid pt-3 pb-3">
-    <h4 class="pb-3"><a href="{% url 'create_icpdays' %}">AV-110 ICP days information [ICPDAYS]</a></h4>
-    <form method="post">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm">
-                <tr>
-                    <th>Period</th>
-                    <th>POC</th>
-                    <th>Network</th>
-                    <th>Participant</th>
-                    <th>Active ICP Days</th>
-                    <th>Include</th>
-                    <th>Actions</th>
-                </tr>
-                {% for icpdays in icpdays_object %}
-                    <tr>
-                        <td>{{icpdays.consumption_period}}</td>
-                        <td>{{icpdays.poc}}</td>
-                        <td>{{icpdays.network}}</td>
-                        <td>{{icpdays.rec_participant}}</td>
-                        <td>{{icpdays.active_icp_days}}</td>
-                        <td><input type="checkbox" name="s_rows_icpdays" value="
-                            {{ icpdays.id }}
-                            ">
-                        </td>
-                        <td><a href="{% url 'delete_icpdays' icpdays.id %}">Delete</a></td>
-                    </tr>
-                {% endfor %}
-            </table>
-
-            <div class="form-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-secondary", name="export_icpdays">Export CSV</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_icpdays">Send</button>
-                <a class="ml-3" href="{% url 'create_icpdays' %}">Add entry</a>
-            </div>
-
+<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+    <div class="card">
+      <div class="card-header" id="headingTwo" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+          <p class="mb-0 float-left">
+            AV-110 ICP days information [ICPDAYS]
+          </p>
+      </div>
+  
+      <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
+        <div class="card-body">
+            <form method="post">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <tr>
+                            <th>Period</th>
+                            <th>POC</th>
+                            <th>Network</th>
+                            <th>Participant</th>
+                            <th>Active ICP Days</th>
+                            <th>Include</th>
+                            <th>Actions</th>
+                        </tr>
+                        {% for icpdays in icpdays_object %}
+                            <tr>
+                                <td>{{icpdays.consumption_period}}</td>
+                                <td>{{icpdays.poc}}</td>
+                                <td>{{icpdays.network}}</td>
+                                <td>{{icpdays.rec_participant}}</td>
+                                <td>{{icpdays.active_icp_days}}</td>
+                                <td><input type="checkbox" name="s_rows_icpdays" value="
+                                    {{ icpdays.id }}
+                                    ">
+                                </td>
+                                <td><a href="{% url 'delete_icpdays' icpdays.id %}">Delete</a></td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+        
+                    <div class="form-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary", name="export_icpdays">Export CSV</button>
+                        <button type="submit" class="btn btn-outline-secondary ml-3", name="send_icpdays">Send</button>
+                        <a class="ml-3" href="{% url 'create_icpdays' %}">Add entry</a>
+                    </div>
+        
+                </div>
+            </form>
         </div>
-    </form>
-
+      </div>
+    </div>
 </div>
 
 
-<div class="container-fluid pt-3 pb-3">
-    <h4 class="pb-3"><a href="{% url 'create_billed' %}">AV-120 Electricity supplied data [BILLED]</a></h4>
-    <form method="post">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm">
-                <tr>
-                    <th>Period</th>
-                    <th>POC</th>
-                    <th>Network</th>
-                    <th>Participant</th>
-                    <th>Actual Sales kWh</th>
-                    <th>Include</th>
-                    <th>Actions</th>
-                </tr>
-                {% for billed in billed_object %}
-                    <tr>
-                        <td>{{billed.consumption_period}}</td>
-                        <td>{{billed.poc}}</td>
-                        <td>{{billed.network}}</td>
-                        <td>{{billed.rec_participant}}</td>
-                        <td>{{billed.actual_sales_kwh}}</td>
-                        <td><input type="checkbox" name="s_rows_billed" value="
-                            {{ billed.id }}
-                            ">
-                        </td>
-                        <td><a href="{% url 'delete_billed' billed.id %}">Delete</a></td>
-                    </tr>
-                {% endfor %}
-            </table>
-
-            <div class="form-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-secondary", name="export_billed">Export CSV</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_billed">Send</button>
-                <a class="ml-3" href="{% url 'create_billed' %}">Add entry</a>
-            </div>
-
+<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+    <div class="card">
+      <div class="card-header" id="headingThree" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+          <p class="mb-0 float-left">
+            AV-120 Electricity supplied data [BILLED]
+          </p>
+      </div>
+  
+      <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">
+        <div class="card-body">
+            <form method="post">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <tr>
+                            <th>Period</th>
+                            <th>POC</th>
+                            <th>Network</th>
+                            <th>Participant</th>
+                            <th>Actual Sales kWh</th>
+                            <th>Include</th>
+                            <th>Actions</th>
+                        </tr>
+                        {% for billed in billed_object %}
+                            <tr>
+                                <td>{{billed.consumption_period}}</td>
+                                <td>{{billed.poc}}</td>
+                                <td>{{billed.network}}</td>
+                                <td>{{billed.rec_participant}}</td>
+                                <td>{{billed.actual_sales_kwh}}</td>
+                                <td><input type="checkbox" name="s_rows_billed" value="
+                                    {{ billed.id }}
+                                    ">
+                                </td>
+                                <td><a href="{% url 'delete_billed' billed.id %}">Delete</a></td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+        
+                    <div class="form-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary", name="export_billed">Export CSV</button>
+                        <button type="submit" class="btn btn-outline-secondary ml-3", name="send_billed">Send</button>
+                        <a class="ml-3" href="{% url 'create_billed' %}">Add entry</a>
+                    </div>
+        
+                </div>
+            </form>
         </div>
-    </form>
-    
-    
-
+      </div>
+    </div>
 </div>
 
 
-<div class="container-fluid pt-3 pb-3">
-    <h4 class="pb-3"><a href="{% url 'create_hhraggr' %}">AV-140 Monthly HHR ICP aggregates [HHRAGGR]</a></h4>
-    <form method="post">
-        <div class="table-responsive">
-            <table class="table table-hover table-sm">
-                <tr>
-                    <th>Period</th>
-                    <th>ICP ID</th>
-                    <th>POC</th>
-                    <th>Network</th>
-                    <th>Participant</th>
-                    <th>Flow Direction</th>
-                    <th>Monthly Qty kWh</th>
-                    <th>Include</th>
-                    <th>Actions</th>
-                </tr>
-                {% for hhraggr in hhraggr_object %}
-                    <tr>
-                        <td>{{hhraggr.consumption_period}}</td>
-                        <td>{{hhraggr.icp_identifier}}</td>
-                        <td>{{hhraggr.poc}}</td>
-                        <td>{{hhraggr.network}}</td>
-                        <td>{{hhraggr.rec_participant}}</td>
-                        <td>{{hhraggr.flow_direction}}</td>
-                        <td>{{hhraggr.monthly_qty_kwh}}</td>
-                        <td><input type="checkbox" name="s_rows_hhraggr" value="
-                            {{ hhraggr.id }}
-                            ">
-                        </td>
-                        <td><a href="{% url 'delete_hhraggr' hhraggr.id %}">Delete</a></td>
-                    </tr>
-                {% endfor %}
-            </table>
-
-            <div class="form-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-secondary", name="export_hhraggr">Export CSV</button>
-                <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhraggr">Send</button>
-                <a class="ml-3" href="{% url 'create_hhraggr' %}"> Add entry </a>
-            </div>
-
+<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+    <div class="card">
+      <div class="card-header" id="headingFour" type="button" data-toggle="collapse" data-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+          <p class="mb-0 float-left">
+            AV-140 Monthly HHR ICP aggregates [HHRAGGR]
+          </p>
+      </div>
+  
+      <div id="collapseFour" class="collapse" aria-labelledby="headingFour" data-parent="#accordionExample">
+        <div class="card-body">
+            <form method="post">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <tr>
+                            <th>Period</th>
+                            <th>ICP ID</th>
+                            <th>POC</th>
+                            <th>Network</th>
+                            <th>Participant</th>
+                            <th>Flow Direction</th>
+                            <th>Monthly Qty kWh</th>
+                            <th>Include</th>
+                            <th>Actions</th>
+                        </tr>
+                        {% for hhraggr in hhraggr_object %}
+                            <tr>
+                                <td>{{hhraggr.consumption_period}}</td>
+                                <td>{{hhraggr.icp_identifier}}</td>
+                                <td>{{hhraggr.poc}}</td>
+                                <td>{{hhraggr.network}}</td>
+                                <td>{{hhraggr.rec_participant}}</td>
+                                <td>{{hhraggr.flow_direction}}</td>
+                                <td>{{hhraggr.monthly_qty_kwh}}</td>
+                                <td><input type="checkbox" name="s_rows_hhraggr" value="
+                                    {{ hhraggr.id }}
+                                    ">
+                                </td>
+                                <td><a href="{% url 'delete_hhraggr' hhraggr.id %}">Delete</a></td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+        
+                    <div class="form-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary", name="export_hhraggr">Export CSV</button>
+                        <button type="submit" class="btn btn-outline-secondary ml-3", name="send_hhraggr">Send</button>
+                        <a class="ml-3" href="{% url 'create_hhraggr' %}"> Add entry </a>
+                    </div>
+        
+                </div>
+            </form>
         </div>
-    </form>
-    
-
+      </div>
+    </div>
 </div>
 
 
