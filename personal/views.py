@@ -24,11 +24,17 @@ def contact(request):
 
 @login_required
 def notification_context(request):
+    if request.user.is_authenticated:
+        missing_data = MissingHalfHourReads.objects.all()
+        switch_notifications = SwitchFiles.objects.all()
 
-    missing_data = MissingHalfHourReads.objects.all()
-    switch_notifications = SwitchFiles.objects.all()
+        return {
+            'missing_data': missing_data,
+            'switch_notifications': switch_notifications,
+        }
+    else:
+        return {
+            'missing_data': MissingHalfHourReads.objects.none(),
+            'switch_notifications': SwitchFiles.objects.none(),
+            }
 
-    return {
-        'missing_data': missing_data,
-        'switch_notifications': switch_notifications,
-    }
