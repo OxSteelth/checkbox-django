@@ -21,8 +21,6 @@ def privacy(request):
 def contact(request):
     return render(request, 'personal/basic.html', {'content':['If you would like to contact us, please email us at', 'info@3tcompany.co.nz']})
 
-
-@login_required
 def notification_context(request):
     if request.user.is_authenticated:
         missing_data = MissingHalfHourReads.objects.all()
