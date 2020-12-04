@@ -31,7 +31,7 @@ def estimate(request, pk):
 
     if request.method == "POST":
 
-        def midnightreads_e():
+        def firstFunc():
             # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
             exante_obj = MidnightReads.objects.get(
                 channel_total_at_datetime__year=(row_obj.from_datetime - pd.DateOffset(days=1)).year,
@@ -100,7 +100,7 @@ def estimate(request, pk):
             row_obj.save()
             messages.success(request, 'Estimate used midnight read')
 
-        def registerreads_e():
+        def secondFunc():
             # If no midnight read available, use Register Reads
             exante_obj = RegisterReads.objects.get(
                 timestamp__year=(row_obj.from_datetime - pd.DateOffset(days=1)).year,
@@ -169,7 +169,7 @@ def estimate(request, pk):
             row_obj.save()
             messages.success(request, 'Estimate using register reads')
 
-        def mostrecent_e():
+        def thirdFunc():
             # If no Midnight or Register Reads available, use most recent weekday with actual data:
             PrevWeekValue = HalfHourReads.objects.filter(
                         # from_datetime__year=(row_obj.from_datetime).year,
@@ -213,7 +213,7 @@ def estimate(request, pk):
             row_obj.save()
             messages.success(request, 'Estimate used latest half hour read')
 
-        funcs = [midnightreads_e, registerreads_e, mostrecent_e]
+        funcs = [firstFunc, secondFunc, thirdFunc]
         
         for f in funcs:
             try:
