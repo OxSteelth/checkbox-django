@@ -93,7 +93,7 @@ def estimate(request, pk):
             row_obj.reading_type = 'E'
             row_obj.to_datetime = row_obj.from_datetime + pd.DateOffset(minutes=29, seconds=59)
             
-            td = obj_datetime - y
+            td = obj_datetime - end_time
             int_datetime = int(((td.seconds / 60) / 30) + 1)
             row_obj.interval_number = int_datetime
             
@@ -101,7 +101,7 @@ def estimate(request, pk):
             messages.success(request, 'Estimated based on Register Reads on either side')
 
         except Exception as e:
-            # If no midnight reads available, second order estimate:
+            # If no Register Reads are available, second order estimate:
             # Estimate based on most recent weekday with actual data
             print('No Midnight Reads to interpolate data, using latest half hour data', e)
             
