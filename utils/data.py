@@ -100,6 +100,12 @@ def s3_deletefile(f, from_bucket, from_key):
     except Exception as e:
         print('No .MD5 file', e)
 
+    try:
+        s3_resource.Bucket(from_bucket).Object(from_key + '/' + f + '.md5').delete()
+
+    except Exception as e:
+        print('No .MD5 file', e)
+
 def hhrreads(data_input, raise_errors=False):
     # Set headers
     cols = [f.name for f in HalfHourReads._meta.get_fields()][1:]
