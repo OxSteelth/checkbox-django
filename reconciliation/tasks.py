@@ -22,7 +22,7 @@ def getFromRM():
 	for f in ls:
 		addrow = ReconciliationNotifications(
 						date_received=datetime.now(),
-						filepath=key,
+						filepath=key + '/',
 						filename=f)
 		addrow.save()
 

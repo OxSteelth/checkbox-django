@@ -33,7 +33,7 @@ def getEiepFiles():
             # record action in notifications
             addrow = NetworkNotifications(
                             date_received=datetime.datetime.now(),
-                            filepath=key,
+                            filepath=key + '/',
                             filename=f)
             addrow.save()
             # remove file from SFTP path
