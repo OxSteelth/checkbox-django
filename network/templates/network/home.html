@@ -17,102 +17,141 @@
     </form>
 </div>
 
-<div class="pb-5 pt-3">
-    <h4>[EIEP 1] Detailed ICP Billing and Volume Information</h4>
-    <form method='POST'>
-    <table class="table table-hover table-sm">
-        <tr>
-            <th>Report Month</th>
-            <th>Network</th>
-            <th>POC</th>
-            <th>Customer no.</th>
-            <th>Total Network Charge</th>
-            <th>Include</th>
-        </tr>
-        {% for e in eiep1_obj %}
+<div class="pb-5">
+    <h4>Notifications from Network Operators</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
             <tr>
-                <td>{{e.report_month}}</td>
-                <td>{{e.network_participant}}</td>
-                <td>{{e.poc}}</td>
-                <td>{{e.customer_no}}</td>
-                <td>{{e.total_network_charge}}</td>
-                    <td><input type="checkbox" name="s_rows_eiep1" value="
-                        {{ e.report_month }}
-                        {{ e.network_participant }}
-                        {{ e.poc }}
-                        {{ e.customer_no }}
-                        ">
-                    </td>
+                <th>Date received</th>
+                <th>Filepath</th>
+                <th>Filename</th>
+                <th colspan="3">Actions</th>
             </tr>
-        {% endfor %}
-    </table>
-
-    {% csrf_token %}
-    <div class="btn-group" role="group">
-        <button type="submit" class="btn btn-secondary", name="export_eiep1">Export CSV</button>
-        <button type="submit" class="btn btn-outline-secondary", name="send_eiep1">Send</button>
-        <button type="submit" class="btn btn-outline-secondary", name="delete_eiep1">Delete</button>
-        <a class="ml-3 mt-2" href="{% url 'create_eiep1' %}">Add entry</a>
-    </div>
-    </form>
-
+            {% for f in switch_files %}
+                <tr>
+                    <td>{{f.timestamp}}</td>                        
+                    <td>{{f.switch_type}}</td>
+                    <td>{{f.icp_identifier}}</td>
+                    <td>{{f.filename}}</td>
+                </tr>
+            {% endfor %}
+        </table>
+</div>
 </div>
 
 
 
-<h4>[EIEP 2] Aggregated Billing and Volume Information</h4>
-<p>TBC</p>
 
-
-<div class="pb-5 pt-3">
-    <h4>[EIEP 3] Half Hour Metering Information</h4>
-    <form method='POST'>
-    <table class="table table-hover table-sm">
-        <tr>
-            <th>Report Month</th>
-            <th>Network</th>
-            <th>Customer no.</th>
-            <th>Direction</th>
-            <th>KWH</th>
-            <th>KVARH</th>
-            <th>KVAH</th>
-            <th>Include</th>
-        </tr>
-        {% for e in eiep3_obj %}
-            <tr>
-                <td>{{e.date_label|date:"Ym"}}</td>
-                <td>{{e.icp_identifier__price_category_code__network}}</td>
-                <td>{{e.icp_identifier__customer_no}}</td>
-                <td>{{e.energy_flow_direction}}</td>
-                <td>{{e.active_energy}}</td>
-                <td>{{e.reactive_energy}}</td>
-                <td>{{e.apparent_energy}}</td>
-                    <td><input type="checkbox" name="s_rows_eiep3" value="
-                        {{ e.date_label|date:'Ym' }}
-                        {{ e.icp_identifier__price_category_code__network }}
-                        {{ e.icp_identifier__customer_no }}
-                        {{ e.energy_flow_direction }}
-                        ">
-                    </td>
-            </tr>
-        {% endfor %}
-    </table>
-
-    {% csrf_token %}
-    <div class="btn-group" role="group">
-        <button type="submit" class="btn btn-secondary", name="export_eiep3">Export CSV</button>
-        <button type="submit" class="btn btn-outline-secondary", name="send_eiep3">Send</button>
-        <button type="submit" class="btn btn-outline-secondary", name="delete_eiep3">Delete</button>
-        <a class="ml-3 mt-2" href="{% url 'create_eiep3' %}">Add entry</a>
+<div class="accordion mb-5" id="accordionExample">
+  <div class="card">
+    <div class="card-header" id="headingOne" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+        <p class="mb-0 float-left">
+          [EIEP 1] Detailed ICP Billing and Volume Information
+        </p>
     </div>
-    </form>
 
+    <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+      <div class="card-body">
+        <form method='POST'>
+            <table class="table table-hover table-sm">
+                <tr>
+                    <th>Report Month</th>
+                    <th>Network</th>
+                    <th>POC</th>
+                    <th>Customer no.</th>
+                    <th>Total Network Charge</th>
+                    <th>Include</th>
+                </tr>
+                {% for e in eiep1_obj %}
+                    <tr>
+                        <td>{{e.report_month}}</td>
+                        <td>{{e.network_participant}}</td>
+                        <td>{{e.poc}}</td>
+                        <td>{{e.customer_no}}</td>
+                        <td>{{e.total_network_charge}}</td>
+                            <td><input type="checkbox" name="s_rows_eiep1" value="
+                                {{ e.report_month }}
+                                {{ e.network_participant }}
+                                {{ e.poc }}
+                                {{ e.customer_no }}
+                                ">
+                            </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        
+            {% csrf_token %}
+            <div class="btn-group" role="group">
+                <button type="submit" class="btn btn-outline-secondary", name="export_eiep1">Export CSV</button>
+                <button type="submit" class="btn btn-outline-secondary", name="send_eiep1">Send</button>
+                <button type="submit" class="btn btn-outline-secondary", name="delete_eiep1">Delete</button>
+                <a class="ml-3 mt-2" href="{% url 'create_eiep1' %}">Add entry</a>
+            </div>
+            </form>
+       
+      </div>
+    </div>
+  </div>
 </div>
 
 
+<div class="accordion mb-5" id="accordionExample">
+    <div class="card">
+      <div class="card-header" id="headinTwo" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+          <p class="mb-0 float-left">
+            [EIEP 3] Half Hour Metering Information
+          </p>
+      </div>
+  
+      <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
+        <div class="card-body">
+            <form method='POST'>
+                <table class="table table-hover table-sm">
+                    <tr>
+                        <th>Report Month</th>
+                        <th>Network</th>
+                        <th>Customer no.</th>
+                        <th>Direction</th>
+                        <th>KWH</th>
+                        <th>KVARH</th>
+                        <th>KVAH</th>
+                        <th>Include</th>
+                    </tr>
+                    {% for e in eiep3_obj %}
+                        <tr>
+                            <td>{{e.date_label|date:"Ym"}}</td>
+                            <td>{{e.icp_identifier__price_category_code__network}}</td>
+                            <td>{{e.icp_identifier__customer_no}}</td>
+                            <td>{{e.energy_flow_direction}}</td>
+                            <td>{{e.active_energy}}</td>
+                            <td>{{e.reactive_energy}}</td>
+                            <td>{{e.apparent_energy}}</td>
+                                <td><input type="checkbox" name="s_rows_eiep3" value="
+                                    {{ e.date_label|date:'Ym' }}
+                                    {{ e.icp_identifier__price_category_code__network }}
+                                    {{ e.icp_identifier__customer_no }}
+                                    {{ e.energy_flow_direction }}
+                                    ">
+                                </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            
+                {% csrf_token %}
+                <div class="btn-group" role="group">
+                    <button type="submit" class="btn btn-outline-secondary", name="export_eiep3">Export CSV</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="send_eiep3">Send</button>
+                    <button type="submit" class="btn btn-outline-secondary", name="delete_eiep3">Delete</button>
+                    <a class="ml-3 mt-2" href="{% url 'create_eiep3' %}">Add entry</a>
+                </div>
+                </form>
+         
+        </div>
+      </div>
+    </div>
+  </div>
+  
 
-<h4>[EIEP 4] Customer Information</h4>
-<p>TBC</p>
 
 
 

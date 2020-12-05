@@ -59,7 +59,7 @@ def estimate(request, pk):
                 energy_flow_direction=row_obj.energy_flow_direction,
                 )
 
-            daily_change = (float(expost_obj.channel_total_read) - float(exante_obj.channel_total_read))
+            daily_change = (float(expost_obj.channel_total_read) - float(exante_obj.channel_total_read)) / 2
 
             start_time = datetime.datetime(
                 year=row_obj.from_datetime.year,
@@ -128,7 +128,7 @@ def estimate(request, pk):
                 energy_flow_direction=row_obj.energy_flow_direction,
                 )
 
-            daily_change = (float(expost_obj.value) - float(exante_obj.value))
+            daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
 
             start_time = datetime.datetime(
                 year=row_obj.from_datetime.year,

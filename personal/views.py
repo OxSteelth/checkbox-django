@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
 from customers.models import MissingHalfHourReads
-from switching.models import SwitchFiles
+from switching.models import SwitchNotifications
 
 # Create your views here.
 def index(request):
@@ -24,7 +24,7 @@ def contact(request):
 def notification_context(request):
     if request.user.is_authenticated:
         missing_data = MissingHalfHourReads.objects.all()
-        switch_notifications = SwitchFiles.objects.all()
+        switch_notifications = SwitchNotifications.objects.all()
 
         return {
             'missing_data': missing_data,
@@ -33,6 +33,6 @@ def notification_context(request):
     else:
         return {
             'missing_data': MissingHalfHourReads.objects.none(),
-            'switch_notifications': SwitchFiles.objects.none(),
+            'switch_notifications': SwitchNotifications.objects.none(),
             }
 

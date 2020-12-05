@@ -8,11 +8,12 @@ from utils.registry import *
 from utils.credentials import *
 
 @app.task
-def getregistryfiles():
+def getRgstFiles():
     # GET REGISTRY NOTIFICATIONS    
-    taskresult = {}
-    ls = []
-    key = 'fromreg'
+    task_result = {}
+    ls_1, ls_2, ls_3 = [], [], []
+    s3_key = ['rgst/fromreg','rgst/processed','rgst/reject']
+    key_switchfiles = 'rgst/switchfiles'
 
     try:
         host=host_rgst
@@ -20,71 +21,59 @@ def getregistryfiles():
         pw=pw_rgst
         port=port_rgst
 
-        ls = getfiles(
-            ls=ls,
-            host=host,user=user,pw=pw,port=port,
-            remotepath='/fromreg', key=key,
-            )
+        ls_1 = getfiles(ls=ls_1,host=host,user=user,pw=pw,port=port,remotepath='/' + s3_key[0].split('/')[-1], key=s3_key[0],)
+        ls_2 = getfiles(ls=ls_2,host=host,user=user,pw=pw,port=port,remotepath='/' + s3_key[1].split('/')[-1], key=s3_key[1],)
+        ls_3 = getfiles(ls=ls_3,host=host,user=user,pw=pw,port=port,remotepath='/' + s3_key[2].split('/')[-1], key=s3_key[2],)
 
-        files = len(ls)
-        taskresult['Result'] = [str(files) + ' files have been added']
-        
-        for i in ls:
-            for ts, file, remotepath in i:
-                
-                deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        task_result['fromreg'] = [str(len(ls_1)) + ' files have been added']
+        task_result['processed'] = [str(len(ls_2)) + ' files have been added']
+        task_result['reject'] = [str(len(ls_3)) + ' files have been added']
+
+        ls = [ls_1, ls_2, ls_3]
+
+        switchcodes = ['NT','AN','CS','RR','NW','AW','AC']
+
+        for idx, i in enumerate(ls, start=0):
+            for j in i:
+                ts, f, remotepath = j
+                # check if file is a switch file
+                if f[:2] in switchcodes:
+                    csv_obj = s3.get_object(Bucket=bucket, Key=s3_key[idx] + '/' + f)
+                    body = csv_obj['Body']
+                    csv_string = body.read().decode('utf-8')
+                    # header
+                    header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
+                    row = pd.Series(header.columns)
+                    header = pd.DataFrame()
+                    header = header.append(row, ignore_index=True)
+                    # row data
+                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
+                    switchList = df.iloc[:,1].tolist()         # second entry is the ICP identifier
+                    switchList = list(set(switchList))
+
+                    for icp in switchList:
+                        addrow = SwitchNotifications(
+                            switch_type=f[:2],
+                            timestamp=datetime.datetime.strptime(f[2:10] + f[10:16], '%Y%m%d%H%M%S'),    # CCYYMMDD + HHMMSS timestamp of creation
+                            filename=f,
+                            icp_identifier=icp)
+                        addrow.save()
+                        if f not in task_result:
+                            task_result[f] = list()
+                        task_result[f].append('Added (ICP) ' + str(icp) + ', from source: ' + s3_key[idx])
+
+                    move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
+                else:
+                    # else just record uploaded file to task_result
+                    if f not in task_result:
+                        task_result[f] = list()
+                    task_result[f].append('Added to ' + s3_key[idx])
+
+                # remove file from SFTP path
+                deletefile(remotepath, host=host, user=user, pw=pw, port=port)
 
     except Exception as e:
-        taskresult['Result'] = ['Failed to process' + str(e)]
+        task_result['Result'] = ['Failed to process: ' + str(e)]
 
-    return taskresult
+    return task_result
 
-
-@app.task
-def switchnotify(from_key='fromreg', to_key='switchreceived'):
-    # GET REGISTRY NOTIFICATIONS    
-    taskresult = {}
-    
-    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
-
-    filenames = []
-    if 'Contents' in result:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
-            if files!='' : filenames.append(files)
-    else:
-        taskresult['Result'] = ['No files found']
-
-    if filenames!=[]:
-
-        for f in filenames:
-
-            switchcodes = ['NT','AN','CS','RR','NW','AW','AC']
-            if f[:2] in switchcodes:
-                             
-                csv_obj = s3.get_object(Bucket=bucket, Key='fromreg' + '/' + f)
-                body = csv_obj['Body']
-                csv_string = body.read().decode('utf-8')
-                # header
-                header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
-                row = pd.Series(header.columns)
-                header = pd.DataFrame()
-                header = header.append(row, ignore_index=True)
-                # row data
-                df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
-                switch_icps = df.iloc[:,1].tolist()         # second entry is the ICP identifier
-                switch_icps = list(set(switch_icps))
-
-                for i in switch_icps:
-                    addrow = SwitchFiles(
-                        switch_type=f[:2],
-                        timestamp=datetime.datetime.strptime(f[2:10] + f[10:16], '%Y%m%d%H%M%S'),    # CCYYMMDD + HHMMSS timestamp of creation
-                        filename=f,
-                        icp_identifier=i)
-                    addrow.save()
-                    taskresult[f] = {str(i): str(f[:2])}
-
-                move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
-
-
-    return taskresult

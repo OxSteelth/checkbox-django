@@ -1,8 +1,8 @@
 from django.contrib import admin
 from .models import *
 
-class SwitchFilesAdmin(admin.ModelAdmin):
-    list_display = [f.name for f in SwitchFiles._meta.get_fields()]
+class SwitchNotificationsAdmin(admin.ModelAdmin):
+    list_display = [f.name for f in SwitchNotifications._meta.get_fields()]
 
 class NTSwitchAdmin(admin.ModelAdmin):
     list_display = ('id', 'icp_identifier', 'property_name', 'transfer_date', 'switch_type', 'proposed_profiles', 'user_reference')
@@ -26,7 +26,7 @@ class RRSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in RRSwitch._meta.get_fields()]
 
 
-admin.site.register(SwitchFiles, SwitchFilesAdmin)
+admin.site.register(SwitchNotifications, SwitchNotificationsAdmin)
 
 admin.site.register(NTSwitch, NTSwitchAdmin)
 admin.site.register(ANSwitch, ANSwitchAdmin)

@@ -2,7 +2,7 @@ from django.db import models
 from utils.choices import *
 
 
-class SwitchFiles(models.Model):
+class SwitchNotifications(models.Model):
 
     switch_type = models.CharField(max_length=2, choices=SWITCHTYPES)
     timestamp = models.DateTimeField()

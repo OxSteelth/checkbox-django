@@ -25,7 +25,7 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def home(request):
 
-    switch_files = SwitchFiles.objects.all().order_by('-timestamp')
+    switch_files = SwitchNotifications.objects.all().order_by('-timestamp')
 
     switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
     switch_an = switching.models.ANSwitch.objects.all().order_by('-transfer_date')
@@ -894,7 +894,7 @@ def updateRRSwitch(request, pk):
 @login_required
 def delete_switchfile(request, pk):
     url_name = 'delete_switchfile'
-    switch_file = SwitchFiles.objects.get(id=pk)
+    switch_file = SwitchNotifications.objects.get(id=pk)
 
     if request.method == "POST":
         switch_file.delete()
@@ -1025,7 +1025,7 @@ def deleteRRSwitch(request, pk):
 @login_required
 def createNTSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = NTSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1047,7 +1047,7 @@ def createNTSwitch(request, pk):
 @login_required
 def createANSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = ANSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1069,7 +1069,7 @@ def createANSwitch(request, pk):
 @login_required
 def createNWSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = NWSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1091,7 +1091,7 @@ def createNWSwitch(request, pk):
 @login_required
 def createAWSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = AWSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1118,7 +1118,7 @@ def createAWSwitch(request, pk):
 @login_required
 def createACSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = ACSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1142,7 +1142,7 @@ def createACSwitch(request, pk):
 @login_required
 def createCSSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = CSSwitchForm(initial={'icp_identifier': icp_identifier})
     else:
@@ -1166,7 +1166,7 @@ def createCSSwitch(request, pk):
 @login_required
 def createRRSwitch(request, pk):
     if pk!='':
-        switch_object = SwitchFiles.objects.get(id=pk)
+        switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
         form = RRSwitchForm(initial={'icp_identifier': icp_identifier})
     else:

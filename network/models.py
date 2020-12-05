@@ -27,6 +27,18 @@ class HeaderRecord(models.Model):
     def __str__(self):
         return self.file_type
 
+class NetworkNotifications(models.Model):
+    date_received = models.DateTimeField()
+    filepath = models.CharField(max_length=50)
+    filename = models.CharField(max_length=50)
+
+    class Meta:
+        verbose_name_plural = "Network notifications"
+        unique_together = (("date_received", "filepath", "filename"),)
+
+    def __str__(self):
+        return self.date_received
+
 
 class EIEP1(models.Model):
     detail_record_type = models.CharField(max_length=3, verbose_name="Detailed record type")

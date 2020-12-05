@@ -535,7 +535,7 @@ def custom_sql(query_statement):
     return df
 
 @app.task
-def MissingRows():
+def raiseMissing():
 
     taskresult = {}
     MissingHalfHourReads.objects.all().delete()
