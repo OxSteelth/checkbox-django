@@ -43,7 +43,7 @@ def notification_context(request):
     else:
         return {
             'missing_data': MissingHalfHourReads.objects.none(),
-            'registry_notifications': registry_notifications,
+            'registry_notifications': RegistryNotifications.objects.none(),
             'switch_notifications': SwitchNotifications.objects.none(),
             'network_notifications': NetworkNotifications.objects.none(),
             'reconciliation_notifications': ReconciliationNotifications.objects.none(),
