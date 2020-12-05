@@ -19,6 +19,26 @@ from reconciliation.resource import *
 from reconciliation.forms import *
 
 
+# NOTIFICATIONS
+
+@login_required
+def deleteRecNotification(request, pk):
+    
+    rec_object = ReconciliationNotifications.objects.get(id=pk)
+
+    if request.method == 'POST':
+
+        rec_object.delete()
+
+        return redirect('/reconciliation/')
+
+    context = {
+        's_rows':rec_object,
+        }
+
+    return render(request, 'reconciliation/deleteview.html', context)
+
+
 # Main reconciliation home page
 @login_required
 def home(request):
@@ -805,25 +825,6 @@ def delete_hhraggr(request, pk):
 
     if request.method == "POST":
         rec_object.delete()
-        return redirect('/reconciliation/')
-
-    context = {
-        's_rows':rec_object,
-        }
-
-    return render(request, 'reconciliation/deleteview.html', context)
-
-# NOTIFICATIONS
-
-@login_required
-def deleteRecNotification(request, pk):
-    
-    rec_object = ReconciliationNotifications.objects.get(id=pk)
-
-    if request.method == 'POST':
-
-        rec_object.delete()
-
         return redirect('/reconciliation/')
 
     context = {

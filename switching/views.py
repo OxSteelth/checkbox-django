@@ -20,6 +20,25 @@ from django.contrib.auth.decorators import login_required
 
 # START OF CLASSES AND FUNCTIONS
 
+# NOTIFICATIONS
+
+@login_required
+def delete_switchfile(request, pk):
+    url_name = 'delete_switchfile'
+    switch_file = SwitchNotifications.objects.get(id=pk)
+
+    if request.method == "POST":
+        switch_file.delete()
+        messages.info(request, 'Switch file deleted')
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':switch_file,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+
 # Dashboard View
 
 @login_required
@@ -891,21 +910,6 @@ def updateRRSwitch(request, pk):
 
 
 # DELETE VIEWS
-@login_required
-def delete_switchfile(request, pk):
-    url_name = 'delete_switchfile'
-    switch_file = SwitchNotifications.objects.get(id=pk)
-
-    if request.method == "POST":
-        switch_file.delete()
-        messages.info(request, 'Switch file deleted')
-        return redirect('/switching/')
-    
-    context = {
-        'switch_object':switch_file,
-        'url_name':url_name,}
-
-    return render(request, 'switching/delete.html', context)
 
 @login_required
 def deleteNTSwitch(request, pk):

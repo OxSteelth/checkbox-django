@@ -16,7 +16,7 @@ from customers.resource import *
 from utils.network import *
 from utils.credentials import *
 
-# Create your views here.
+# INPUTS AND NOTIFICATIONS
 
 @login_required
 def update_network_categories(request):
@@ -78,6 +78,8 @@ def deleteNetNotification(request, pk):
         }
 
     return render(request, 'network/deleteview.html', context)
+
+# DASHBOARD VIEW
 
 @login_required
 def home(request):
