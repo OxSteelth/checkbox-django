@@ -2,7 +2,6 @@ from mysite.celery import app
 
 import pandas as pd
 from .models import *
-from datetime import datetime
 
 from django.db import connection
 from utils.registry import *

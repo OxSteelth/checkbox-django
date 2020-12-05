@@ -21,7 +21,7 @@ def getFromRM():
 	# record action in notifications
 	for f in ls:
 		addrow = ReconciliationNotifications(
-						date_received=datetime.datetime.now(),
+						date_received=datetime.now(),
 						filepath=key,
 						filename=f)
 		addrow.save()
