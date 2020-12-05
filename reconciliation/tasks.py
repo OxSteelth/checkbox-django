@@ -9,12 +9,23 @@ from utils.credentials import *
 
 # GET MEP EVENT FILES
 @app.task
-def from_rm():
+def getFromRM():
 
-	ls, result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm)
+	key = 'reconciliation/from_rm'
+
+	ls, result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
 
 	files = len(ls)
 	print(ls, result)
+
+	# record action in notifications
+	for f in ls:
+		addrow = ReconciliationNotifications(
+						date_received=datetime.datetime.now(),
+						filepath=key,
+						filename=f)
+		addrow.save()
+
 	print(str(files) + ' file(s) added')
 
 	return result

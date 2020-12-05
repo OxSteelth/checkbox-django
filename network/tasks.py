@@ -2,6 +2,7 @@ from mysite.celery import app
 
 import pandas as pd
 from .models import *
+import datetime
 
 from django.db import connection
 from utils.registry import *
@@ -30,6 +31,12 @@ def getEiepFiles():
             if f not in task_result:
                 task_result[f] = list()
             task_result[f].append('Added to ' + key)
+            # record action in notifications
+            addrow = NetworkNotifications(
+                            date_received=datetime.datetime.now(),
+                            filepath=key,
+                            filename=f)
+            addrow.save()
             # remove file from SFTP path
             deletefile(remotepath, host=host, user=user, pw=pw, port=port)
 
