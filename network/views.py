@@ -206,7 +206,7 @@ def create_eiep1(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                messages.warning(request, errors.invalid_rows)
+                messages.warning(request, result.invalid_rows)
 
             else:
                 result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
@@ -250,7 +250,7 @@ def create_eiep3(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                messages.warning(request, errors.invalid_rows)
+                messages.warning(request, result.invalid_rows)
 
             else:
                 result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
