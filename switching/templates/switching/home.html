@@ -5,11 +5,34 @@
 
 {% block content %}
 
-<h1 class='mb-5'>SWITCHING</h1>
+<h1 class='mb-5'>REGISTRY AND SWITCHING</h1>
+
+<div class="pb-3">
+    <h4>Notifications from the Registry</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <tr>
+                <th>Date received</th>
+                <th>Filepath</th>
+                <th>Filename</th>
+                <th colspan="3">Actions</th>
+            </tr>
+            {% for n in rgst_files %}
+                <tr>
+                    <td>{{n.date_received}}</td>                        
+                    <td>{{n.filepath}}</td>
+                    <td>{{n.filename}}</td>
+                    <td><a href="{% url 'delete_rgstfile' n.id %}">Delete</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
 
 <div class='mb-5'>
-    <h3>SWITCH FILES RECEIVED </h3>
-    <p>List of switching files received from Registry.</p>
+    <h4>Switching notifications</h4>
+    <p>List of switching notifications from the Registry.</p>
     <div class="table-responsive">
         <table class="table table-hover table-sm">
             <tr>

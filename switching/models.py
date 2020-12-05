@@ -2,6 +2,19 @@ from django.db import models
 from utils.choices import *
 
 
+class RegistryNotifications(models.Model):
+    date_received = models.DateTimeField()
+    filepath = models.CharField(max_length=50)
+    filename = models.CharField(max_length=50)
+
+    class Meta:
+        verbose_name_plural = "Registry notifications"
+        unique_together = (("date_received", "filepath", "filename"),)
+
+    def __str__(self):
+        return self.filename
+
+
 class SwitchNotifications(models.Model):
 
     switch_type = models.CharField(max_length=2, choices=SWITCHTYPES)

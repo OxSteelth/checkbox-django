@@ -54,7 +54,7 @@ def getRgstFiles():
                     for icp in switchList:
                         addrow = SwitchNotifications(
                             switch_type=f[:2],
-                            timestamp=datetime.datetime.strptime(f[2:10] + f[10:16], '%Y%m%d%H%M%S'),    # CCYYMMDD + HHMMSS timestamp of creation
+                            timestamp=datetime.strptime(f[2:10] + f[10:16], '%Y%m%d%H%M%S'),    # CCYYMMDD + HHMMSS timestamp of creation
                             filename=f,
                             icp_identifier=icp)
                         addrow.save()
@@ -64,7 +64,13 @@ def getRgstFiles():
 
                     move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
                 else:
-                    # else just record uploaded file to task_result
+                    # else just record uploaded file to notifications and task_result
+                    addrow = RegistryNotifications(
+                        date_received=datetime.now(),
+                        filepath=s3_key[idx] + '/',
+                        filename=f)
+                    addrow.save()
+                    
                     if f not in task_result:
                         task_result[f] = list()
                     task_result[f].append('Added to ' + s3_key[idx])

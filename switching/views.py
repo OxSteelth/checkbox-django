@@ -23,6 +23,22 @@ from django.contrib.auth.decorators import login_required
 # NOTIFICATIONS
 
 @login_required
+def delete_rgstfile(request, pk):
+    url_name = 'delete_rgstfile'
+    rgst_file = RegistryNotifications.objects.get(id=pk)
+
+    if request.method == "POST":
+        rgst_file.delete()
+        messages.info(request, 'Switch file deleted')
+        return redirect('/switching/')
+    
+    context = {
+        'switch_object':rgst_file,
+        'url_name':url_name,}
+
+    return render(request, 'switching/delete.html', context)
+
+@login_required
 def delete_switchfile(request, pk):
     url_name = 'delete_switchfile'
     switch_file = SwitchNotifications.objects.get(id=pk)
@@ -45,6 +61,7 @@ def delete_switchfile(request, pk):
 def home(request):
 
     switch_files = SwitchNotifications.objects.all().order_by('-timestamp')
+    rgst_files = RegistryNotifications.objects.all().order_by('-date_received')
 
     switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
     switch_an = switching.models.ANSwitch.objects.all().order_by('-transfer_date')
@@ -118,6 +135,7 @@ def home(request):
     context = {
         'form': form,
         'switch_files': switch_files,
+        'rgst_files': rgst_files,
         'switch_nt':switch_nt,
         'switch_an':switch_an,
         'switch_nw':switch_nw,

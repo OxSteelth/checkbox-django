@@ -1,5 +1,4 @@
 import pandas as pd
-import datetime
 from datetime import timedelta, datetime
 import time
 
@@ -31,7 +30,7 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
     for entry in sftp.listdir_attr(remotedir):
         remotepath = remotedir + "/" + entry.filename
         mode = entry.st_mode
-        timestamp = datetime.datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+        timestamp = datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
         if S_ISDIR(mode):
             get_r_portable(ls, sftp, remotepath, key, bucket)
         elif S_ISREG(mode):
@@ -86,7 +85,7 @@ def move_file(f, from_bucket, from_key, to_bucket, to_key):
 def add_header(trader, process_identifier, data, ref, recipient='RGST'):
     if isinstance(data, pd.DataFrame):
         data = data.values.tolist()
-    ts = datetime.datetime.now()
+    ts = datetime.now()
     hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
             ts.strftime('%H:%M:%S'), len(data), ref]
     data.insert(0, hdr)

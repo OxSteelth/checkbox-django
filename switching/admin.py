@@ -27,6 +27,7 @@ class RRSwitchAdmin(admin.ModelAdmin):
 
 
 admin.site.register(SwitchNotifications, SwitchNotificationsAdmin)
+admin.site.register(RegistryNotifications)
 
 admin.site.register(NTSwitch, NTSwitchAdmin)
 admin.site.register(ANSwitch, ANSwitchAdmin)
