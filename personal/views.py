@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 
 from customers.models import MissingHalfHourReads
 from switching.models import SwitchNotifications
+from network.models import NetworkNotifications
+from reconciliation.models import ReconciliationNotifications
 
 # Create your views here.
 def index(request):
@@ -25,14 +27,21 @@ def notification_context(request):
     if request.user.is_authenticated:
         missing_data = MissingHalfHourReads.objects.all()
         switch_notifications = SwitchNotifications.objects.all()
+        network_notifications = NetworkNotifications.objects.all()
+        reconciliation_notifications = ReconciliationNotifications.objects.all()
+
 
         return {
             'missing_data': missing_data,
             'switch_notifications': switch_notifications,
+            'network_notifications': network_notifications,
+            'reconciliation_notifications': reconciliation_notifications,
         }
     else:
         return {
             'missing_data': MissingHalfHourReads.objects.none(),
             'switch_notifications': SwitchNotifications.objects.none(),
+            'network_notifications': NetworkNotifications.objects.none(),
+            'reconciliation_notifications': ReconciliationNotifications.objects.none(),
             }
 

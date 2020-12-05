@@ -33,7 +33,7 @@ def update_network_categories(request):
 
         errors = [result.has_validation_errors(), result.has_errors()]
         if any(errors):
-            print("Error", errors.invalid_rows)
+            print("Error", result.invalid_rows)
 
         else:
             result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
@@ -64,9 +64,26 @@ def update_network_components(request):
 
     return render(request, 'network/importview.html')
 
+def deleteNetNotification(request, pk):
+    url_name = 'delete_switchfile'
+    notification_file = NetworkNotifications.objects.get(id=pk)
+
+    if request.method == "POST":
+        notification_file.delete()
+        messages.info(request, 'Notification deleted')
+        return redirect('/network/')
+    
+    context = {
+        's_rows':notification_file,
+        }
+
+    return render(request, 'network/deleteview.html', context)
 
 @login_required
 def home(request):
+
+    # Network notifications
+    notifications_object = NetworkNotifications.objects.all().order_by('-date_received')
 
     # EIEP1 DATABASE TABLE
     fields = ['report_month', 'network_participant', 'poc', 'customer_no']
@@ -176,6 +193,7 @@ def home(request):
                 return redirect('/network/')
 
     context = {
+        'notifications_object': notifications_object,
         'eiep1_obj':eiep1_obj,
         'eiep3_obj':eiep3_obj,
     }
@@ -656,7 +674,7 @@ def delete_eiep1(request):
 def delete_eiep3(request):
 
     s_rows = request.session['s_rows_eiep3']
-    print(s_rows)
+    
     if request.method == 'POST':
 
         if 'confirm' in request.POST:

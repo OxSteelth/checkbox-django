@@ -18,7 +18,7 @@ class SwitchNotifications(models.Model):
     ac_switch = models.DateTimeField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Switch files"
+        verbose_name_plural = "Switch notifications"
         unique_together = (("switch_type", "filename","icp_identifier"),)
 
     def __str__(self):

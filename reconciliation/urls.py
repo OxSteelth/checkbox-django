@@ -24,5 +24,7 @@ urlpatterns = [
     path('send_billed/', views.send_billed, name='send_billed'),
     path('send_hhraggr/', views.send_hhraggr, name='send_hhraggr'),
 
+    path('deleteRecNotification/<str:pk>/', views.deleteRecNotification, name='deleteRecNotification'),
+
 
 ]

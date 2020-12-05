@@ -3,6 +3,19 @@ from utils.choices import POC_CODES, LOSS_CATEGORY, RECONCILIATION_TYPE, NETWORK
 
 # Create your models here.
 
+class ReconciliationNotifications(models.Model):
+    date_received = models.DateTimeField()
+    filepath = models.CharField(max_length=50)
+    filename = models.CharField(max_length=50)
+
+    class Meta:
+        verbose_name_plural = "Reconciliation notifications"
+        unique_together = (("date_received", "filepath", "filename"),)
+
+    def __str__(self):
+        return self.filename
+
+
 class HHRVols(models.Model):
     poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")

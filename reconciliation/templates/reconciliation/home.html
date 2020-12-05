@@ -5,7 +5,7 @@
 
 {% block content %}
 
-<div class="col-sm-8">
+<div class="pb-3">
     <h1>RECONCILIATION</h1>    
     <div>
         <p>The processes described in this section are those which are implemented as part of the Reconciliation Manager's software system and as such are subject to software audit requirements:</p>
@@ -14,8 +14,30 @@
     </div>
 </div>
 
+<div class="pb-3">
+    <h4>Notifications from the Reconciliation Manager</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <tr>
+                <th>Date received</th>
+                <th>Filepath</th>
+                <th>Filename</th>
+                <th colspan="3">Actions</th>
+            </tr>
+            {% for n in notifications_object %}
+                <tr>
+                    <td>{{n.date_received}}</td>                        
+                    <td>{{n.filepath}}</td>
+                    <td>{{n.filename}}</td>
+                    <td><a href="{% url 'deleteRecNotification' n.id %}">Delete</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
 
-<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+
+<div class="accordion pt-3 pb-3" id="accordionExample">
   <div class="card">
     <div class="card-header" id="headingOne" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
         <p class="mb-0 float-left">
@@ -76,7 +98,7 @@
 </div>
 
 
-<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+<div class="accordion pt-3 pb-3" id="accordionExample">
     <div class="card">
       <div class="card-header" id="headingTwo" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
           <p class="mb-0 float-left">
@@ -129,7 +151,7 @@
 </div>
 
 
-<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+<div class="accordion pt-3 pb-3" id="accordionExample">
     <div class="card">
       <div class="card-header" id="headingThree" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
           <p class="mb-0 float-left">
@@ -182,7 +204,7 @@
 </div>
 
 
-<div class="accordion container-fluid pt-3 pb-3" id="accordionExample">
+<div class="accordion pt-3 pb-3" id="accordionExample">
     <div class="card">
       <div class="card-header" id="headingFour" type="button" data-toggle="collapse" data-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
           <p class="mb-0 float-left">

@@ -37,7 +37,7 @@ class NetworkNotifications(models.Model):
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
-        return self.date_received
+        return self.filename
 
 
 class EIEP1(models.Model):

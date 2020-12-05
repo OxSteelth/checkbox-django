@@ -25,14 +25,14 @@
                 <th>Date received</th>
                 <th>Filepath</th>
                 <th>Filename</th>
-                <th colspan="3">Actions</th>
+                <th>Actions</th>
             </tr>
-            {% for f in switch_files %}
+            {% for n in notifications_object %}
                 <tr>
-                    <td>{{f.timestamp}}</td>                        
-                    <td>{{f.switch_type}}</td>
-                    <td>{{f.icp_identifier}}</td>
-                    <td>{{f.filename}}</td>
+                    <td>{{n.date_received}}</td>                        
+                    <td>{{n.filepath}}</td>
+                    <td>{{n.filename}}</td>
+                    <td><a href="{% url 'deleteNetNotification' n.id %}">Delete</a></td>
                 </tr>
             {% endfor %}
         </table>

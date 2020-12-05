@@ -6,7 +6,7 @@
 <h1 style='padding-bottom: 15px'>Delete reconciliation entry</h1>
 
 <div class="p-1">
-    <p>Are you sure you want to delete {{rec_object}} {{rec_object.consumption_period}}?</p>
+    <p>Are you sure you want to delete {{s_rows}}?</p>
 
     <div class="row">
 
@@ -14,7 +14,7 @@
             <button class="btn btn-outline-secondary">Cancel</button>
         </a>
 
-        <form action="{% url url_name rec_object.id %}" method="post">
+        <form method="post">
             {% csrf_token %}
             {{ form | crispy }}
             <button type="submit" class="btn btn-outline-secondary" name="confirm">Delete</button>
@@ -22,5 +22,6 @@
         </form>
     </div>
 </div>
+
 
 {% endblock %}

@@ -76,8 +76,8 @@
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 				<a class="dropdown-item" href='/customers/'>CUSTOMERS {% if missing_data.count > 0 %}<span class="badge badge-dark align-middle">{{ missing_data.count }}</span>{% endif %}</a>
 				<a class="dropdown-item" href='/switching/'>SWITCHING {% if switch_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ switch_notifications.count }}</span>{% endif %}</a>
-				<a class="dropdown-item" href='/reconciliation/'>RECONCILIATION</a>
-				<a class="dropdown-item" href='/network/'>NETWORK</a>
+				<a class="dropdown-item" href='/reconciliation/'>RECONCILIATION {% if reconciliation_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ reconciliation_notifications.count }}</span>{% endif %}</a>
+				<a class="dropdown-item" href='/network/'>NETWORK {% if network_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ network_notifications.count }}</span>{% endif %}</a>
 				</div>
 			</li>
 			{% else %}

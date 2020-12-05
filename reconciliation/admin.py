@@ -22,3 +22,5 @@ class HHRAggrAdmin(admin.ModelAdmin):
     list_display = [f.name for f in reconciliation.models.HHRAggr._meta.get_fields()]
 
 admin.site.register(reconciliation.models.HHRAggr, HHRAggrAdmin)
+
+admin.site.register(reconciliation.models.ReconciliationNotifications)

@@ -23,6 +23,9 @@ from reconciliation.forms import *
 @login_required
 def home(request):
 
+    # Network notifications
+    notifications_object = ReconciliationNotifications.objects.all().order_by('-date_received')
+
     # HHRVOLS TABLE
     trading_intervals = ['tp_quantity_' + str(i) for i in range(1,51)]
     fields = ['date_label']
@@ -177,6 +180,7 @@ def home(request):
         'icpdays_object':icpdays_object,
         'billed_object':billed_object,
         'hhraggr_object':hhraggr_object,
+        'notifications_object':notifications_object,
     }
 
 
@@ -762,11 +766,11 @@ def delete_hhrvols(request):
         's_rows':s_rows,
         }
 
-    return render(request, 'reconciliation/deleteview2.html', context)
+    return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
 def delete_icpdays(request, pk):
-    url_name = 'delete_icpdays'
+    
     rec_object = ICPDays.objects.get(id=pk)
 
     if request.method == "POST":
@@ -774,14 +778,14 @@ def delete_icpdays(request, pk):
         return redirect('/reconciliation/')
 
     context = {
-        'rec_object':rec_object,
-        'url_name':url_name,}
+        's_rows':rec_object,
+        }
 
     return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
 def delete_billed(request, pk):
-    url_name = 'delete_billed'
+    
     rec_object = Billed.objects.get(id=pk)
 
     if request.method == "POST":
@@ -789,14 +793,14 @@ def delete_billed(request, pk):
         return redirect('/reconciliation/')
 
     context = {
-        'rec_object':rec_object,
-        'url_name':url_name,}
+        's_rows':rec_object,
+        }
 
     return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
 def delete_hhraggr(request, pk):
-    url_name = 'delete_hhraggr'
+    
     rec_object = HHRAggr.objects.get(id=pk)
 
     if request.method == "POST":
@@ -804,7 +808,26 @@ def delete_hhraggr(request, pk):
         return redirect('/reconciliation/')
 
     context = {
-        'rec_object':rec_object,
-        'url_name':url_name,}
+        's_rows':rec_object,
+        }
+
+    return render(request, 'reconciliation/deleteview.html', context)
+
+# NOTIFICATIONS
+
+@login_required
+def deleteRecNotification(request, pk):
+    
+    rec_object = ReconciliationNotifications.objects.get(id=pk)
+
+    if request.method == 'POST':
+
+        rec_object.delete()
+
+        return redirect('/reconciliation/')
+
+    context = {
+        's_rows':rec_object,
+        }
 
     return render(request, 'reconciliation/deleteview.html', context)
