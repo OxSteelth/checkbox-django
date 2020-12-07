@@ -6,6 +6,8 @@ urlpatterns = [
 
     # URL paths for notifications
     path('delete_switchfile/<str:pk>/', views.delete_switchfile, name='delete_switchfile'),
+    path('update_switchfile/<str:pk>/', views.update_switchfile, name='update_switchfile'),
+
     path('delete_rgstfile/<str:pk>/', views.delete_rgstfile, name='delete_rgstfile'),
     path('update_rgstfile/<str:pk>/', views.update_rgstfile, name='update_rgstfile'),
 

@@ -22,6 +22,7 @@ class SwitchNotifications(models.Model):
     timestamp = models.DateTimeField()
     filename = models.CharField(max_length=50)
     icp_identifier = models.CharField(max_length=15)
+    comment = models.TextField(blank=True, null=True)
     
     nt_switch = models.DateTimeField(blank=True, null=True)
     an_switch = models.DateTimeField(blank=True, null=True)

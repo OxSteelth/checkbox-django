@@ -22,13 +22,16 @@
                 <th>Date received</th>
                 <th>Filepath</th>
                 <th>Filename</th>
-                <th colspan="3">Actions</th>
+                <th>Comment</th>
+                <th colspan="2">Actions</th>
             </tr>
             {% for n in notifications_object %}
                 <tr>
                     <td>{{n.date_received}}</td>                        
                     <td>{{n.filepath}}</td>
                     <td>{{n.filename}}</td>
+                    <td>{{n.comment}}</td>
+                    <td><a href="{% url 'updateRecNotification' n.id %}">Update</a></td>
                     <td><a href="{% url 'deleteRecNotification' n.id %}">Delete</a></td>
                 </tr>
             {% endfor %}

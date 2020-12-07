@@ -38,6 +38,24 @@ def deleteRecNotification(request, pk):
 
     return render(request, 'reconciliation/deleteview.html', context)
 
+@login_required
+def updateRecNotification(request, pk):
+
+    notification_file = ReconciliationNotifications.objects.get(id=pk)
+    form = ReconciliationNotificationsForm(instance=notification_file)
+
+    if request.method == 'POST':
+        form = ReconciliationNotificationsForm(request.POST, instance=notification_file)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/reconciliation/')
+
+    context = {"form": form}
+
+    return render(request, 'reconciliation/form.html', context)
+
 
 # Main reconciliation home page
 @login_required

@@ -10,6 +10,23 @@ class HeaderForm(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
         label='')
 
+class ReconciliationNotificationsForm(forms.ModelForm):
+
+    class Meta:
+        model = ReconciliationNotifications
+        fields = (
+            'date_received',
+            'filepath',
+            'filename',
+            'comment')
+        labels = {
+            'date_received': 'Date received',
+            'filepath': 'File path',
+            'filename' : 'Filename',
+            'comment' : 'Comment',
+        }
+
+
 class BillingForm(forms.Form):
     month = forms.ChoiceField(choices=MONTH_CHOICES)
     year = forms.ChoiceField(choices=YEAR_CHOICES)

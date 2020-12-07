@@ -73,6 +73,26 @@ def delete_switchfile(request, pk):
     return render(request, 'switching/delete.html', context)
 
 
+@login_required
+def update_switchfile(request, pk):
+
+    switch_file = SwitchNotifications.objects.get(id=pk)
+    form = SwitchNotificationsForm(instance=switch_file)
+
+    if request.method == 'POST':
+        form = SwitchNotificationsForm(request.POST, instance=switch_file)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+
+
 # Dashboard View
 
 @login_required

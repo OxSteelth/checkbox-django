@@ -27,6 +27,25 @@ class RegistryNotificationsForm(forms.ModelForm):
             'comment' : 'Comment',
         }
 
+class SwitchNotificationsForm(forms.ModelForm):
+
+    class Meta:
+        model = SwitchNotifications
+        fields = (
+            'switch_type',
+            'timestamp',
+            'filename',
+            'icp_identifier',
+            'comment')
+        labels = {
+            'switch_type': 'Switch type',
+            'timestamp': 'Timestamp',
+            'filename' : 'Filename',
+            'icp_identifier' : 'ICP',
+            'comment' : 'Comment',
+        }
+
+
 class NTSwitchForm(forms.ModelForm):
 
     class Meta:
