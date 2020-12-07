@@ -94,7 +94,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 								fp.write(bindata)
 						# Get timestamp
 						statbuf = os.stat(localfile)
-						ts = datetime.datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
 						timestamp.append(ts)
 						# Remove zip file and upload
 						os.remove(localfile)
@@ -105,7 +105,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					else:
 						# Get timestamp
 						statbuf = os.stat(localfile)
-						ts = datetime.datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
 						timestamp.append(ts)
 						# Upload
 						s3.upload_file(localfile, bucket, savepath + '/' + f)
