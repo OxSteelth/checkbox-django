@@ -13,15 +13,15 @@ def getFromRM():
 
 	key = 'reconciliation/from_rm'
 
-	ls, result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
+	ls, timestamp, result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
 
 	files = len(ls)
 	print(ls, result)
 
 	# record action in notifications
-	for f in ls:
+	for i,f in enumerate(ls):
 		addrow = ReconciliationNotifications(
-						date_received=datetime.now(),
+						date_received=timestamp[i],
 						filepath=key + '/',
 						filename=f)
 		addrow.save()
