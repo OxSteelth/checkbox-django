@@ -6,6 +6,7 @@ class RegistryNotifications(models.Model):
     date_received = models.DateTimeField()
     filepath = models.CharField(max_length=100)
     filename = models.CharField(max_length=100)
+    comment = models.TextField(blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "Registry notifications"

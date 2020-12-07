@@ -1,13 +1,31 @@
 from django import forms
 from .models import NTSwitch, ANSwitch, NWSwitch, AWSwitch, ACSwitch, CSSwitch, RRSwitch
+from .models import SwitchNotifications
+from .models import RegistryNotifications
 
 class DateInput(forms.DateInput):
-    input_type = 'date'
+    input_type = "date"
 
 class CommentBox(forms.Form):
     comment = forms.CharField(max_length=32, strip=True, required=False, 
         widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
         label='')
+
+class RegistryNotificationsForm(forms.ModelForm):
+
+    class Meta:
+        model = RegistryNotifications
+        fields = (
+            'date_received',
+            'filepath',
+            'filename',
+            'comment')
+        labels = {
+            'date_received': 'Date received',
+            'filepath': 'File path',
+            'filename' : 'Filename',
+            'comment' : 'Comment',
+        }
 
 class NTSwitchForm(forms.ModelForm):
 

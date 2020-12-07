@@ -39,6 +39,24 @@ def delete_rgstfile(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+def update_rgstfile(request, pk):
+
+    rgst_file = RegistryNotifications.objects.get(id=pk)
+    form = RegistryNotificationsForm(instance=rgst_file)
+
+    if request.method == 'POST':
+        form = RegistryNotificationsForm(request.POST, instance=rgst_file)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/switching/')
+
+    context = {"form": form}
+
+    return render(request, 'switching/form.html', context)
+
+@login_required
 def delete_switchfile(request, pk):
     url_name = 'delete_switchfile'
     switch_file = SwitchNotifications.objects.get(id=pk)

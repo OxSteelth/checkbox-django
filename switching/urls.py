@@ -7,6 +7,8 @@ urlpatterns = [
     # URL paths for notifications
     path('delete_switchfile/<str:pk>/', views.delete_switchfile, name='delete_switchfile'),
     path('delete_rgstfile/<str:pk>/', views.delete_rgstfile, name='delete_rgstfile'),
+    path('update_rgstfile/<str:pk>/', views.update_rgstfile, name='update_rgstfile'),
+
 
     # URL paths for creating switches
     path('create_ntswitch/<str:pk>/', views.createNTSwitch, name='create_ntswitch'),
