@@ -4,8 +4,8 @@ from utils.choices import *
 
 class RegistryNotifications(models.Model):
     date_received = models.DateTimeField()
-    filepath = models.CharField(max_length=50)
-    filename = models.CharField(max_length=50)
+    filepath = models.CharField(max_length=100)
+    filename = models.CharField(max_length=100)
 
     class Meta:
         verbose_name_plural = "Registry notifications"

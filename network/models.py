@@ -29,8 +29,8 @@ class HeaderRecord(models.Model):
 
 class NetworkNotifications(models.Model):
     date_received = models.DateTimeField()
-    filepath = models.CharField(max_length=50)
-    filename = models.CharField(max_length=50)
+    filepath = models.CharField(max_length=100)
+    filename = models.CharField(max_length=100)
 
     class Meta:
         verbose_name_plural = "Network notifications"
