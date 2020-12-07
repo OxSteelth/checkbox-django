@@ -32,7 +32,7 @@ def getEiepFiles():
             task_result[f].append('Added to ' + key)
             # record action in notifications
             addrow = NetworkNotifications(
-                            date_received=datetime.datetime.now(),
+                            date_received=ts,
                             filepath=key + '/',
                             filename=f)
             addrow.save()

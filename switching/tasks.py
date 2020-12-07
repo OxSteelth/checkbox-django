@@ -66,7 +66,7 @@ def getRgstFiles():
                 else:
                     # else just record uploaded file to notifications and task_result
                     addrow = RegistryNotifications(
-                        date_received=datetime.now(),
+                        date_received=ts,
                         filepath=s3_key[idx] + '/',
                         filename=f)
                     addrow.save()
