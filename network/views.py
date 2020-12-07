@@ -79,6 +79,25 @@ def deleteNetNotification(request, pk):
 
     return render(request, 'network/deleteview.html', context)
 
+@login_required
+def updateNetNotification(request, pk):
+
+    notification_file = NetworkNotifications.objects.get(id=pk)
+    form = NetworkNotificationsForm(instance=notification_file)
+
+    if request.method == 'POST':
+        form = NetworkNotificationsForm(request.POST, instance=notification_file)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/network/')
+
+    context = {"form": form}
+
+    return render(request, 'network/form.html', context)
+
+
 # DASHBOARD VIEW
 
 @login_required

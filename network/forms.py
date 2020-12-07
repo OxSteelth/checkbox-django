@@ -22,6 +22,21 @@ class HeaderForm(forms.ModelForm):
             'file_status': 'File status',
         }
 
+class NetworkNotificationsForm(forms.ModelForm):
+
+    class Meta:
+        model = NetworkNotifications
+        fields = (
+            'date_received',
+            'filepath',
+            'filename',
+            'comment')
+        labels = {
+            'date_received': 'Date received',
+            'filepath': 'File path',
+            'filename' : 'Filename',
+            'comment' : 'Comment',
+        }
 
 class BillingForm(forms.Form):
     recipient_participant = forms.ChoiceField(choices=NETWORK_CODES)

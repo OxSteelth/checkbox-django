@@ -17,5 +17,6 @@ urlpatterns = [
     path('update_network_components/', views.update_network_components, name='update_network_components'),
 
     path('deleteNetNotification/<str:pk>/', views.deleteNetNotification, name='deleteNetNotification'),
+    path('updateNetNotification/<str:pk>/', views.updateNetNotification, name='updateNetNotification'),
 
 ]
