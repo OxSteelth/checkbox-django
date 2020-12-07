@@ -32,7 +32,7 @@ class SwitchNotifications(models.Model):
 
     class Meta:
         verbose_name_plural = "Switch notifications"
-        unique_together = (("switch_type", "filename","icp_identifier"),)
+        unique_together = (("switch_type", "timestamp", "filename","icp_identifier"),)
 
     def __str__(self):
         return self.icp_identifier
