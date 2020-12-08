@@ -3,4 +3,4 @@
 
 
 # Declare files that will always have CRLF line endings on checkout.
-*.sh text eol=crlf
+*.sh text eol=lf
