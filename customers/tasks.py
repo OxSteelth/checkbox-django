@@ -69,6 +69,7 @@ def ihub_events():
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
+        raise
 
     return task_result
 
@@ -114,6 +115,7 @@ def vect_events():
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + e]
+        raise
 
     return task_result
 
@@ -515,6 +517,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
 
                 except Exception as e:
                     task_result[f] = {'RegisterReads': str(e)}
+                    raise
                 
                 
     return task_result

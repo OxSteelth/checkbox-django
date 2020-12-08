@@ -76,6 +76,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					result[f] = ['File fetched from server']
 				except Exception as e:
 					result[f] = [str(e)]
+					raise
 
 			p.expect('sftp> ')
 			p.sendline('exit')
@@ -113,6 +114,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 						result[f].append('File successfully added')
 				except Exception as e:
 					result[f].append(str(e))
+					raise
 
 		return ls, timestamp, result
 
@@ -165,6 +167,7 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 		
 		except Exception as e:
 			result[s_filename] = [str(e)]
+			raise
 
 	return result
 		

@@ -41,5 +41,6 @@ def getEiepFiles():
 
     except Exception as e:
         task_result['Result'] = ['Failed to process: ' + str(e)]
+        raise
 
     return task_result
