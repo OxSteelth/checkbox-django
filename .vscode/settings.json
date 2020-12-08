@@ -16,7 +16,7 @@
     },
     
 "git.ignoreLimitWarning": true,
-"python.pythonPath": "C:\\Users\\sinma\\Anaconda3\\envs\\mysite\\python.exe",
+"python.pythonPath": "C:\\Users\\sinma\\anaconda3\\python.exe",
 "python.linting.pylintEnabled": true,
 "python.linting.enabled": true
 }
