@@ -7,18 +7,56 @@ from django.contrib.auth.decorators import login_required
 
 from customers.models import *
 from customers.resource import *
+from customers.forms import *
 import pandas as pd
 from tablib import Dataset
 import datetime
 import pytz
 
 # Create your views here.
+
+def deleteEventNotification(request, pk):
+    
+    notification_file = EventNotifications.objects.get(id=pk)
+
+    if request.method == "POST":
+        notification_file.delete()
+        messages.info(request, 'Notification deleted')
+        return redirect('/customers/')
+    
+    context = {
+        's_rows':notification_file,
+        }
+
+    return render(request, 'customers/delete_notification.html', context)
+
+@login_required
+def updateEventNotification(request, pk):
+
+    notification_file = EventNotifications.objects.get(id=pk)
+    form = EventNotificationsForm(instance=notification_file)
+
+    if request.method == 'POST':
+        form = EventNotificationsForm(request.POST, instance=notification_file)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/customers/')
+
+    context = {"form": form}
+
+    return render(request, 'customers/update_notification.html', context)
+
+
 @login_required
 def index(request):
 
+    notifications_object = EventNotifications.objects.all().order_by('-date_received')
     missing_data = MissingHalfHourReads.objects.all().order_by('-from_datetime')
 
     context = {
+        'notifications_object':notifications_object,
         'missing_data':missing_data,
         }
 

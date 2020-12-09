@@ -10,6 +10,32 @@
 
 </div>
 
+
+<div class="pb-5">
+    <h4>Event Notifications</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <tr>
+                <th>Date received</th>
+                <th>Filepath</th>
+                <th>Filename</th>
+                <th>Comment</th>
+                <th colspan="2">Actions</th>
+            </tr>
+            {% for n in notifications_object %}
+                <tr>
+                    <td>{{n.date_received}}</td>                        
+                    <td>{{n.filepath}}</td>
+                    <td>{{n.filename}}</td>
+                    <td>{{n.comment}}</td>
+                    <td><a href="{% url 'updateEventNotification' n.id %}">Update</a></td>
+                    <td><a href="{% url 'deleteEventNotification' n.id %}">Delete</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+</div>
+</div>
+
 <div class="pt-3 pb-5">
 
     <h4 class="pb-2">Record of Missing Data</h4>

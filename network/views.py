@@ -65,7 +65,7 @@ def update_network_components(request):
     return render(request, 'network/importview.html')
 
 def deleteNetNotification(request, pk):
-    url_name = 'delete_switchfile'
+    
     notification_file = NetworkNotifications.objects.get(id=pk)
 
     if request.method == "POST":

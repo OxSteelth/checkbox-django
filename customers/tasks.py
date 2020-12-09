@@ -64,7 +64,14 @@ def ihub_events():
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
-                    
+
+                    # record action in notifications
+                    addrow = EventNotifications(
+                            date_received=ts,
+                            filepath=key + '/',
+                            filename=file)
+                    addrow.save()
+
                     deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
 
     except Exception as e:
@@ -112,6 +119,15 @@ def vect_events():
                     if ('EVENTSUMMARY' in file and len(df)==1 and file[-4:]!='.md5') or (len(df)==0 and file[-4:]!='.md5'):
                         s3_deletefile(file, from_bucket=bucket, from_key=key)
                         task_result[file] = ['No data to parse from file']
+
+                    else:
+                        # record action in notifications
+                        addrow = EventNotifications(
+                            date_received=ts,
+                            filepath=key + '/',
+                            filename=file)
+
+            addrow.save()
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + e]

@@ -29,4 +29,5 @@ class NetworkPricingCategoryAdmin(admin.ModelAdmin):
     inlines = [NetworkPricingComponentAdmin,]
 
 admin.site.register(NetworkPricingCategory,NetworkPricingCategoryAdmin)
+admin.site.register(EventNotifications)
 

@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
+from customers.models import EventNotifications
 from customers.models import MissingHalfHourReads
 from switching.models import RegistryNotifications
 from switching.models import SwitchNotifications
@@ -26,6 +27,8 @@ def contact(request):
 
 def notification_context(request):
     if request.user.is_authenticated:
+
+        event_notifications = EventNotifications.objects.all()
         missing_data = MissingHalfHourReads.objects.all()
         registry_notifications = RegistryNotifications.objects.all()
         switch_notifications = SwitchNotifications.objects.all()
@@ -34,6 +37,7 @@ def notification_context(request):
 
 
         return {
+            'event_notifications': event_notifications,
             'missing_data': missing_data,
             'registry_notifications': registry_notifications,
             'switch_notifications': switch_notifications,
@@ -42,6 +46,7 @@ def notification_context(request):
         }
     else:
         return {
+            'event_notifications': EventNotifications.objects.none(),
             'missing_data': MissingHalfHourReads.objects.none(),
             'registry_notifications': RegistryNotifications.objects.none(),
             'switch_notifications': SwitchNotifications.objects.none(),
