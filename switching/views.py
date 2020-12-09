@@ -4,7 +4,7 @@ from switching.models import *
 from .forms import *
 import switching.models
 from django.contrib import messages
-from django import forms 
+from django import forms
 
 from utils.registry import *
 from utils.credentials import *
@@ -31,7 +31,7 @@ def delete_rgstfile(request, pk):
         rgst_file.delete()
         messages.info(request, 'Switch file deleted')
         return redirect('/switching/')
-    
+
     context = {
         'switch_object':rgst_file,
         'url_name':url_name,}
