@@ -17,7 +17,7 @@ def ihub_events():
     ls_assets, ls_deployment, ls_events, ls_eventservices, ls_loadprofile, ls_reads = \
     [], [], [], [], [], []
 
-    key = 'mep_events/ihub'
+    key = 'events/ihub'
 
     try:
         host=host_ihub
@@ -84,7 +84,7 @@ def ihub_events():
 def vect_events():
     task_result = {}
     ls_events = []
-    key = 'mep_events/vect'
+    key = 'events/vect'
 
     try:
         host=host_vect
