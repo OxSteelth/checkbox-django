@@ -16,7 +16,10 @@
     },
     
 "git.ignoreLimitWarning": true,
-"python.pythonPath": "C:\\Users\\sinma\\anaconda3\\python.exe",
+"python.pythonPath": "C:\\Users\\sinma\\anaconda3\\envs\\mysite\\python.exe",
 "python.linting.pylintEnabled": true,
-"python.linting.enabled": true
+"python.linting.enabled": true,
+"python.languageServer": "Jedi",
+"python.linting.pylintUseMinimalCheckers": false,
+"python.linting.lintOnSave" : true
 }
