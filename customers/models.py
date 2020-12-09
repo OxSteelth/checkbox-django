@@ -27,6 +27,20 @@ class NetworkPricingComponent(models.Model):
     def __str__(self):
         return "{}".format(self.price_component_code)
 
+class EventNotifications(models.Model):
+    date_received = models.DateTimeField()
+    filepath = models.CharField(max_length=100)
+    filename = models.CharField(max_length=100)
+    comment = models.TextField(blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "Event notifications"
+        unique_together = (("date_received", "filepath", "filename"),)
+
+    def __str__(self):
+        return self.filename
+
+
 class Customers(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
