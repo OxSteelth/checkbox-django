@@ -55,6 +55,7 @@ class Customers(models.Model):
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
     email = models.CharField(max_length=30, verbose_name="Email")
 
+    start_date = models.DateField(verbose_name="Contract start date")
     mdvc_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Vulnerable Customer")     # medically dependent vulnerable customer
 
     address_unit = models.CharField(max_length=20, blank=True, verbose_name="Address unit")

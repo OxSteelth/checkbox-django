@@ -53,7 +53,7 @@ def updateEventNotification(request, pk):
 def index(request):
 
     notifications_object = EventNotifications.objects.all().order_by('-date_received')
-    missing_data = MissingHalfHourReads.objects.all().order_by('-from_datetime')
+    missing_data = MissingHalfHourReads.objects.all().order_by('from_datetime')
 
     context = {
         'notifications_object':notifications_object,

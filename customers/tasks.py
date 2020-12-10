@@ -560,7 +560,7 @@ def raiseMissing():
     MissingHalfHourReads.objects.all().delete()
 
     df = custom_sql("   \
-        WITH md AS (SELECT MIN(from_datetime) start_date, MAX(from_datetime) end_date FROM customers_halfhourreads) \
+        WITH md AS (SELECT MIN(u.start_date) start_date, MAX(o.from_datetime) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)) \
         SELECT  \
             t1.icp_identifier_id,       \
 	        t1.meter_serial_number,     \
@@ -578,9 +578,10 @@ def raiseMissing():
         FROM generate_series( (SELECT start_date from md)::timestamptz,     \
 					        (SELECT end_date from md)::timestamptz,         \
 					            '30 minutes'::interval) cal                 \
-        CROSS JOIN (SELECT icp_identifier_id, meter_serial_number, logical_channel, channel_number, rcc_period, energy_flow_direction, MIN(from_datetime) start_date, MAX(from_datetime) end_date    \
-			        FROM customers_halfhourreads    \
-		   	        GROUP BY icp_identifier_id, meter_serial_number, logical_channel, channel_number, rcc_period, energy_flow_direction) t1      \
+        CROSS JOIN (SELECT o.icp_identifier_id, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, MIN(u.start_date) start_date, MAX(o.from_datetime) end_date    \
+			        FROM customers_halfhourreads o    \
+                    LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)         \
+		   	        GROUP BY o.icp_identifier_id, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction) t1      \
         LEFT JOIN customers_halfhourreads t2    \
 	        ON (t2.meter_serial_number=t1.meter_serial_number)      \
 		        AND (t2.icp_identifier_id=t1.icp_identifier_id)     \

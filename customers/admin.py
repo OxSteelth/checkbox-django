@@ -3,7 +3,7 @@ from .models import *
 
 # Register your models here.
 class CustomersAdmin(admin.ModelAdmin):
-    list_display = ('customer_no','icp_identifier', 'customer_firstname', 'customer_lastname', 'mep', 'poc')
+    list_display = ('customer_no','icp_identifier', 'customer_firstname', 'customer_lastname', 'mep', 'poc', 'start_date')
 
 admin.site.register(Customers, CustomersAdmin)
 
