@@ -16,6 +16,16 @@ a:hover {
       border-bottom:1px solid #aaa;
   }
 
+.nav-item a{
+  color: #333333;
+  font-size:14px;
+  margin-left:8px;
+  margin-right:8px;
+}
+
+.navbar-nav .nav-item{
+  font-size:14px;
+}
 
 
 h1, h2, h3, h4 {
