@@ -1,5 +1,8 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.core.mail import EmailMessage, BadHeaderError
+from django.http import HttpResponse, HttpResponseRedirect
+from django.contrib import messages
 
 from customers.models import EventNotifications
 from customers.models import MissingHalfHourReads
@@ -7,6 +10,8 @@ from switching.models import RegistryNotifications
 from switching.models import SwitchNotifications
 from network.models import NetworkNotifications
 from reconciliation.models import ReconciliationNotifications
+
+from .forms import ContactForm
 
 # Create your views here.
 def index(request):
@@ -22,8 +27,39 @@ def terms(request):
 def privacy(request):
     return render(request, 'personal/privacy.html')
 
-def contact(request):
-    return render(request, 'personal/basic.html', {'content':['If you would like to contact us, please email us at', 'info@3tcompany.co.nz']})
+
+def contactView(request):
+    if request.method == 'GET':
+        form = ContactForm()
+    else:
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            name = form.cleaned_data['name']
+            from_email = form.cleaned_data['from_email']
+            address = form.cleaned_data['address']
+            message = form.cleaned_data['message']
+            body = "Name: " +  name + "\n"      \
+                   + "Contact: " + from_email + "\n"    \
+                   + "Address: " +  address + "\n"      \
+                   + "Message: " + message
+            try:
+                msg = EmailMessage(
+                    'Website contact',
+                    body,
+                    from_email,
+                    ['info@3tcompany.co.nz'],
+                    [],
+                    reply_to=[from_email],
+                    headers={'Message-ID': 'CheckBox'},
+                    )
+                msg.send()
+
+            except BadHeaderError:
+                return HttpResponse('Invalid header found.')
+            messages.success(request, 'Email sent!')
+            return redirect('/contact/')
+    return render(request, "personal/email.html", {'form': form})
+
 
 def notification_context(request):
     if request.user.is_authenticated:

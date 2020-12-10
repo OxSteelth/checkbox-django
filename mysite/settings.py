@@ -189,3 +189,12 @@ CELERY_ENABLE_UTC = False
 DJANGO_CELERY_BEAT_TZ_AWARE = False
 # Just in case anything looks at these anyway (probably not necessary):
 CELERY_TIMEZONE = 'Pacific/Auckland'
+
+# EMAIL BACKEND
+DEFAULT_FROM_EMAIL = 'info@3tcompany.co.nz'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_USE_TLS = True
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'checkbox@3tcompany.co.nz'
+EMAIL_HOST_PASSWORD = '3Tcompany2020'
