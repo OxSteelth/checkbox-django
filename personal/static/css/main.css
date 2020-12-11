@@ -23,6 +23,11 @@ a:hover {
   margin-right:8px;
 }
 
+.dropdown-menu a{
+  margin-left:0px;
+  margin-right:0px;  
+}
+
 .navbar-nav .nav-item{
   font-size:14px;
 }
