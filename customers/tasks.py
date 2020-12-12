@@ -106,28 +106,27 @@ def vect_events():
         if ls:
             for i in ls:
                 for ts, file, remotepath in i:
-
+                    # delete file from SFTP
                     deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect)
-
-                    # Get content
-                    csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
-                    body = csv_obj['Body']
-                    csv_string = body.read().decode('utf-8')
-                    # Store as df
-                    df = pd.read_csv(StringIO(csv_string), engine='python')
-                    # Delete if no content
-                    if ('EVENTSUMMARY' in file and len(df)==1 and file[-4:]!='.md5') or (len(df)==0 and file[-4:]!='.md5'):
-                        s3_deletefile(file, from_bucket=bucket, from_key=key)
-                        task_result[file] = ['No data to parse from file']
-
-                    else:
-                        # record action in notifications
-                        addrow = EventNotifications(
-                            date_received=ts,
-                            filepath=key + '/',
-                            filename=file)
-
-            addrow.save()
+                    # scan through new files in s3
+                    if file[-4:]!='.md5':
+                        # Get content from file
+                        csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + file)
+                        body = csv_obj['Body']
+                        csv_string = body.read().decode('utf-8')
+                        # Store as df
+                        df = pd.read_csv(StringIO(csv_string), engine='python')
+                        # Delete if no content in file
+                        if ('EVENTSUMMARY' in file and len(df)==1) or (len(df)==0):
+                            s3_deletefile(file, from_bucket=bucket, from_key=key)
+                            task_result[file] = ['No data to parse from file']
+                        elif ('EVENTSUMMARY' in file and len(df)!=1) or (len(df)!=0):
+                            # record action in notifications
+                            addrow = EventNotifications(
+                                date_received=ts,
+                                filepath=key + '/',
+                                filename=file)
+                            addrow.save()
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + e]
