@@ -45,27 +45,22 @@ def getFromRM():
 			body = csv_obj['Body']
 			csv_string = body.read().decode('utf-8')
 			# File description
-			hdr = pd.read_csv(StringIO(csv_string), nrows=1, header=0, engine='python')
-			row = pd.Series(hdr.columns)
-			hdr = pd.DataFrame()
-			hdr = hdr.append(row, ignore_index=True)
+			hdr = StringIO(csv_string).read().split('\n')[0].split(',').strip('\r')
 			# Key values found in header
-			fileType = hdr.iloc[0,1]
+			fileType = hdr[1]
 			if fileType=='RMERR' or f.endswith(".err"):
-				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,6], '%d/%m/%Y %H:%M:%S')
-				with open(csv_string, 'r') as file:
-					data = file.read()
-					body = data.split('\n')[1]
+				fileCreationDateTime = datetime.datetime.strptime(hdr[6], '%d/%m/%Y %H:%M:%S')
+				body = StringIO(csv_string).read().split('\n').strip('\r')[1]
 				fileComment = body
 			else:
-				fileCreationDate = hdr.iloc[0,4]		# DD/MM/YYYY
-				fileCreationTime = hdr.iloc[0,5]		# HH:MM:SS
+				fileCreationDate = hdr[4]		# DD/MM/YYYY
+				fileCreationTime = hdr[5]		# HH:MM:SS
 
 				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
 				timezone = pytz.timezone(settings.TIME_ZONE)
 				fileCreationDateTime = timezone.localize(fileCreationDateTime)
 
-				noRecords = hdr.iloc[0,7]
+				noRecords = hdr[7]
 				fileComment = fileType
 			
 			# If file is in list of types of GS reports
