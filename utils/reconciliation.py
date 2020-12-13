@@ -70,7 +70,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 				files = item['Key'].split(savepath + "/")[1]     # uses '/' as separator for items in list
 				if files!='' : ls_old.append(files)
 
-		ls = [i for i in ls if i not in ls_old]
+		ls = [i for i in ls if i.strip('.gz') not in ls_old]
 
 		# Download new files from list, ls
 		if ls:
