@@ -51,14 +51,17 @@ def getFromRM():
 			hdr = hdr.append(row, ignore_index=True)
 			# Key values found in header
 			fileType = hdr.iloc[0,1]
-			noRecords = hdr.iloc[0,7]
-			
-			fileCreationDate = hdr.iloc[0,4]		# DD/MM/YYYY
-			fileCreationTime = hdr.iloc[0,5]		# HH:MM:SS
+			if fileType=='RMERR' or f.endswith(".err"):
+				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,4], '%d/%m/%Y %H:%M:%S')
+			else:
+				fileCreationDate = hdr.iloc[0,4]		# DD/MM/YYYY
+				fileCreationTime = hdr.iloc[0,5]		# HH:MM:SS
 
-			fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')		
-			timezone = pytz.timezone(settings.TIME_ZONE)
-			fileCreationDateTime = timezone.localize(fileCreationDateTime)
+				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
+				timezone = pytz.timezone(settings.TIME_ZONE)
+				fileCreationDateTime = timezone.localize(fileCreationDateTime)
+
+				noRecords = hdr.iloc[0,7]
 			
 			# If file is in list of types of GS reports
 			if fileType in gsReports:
@@ -85,7 +88,8 @@ def getFromRM():
 				addrow = ReconciliationNotifications(
 								date_received=fileCreationDateTime,
 								filepath=key + '/',
-								filename=f)
+								filename=f,
+								comment=fileType)
 				addrow.save()
 		
 		files = len(ls)
