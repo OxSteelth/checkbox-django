@@ -83,7 +83,6 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 			if p.isalive() == True:
 				p.close()
 
-			timestamp = []
 			for f in ls:
 				try:
 					localfile = '/' + ec2_path + '/' + f
@@ -96,7 +95,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 						# Get timestamp
 						statbuf = os.stat(localfile)
 						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-						timestamp.append(ts)
+						result[f].append(ts)
 						# Remove zip file and upload
 						os.remove(localfile)
 						s3.upload_file(localfile.strip('.gz'), bucket, savepath + '/' + f.strip('.gz'))
@@ -107,7 +106,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 						# Get timestamp
 						statbuf = os.stat(localfile)
 						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-						timestamp.append(ts)
+						result[f].append(ts)
 						# Upload
 						s3.upload_file(localfile, bucket, savepath + '/' + f)
 						os.remove(localfile)
@@ -116,7 +115,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					result[f].append(str(e))
 					raise
 
-		return ls, timestamp, result
+		return ls, result
 
 
 def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):

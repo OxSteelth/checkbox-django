@@ -106,6 +106,8 @@ class ICPMiss(models.Model):
 
     class Meta:
         verbose_name_plural = "Missing HHR ICPs [GR-090]"
+        unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
+        "network","rec_participant","icp_identifier"),)
     
     def __str__(self):
         return "{}".format(self.icp_identifier)
@@ -125,6 +127,8 @@ class ICPComp(models.Model):
 
     class Meta:
         verbose_name_plural = "ICP days comparison [GR-100]"
+        unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
+        "network","rec_participant","submission_type"),)
 
     def __str__(self):
         return "{}".format(self.consumption_period)
@@ -142,6 +146,7 @@ class ESupSub(models.Model):
 
     class Meta:
         verbose_name_plural = "Electricity supplied/submitted comparison [GR-130]"
+        unique_together = (("consumption_period","revision_cycle","balancing_area","rec_participant"),)
 
     def __str__(self):
         return "{}".format(self.consumption_period)
@@ -162,6 +167,8 @@ class Accy(models.Model):
 
     class Meta:
         verbose_name_plural = "Purchasers' submission accuracy [GR-170]"
+        unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
+        "network","rec_participant","submission_type"),)
 
     def __str__(self):
         return "{}".format(self.consumption_period)

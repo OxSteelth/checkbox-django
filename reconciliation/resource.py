@@ -3,7 +3,6 @@ from import_export import resources
 from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget
 
-import customers.models
 from reconciliation.models import *
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
@@ -35,3 +34,25 @@ class HHRAggrResource(resources.ModelResource):
 
     class Meta:
         model = HHRAggr
+
+
+# GS reports resources
+class ICPMissResource(resources.ModelResource):
+
+    class Meta:
+        model = ICPMiss
+
+class ICPCompResource(resources.ModelResource):
+
+    class Meta:
+        model = ICPComp
+
+class ESupSubResource(resources.ModelResource):
+
+    class Meta:
+        model = ESupSub
+
+class AccyResource(resources.ModelResource):
+
+    class Meta:
+        model = Accy
