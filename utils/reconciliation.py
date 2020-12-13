@@ -62,8 +62,17 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 		p.sendline('ls' + ' ' + remotepath)
 		p.expect('sftp> ')
 		ls = [os.path.basename(a).decode('utf-8') for a in p.before.split()[2:]]
+		# Get list of old RM files
+		s3_objects = s3.list_objects_v2(Bucket=bucket, Prefix=savepath)
+		ls_old = []
+		if 'Contents' in s3_objects:
+			for item in s3_objects['Contents']:
+				files = item['Key'].split(savepath + "/")[1]     # uses '/' as separator for items in list
+				if files!='' : ls_old.append(files)
 
-		# Download files from list
+		ls = [i for i in ls if i not in ls_old]
+
+		# Download new files from list, ls
 		if ls:
 			for f in ls:
 				try:
