@@ -79,7 +79,7 @@ class Billed(models.Model):
 class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
     rec_participant = models.CharField(max_length=4, verbose_name="Reconciliation Participant")
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
-    icp_identifier = models.CharField(max_length=15, verbose_name="ICP identifier")
+    icp_identifier = models.CharField(max_length=15, verbose_name="ICP ID")
     poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     flow_direction = models.CharField(max_length=1, choices=[('X', 'Load (exit)'), ('I', 'Injection')], verbose_name="Flow Direction")
@@ -92,3 +92,78 @@ class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
+    
+
+class ICPMiss(models.model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
+    network = models.CharField(max_length=4, verbose_name="Network Code")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    discrepancy_type = models.CharField(max_length=1, choices=[('R', 'ICP missing in Registry list'), ('A', 'ICP missing in monthly aggregates')], verbose_name="Discrepancy type")
+    icp_identifier = models.CharField(max_length=15, verbose_name="ICP ID")
+
+    class Meta:
+        verbose_name_plural = "Missing HHR ICPs [GR-090]"
+    
+    def __str__(self):
+        return "{}".format(self.icp_identifier)
+        
+class ICPComp(models.model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
+    network = models.CharField(max_length=4, verbose_name="Network ID")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    submission_type = models.CharField(max_length=3, choices=[('HHR', 'HHR'), ('NHH', 'NHH')], verbose_name="Submission type")
+    registry_icp_days = models.DecimalField(max_digits=9, decimal_places=0, verbose_name="Registry ICP days")
+    icp_days = models.DecimalField(max_digits=9, decimal_places=0, verbose_name="ICP days")
+    difference = models.DecimalField(max_digits=10, decimal_places=0, verbose_name="Difference (Registry - Purchaser)")
+    percentage_difference = models.DecimalField(max_digits=6, decimal_places=2, verbose_name="Percentage difference (calculated)")
+
+    class Meta:
+        verbose_name_plural = "ICP days comparison [GR-100]"
+
+    def __str__(self):
+        return "{}".format(self.consumption_period)
+
+
+class ESupSub(models.model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    total_consumption = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total trader consumption from submissions")
+    total_sales = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total trader sales (electricity supplied)")
+    difference_kwh = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Difference kWh")
+    sales_submission_ratio = models.DecimalField(max_digits=6, decimal_places=4, verbose_name="Sales/submission ratio")
+
+    class Meta:
+        verbose_name_plural = "Electricity supplied/submitted comparison [GR-130]"
+
+    def __str__(self):
+        return "{}".format(self.consumption_period)
+
+class AccyHHR(models.model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
+    network = models.CharField(max_length=4, verbose_name="Network ID")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    submission_type = models.CharField(max_length=3, choices=[('HHR', 'HHR'), ('NHH', 'NHH')], verbose_name="Submission type")
+
+    monthly_submission_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total monthly submission volume")
+    monthly_historical_estimate_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total historical estimate volume")
+    percentage_historical_estimate = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage of historical estimate in this revision's submission")
+    percentage_variation_initial_revision = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage variation of this revision's submission volume against the initial revision cycle")
+    percentage_variation_historical_estimate =  models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage variation of this revision's historical estimate against the historical estimate in the initial revision cycle")
+
+    class Meta:
+        verbose_name_plural = "Purchasers' submission accuracy [GR-170]"
+
+    def __str__(self):
+        return "{}".format(self.consumption_period)
+

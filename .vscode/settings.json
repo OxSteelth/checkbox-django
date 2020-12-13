@@ -16,7 +16,7 @@
     "python.pythonPath": "C:\\Users\\User\\anaconda3\\envs\\mysite\\python.exe",
     "python.linting.pylintEnabled": true,
     "python.linting.enabled": true,
-    "python.languageServer": "Jedi",
+    "python.languageServer": "Pylance",
     "python.linting.pylintUseMinimalCheckers": true,
     "python.linting.lintOnSave" : true,
 
