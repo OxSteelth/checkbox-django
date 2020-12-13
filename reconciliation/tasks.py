@@ -20,6 +20,10 @@ def getFromRM():
 
 	# record action in notifications
 	for i,f in enumerate(ls):
+		# read in header
+		gs_reports = ['ICPMISS', 'ICPCOMP', 'ESUPSUB', 'ACCYHHR', 'ACCYNHH']
+
+
 		addrow = ReconciliationNotifications(
 						date_received=timestamp[i],
 						filepath=key + '/',

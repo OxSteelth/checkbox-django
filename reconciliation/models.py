@@ -146,7 +146,7 @@ class ESupSub(models.Model):
     def __str__(self):
         return "{}".format(self.consumption_period)
 
-class AccyHHR(models.Model):
+class Accy(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
@@ -154,9 +154,8 @@ class AccyHHR(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network ID")
     rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
     submission_type = models.CharField(max_length=3, choices=[('HHR', 'HHR'), ('NHH', 'NHH')], verbose_name="Submission type")
-
-    monthly_submission_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total monthly submission volume")
-    monthly_historical_estimate_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total historical estimate volume")
+    total_monthly_submission_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total monthly submission volume")
+    total_monthly_historical_estimate_volume = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Total historical estimate volume")
     percentage_historical_estimate = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage of historical estimate in this revision's submission")
     percentage_variation_initial_revision = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage variation of this revision's submission volume against the initial revision cycle")
     percentage_variation_historical_estimate =  models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Percentage variation of this revision's historical estimate against the historical estimate in the initial revision cycle")
