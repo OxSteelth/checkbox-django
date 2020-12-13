@@ -21,18 +21,6 @@ def getFromRM():
 	# Get all files from RM
 	ls, sftpResult = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
 	result['sftpResults'] = [sftpResult]
-	# ls_all = ['test1.err.gz', 'test2.err.gz', 'TTTL_E_NZRM_BILLED_202001_20201129_0907.err.gz', 'TTTL_E_NZRM_HHRVOLS_202001_20201127_0842.err.gz']
-	# Get files already downloaded to s3
-	# s3_objects = s3.list_objects_v2(Bucket=bucket, Prefix=key)
-	# ls_old = []
-	# if 'Contents' in s3_objects:
-	# 	for item in s3_objects['Contents']:
-	# 		files = item['Key'].split(key + "/")[1]     # uses '/' as separator for items in list
-	# 		if files!='' : ls_old.append(files)
-	# else:
-	# 	result['ExistingFiles'] = ['No files found in S3 bucket']
-
-	# ls_new = [i for i in ls_all if i not in ls_old]
 	# record action in notifications
 	if ls!=[]:
 		for i,f in enumerate(ls):
@@ -84,7 +72,7 @@ def getFromRM():
 					importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
 					result[f] = ["Successfully uploaded"]
 
-			elif fileType not in gsReports:
+			elif fileType=='RMERR':
 				addrow = ReconciliationNotifications(
 								date_received=fileCreationDateTime,
 								filepath=key + '/',
