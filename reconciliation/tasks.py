@@ -52,7 +52,11 @@ def getFromRM():
 			# Key values found in header
 			fileType = hdr.iloc[0,1]
 			if fileType=='RMERR' or f.endswith(".err"):
-				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,4], '%d/%m/%Y %H:%M:%S')
+				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,6], '%d/%m/%Y %H:%M:%S')
+				try:
+					fileComment = hdr.iloc[1,2]
+				except:
+					fileComment = fileType
 			else:
 				fileCreationDate = hdr.iloc[0,4]		# DD/MM/YYYY
 				fileCreationTime = hdr.iloc[0,5]		# HH:MM:SS
@@ -89,7 +93,7 @@ def getFromRM():
 								date_received=fileCreationDateTime,
 								filepath=key + '/',
 								filename=f,
-								comment=fileType)
+								comment=fileComment)
 				addrow.save()
 		
 		files = len(ls)
