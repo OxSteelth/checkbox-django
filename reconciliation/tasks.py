@@ -45,7 +45,7 @@ def getFromRM():
 			body = csv_obj['Body']
 			csv_string = body.read().decode('utf-8')
 			# File description
-			hdr = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
+			hdr = pd.read_csv(StringIO(csv_string), nrows=1, header=0, engine='python')
 			row = pd.Series(hdr.columns)
 			hdr = pd.DataFrame()
 			hdr = hdr.append(row, ignore_index=True)
@@ -53,10 +53,10 @@ def getFromRM():
 			fileType = hdr.iloc[0,1]
 			if fileType=='RMERR' or f.endswith(".err"):
 				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,6], '%d/%m/%Y %H:%M:%S')
-				try:
-					fileComment = hdr.iloc[1,2]
-				except:
-					fileComment = fileType
+				with open(StringIO(csv_string), 'r') as file:
+					data = file.read()
+					body = data.split('\n')[1]
+				fileComment = body
 			else:
 				fileCreationDate = hdr.iloc[0,4]		# DD/MM/YYYY
 				fileCreationTime = hdr.iloc[0,5]		# HH:MM:SS
@@ -66,6 +66,7 @@ def getFromRM():
 				fileCreationDateTime = timezone.localize(fileCreationDateTime)
 
 				noRecords = hdr.iloc[0,7]
+				fileComment = fileType
 			
 			# If file is in list of types of GS reports
 			if fileType in gsReports:
