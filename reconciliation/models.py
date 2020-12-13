@@ -94,7 +94,7 @@ class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
         return "{}".format(self.icp_identifier)
     
 
-class ICPMiss(models.model):
+class ICPMiss(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
@@ -110,7 +110,7 @@ class ICPMiss(models.model):
     def __str__(self):
         return "{}".format(self.icp_identifier)
         
-class ICPComp(models.model):
+class ICPComp(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
@@ -130,7 +130,7 @@ class ICPComp(models.model):
         return "{}".format(self.consumption_period)
 
 
-class ESupSub(models.model):
+class ESupSub(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
@@ -146,7 +146,7 @@ class ESupSub(models.model):
     def __str__(self):
         return "{}".format(self.consumption_period)
 
-class AccyHHR(models.model):
+class AccyHHR(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
