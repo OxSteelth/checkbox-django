@@ -114,6 +114,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 				except Exception as e:
 					result[f].append(str(e))
 					raise
+			ls = [s.strip('.gz') for s in ls]
 
 		return ls, result
 
