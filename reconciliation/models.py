@@ -123,7 +123,7 @@ class ICPComp(models.Model):
     registry_icp_days = models.DecimalField(max_digits=9, decimal_places=0, blank=True, null=True, verbose_name="Registry ICP days")
     icp_days = models.DecimalField(max_digits=9, decimal_places=0, blank=True, null=True, verbose_name="ICP days")
     difference = models.DecimalField(max_digits=10, decimal_places=0, blank=True, null=True, verbose_name="Difference (Registry - Purchaser)")
-    percentage_difference = models.DecimalField(max_digits=6, decimal_places=2, blank=True, null=True, verbose_name="Percentage difference (calculated)")
+    percentage_difference = models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True, verbose_name="Percentage difference (calculated)")
 
     class Meta:
         verbose_name_plural = "ICP days comparison [GR-100]"
@@ -139,10 +139,10 @@ class ESupSub(models.Model):
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
     rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
-    total_consumption = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Total trader consumption from submissions")
-    total_sales = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Total trader sales (electricity supplied)")
-    difference_kwh = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Difference kWh")
-    sales_submission_ratio = models.DecimalField(max_digits=6, decimal_places=4, blank=True, null=True, verbose_name="Sales/submission ratio")
+    total_consumption = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Total trader consumption from submissions")
+    total_sales = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Total trader sales (electricity supplied)")
+    difference_kwh = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Difference kWh")
+    sales_submission_ratio = models.DecimalField(max_digits=16, decimal_places=4, blank=True, null=True, verbose_name="Sales/submission ratio")
 
     class Meta:
         verbose_name_plural = "Electricity supplied/submitted comparison [GR-130]"
@@ -159,11 +159,11 @@ class Accy(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network ID")
     rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
     submission_type = models.CharField(max_length=3, choices=[('HHR', 'HHR'), ('NHH', 'NHH')], verbose_name="Submission type")
-    total_monthly_submission_volume = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Total monthly submission volume")
-    total_monthly_historical_estimate_volume = models.DecimalField(max_digits=14, decimal_places=2, blank=True, null=True, verbose_name="Total historical estimate volume")
-    percentage_historical_estimate = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True, verbose_name="Percentage of historical estimate in this revision's submission")
-    percentage_variation_initial_revision = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True, verbose_name="Percentage variation of this revision's submission volume against the initial revision cycle")
-    percentage_variation_historical_estimate =  models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True, verbose_name="Percentage variation of this revision's historical estimate against the historical estimate in the initial revision cycle")
+    total_monthly_submission_volume = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Total monthly submission volume")
+    total_monthly_historical_estimate_volume = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Total historical estimate volume")
+    percentage_historical_estimate = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Percentage of historical estimate in this revision's submission")
+    percentage_variation_initial_revision = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Percentage variation of this revision's submission volume against the initial revision cycle")
+    percentage_variation_historical_estimate =  models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Percentage variation of this revision's historical estimate against the historical estimate in the initial revision cycle")
 
     class Meta:
         verbose_name_plural = "Purchasers' submission accuracy [GR-170]"
