@@ -53,7 +53,7 @@ def getFromRM():
 			fileType = hdr.iloc[0,1]
 			if fileType=='RMERR' or f.endswith(".err"):
 				fileCreationDateTime = datetime.datetime.strptime(hdr.iloc[0,6], '%d/%m/%Y %H:%M:%S')
-				with open(StringIO(csv_string), 'r') as file:
+				with open(csv_string, 'r') as file:
 					data = file.read()
 					body = data.split('\n')[1]
 				fileComment = body
