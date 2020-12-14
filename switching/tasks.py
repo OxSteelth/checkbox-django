@@ -49,7 +49,7 @@ def getRgstFiles():
                 commentFile = fileType
                 fileCreationDate = hdr[4]		# DD/MM/YYYY
                 fileCreationTime = hdr[5]		# HH:MM:SS
-                fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
+                fileCreationDateTime = datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
                 timezone = pytz.timezone(settings.TIME_ZONE)
                 fileCreationDateTime = timezone.localize(fileCreationDateTime)
                 noRecords = hdr[6]
