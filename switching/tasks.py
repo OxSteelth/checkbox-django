@@ -53,6 +53,7 @@ def getRgstFiles():
                 timezone = pytz.timezone(settings.TIME_ZONE)
                 fileCreationDateTime = timezone.localize(fileCreationDateTime)
                 noRecords = hdr[6]
+                userReference = hdr[7]
                 # if file is a switch receive file
                 if fileType in switchcodes:
                     # row data
@@ -65,7 +66,8 @@ def getRgstFiles():
                             switch_type=fileType[-2:],
                             timestamp=fileCreationDateTime,    # CCYYMMDD + HHMMSS timestamp of creation
                             filename=f,
-                            icp_identifier=icp)
+                            icp_identifier=icp,
+                            comment=userReference)
                         addrow.save()
                         if f not in task_result:
                             task_result[f] = list()
