@@ -23,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'checkbox-env.ap-southeast-2.elasticbeanstalk.com',
@@ -144,7 +144,7 @@ USE_I18N = True
 
 USE_L10N = True
 
-USE_TZ = True
+USE_TZ = False
 
 
 # Static files (CSS, JavaScript, Images)
@@ -184,9 +184,9 @@ CACHES = {
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 # Configure Celery to match, or things will get confused.
-CELERY_ENABLE_UTC = True
+CELERY_ENABLE_UTC = False
 # Undocumented but necessary setting for django-celery-beat:
-DJANGO_CELERY_BEAT_TZ_AWARE = True
+DJANGO_CELERY_BEAT_TZ_AWARE = False
 # Just in case anything looks at these anyway (probably not necessary):
 CELERY_TIMEZONE = 'Pacific/Auckland'
 
