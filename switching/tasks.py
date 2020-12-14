@@ -4,6 +4,7 @@ from django.conf import settings
 import pytz
 import pandas as pd
 from .models import *
+import datetime
 
 from django.db import connection
 from utils.registry import *
@@ -61,8 +62,8 @@ def getRgstFiles():
 
                     for icp in switchList:
                         addrow = SwitchNotifications(
-                            switch_type=f[:2],
-                            timestamp=datetime.strptime(f[2:10] + f[10:16], '%Y%m%d%H%M%S'),    # CCYYMMDD + HHMMSS timestamp of creation
+                            switch_type=fileType[-2:],
+                            timestamp=fileCreationDateTime,    # CCYYMMDD + HHMMSS timestamp of creation
                             filename=f,
                             icp_identifier=icp)
                         addrow.save()
