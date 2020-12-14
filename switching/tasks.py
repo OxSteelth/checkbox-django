@@ -44,7 +44,7 @@ def getRgstFiles():
                 body = csv_obj['Body']
                 csv_string = body.read().decode('utf-8')
                 # header
-                hdr = StringIO(csv_string).read().split('\n')[0].split(',')
+                hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
                 fileType = hdr[1]
                 commentFile = fileType
                 fileCreationDate = hdr[4]		# DD/MM/YYYY

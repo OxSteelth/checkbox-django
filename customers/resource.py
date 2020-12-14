@@ -61,11 +61,11 @@ class MidnightReadsResource(resources.ModelResource):
         try:
             # Check if row is monotonically increasing
             p_row = MidnightReads.objects.get(
-                icp_identifier__icp_identifier=row['icp_identifier'],
-                meter_serial_number=row['meter_serial_number'],
+                icp_identifier__icp_identifier=str(row['icp_identifier']),
+                meter_serial_number=str(row['meter_serial_number']),
                 channel_number=int(row['channel_number']),
-                rcc_period=row['rcc_period'],
-                energy_flow_direction=row['energy_flow_direction'],
+                rcc_period=str(row['rcc_period']),
+                energy_flow_direction=str(row['energy_flow_direction']),
                 channel_total_at_datetime=row['channel_total_at_datetime'] + pd.DateOffset(-1),
                 uom=row['uom'])
             
@@ -108,10 +108,10 @@ class RegisterReadsResource(resources.ModelResource):
         try:
             # Check if row is monotonically increasing
             p_row = RegisterReads.objects.get(
-                icp_identifier__icp_identifier=row['icp_identifier'],
-                meter_serial_number=row['meter_serial_number'],
-                register_number=row['register_number'],
-                energy_flow_direction=row['energy_flow_direction'],
+                icp_identifier__icp_identifier=str(row['icp_identifier']),
+                meter_serial_number=str(row['meter_serial_number']),
+                register_number=int(row['register_number']),
+                energy_flow_direction=str(row['energy_flow_direction']),
                 stoptime=row['stoptime'] + pd.DateOffset(-1))
 
             if (float(row['value']) < float(p_row.value)):

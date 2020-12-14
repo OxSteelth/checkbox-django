@@ -213,10 +213,11 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
-            row = pd.Series(header.columns)
-            header = pd.DataFrame()
-            header = header.append(row, ignore_index=True)
+            hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
+            fileType = hdr[0]
+            if f not in task_result:
+                task_result[f] = list()
+            task_result[f].append({'Header': hdr})
             # Split rows between HHR and midnight reads
             df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, skipfooter=1, header=None, engine='python', parse_dates=[7,8])
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
@@ -228,7 +229,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
 
             task_result_2 = midnightreads(data_input=df_mr, raise_errors=True)
             
-            task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
+            task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
 
             move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
@@ -301,17 +302,19 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
-            row = pd.Series(header.columns)
-            header = pd.DataFrame()
-            header = header.append(row, ignore_index=True)
-            RowCount = header.iloc[0,5]
-            if int(RowCount)<=0:
+            hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
+            fileType = hdr[0]
+            dataSource = hdr[2]
+            rowCount = hdr[5]
+            if f not in task_result:
+                task_result[f] = list()
+            task_result[f].append({'Header': hdr})
+            if int(rowCount)<=0:
                 s3_deletefile(f, from_bucket=bucket, from_key=from_key)
-                task_result[f] = {'HalfHourReads' : 'No data to parse from file'}
-            elif int(RowCount)>0:
+                task_result[f].append({'rowCount' : 'No data to parse from file'})
+            elif int(rowCount)>0:
                 # NGCM Standard HERM V1
-                if f[:3]=='AMS':
+                if dataSource=='AMS':
                     # Half hour reads
                     df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
                     d_cols=[1,7,8]
@@ -381,12 +384,12 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     task_result_2 = midnightreads(data_input=df)
 
-                    task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
+                    task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
 
                     move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
                 # SMCO Standard HERM V2
-                if f[:3]=='SMC':
+                if dataSource=='SMC':
                     # Half hour reads
                     df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
                     d_cols=[1,7,8,9]
@@ -458,7 +461,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     task_result_2 = midnightreads(data_input=df)
                     
-                    task_result[f] = [{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}]
+                    task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
                     
                     move_file(f, from_bucket=bucket, from_key=from_key, to_bucket=bucket, to_key=to_key)
 
@@ -522,7 +525,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                     df = df.round({'value': 4})
 
                     df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
-
+                    df.to_csv(r'C:\Users\sinma\desktop\test.csv')
                     # Upload to database
                     output = registerreads(data_input=df, raise_errors=True)
 
