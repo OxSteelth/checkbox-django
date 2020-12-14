@@ -1,5 +1,7 @@
 from mysite.celery import app
+from django.conf import settings
 
+import pytz
 import pandas as pd
 from .models import *
 
@@ -31,24 +33,30 @@ def getRgstFiles():
 
         ls = [ls_1, ls_2, ls_3]
 
-        switchcodes = ['NT','AN','CS','RR','NW','AW','AC']
+        switchcodes = ['RQSWITCHNT','RQSWITCHAN','RQSWITCHCS','RQSWITCHRR','RQSWITCHNW','RQSWITCHAW','RQSWITCHAC']
 
         for idx, i in enumerate(ls, start=0):
             for j in i:
                 ts, f, remotepath = j
                 # check if file is a switch file
-                if f[:2] in switchcodes:
-                    csv_obj = s3.get_object(Bucket=bucket, Key=s3_key[idx] + '/' + f)
-                    body = csv_obj['Body']
-                    csv_string = body.read().decode('utf-8')
-                    # header
-                    header = pd.read_csv(StringIO(csv_string), nrows=0, header=0, engine='python')
-                    row = pd.Series(header.columns)
-                    header = pd.DataFrame()
-                    header = header.append(row, ignore_index=True)
+                csv_obj = s3.get_object(Bucket=bucket, Key=s3_key[idx] + '/' + f)
+                body = csv_obj['Body']
+                csv_string = body.read().decode('utf-8')
+                # header
+                hdr = StringIO(csv_string).read().split('\n')[0].split(',')
+                fileType = hdr[1]
+                commentFile = fileType
+                fileCreationDate = hdr[4]		# DD/MM/YYYY
+                fileCreationTime = hdr[5]		# HH:MM:SS
+                fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
+                timezone = pytz.timezone(settings.TIME_ZONE)
+                fileCreationDateTime = timezone.localize(fileCreationDateTime)
+                noRecords = hdr[6]
+                # if file is a switch receive file
+                if fileType in switchcodes:
                     # row data
-                    df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
-                    switchList = df.iloc[:,1].tolist()         # second entry is the ICP identifier
+                    body = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
+                    switchList = body.iloc[:,1].tolist()         # second entry is the ICP identifier
                     switchList = list(set(switchList))
 
                     for icp in switchList:
@@ -66,9 +74,10 @@ def getRgstFiles():
                 else:
                     # else just record uploaded file to notifications and task_result
                     addrow = RegistryNotifications(
-                        date_received=ts,
+                        date_received=fileCreationDateTime,
                         filepath=s3_key[idx] + '/',
-                        filename=f)
+                        filename=f,
+                        comment=commentFile)
                     addrow.save()
                     
                     if f not in task_result:
