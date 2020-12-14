@@ -88,6 +88,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
+# Note: Remember to set PosgreSQL database to the same TZ as Django 'Pacific/Auckland'
 
 if 'RDS_DB_NAME' in os.environ:
     DATABASES = {
