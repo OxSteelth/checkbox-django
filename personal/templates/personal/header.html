@@ -91,7 +91,7 @@
 			</ul>
 			<ul class="navbar-nav ml-auto mt-4 mt-lg-0">
 				{% if user.is_authenticated %}
-					<li class="nav-item">{{ user.get_username }}<span class="ml-2">/</span><a href="{% url 'logout'%}">LOGOUT</a></li>
+					<li class="nav-item"><a href="{% url 'logout'%}">LOGOUT</a><span class="mr-2">/</span>{{ user.get_username }}</li>
 				{% else %}
 					<li class="nav-item"><a href="{% url 'login'%}">LOGIN</a></li>
 				{% endif %}
