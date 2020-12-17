@@ -18,9 +18,9 @@ import shutil
 from utils.credentials import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rm = 'sftpuat.energy.nzx.com'
+host_rm = 'sftp1.energy.nzx.com'
 user_rm = 'tttlsftp'
-pw_rm = r'2!d_"tD7,[V&'
+pw_rm = r'"P-Y(>4,U$ib'
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
@@ -112,7 +112,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					# if one or more files are zipped
 					elif zipfile.is_zipfile(localfile):
 						z = zipfile.ZipFile(localfile)
-						for file in z.namelist():
+						for file in [i for i in z.namelist() if i not in ls_old]:
 							filename = z.getinfo(file).filename
 							s3.upload_fileobj(z.open(file), bucket, savepath + '/'+ filename)
 							result[filename] = [ts, savepath + '/'+ filename, 'File successfully added']
