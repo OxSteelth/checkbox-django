@@ -18,9 +18,9 @@ import shutil
 from utils.credentials import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rm = 'sftp1.energy.nzx.com'
+host_rm = 'sftpuat.energy.nzx.com'
 user_rm = 'tttlsftp'
-pw_rm = r'"P-Y(>4,U$ib'
+pw_rm = r'2!d_"tD7,[V&'
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
