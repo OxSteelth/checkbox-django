@@ -10,7 +10,7 @@ import csv
 import sys
 import os
 import gzip
-
+import zipfile as zipfile
 from io import BytesIO
 from io import StringIO
 import shutil
@@ -82,7 +82,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					print(f + ' added', p.before, p.after)
 					# p.sendline('rm ' + remotepath + '/' + f)		# no permissions to remove
 					# print(f + ' removed from server: ', p.before, p.after)
-					result[f] = ['File fetched from server']
+					# result[f] = ['File fetched from server']
 				except Exception as e:
 					result[f] = [str(e)]
 					raise
@@ -95,37 +95,40 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 			for f in ls:
 				try:
 					localfile = '/' + ec2_path + '/' + f
-					# If file is archived in .gz format
+					# Get timestamp
+					statbuf = os.stat(localfile)
+					ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+					# if a single file is archived in .gz format
 					if f.endswith(".gz"):
 						with open(localfile.strip('.gz'), 'wb+') as fp:
 							with gzip.open(localfile, "rb") as fi:
 								bindata = fi.read()
 								fp.write(bindata)
-						# Get timestamp
-						statbuf = os.stat(localfile)
-						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-						result[f].append(ts)
-						# Remove zip file and upload
+						# Upload and remove unzipped and zipped files
 						os.remove(localfile)
 						s3.upload_file(localfile.strip('.gz'), bucket, savepath + '/' + f.strip('.gz'))
 						os.remove(localfile.strip('.gz'))
-						result[f].append('File successfully added')
-					# If file is unarchived
-					else:
-						# Get timestamp
-						statbuf = os.stat(localfile)
-						ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-						result[f].append(ts)
-						# Upload
-						s3.upload_file(localfile, bucket, savepath + '/' + f)
+						result[f.strip('.gz')] = [ts, savepath + '/' + f.strip('.gz'), 'File successfully added']
+					# if one or more files are zipped
+					elif zipfile.is_zipfile(localfile):
+						z = zipfile.ZipFile(localfile)
+						for file in z.namelist():
+							filename = z.getinfo(file).filename
+							s3.upload_fileobj(z.open(file), bucket, savepath + '/'+ filename)
+							result[filename] = [ts, savepath + '/'+ filename, 'File successfully added']
+						# Remove zip file
 						os.remove(localfile)
-						result[f].append('File successfully added')
+					# if the file is unarchived
+					else:
+						# Upload the file straight to s3
+						s3.upload_file(localfile, bucket, savepath + '/' + f)
+						result[f] = [ts, savepath + '/' + f, 'File successfully added']
+						os.remove(localfile)
 				except Exception as e:
 					result[f].append(str(e))
 					raise
-			ls = [s.strip('.gz') for s in ls]
 
-		return ls, result
+		return result
 
 
 def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):

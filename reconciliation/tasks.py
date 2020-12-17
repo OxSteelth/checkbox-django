@@ -18,8 +18,9 @@ def getFromRM():
 	result = {}
 	key = 'reconciliation/from_rm'
 	# Get all files from RM
-	ls, sftpResult = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
+	sftpResult = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
 	result['sftpResults'] = [sftpResult]
+	ls = [i for i in sftpResult.keys()]
 	# record action in notifications
 	if ls!=[]:
 		for i,f in enumerate(ls):
