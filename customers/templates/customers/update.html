@@ -3,22 +3,14 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<h1 style='padding-bottom: 15px'>Update row item</h1>
+<h1 style='padding-bottom: 15px'>Update file</h1>
 
-<div class="p-1">
-    <p>Are you sure you want to update {{new_obj.from_datetime}} for {{new_obj}}?</p>
-
+<div class="p-3">
     <div class="row">
-
-        <a class="ml-3 mr-3" href="{% url 'customers_home' %}">
-            <button class="btn btn-outline-secondary">Cancel</button>
-        </a>
-
-        <form action="{% url 'update' new_obj.id %}" method="post">
+        <form method="post">
             {% csrf_token %}
             {{ form | crispy }}
-            <button type="submit" class="btn btn-outline-secondary" name="confirm">Update</button>
-
+            <button type="submit" class="btn btn-outline-secondary btn-block", name="upload">Update</button>
         </form>
     </div>
 </div>

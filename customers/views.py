@@ -35,7 +35,7 @@ def deleteEventNotification(request, pk):
         's_rows':notification_file,
         }
 
-    return render(request, 'customers/delete_notification.html', context)
+    return render(request, 'customers/delete.html', context)
 
 @login_required
 def updateEventNotification(request, pk):
@@ -53,7 +53,40 @@ def updateEventNotification(request, pk):
 
     context = {"form": form}
 
-    return render(request, 'customers/update_notification.html', context)
+    return render(request, 'customers/update.html', context)
+
+def deleteCustomer(request, pk):
+    
+    customer = Customers.objects.get(id=pk)
+
+    if request.method == "POST":
+        customer.delete()
+        messages.info(request, 'Customer deleted')
+        return redirect('/customers/')
+    
+    context = {
+        's_rows':customer,
+        }
+
+    return render(request, 'customers/delete.html', context)
+
+@login_required
+def updateCustomer(request, pk):
+
+    customer = Customers.objects.get(id=pk)
+    form = CustomersForm(instance=customer)
+
+    if request.method == 'POST':
+        form = CustomersForm(request.POST, instance=customer)
+
+        if form.is_valid():
+
+            form.save()
+            return redirect('/customers/')
+
+    context = {"form": form}
+
+    return render(request, 'customers/update.html', context)
 
 
 @login_required
@@ -84,17 +117,78 @@ def createNewCustomer(request):
 
             form.save()
             messages.success(request, "Customer successfully created!")
-            return redirect('/reconciliation/')
+            return redirect('/customers/')
 
     context = {"form": form}
 
     return render(request, 'customers/create.html', context)
 
+@login_required
+def exportCustomers(request):
+
+    form = YearMonthForm(request.POST)
+
+    if request.method == 'POST':
+
+        if form.is_valid():
+            
+            cd = form.cleaned_data
+            billing_month = int(cd.get('month'))
+            billing_year = int(cd.get('year'))
+
+            fields = [
+                'customer_no',
+                'customer_firstname',
+                'customer_lastname',
+                'phone',
+                'mobile',
+                'email',
+                'start_date',
+                'address_unit',
+                'address_number',
+                'address_street',
+                'address_suburb',
+                'address_town',
+                'address_postcode',
+                'address_region',
+            ]
+
+            qs = Customers.objects.filter(
+                start_date__year=billing_year,
+                start_date__month=billing_month,
+                )
+
+            # Construct data frame
+            qs = qs.values(*fields,)
+            qs.order_by(*fields,)
+            df = pd.DataFrame(list(qs))
+
+            hdr = fields
+
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+
+            writer.writerow(hdr)
+
+            ts = str(billing_month).zfill(2) + str(billing_year)
+
+            for entry in df.values.tolist():
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ 'CustomersAsAt_' + ts + '.csv'
+
+            return response
+
+
+    context = {"form": form}
+
+    return render(request, 'customers/export.html', context)
+
 
 @login_required
 def raiseInvoices(request):
 
-    form = RaiseInvoicesForm(request.POST)
+    form = YearMonthForm(request.POST)
 
     if request.method == 'POST':
 
@@ -170,7 +264,7 @@ def raiseInvoices(request):
 
     context = {"form": form}
 
-    return render(request, 'customers/invoice.html', context)
+    return render(request, 'customers/export.html', context)
 
 
 
@@ -413,4 +507,4 @@ def update(request, pk):
     context = {'new_obj':new_obj,
         }
     
-    return render(request, 'customers/update.html', context)
+    return render(request, 'customers/update_data.html', context)

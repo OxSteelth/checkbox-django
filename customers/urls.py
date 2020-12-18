@@ -10,8 +10,11 @@ urlpatterns = [
     # Metering event notifications
     path('deleteEventNotification/<str:pk>/', views.deleteEventNotification, name='deleteEventNotification'),
     path('updateEventNotification/<str:pk>/', views.updateEventNotification, name='updateEventNotification'),
-    # Create customers and raising invoices
+    # Customer accounts
     path('createNewCustomer/', views.createNewCustomer, name='createNewCustomer'),
+    path('updateCustomer/<str:pk>/', views.updateCustomer, name='updateCustomer'),
+    path('deleteCustomer/<str:pk>/', views.deleteCustomer, name='deleteCustomer'),
+    path('exportCustomers/', views.exportCustomers, name='exportCustomers'),
     path('raiseInvoices/', views.raiseInvoices, name='raiseInvoices'),
 
 ]

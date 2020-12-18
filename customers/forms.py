@@ -1,7 +1,9 @@
 from django import forms
 from .models import *
 from django.core.validators import FileExtensionValidator
+from django.core.exceptions import ValidationError
 import datetime, calendar
+from utils import choices
 
 YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
 MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
@@ -25,15 +27,30 @@ class EventNotificationsForm(forms.ModelForm):
 
 class CustomersForm(forms.ModelForm):
 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        poc = self.cleaned_data.get('poc')
+        price_category_code = self.cleaned_data.get('price_category_code')
+
+        if POC_MAPPER[str(poc)]!=PRICE_CATEGORY_CODE_MAPPER[str(price_category_code)]:
+            raise ValidationError('Inconsistent POC and Network Price Category Code')
+        else:
+            if commit:
+                instance.network = POC_MAPPER[str(poc)]
+                instance.save()
+
+        return instance
+
     class Meta:
         model = Customers
-        exclude = ['customer_no']
+        exclude = ['customer_no', 'network']
         widgets = {
         'start_date': forms.DateInput(format=('%d/%m/%Y'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
         }
 
 
-class RaiseInvoicesForm(forms.Form):
+class YearMonthForm(forms.Form):
 
     month = forms.ChoiceField(choices=MONTH_CHOICES)
     year = forms.ChoiceField(choices=YEAR_CHOICES)

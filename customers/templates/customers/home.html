@@ -8,7 +8,8 @@
     <p>Central repository of customer data and information. This app retrieves raw meter data from MEPs and validates records before uploading to database.</p>
     <div class="my-4">
         <a class="mr-5" href="{% url 'createNewCustomer' %}">Create new customer</a>
-        <a href="{% url 'raiseInvoices' %}">Raise invoices</a>
+        <a class="mr-5" href="{% url 'exportCustomers' %}">Export customers for Xero</a>
+        <a href="{% url 'raiseInvoices' %}">Raise invoices for Xero</a>
     </div>
     <div class="table-responsive">
         <table class="table table-hover table-sm">
@@ -18,8 +19,10 @@
                 <th>Name</th>
                 <th>Start Date</th>
                 <th>MEP</th>
+                <th>Network</th>
                 <th>POC</th>
-                <th>Network PCC</th>
+                <th>Price Category</th>
+                <th colspan="2">Actions</th>
             </tr>
             {% for c in customers_object %}
                 <tr>
@@ -28,8 +31,12 @@
                     <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
                     <td>{{c.start_date}}</td>
                     <td>{{c.mep}}</td>
+                    <td>{{c.network}}</td>
                     <td>{{c.poc}}</td>
                     <td>{{c.price_category_code}}</td>
+                    <td><a href="{% url 'updateCustomer' c.id %}">Update</a></td>
+                    <td><a href="{% url 'deleteCustomer' c.id %}">Delete</a></td>
+                </tr>
                 </tr>
             {% endfor %}
         </table>
