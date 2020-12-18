@@ -6,8 +6,34 @@
 
     <h1>CUSTOMERS AND DATA</h1>
     <p>Central repository of customer data and information. This app retrieves raw meter data from MEPs and validates records before uploading to database.</p>
-    
-
+    <div class="my-4">
+        <a class="mr-5" href="{% url 'createNewCustomer' %}">Create new customer</a>
+        <a href="{% url 'raiseInvoices' %}">Raise invoices</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <tr>
+                <th>Customer ID</th>
+                <th>ICP ID</th>
+                <th>Name</th>
+                <th>Start Date</th>
+                <th>MEP</th>
+                <th>POC</th>
+                <th>Network PCC</th>
+            </tr>
+            {% for c in customers_object %}
+                <tr>
+                    <td>{{c.customer_no}}</td>      
+                    <td>{{c.icp_identifier}}</td>                  
+                    <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
+                    <td>{{c.start_date}}</td>
+                    <td>{{c.mep}}</td>
+                    <td>{{c.poc}}</td>
+                    <td>{{c.price_category_code}}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
 </div>
 
 

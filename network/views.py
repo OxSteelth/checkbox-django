@@ -459,11 +459,9 @@ def export_eiep3(request):
             utility_type = 'E'     # E, electricity
             file_status = instance.file_status
 
-            hdr = ['HDR',
-                file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
-                report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-                report_month, utility_type, file_status
-                ]
+            hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
+                report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,report_month,
+                utility_type, file_status]
 
             # Constructing file and upload/export CSV 
             response = HttpResponse(content_type='text/csv')

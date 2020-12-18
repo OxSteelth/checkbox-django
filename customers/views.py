@@ -3,7 +3,13 @@ from django.contrib import messages
 from sqlalchemy import create_engine
 from django.conf import settings
 
+from django.db.models import Sum, Min, Max, F, Q, Case, When, Value
+from django.db.models.functions import TruncDate, Concat
+from django.db.models.functions.datetime import ExtractDay
+from django.db.models.fields import DecimalField
+
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 
 from customers.models import *
 from customers.resource import *
@@ -12,6 +18,7 @@ import pandas as pd
 from tablib import Dataset
 import datetime
 import pytz
+import csv
 
 # Create your views here.
 
@@ -52,15 +59,120 @@ def updateEventNotification(request, pk):
 @login_required
 def index(request):
 
+    customers_object = Customers.objects.all().order_by('-start_date')
     notifications_object = EventNotifications.objects.all().order_by('-date_received')
     missing_data = MissingHalfHourReads.objects.all().order_by('from_datetime')
 
     context = {
+        'customers_object':customers_object,
         'notifications_object':notifications_object,
         'missing_data':missing_data,
         }
 
     return render(request, 'customers/home.html', context)
+
+
+@login_required
+def createNewCustomer(request):
+
+    form = CustomersForm()
+
+    if request.method == 'POST':
+        form = CustomersForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+            messages.success(request, "Customer successfully created!")
+            return redirect('/reconciliation/')
+
+    context = {"form": form}
+
+    return render(request, 'customers/create.html', context)
+
+
+@login_required
+def raiseInvoices(request):
+
+    form = RaiseInvoicesForm(request.POST)
+
+    if request.method == 'POST':
+
+        if form.is_valid():
+
+            cd = form.cleaned_data
+            billing_month = int(cd.get('month'))
+            billing_year = int(cd.get('year'))
+
+            # Preparing the data
+
+            fields = [
+                'icp_identifier__address_suburb',
+                'icp_identifier__address_postcode',
+                'icp_identifier__address_region',
+                'icp_identifier__email',
+                'icp_identifier__icp_identifier',
+                'icp_identifier__customer_no',
+                'energy_flow_direction',
+                'uom',
+                'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
+            ]
+
+            # query dataset for billing month and network
+            qs = HalfHourReads.objects.filter(
+                from_datetime__year=billing_year,
+                from_datetime__month=billing_month,
+                )
+
+            # Construct data frame
+            qs = qs.values(*fields,)
+            qs = qs.annotate(
+                name=Concat('icp_identifier__customer_firstname', Value(' '), 'icp_identifier__customer_lastname'),
+                address_line1 = Concat('icp_identifier__address_unit',Value(' '),'icp_identifier__address_number',Value(' '),'icp_identifier__address_street'),
+                start_date=TruncDate(Min('from_datetime')),
+                end_date=TruncDate(Max('to_datetime')),
+                unit=Sum('consumption_value'),
+                )
+    
+            qs = qs.annotate(
+                invoice_amount = Case(
+                    When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='F', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
+                    When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='V', then='unit'),
+                    output_field=DecimalField(),)
+            )
+
+            qs.order_by(*fields,)
+
+            df = pd.DataFrame(list(qs))
+
+            for i, val in enumerate(df.columns.values):
+                col_name = val[max(0,val.rfind('__')):].replace('__','')
+                df.columns.values[i] = col_name
+
+            cols = ['name','email','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','uom','energy_flow_direction','fixed_variable','invoice_amount']
+            df = df[cols]
+            hdr = ['NAME', 'EMAIL', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'UOM', 'FLOW_DIRECTION', 'FIXED_VARIABLE', 'QUANTITY']
+            # Need to add in manually: *InvoiceDate, *DueDate, InventoryItemCode, *Description, *UnitAmount, BrandingTheme
+
+            ## EXPORT CSV
+            response = HttpResponse(content_type='text/csv')
+            writer = csv.writer(response)
+
+            writer.writerow(hdr)
+
+            ts = str(billing_month).zfill(2) + str(billing_year)
+
+            for entry in df.values.tolist():
+                writer.writerow(entry)
+            response['Content-Disposition'] = 'attachment; filename='+ 'InvoiceAmounts_' + ts + '.csv'
+
+            return response
+
+    context = {"form": form}
+
+    return render(request, 'customers/invoice.html', context)
+
+
 
 
 @login_required

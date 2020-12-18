@@ -186,7 +186,7 @@ def s_eiep1(billing_month, billing_year, network):
    
     cols_clean = ['chargeable_days']
     for c in cols_clean:
-        df.loc[df.fixed_variable == 'V', c] = ''    
+        df.loc[df.fixed_variable == 'V', c] = '' 
 
     df = df.set_index(list(df.iloc[:,:3].columns))
 
