@@ -153,6 +153,9 @@ def s_eiep1(billing_month, billing_year, network):
     df.insert(20, 'invoice_date', value='')
     df.insert(21, 'invoice_no', value='')
 
+    meter_read_values = {'A':'RD', 'E':'ES'}
+    df['reading_type'].replace(meter_read_values, inplace=True)
+    
     cols = ['detail_record_type',
         'icp_identifier',
         'start_date',
@@ -180,7 +183,11 @@ def s_eiep1(billing_month, billing_year, network):
         ]
 
     df = df[cols]
-    cols_clean = ['uom', 'reading_type', 'energy_flow_direction']
+    cols_clean = ['uom']
+    for c in cols_clean:
+        df.loc[df.fixed_variable == 'F', c] = 'CON'
+
+    cols_clean = ['reading_type', 'energy_flow_direction']
     for c in cols_clean:
         df.loc[df.fixed_variable == 'F', c] = ''
    
@@ -225,7 +232,8 @@ def s_eiep3(billing_month, billing_year, network):
     df = pd.DataFrame(list(qs))
 
     # Setting up columns
-    df['reading_type'] = df.apply(lambda x: 'E' if x['reading_type']=='E' else 'A', axis=1)
+    meter_read_values = {'A':'F', 'E':'E'}
+    df['reading_type'].replace(meter_read_values, inplace=True)
     df['from_datetime'] = pd.to_datetime(df['from_datetime']).dt.strftime('%Y-%m-%d')
     df.insert(0, 'detail_record_type', value='DET')
     df['data_stream_type'] = None

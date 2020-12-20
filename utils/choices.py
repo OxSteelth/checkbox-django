@@ -192,28 +192,15 @@ UOM_CHOICES = [
 
 # Choices for network pricing models
 
-ICPMMAB = "ICPMMAB"
 ICPHHAB = "ICPHHAB"
-ICPMMNM = "ICPMMNM"
 ICPMMRM = "ICPMMRM"
-ICPMMSP = "ICPMMSP"
-# ICPHHR = "ICPHHR"
-# ICPNHH = "ICPNHH"
-# ICPALL = "ICPALL"
 ICPHH = "ICPHH"
 
 
 FILE_TYPES = [
-    (ICPMMAB, "As Billed (NHH)"),
-    (ICPHHAB, "As Billed (HHR)"),
-    (ICPMMNM, "Incremental As billed normalised"),
-    (ICPMMRM, "Replacement RM normalised"),
-    (ICPMMSP, "Incremental RM normalised"),
-    # (ICPHHR, "Distributor to Retailer: Split billing file (HHR)"),
-    # (ICPNHH, "Distributor to Retailer: Split billing file (NHH)"),
-    # (ICPALL, "Distributor to Retailer: Single billing file (HHR or NHH)"),
+    (ICPHHAB, "As Billed (for HHR ICPs)"),
+    (ICPMMRM, "Replacement RM normalised (for MM ICPs)"),
     (ICPHH, "ICPHHR"),
-
 ]
 
 I = "I"

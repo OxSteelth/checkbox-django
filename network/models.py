@@ -6,7 +6,7 @@ from utils.choices import *
 # Create your models here.
 class HeaderRecord(models.Model):
     header_record_type = models.CharField(max_length=3, choices=[("HDR","HDR")], verbose_name="Header Record", default='HDR')
-    file_type =  models.CharField(max_length=7, choices=FILE_TYPES, default='ICPMMRM', verbose_name="File Type")
+    file_type =  models.CharField(max_length=7, choices=FILE_TYPES, verbose_name="File Type")
     eiep_version = models.DecimalField(max_digits=4, decimal_places=1, default=11.0, verbose_name="EIEP version")
     sender = models.CharField(max_length=20, verbose_name="Sender")
     sent_on_behalf = models.CharField(max_length=4, verbose_name="Sent on behalf of participant identifier")
@@ -43,7 +43,7 @@ class NetworkNotifications(models.Model):
 
 class EIEP1(models.Model):
     detail_record_type = models.CharField(max_length=3, verbose_name="Detailed record type")
-    icp_identifier =  models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier =  models.ForeignKey(Customers, on_delete=models.PROTECT)
     start_date =  models.DateField(blank=True, null=True, verbose_name="Start Date")
     end_date =  models.DateField(blank=True, null=True, verbose_name="End Date")
     price_description =  models.CharField(max_length=75, blank=True, null=True, verbose_name="Price description")
@@ -76,7 +76,7 @@ class EIEP1(models.Model):
 
 class EIEP3(models.Model):
     detail_record_type = models.CharField(max_length=3, verbose_name="Detailed record type")
-    icp_identifier =  models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier =  models.ForeignKey(Customers, on_delete=models.PROTECT)
     data_stream_id = models.CharField(max_length=18, verbose_name="Data stream identifier")
     reading_type = models.CharField(max_length=2, choices=READING_TYPE, verbose_name="Reading type")
     date =  models.DateField(verbose_name="Date of measurement")

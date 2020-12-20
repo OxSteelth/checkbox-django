@@ -208,8 +208,9 @@ def raiseInvoices(request):
                 'icp_identifier__icp_identifier',
                 'icp_identifier__customer_no',
                 'energy_flow_direction',
-                'uom',
-                'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
+                'icp_identifier__customer_category__retailpricecomponent__uom',
+                'icp_identifier__customer_category__retailpricecomponent__retail_price_category',
+                'icp_identifier__customer_category__retailpricecomponent__rate',
             ]
 
             # query dataset for billing month and network
@@ -230,8 +231,8 @@ def raiseInvoices(request):
     
             qs = qs.annotate(
                 invoice_amount = Case(
-                    When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='F', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
-                    When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='V', then='unit'),
+                    When(icp_identifier__customer_category__retailpricecomponent__uom='CON', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
+                    When(icp_identifier__customer_category__retailpricecomponent__uom='KWH', then='unit'),
                     output_field=DecimalField(),)
             )
 
@@ -243,9 +244,9 @@ def raiseInvoices(request):
                 col_name = val[max(0,val.rfind('__')):].replace('__','')
                 df.columns.values[i] = col_name
 
-            cols = ['name','email','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','uom','energy_flow_direction','fixed_variable','invoice_amount']
+            cols = ['name','email','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','uom','energy_flow_direction','retail_price_category','invoice_amount', 'rate']
             df = df[cols]
-            hdr = ['NAME', 'EMAIL', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'UOM', 'FLOW_DIRECTION', 'FIXED_VARIABLE', 'QUANTITY']
+            hdr = ['NAME', 'EMAIL', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'UOM', 'FLOW_DIRECTION', 'CUSTOMER_CATEGORY', 'QUANTITY', 'UNITAMOUNT']
             # Need to add in manually: *InvoiceDate, *DueDate, InventoryItemCode, *Description, *UnitAmount, BrandingTheme
 
             ## EXPORT CSV

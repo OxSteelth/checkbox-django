@@ -7,7 +7,7 @@ YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
 MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
 
 
-class HeaderForm(forms.ModelForm):
+class HeaderRecordForm(forms.ModelForm):
 
     class Meta:
         model = HeaderRecord

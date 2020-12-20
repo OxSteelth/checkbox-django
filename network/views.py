@@ -314,12 +314,12 @@ def create_eiep3(request):
 def export_eiep1(request):
 
     if request.method == 'POST':
-        form = HeaderForm(request.POST)
+        form = HeaderRecordForm(request.POST)
 
         if form.is_valid():
 
             # Retrieving data
-            instance = form.save(commit=False)          
+            instance = form.save(commit=False)
             s_rows = request.session['s_rows_eiep1']
 
             qs = EIEP1.objects.filter(
@@ -343,10 +343,6 @@ def export_eiep1(request):
             for i in range(2,4):
                 df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
                 df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
-
-            meter_read_values = [['A', 'RD'], ['E', 'ES']]
-            for i, j in meter_read_values:
-                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
 
             # Header record
             ts = datetime.now()
@@ -390,7 +386,7 @@ def export_eiep1(request):
             
             return response
 
-    form = HeaderForm(initial={'file_type': 'ICPMMRM', 'eiep_version': 11.0})
+    form = HeaderRecordForm(initial={'file_type': 'ICPHHAB', 'eiep_version': 11.0})
 
     context = {
         "form":form
@@ -402,7 +398,7 @@ def export_eiep1(request):
 def export_eiep3(request):
 
     if request.method == 'POST':
-        form = HeaderForm(request.POST)
+        form = HeaderRecordForm(request.POST)
 
         if form.is_valid():
 
@@ -480,7 +476,7 @@ def export_eiep3(request):
             
             return response
 
-    form = HeaderForm(initial={'file_type': 'ICPHH', 'eiep_version': 11})
+    form = HeaderRecordForm(initial={'file_type': 'ICPHH', 'eiep_version': 11})
 
     context = {
         "form":form
@@ -493,7 +489,7 @@ def export_eiep3(request):
 def send_eiep1(request):
 
     if request.method == 'POST':
-        form = HeaderForm(request.POST)
+        form = HeaderRecordForm(request.POST)
 
         if form.is_valid():
             
@@ -522,10 +518,6 @@ def send_eiep1(request):
             for i in range(2,4):
                 df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
                 df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
-
-            meter_read_values = [['A', 'RD'], ['E', 'ES']]
-            for i, j in meter_read_values:
-                df.loc[df.iloc[:,7] == i, df.columns[7]] = j
 
             # Header record
             ts = datetime.now()
@@ -565,7 +557,7 @@ def send_eiep1(request):
 
             return redirect('/network/')
 
-    form = HeaderForm(initial={'file_type': 'ICPMMRM', 'eiep_version': 11.0})
+    form = HeaderRecordForm(initial={'file_type': 'ICPHHAB', 'eiep_version': 11.0})
 
     context = {
         "form":form
@@ -578,7 +570,7 @@ def send_eiep1(request):
 def send_eiep3(request):
 
     if request.method == 'POST':
-        form = HeaderForm(request.POST)
+        form = HeaderRecordForm(request.POST)
 
         if form.is_valid():
             
@@ -654,7 +646,7 @@ def send_eiep3(request):
 
             return redirect('/network/')
 
-    form = HeaderForm(initial={'file_type': 'ICPHH', 'eiep_version': 11})
+    form = HeaderRecordForm(initial={'file_type': 'ICPHH', 'eiep_version': 11})
 
     context = {
         "form":form

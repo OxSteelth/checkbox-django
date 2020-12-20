@@ -17,7 +17,7 @@ class NetworkPricingCategory(models.Model):
 
 class NetworkPricingComponent(models.Model):
     price_component_code = models.CharField(max_length=25, choices=PRICE_COMPONENT_CODES, verbose_name="Price Component Code")
-    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.CASCADE)
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
     delivery_price = models.DecimalField(max_digits=12, decimal_places=6, blank=True, null=True, verbose_name="Delivery price")
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
 
@@ -39,6 +39,31 @@ class EventNotifications(models.Model):
 
     def __str__(self):
         return self.filename
+
+
+class RetailPricePlan(models.Model):
+    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
+    customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
+
+    class Meta:
+        verbose_name_plural = "Retail Price Plans"
+        unique_together = (("network", "customer_category"),)
+
+    def __str__(self):
+        return self.customer_category
+
+class RetailPriceComponent(models.Model):
+    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
+    uom = models.CharField(max_length=5, choices=UOM_CHOICES, verbose_name="Unit of measure")
+    retail_price_category = models.CharField(max_length=32, verbose_name="Retail price category description")
+    rate = models.DecimalField(max_digits=12, decimal_places=6, verbose_name="Tariff/delivery price")
+
+    class Meta:
+        verbose_name_plural = "Retail Price Components"
+        unique_together = (("customer_category", "uom", "retail_price_category"),)
+
+    def __str__(self):
+        return "{}".format(self.retail_price_category)
 
 
 class Customers(models.Model):
@@ -75,8 +100,9 @@ class Customers(models.Model):
     highest_metering_category = models.DecimalField(max_digits=1, decimal_places=0, verbose_name="Highest Metering Category")
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
+    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
-    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.CASCADE)
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
     poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
@@ -100,7 +126,7 @@ class Customers(models.Model):
 
 class HalfHourReads(models.Model):
 
-    icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
     meter_serial_number = models.CharField(max_length=25)
     logical_channel = models.CharField(max_length=16)
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
@@ -125,7 +151,7 @@ class HalfHourReads(models.Model):
 
 class MidnightReads(models.Model):
 
-    icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
     meter_serial_number = models.CharField(max_length=25)
     logical_channel = models.CharField(max_length=16)
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
@@ -152,7 +178,7 @@ class MidnightReads(models.Model):
 
 class RegisterReads(models.Model):
 
-    icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
     meter_serial_number = models.CharField(max_length=25)
     timestamp = models.DateTimeField()
     stoptime = models.DateTimeField()
@@ -176,7 +202,7 @@ class RegisterReads(models.Model):
 
 class MissingHalfHourReads(models.Model):
 
-    icp_identifier = models.ForeignKey(Customers, on_delete=models.CASCADE)
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
     meter_serial_number = models.CharField(max_length=25)
     logical_channel = models.CharField(max_length=16, blank=True, null=True)
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
