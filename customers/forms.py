@@ -46,7 +46,7 @@ class CustomersForm(forms.ModelForm):
         model = Customers
         exclude = ['customer_no', 'network']
         widgets = {
-        'start_date': forms.DateInput(format=('%d/%m/%Y'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
+        'start_date': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
         }
 
 
