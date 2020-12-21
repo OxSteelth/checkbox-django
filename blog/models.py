@@ -1,4 +1,5 @@
 from django.db import models
+from datetime import datetime
 
 # Class is table, element is column, and data constraints
 # https://docs.djangoproject.com/en/3.1/ref/models/fields/
@@ -7,7 +8,24 @@ class Post(models.Model):
     title = models.CharField(max_length=140)
     subtitle = models.CharField(max_length=140)
     body = models.TextField()
-    date = models.DateTimeField()
+    image = models.ImageField(blank=True, null=True, upload_to='blog/static/img')
+    published = models.BooleanField(default=False)
+
+    pub_date = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_modified = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        """
+        Set publish date to the date when post's published status is switched to True, 
+        reset the date if post is unpublished
+        """
+        if self.published and self.pub_date is None:
+            self.pub_date = datetime.now()
+        elif not self.published and self.pub_date is not None:
+            self.pub_date = None
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
+
