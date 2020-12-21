@@ -68,4 +68,4 @@ class EIEP3Resource(resources.ModelResource):
             'energy_flow_direction',
             )
         fields = [f.name for f in EIEP3._meta.get_fields()]
-        use_bulk = True
+        # use_bulk = True
