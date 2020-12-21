@@ -5,14 +5,6 @@ from import_export.widgets import ForeignKeyWidget, DateTimeWidget
 
 from reconciliation.models import *
 
-class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
-    def clean(self, value, row=None, *args, **kwargs):
-        if value:
-            print(self.field, value)
-            return self.get_queryset(value, row, *args, **kwargs).get(**{self.field: value})
-        else:
-            raise ValueError(self.field+ " required")
-
 # START OF RESOURCE CLASSES
 class HHRVolsResource(resources.ModelResource):
 

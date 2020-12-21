@@ -4,20 +4,8 @@ from import_export.widgets import *
 
 from network.models import *
 
-class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
-    def clean(self, value, row=None, *args, **kwargs):
-        if value:
-            print(self.field, value)
-            return self.get_queryset(value, row, *args, **kwargs).get(**{self.field: value})
-        else:
-            raise ValueError(self.field+ " required")
-
 # START OF RESOURCE CLASSES
 class EIEP1Resource(resources.ModelResource):
-    icp_identifier = fields.Field(column_name='icp_identifier',
-                        attribute='icp_identifier',
-                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
-                        saves_null_values=False)
     start_date = fields.Field(column_name='start_date',
                         attribute='start_date',
                         widget=DateWidget(),
@@ -49,10 +37,6 @@ class EIEP1Resource(resources.ModelResource):
         # report_skipped = True
 
 class EIEP3Resource(resources.ModelResource):
-    icp_identifier = fields.Field(column_name='icp_identifier',
-                        attribute='icp_identifier',
-                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
-                        saves_null_values=False)
     date = fields.Field(column_name='date',
                         attribute='date',
                         widget=DateWidget(),

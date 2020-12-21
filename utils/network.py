@@ -42,7 +42,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
 def s_eiep1(billing_month, billing_year, network):
 
     fields = [
-        'icp_identifier__icp_identifier',
+        'icp_identifier',
         'icp_identifier__price_category_code__price_category_code',
         'icp_identifier__price_category_code__network',
         'icp_identifier__price_category_code__networkpricingcomponent__price_component_code',
@@ -204,7 +204,7 @@ def s_eiep1(billing_month, billing_year, network):
 def s_eiep3(billing_month, billing_year, network):
 
     fields = [
-        'icp_identifier__icp_identifier',
+        'icp_identifier',
         'channel_number',
         'reading_type',
         'from_datetime',
@@ -239,7 +239,7 @@ def s_eiep3(billing_month, billing_year, network):
     df['data_stream_type'] = None
 
     cols = ['detail_record_type',
-        'icp_identifier__icp_identifier',
+        'icp_identifier',
         'channel_number',
         'reading_type',
         'from_datetime',
