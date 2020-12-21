@@ -4,7 +4,7 @@ a {
     color: #e33056ff;
 }
 
-a:hover {
+a:hover, a:hover h2, a:hover h4{
     opacity:0.7;
     color:#e33056ff;
     /* background-color: #f7e39cff; */

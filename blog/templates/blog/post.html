@@ -6,11 +6,12 @@
     <h2>
         {{post.title}}
     </h2>
-    <h6>
+    <p>
         Posted on {{post.date}}
-    </h6>
-    <p>{{post.body|safe|linebreaks}}</p>
-    
+    </p>
+    <div class="pb-3">
+        <p>{{post.body|safe|linebreaks}}</p>
+    </div>
 </div>
 
 {% endblock %}
