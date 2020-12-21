@@ -97,6 +97,8 @@ def s_eiep1(billing_month, billing_year, network):
 
         ctrl=Sum('consumption_value', filter=(Q(rcc_period__contains='CN') & Q(energy_flow_direction='X') )),
         deft=Sum('consumption_value', filter=(Q(rcc_period__contains='UN') & Q(energy_flow_direction='X') )),
+
+        pwrf=Sum('consumption_value', filter=(Q(uom__contains='KVARH'))),
         )
 
     # Total $ billing amount for each Price Category Code 
@@ -121,7 +123,10 @@ def s_eiep1(billing_month, billing_year, network):
             When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='CTRL', then='ctrl'),
             When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='DEFT', then='deft'),
 
-            # ADD COMMERCIAL PRICING COMPONENT CODES: CAPY, DAMD, DEXA, PWRF, SLDI, DMND, TMMP, TMCP
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PWRF', then='pwrf'),
+
+            # ADD COMMERCIAL PRICING COMPONENT CODES: CAPY, DAMD, DEXA, SLDI, DMND, TMMP, TMCP
+            # Done: PWRF,
         ),
         chargeable_days = Case(
             When(icp_identifier__price_category_code__networkpricingcomponent__fixed_variable='F', then=ExtractDay(TruncDate(F('end_date')) - TruncDate(F('start_date'))) + 1),
