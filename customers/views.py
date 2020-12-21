@@ -259,7 +259,7 @@ def raiseInvoices(request):
 
             for entry in df.values.tolist():
                 writer.writerow(entry)
-            response['Content-Disposition'] = 'attachment; filename='+ '3TTaxInvoice_' + ts + '.csv'
+            response['Content-Disposition'] = 'attachment; filename='+ 'TaxInvoice_' + ts + '.csv'
 
             return response
 
