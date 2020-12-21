@@ -30,6 +30,7 @@ class EIEP1Resource(resources.ModelResource):
                         attribute='invoice_date',
                         widget=DateWidget(),
                         saves_null_values=True)
+
     class Meta:
         model = EIEP1
         exclude = ('id',)
@@ -42,7 +43,10 @@ class EIEP1Resource(resources.ModelResource):
             'report_month',
             )
         fields = [f.name for f in EIEP1._meta.get_fields()]
-
+        # When updating rows, changing setting 'skip_unchanged=True' raises an error TypeError: cannot perform reduce with flexible type
+        # clean_model_instances = True
+        # skip_unchanged = True
+        # report_skipped = True
 
 class EIEP3Resource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
@@ -64,3 +68,4 @@ class EIEP3Resource(resources.ModelResource):
             'energy_flow_direction',
             )
         fields = [f.name for f in EIEP3._meta.get_fields()]
+        use_bulk = True

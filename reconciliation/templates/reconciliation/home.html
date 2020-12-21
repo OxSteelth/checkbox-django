@@ -59,7 +59,7 @@
                         <th>Network</th>
                         <th>Participant</th>
                         <th>Flow Direction</th>
-                        <th>Value</th>
+                        <th>Checksum</th>
                         <th>Include</th>
                     </tr>
                     {% for hhrvols in hhrvols_object %}
@@ -69,7 +69,7 @@
                             <td>{{hhrvols.network}}</td>
                             <td>{{hhrvols.rec_participant}}</td>
                             <td>{{hhrvols.flow_direction}}</td>
-                            <td>{{hhrvols.total}}</td>
+                            <td>{{hhrvols.checksum}}</td>
                             <td><input type="checkbox" name="s_rows_hhrvols" value="
                                 {{ hhrvols.date_label|date:'m/Y' }}
                                 {{ hhrvols.poc }}

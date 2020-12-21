@@ -144,6 +144,7 @@ class MissingHalfHourReadsResource(resources.ModelResource):
                     saves_null_values=False)
 
     def skip_row(self, instance, original):
+    # Skip row if row already exists
 
         for field in self.get_fields():
             try:

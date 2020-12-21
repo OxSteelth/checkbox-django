@@ -30,8 +30,8 @@ class HHRVols(models.Model):
 
     class Meta:
         verbose_name_plural = "HHR Submission [AV-090]"
-        unique_together = (("poc", "network","rec_type","rec_participant","profiles",
-        "loss_category_code","flow_direction","dedicated_nsp","date"),)
+        # unique_together = (("poc", "network","rec_type","rec_participant","profiles",
+        # "loss_category_code","flow_direction","dedicated_nsp","date"),)
 
     def __str__(self):
         return self.poc
@@ -55,7 +55,7 @@ class ICPDays(models.Model):
 
     class Meta:
         verbose_name_plural = "ICP Days [AV-110]"
-        unique_together = (("poc", "network","consumption_period","metering_type","rec_participant"),)
+        # unique_together = (("poc", "network","consumption_period","metering_type","rec_participant"),)
 
     def __str__(self):
         return self.poc
@@ -70,7 +70,7 @@ class Billed(models.Model):
 
     class Meta:
         verbose_name_plural = "Electricity Supplied Data [AV-120]"
-        unique_together = (("poc", "network","consumption_period","rec_participant"),)
+        # unique_together = (("poc", "network","consumption_period","rec_participant"),)
 
     def __str__(self):
         return self.poc
@@ -87,8 +87,8 @@ class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
 
     class Meta:
         verbose_name_plural = "Monthly HHR ICP Aggregates [AV-140]"
-        unique_together = (("rec_participant","consumption_period", "icp_identifier","poc",
-        "network","flow_direction"),)
+        # unique_together = (("rec_participant","consumption_period", "icp_identifier","poc",
+        # "network","flow_direction"),)
 
     def __str__(self):
         return "{}".format(self.icp_identifier)

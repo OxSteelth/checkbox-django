@@ -71,17 +71,14 @@ def home(request):
 
     hhrvols_object = HHRVols.objects.all().order_by('-date')
     hhrvols_object = hhrvols_object.annotate(
-        total_value = sum([F(t) for t in trading_intervals])
-        ).annotate(
             date_label=TruncMonth('date')
         ).values(
             *fields,
         ).annotate(
-            total=Sum('total_value'),
+            checksum=Sum('checksum'),
         ).order_by(
             *fields,
         )
-
     # ICPDAYS AND BILLED TABLES
     icpdays_object = ICPDays.objects.all().order_by('consumption_period')
     billed_object = Billed.objects.all().order_by('consumption_period')
@@ -659,10 +656,11 @@ def create_hhrvols(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", result.invalid_rows)
+                messages.error("Error", result.invalid_rows)
 
             else:
                 result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
+                messages.success(request, result.totals)
 
             form = BillingForm()
 
@@ -690,10 +688,11 @@ def create_icpdays(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", result.invalid_rows)
+                messages.error("Error", result.invalid_rows)
 
             else:
                 result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
+                messages.success(request, result.totals)
 
             form = BillingForm()
 
@@ -721,10 +720,11 @@ def create_billed(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", result.invalid_rows)
+                messages.error("Error", result.invalid_rows)
 
             else:
                 result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
+                messages.success(request, result.totals)
 
             form = BillingForm()
 
@@ -753,10 +753,11 @@ def create_hhraggr(request):
 
             errors = [result.has_validation_errors(), result.has_errors()]
             if any(errors):
-                print("Error", result.invalid_rows)
+                messages.error("Error", result.invalid_rows)
 
             else:
                 result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
+                messages.success(request, result.totals)
 
             form = BillingForm()
 
