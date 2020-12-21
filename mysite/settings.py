@@ -23,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'checkbox-env.ap-southeast-2.elasticbeanstalk.com',
