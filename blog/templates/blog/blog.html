@@ -16,7 +16,7 @@
             <div class="row my-5">
             
               {% if post.image and not forloop.counter|divisibleby:2 %}
-              <div class="col-sm-4">
+              <div class="col-sm-4 order-first order-sm-first">
                 <img class="img-fluid rounded mb-4 mb-lg-0" src="{{ post.image.url }}" alt="">
               </div>
               {% endif %}
@@ -28,7 +28,7 @@
               </div>
 
               {% if post.image and forloop.counter|divisibleby:2 %}
-              <div class="col-sm-4">
+              <div class="col-sm-4 order-first order-sm-last">
                 <img class="img-fluid rounded mb-4 mb-lg-0" src="{{ post.image.url }}" alt="">
               </div>
               {% endif %}
