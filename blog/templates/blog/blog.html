@@ -9,26 +9,33 @@
 
         {% for post in object_list %}
 
-        <a href="/blog/{{post.id}}">
-          <div class="my-5">
+
+          <a href="/blog/{{post.id}}">
             
-                  {% if post.image %}
-                  <div class="col-md-3">
-                    <div class="d-flex">
-                        <img src="{{ post.image.url }}" class="img-fluid">
-                    </div>
-                  </div>
-                  {% endif %}
-                  <div class="col-md-10">
-                    <div>
-                      <h2>{{post.title}}</h2>
-                      <h4>{{post.subtitle}}</h4>
-              
-                      <p>Posted on {{post.pub_date | date:"l, j F Y"}}</p>
-                    </div>
-                  </div>
-          </div>
-        </a>
+            
+            <div class="row my-5">
+            
+              {% if post.image and not forloop.counter|divisibleby:2 %}
+              <div class="col-sm-4">
+                <img class="img-fluid rounded mb-4 mb-lg-0" src="{{ post.image.url }}" alt="">
+              </div>
+              {% endif %}
+
+              <div class="col-sm-8">
+                <h2>{{post.title}}</h2>
+                <h4>{{post.subtitle}}</h4>
+                <p>Posted on {{post.pub_date | date:"l, j F Y"}}</p>
+              </div>
+
+              {% if post.image and forloop.counter|divisibleby:2 %}
+              <div class="col-sm-4">
+                <img class="img-fluid rounded mb-4 mb-lg-0" src="{{ post.image.url }}" alt="">
+              </div>
+              {% endif %}
+
+            </div>
+
+          </a>
 
 
         {% if not forloop.last %}<hr>{% endif %}
