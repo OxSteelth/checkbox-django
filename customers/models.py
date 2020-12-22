@@ -85,11 +85,11 @@ class Customers(models.Model):
 
     address_unit = models.CharField(max_length=20, blank=True, verbose_name="Address unit")
     address_number = models.CharField(max_length=25, blank=True, verbose_name="Address number")
-    address_street = models.CharField(max_length=30, blank=True, verbose_name="Address street")
-    address_suburb = models.CharField(max_length=30, blank=True, verbose_name="Address suburb")
+    address_street = models.CharField(max_length=30, verbose_name="Address street")
+    address_suburb = models.CharField(max_length=30, verbose_name="Address suburb")
     address_town = models.CharField(max_length=30, blank=True, verbose_name="Address town")
     address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
-    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, blank=True, verbose_name="Address region")
+    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region")
     
     anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000', verbose_name="ANZSIC code")
     
