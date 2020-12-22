@@ -9,18 +9,27 @@
 
         {% for post in object_list %}
 
-        <div class="my-5">
-            <a class="" href="/blog/{{post.id}}">
-            <h2>
-                {{post.title}}
-            </h2>
-            <h4>
-                {{post.subtitle}}
-            </h4>
-            </a>
-          <p>Posted 
-            on {{post.pub_date | date:"l, j F Y"}}</p>
-        </div>
+        <a href="/blog/{{post.id}}">
+          <div class="my-5">
+            
+                  {% if post.image %}
+                  <div class="col-md-3">
+                    <div class="d-flex">
+                        <img src="{{ post.image.url }}" class="img-fluid">
+                    </div>
+                  </div>
+                  {% endif %}
+                  <div class="col-md-10">
+                    <div>
+                      <h2>{{post.title}}</h2>
+                      <h4>{{post.subtitle}}</h4>
+              
+                      <p>Posted on {{post.pub_date | date:"l, j F Y"}}</p>
+                    </div>
+                  </div>
+          </div>
+        </a>
+
 
         {% if not forloop.last %}<hr>{% endif %}
 

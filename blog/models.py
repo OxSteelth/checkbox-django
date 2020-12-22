@@ -8,7 +8,7 @@ class Post(models.Model):
     title = models.CharField(max_length=140)
     subtitle = models.CharField(max_length=140)
     body = models.TextField()
-    image = models.ImageField(blank=True, null=True, upload_to='blog/static/img')
+    image = models.ImageField(blank=True, null=True, upload_to='blog/img')
     published = models.BooleanField(default=False)
 
     pub_date = models.DateTimeField(blank=True, null=True)
