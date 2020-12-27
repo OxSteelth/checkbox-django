@@ -1,3 +1,5 @@
+from customers.resource import RsIcpListResource
+from customers.models import RsIcpList
 from mysite.celery import app
 from django.conf import settings
 
@@ -5,6 +7,7 @@ import pytz
 import pandas as pd
 from .models import *
 import datetime
+from tablib import Dataset
 
 from django.db import connection
 from utils.registry import *
@@ -74,8 +77,35 @@ def getRgstFiles():
                         task_result[f].append('Added (ICP) ' + str(icp) + ', from source: ' + s3_key[idx])
 
                     move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
+
+                # If file is automated monthly ICP list from Registry (PR-020)
+                elif fileType=='RSICPLIST':
+                    # Prepare dataset
+                    cols = [f.name for f in RsIcpList._meta.get_fields()][1:]
+                    data, data_import = Dataset(headers=cols), Dataset()
+                    data_import = data_import.load(csv_string.split('\r\n')[1:], format='csv', headers=None)
+                    data.extend(data_import)
+                    # Import data on dry run
+                    resourceObj = RsIcpListResource()
+                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=False, use_transactions=True, collect_failed_rows=True)
+
+                    errors = [importResult.has_validation_errors(), importResult.has_errors()]
+                    if any(errors):
+                        print(f, "Error", importResult.invalid_rows)
+                        if f not in task_result:
+                            task_result[f] = list()
+                        task_result[f].append('Errors found in dry run import')
+                    else:
+                        # Import data for real
+                        importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
+                        print(f, "Successfully uploaded")
+                        if f not in task_result:
+                            task_result[f] = list()
+                        task_result[f].append("Successfully uploaded")
+                        task_result[f].append(importResult.totals)
+
                 else:
-                    # else just record uploaded file to notifications and task_result
+                    # Else, just record uploaded file to notifications and task_result
                     addrow = RegistryNotifications(
                         date_received=fileCreationDateTime,
                         filepath=s3_key[idx] + '/',

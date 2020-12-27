@@ -1,5 +1,5 @@
 from import_export import fields, resources, widgets
-from import_export.widgets import ForeignKeyWidget, DateTimeWidget
+from import_export.widgets import ForeignKeyWidget, DateTimeWidget, DateWidget
 from django.forms import ValidationError
 
 from customers.models import *
@@ -201,6 +201,46 @@ class NetworkPricingComponentResource(resources.ModelResource):
         import_id_fields = ('price_component_code',
             'price_category_code',
             )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
+
+# RS reports resources
+class RsIcpListResource(resources.ModelResource):
+    icp_identifier = fields.Field(column_name='icp_identifier',
+                    attribute='icp_identifier',
+                    widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+                    saves_null_values=False)
+    icp_created_at = fields.Field(column_name='icp_created_at',
+                attribute='icp_created_at',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+    original_commissioning = fields.Field(column_name='original_commissioning',
+                attribute='original_commissioning',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+    event_start = fields.Field(column_name='event_start',
+                attribute='event_start',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+    event_end = fields.Field(column_name='event_end',
+                attribute='event_end',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+    initially_connected = fields.Field(column_name='initially_connected',
+                attribute='initially_connected',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+
+    class Meta:
+        model = RsIcpList
+        exclude = ('id',)
+        import_id_fields = ('icp_identifier',
+            'event_start',
+            'event_end',
+            )
+        fields = [f.name for f in RsIcpList._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
