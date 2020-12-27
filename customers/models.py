@@ -267,7 +267,7 @@ class RsIcpList(models.Model):
     submission_type_hhr = models.CharField(max_length=1, verbose_name='Submission Type HHR')
     submission_type_nhh = models.CharField(max_length=1, verbose_name='Submission Type NHH')
     unm_flag = models.CharField(max_length=1, verbose_name='UNM flag')
-    daily_unmetered_kwh = models.CharField(max_length=6, verbose_name='Daily unmetered kWh')
+    daily_unmetered_kwh = models.CharField(max_length=6, blank=True, null=True, verbose_name='Daily unmetered kWh')
     unmetered_load_details_trader = models.CharField(max_length=50, blank=True, null=True, verbose_name='Unmetered load details - Trader')
     trader_user_reference = models.CharField(max_length=32, blank=True, null=True, verbose_name='Trader user reference')
     metering_audit_number = models.CharField(max_length=15, verbose_name='Metering audit number')
