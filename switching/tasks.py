@@ -87,7 +87,7 @@ def getRgstFiles():
                     data.extend(data_import)
                     # Import data on dry run
                     resourceObj = RsIcpListResource()
-                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=False, use_transactions=True, collect_failed_rows=True)
+                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
 
                     errors = [importResult.has_validation_errors(), importResult.has_errors()]
                     if any(errors):
