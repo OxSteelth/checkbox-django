@@ -5,7 +5,7 @@
 <div class="pt-3 pb-5">
 
     <h1>CUSTOMERS AND DATA</h1>
-    <p>Central repository of customer data and information. This app retrieves raw meter data from MEPs and validates records before uploading to database.</p>
+    <p>This is the customer database which retrieves raw meter data from MEPs, and validates records before uploading onto our servers.</p>
     <div class="container mb-5">
         <div class="row">
             <div>
@@ -28,8 +28,7 @@
                 <th>Start Date</th>
                 <th>MEP</th>
                 <th>Network</th>
-                <th>POC</th>
-                <th>Price Category</th>
+                <th>Customer Category</th>
                 <th colspan="2">Actions</th>
             </tr>
             {% for c in customers_object %}
@@ -40,8 +39,7 @@
                     <td>{{c.start_date}}</td>
                     <td>{{c.mep}}</td>
                     <td>{{c.network}}</td>
-                    <td>{{c.poc}}</td>
-                    <td>{{c.price_category_code}}</td>
+                    <td>{{c.customer_category}}</td>
                     <td><a href="{% url 'updateCustomer' c.id %}">Update</a></td>
                     <td><a href="{% url 'deleteCustomer' c.id %}">Delete</a></td>
                 </tr>
