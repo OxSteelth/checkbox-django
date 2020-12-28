@@ -34,8 +34,8 @@ a:hover, a:hover h2, a:hover h4{
     width: 0;
   }
 .nav-item a:hover:after { 
-    width: 100%; 
-    left: 0%; 
+    width: 50%; 
+    left: 25%;
   }
 
 
