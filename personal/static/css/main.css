@@ -27,7 +27,7 @@ a:hover, a:hover h2, a:hover h4{
     content: "";
     display: block;
     height: 2px;
-    left: 50%;
+    left: 10%;
     position: absolute;
     background: #e33056ff;
     transition: width 0.3s ease 0s, left 0.3s ease 0s;
