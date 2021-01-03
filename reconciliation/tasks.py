@@ -19,7 +19,7 @@ def getFromRM():
 	key = 'reconciliation/from_rm'
 	# Get all files from RM
 	sftpResult = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
-	result['sftpResults'] = [sftpResult]
+	result = sftpResult
 	ls = [i for i in sftpResult.keys()]
 	# record action in notifications
 	if ls!=[]:
@@ -64,7 +64,6 @@ def getFromRM():
 
 				errors = [importResult.has_validation_errors(), importResult.has_errors()]
 				if any(errors):
-					print(f, "Error", importResult.invalid_rows)
 					result[f] = ['Errors found in dry run import']
 				else:
 					# Import data for real
