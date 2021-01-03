@@ -213,7 +213,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
+            hdr = StringIO(csv_string).read().split('\n')[0].split(',')
             fileType = hdr[0]
             if f not in task_result:
                 task_result[f] = list()
@@ -302,7 +302,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
             body = csv_obj['Body']
             csv_string = body.read().decode('utf-8')
             # File description
-            hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
+            hdr = StringIO(csv_string).read().split('\n')[0].split(',')
             fileType = hdr[0]
             dataSource = hdr[2]
             rowCount = hdr[5]

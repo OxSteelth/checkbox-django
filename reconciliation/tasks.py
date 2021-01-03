@@ -33,12 +33,12 @@ def getFromRM():
 			body = csv_obj['Body']
 			csv_string = body.read().decode('utf-8')
 			# File description
-			hdr = StringIO(csv_string).read().split('\r\n')[0].split(',')
+			hdr = StringIO(csv_string).read().split('\n')[0].split(',')
 			# Key values found in header
 			fileType = hdr[1]
 			if fileType=='RMERR' or f.endswith(".err"):
 				fileCreationDateTime = datetime.datetime.strptime(hdr[6], '%d/%m/%Y %H:%M:%S')
-				body = StringIO(csv_string).read().split('\r\n')[1]
+				body = StringIO(csv_string).read().split('\n')[1]
 				fileComment = body
 			else:
 				fileCreationDate = hdr[4]		# DD/MM/YYYY
@@ -56,7 +56,7 @@ def getFromRM():
 				# Prepare dataset
 				cols = [f.name for f in gsModels[gsReports.index(fileType)]._meta.get_fields()][1:]
 				data, data_import = Dataset(headers=cols), Dataset()
-				data_import = data_import.load(csv_string.split('\r\n')[1:], format='csv', headers=None)
+				data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
 				data.extend(data_import)
 				# Import data on dry run
 				resourceObj = gsResource[gsReports.index(fileType)]
