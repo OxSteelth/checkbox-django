@@ -60,7 +60,7 @@ def getFromRM():
 				data.extend(data_import)
 				# Import data on dry run
 				resourceObj = gsResource[gsReports.index(fileType)]
-				importResult = resourceObj.import_data(data, dry_run=True, raise_errors=False, use_transactions=True, collect_failed_rows=True)
+				importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
 
 				errors = [importResult.has_validation_errors(), importResult.has_errors()]
 				if any(errors):
@@ -68,10 +68,11 @@ def getFromRM():
 					result[f] = ['Errors found in dry run import']
 				else:
 					# Import data for real
-					importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
-					print(f, "Successfully uploaded")
-					result[f] = ["Successfully uploaded"]
-
+					importResult = resourceObj.import_data(data, dry_run=False, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+					if f not in result:
+						result[f] = list()
+					result[f].append({'UploadStatus': importResult.totals})
+					
 			elif fileType=='RMERR':
 				addrow = ReconciliationNotifications(
 								date_received=fileCreationDateTime,
