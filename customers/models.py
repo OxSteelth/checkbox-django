@@ -81,8 +81,11 @@ class Customers(models.Model):
     email = models.CharField(max_length=30, verbose_name="Email")
 
     start_date = models.DateField(verbose_name="Contract start date")
-    mdvc_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Vulnerable Customer")     # medically dependent vulnerable customer
+    medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
+    vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
+    install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 
+    address_property_name = models.CharField(max_length=75, verbose_name='Address property name')
     address_unit = models.CharField(max_length=20, blank=True, verbose_name="Address unit")
     address_number = models.CharField(max_length=25, blank=True, verbose_name="Address number")
     address_street = models.CharField(max_length=30, verbose_name="Address street")
@@ -93,10 +96,12 @@ class Customers(models.Model):
     
     anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000', verbose_name="ANZSIC code")
     
+    # Metering fields
     mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code")
     ami_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='Y', verbose_name="AMI flag")
     unm_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='N', verbose_name="UNM flag")
     submission_type = models.CharField(max_length=3, choices=[('HHR','HHR Half-hour'), ('NHH','NHH Non half-hour')], default='HHR', verbose_name="Submission Type")
+    
     highest_metering_category = models.DecimalField(max_digits=1, decimal_places=0, verbose_name="Highest Metering Category")
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
@@ -108,6 +113,9 @@ class Customers(models.Model):
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
     loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code")
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
+
+    rgst_check = models.CharField(max_length=5, choices=[('OK','OK'), ('CHECK','CHECK')], default='OK', verbose_name="Registry OK")
+    last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
 
     class Meta:
         verbose_name_plural = "Customer Database"

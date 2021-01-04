@@ -1,8 +1,9 @@
 from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget, DateWidget
 from django.forms import ValidationError
-
+from utils import credentials
 from customers.models import *
+from datetime import datetime
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -232,6 +233,104 @@ class RsIcpListResource(resources.ModelResource):
                 attribute='initially_connected',
                 widget=DateWidget("%d/%m/%Y",),
                 saves_null_values=False)
+
+    def before_import_row(self, row, **kwargs):
+
+        # Check if Customer database fields are consistent with Registry PR-010 file
+
+        our_fields = [
+            # icp_status
+            # trader
+            'profiles',
+            'mep',
+            'unm_flag',
+            # 'submission_type',
+            # submission_type_nhh
+            'anzsic',
+            'ami_flag',
+            'highest_metering_category',
+            'meter_channel_count',
+
+            'network',
+            'poc',
+            'dedicated_nsp',
+            'loss_category_code',
+            'price_category_code__price_category_code',
+            
+            'address_street',
+            'address_suburb',
+            'address_region',
+            'address_property_name',
+            'install_type',
+            ]
+
+        rgst_fields = [
+            # 'icp_status',   # is 000 Ready or 002 Active
+            # 'trader',       # is equal to 'trader' variable
+
+            'profile',      # is consistent with our db
+            'mep',          # is consistent with our db
+            # proposed_mep  need to ensure is not null and consistent with mep
+            'unm_flag',     # is consistent with our db
+            # 'submission_type_hhr',  # is 'Y' for HHR only, and consistent with our database
+            # 'submission_type_nhh',  # is 'N' for HHR only, and consistent with our database
+            
+            'anzsic',         # is consistent with our db
+            'ami_flag',         # is 'Y'
+            'highest_metering_category',    # is 1 or 2 only
+            'meter_channel_count',
+
+            'network',
+            'poc',
+            'dedicated_nsp',
+            'distributor_loss_category_code',
+            'distributor_price_category_code',
+
+            'physical_address_street',
+            'physical_address_suburb',
+            'physical_address_region',
+            'address_property_name',
+            'install_type',
+            ]
+
+        p_row = Customers.objects.values(*our_fields).get(
+            icp_identifier=str(row['icp_identifier']))
+
+        lastValidatedAt = Customers.objects.values_list('last_validated_at', flat=True).get(
+            icp_identifier=str(row['icp_identifier']))
+        eventStartDate = datetime.strptime(row['event_start'], "%d/%m/%Y").date()
+        eventEndDate = datetime.strptime(row['event_end'], "%d/%m/%Y").date()
+
+        if eventStartDate > lastValidatedAt:
+
+            rgst_values = [dict(row)[x] for x in rgst_fields]
+            db_values = [p_row[x] for x in our_fields]
+
+            db_values = [str(i) for i in db_values]
+
+            compareList = [(i, j) for i, j in zip(rgst_values, db_values) if i != j]
+            # Compare other fields in Registry
+            otherComp = {
+                'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
+                'trader': row['trader'] == credentials.trader,      # Assigned as current trader
+                'submission_type_hhr': all([row['submission_type_hhr'] == 'Y', row['submission_type_nhh'] == 'N']),     # Submission type HHR only
+                'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
+            }
+
+            if compareList or False in otherComp.values():
+                print(compareList)
+                print(otherComp)
+                chk = 'CHECK'
+            else:
+                chk = 'OK'
+
+            customerUpdate = Customers.objects.get(icp_identifier=str(row['icp_identifier']))
+            customerUpdate.rgst_check = chk
+            customerUpdate.last_validated_at = eventEndDate
+            customerUpdate.save()
+                        
+        return super(RsIcpListResource, self).before_import_row(row, **kwargs)
+
 
     class Meta:
         model = RsIcpList

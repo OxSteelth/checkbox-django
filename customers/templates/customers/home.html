@@ -23,23 +23,23 @@
         <table class="table table-hover table-sm">
             <tr>
                 <th>Customer ID</th>
-                <th>ICP ID</th>
                 <th>Name</th>
                 <th>Start Date</th>
                 <th>MEP</th>
                 <th>Network</th>
                 <th>Customer Category</th>
+                <th>Registry</th>
                 <th colspan="2">Actions</th>
             </tr>
             {% for c in customers_object %}
                 <tr>
                     <td>{{c.customer_no}}</td>      
-                    <td>{{c.icp_identifier}}</td>                  
                     <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
                     <td>{{c.start_date}}</td>
                     <td>{{c.mep}}</td>
                     <td>{{c.network}}</td>
                     <td>{{c.customer_category}}</td>
+                    <td>{{c.rgst_check}}</td>
                     <td><a href="{% url 'updateCustomer' c.id %}">Update</a></td>
                     <td><a href="{% url 'deleteCustomer' c.id %}">Delete</a></td>
                 </tr>

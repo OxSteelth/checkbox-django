@@ -47,6 +47,7 @@ class CustomersForm(forms.ModelForm):
         exclude = ['customer_no', 'network']
         widgets = {
         'start_date': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
+        'last_validated_at': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
         }
 
 
