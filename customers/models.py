@@ -139,12 +139,12 @@ class HalfHourReads(models.Model):
     logical_channel = models.CharField(max_length=16)
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
     rcc_period = models.CharField(max_length=20)
-    energy_flow_direction = models.CharField(max_length=1)
+    energy_flow_direction = models.CharField(max_length=1, choices=[('I','I—Injection'), ('X','X—Load (exit)')])
     interval_number = models.CharField(max_length=3)
     from_datetime = models.DateTimeField()
     to_datetime = models.DateTimeField()
     consumption_value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
-    reading_type = models.CharField(max_length=1)
+    reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     
@@ -164,12 +164,12 @@ class MidnightReads(models.Model):
     logical_channel = models.CharField(max_length=16)
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
     rcc_period = models.CharField(max_length=20)
-    energy_flow_direction = models.CharField(max_length=1)
+    energy_flow_direction = models.CharField(max_length=1, choices=[('I','I—Injection'), ('X','X—Load (exit)')])
     interval_number = models.CharField(max_length=3)
     from_datetime = models.DateTimeField(null=True, blank=True)
     channel_total_at_datetime = models.DateTimeField()
     channel_total_read = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
-    channel_total_reading_type = models.CharField(max_length=1)
+    channel_total_reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     checksum = models.CharField(max_length=1)
@@ -192,9 +192,9 @@ class RegisterReads(models.Model):
     stoptime = models.DateTimeField()
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     logical_channel = models.CharField(max_length=16, blank=True, null=True)
-    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True)
+    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, choices=[('I','I—Injection'), ('X','X—Load (exit)')])
     rcc_period = models.CharField(max_length=5, blank=True, null=True)
-    reading_type = models.CharField(max_length=1)
+    reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     register_number = models.DecimalField(max_digits=3, decimal_places=0)   # must contain leading zeros
     value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
 

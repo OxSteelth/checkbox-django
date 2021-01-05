@@ -251,8 +251,8 @@ def s_billed(billing_month, billing_year):
     fields = ['icp_identifier__poc',
         'icp_identifier__price_category_code__network',
     ]
-
-    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+	# billing for load/exit only (generation 'gifted')
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year,from_datetime__month=billing_month,energy_flow_direction='X')
     qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
     df = pd.DataFrame(list(qs), dtype=str)
