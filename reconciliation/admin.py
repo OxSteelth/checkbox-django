@@ -26,6 +26,8 @@ admin.site.register(reconciliation.models.HHRAggr, HHRAggrAdmin)
 admin.site.register(reconciliation.models.ReconciliationNotifications)
 
 admin.site.register(reconciliation.models.ICPMiss)
+admin.site.register(reconciliation.models.ICPMSum)
 admin.site.register(reconciliation.models.ICPComp)
+admin.site.register(reconciliation.models.ICPCSum)
 admin.site.register(reconciliation.models.ESupSub)
 admin.site.register(reconciliation.models.Accy)

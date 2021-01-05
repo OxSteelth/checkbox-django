@@ -111,7 +111,20 @@ class ICPMiss(models.Model):
     
     def __str__(self):
         return "{}".format(self.icp_identifier)
-        
+
+class ICPMSum(models.Model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    discrepancies = models.DecimalField(max_digits=8, decimal_places=0, blank=True, null=True, verbose_name="Number of discrepancies")
+
+    class Meta:
+        verbose_name_plural = "Missing HHR ICPs summary [GR-140]"
+        unique_together = (("consumption_period","revision_cycle","rec_participant"),)
+    
+    def __str__(self):
+        return "{}".format(self.consumption_period)
+
 class ICPComp(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
@@ -129,6 +142,20 @@ class ICPComp(models.Model):
         verbose_name_plural = "ICP days comparison [GR-100]"
         unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
         "network","rec_participant","submission_type"),)
+
+    def __str__(self):
+        return "{}".format(self.consumption_period)
+
+class ICPCSum(models.Model):
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
+    revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
+    submission_type = models.CharField(max_length=3, choices=[('HHR', 'HHR'), ('NHH', 'NHH')], verbose_name="Submission type")
+    difference = models.DecimalField(max_digits=10, decimal_places=0, blank=True, null=True, verbose_name="Difference (Registry - Purchaser)")
+
+    class Meta:
+        verbose_name_plural = "ICP days comparison summary [GR-150]"
+        unique_together = (("consumption_period","revision_cycle","rec_participant","submission_type"),)
 
     def __str__(self):
         return "{}".format(self.consumption_period)

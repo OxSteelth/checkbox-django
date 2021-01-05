@@ -68,10 +68,20 @@ class ICPMissResource(resources.ModelResource):
     class Meta:
         model = ICPMiss
 
+class ICPMSumResource(resources.ModelResource):
+
+    class Meta:
+        model = ICPMSum
+
 class ICPCompResource(resources.ModelResource):
 
     class Meta:
         model = ICPComp
+
+class ICPCSumResource(resources.ModelResource):
+
+    class Meta:
+        model = ICPCSum
 
 class ESupSubResource(resources.ModelResource):
 

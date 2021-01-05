@@ -25,9 +25,9 @@ def getFromRM():
 	if ls!=[]:
 		for i,f in enumerate(ls):
 			# For key GS reports from RM
-			gsReports = ['ICPMISS', 'ICPCOMP', 'ESUPSUB', 'ACCYHHR', 'ACCYNHH']
-			gsModels = [ICPMiss, ICPComp, ESupSub, Accy, Accy]
-			gsResource = [ICPMissResource(), ICPCompResource(), ESupSubResource(), AccyResource(), AccyResource()]
+			gsReports = ['ICPMISS', 'ICPMSUM', 'ICPCOMP', 'ICPCSUM', 'ESUPSUB', 'ACCYHHR', 'ACCYNHH']
+			gsModels = [ICPMiss, ICPMSum, ICPComp, ICPCSum, ESupSub, Accy, Accy]
+			gsResource = [ICPMissResource(), ICPMSumResource(), ICPCompResource(), ICPCSumResource(), ESupSubResource(), AccyResource(), AccyResource()]
 			# Get content from file
 			csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + f)
 			body = csv_obj['Body']
