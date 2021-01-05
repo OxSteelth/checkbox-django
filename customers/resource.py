@@ -3,7 +3,7 @@ from import_export.widgets import ForeignKeyWidget, DateTimeWidget, DateWidget
 from django.forms import ValidationError
 from utils import credentials
 from customers.models import *
-from datetime import datetime
+import datetime
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -298,8 +298,8 @@ class RsIcpListResource(resources.ModelResource):
 
         lastValidatedAt = Customers.objects.values_list('last_validated_at', flat=True).get(
             icp_identifier=str(row['icp_identifier']))
-        eventStartDate = datetime.strptime(row['event_start'], "%d/%m/%Y").date()
-        eventEndDate = datetime.strptime(row['event_end'], "%d/%m/%Y").date()
+        eventStartDate = datetime.datetime.strptime(row['event_start'], "%d/%m/%Y").date()
+        eventEndDate = datetime.datetime.strptime(row['event_end'], "%d/%m/%Y").date()
 
         if eventStartDate > lastValidatedAt:
 
