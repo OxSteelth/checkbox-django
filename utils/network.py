@@ -7,7 +7,7 @@ from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
 from utils.credentials import *
-
+from datetime import datetime
 import pandas as pd
 import re
 import csv
