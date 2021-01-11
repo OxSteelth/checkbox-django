@@ -207,6 +207,8 @@ def raiseInvoices(request):
                 'icp_identifier__address_region',
                 'icp_identifier__email',
                 'icp_identifier__icp_identifier',
+                'icp_identifier__poc',
+                'icp_identifier__network',
                 'icp_identifier__customer_no',
                 'energy_flow_direction',
                 'icp_identifier__customer_category__retailpricecomponent__item_code',
@@ -246,14 +248,14 @@ def raiseInvoices(request):
                 col_name = val[max(0,val.rfind('__')):].replace('__','')
                 df.columns.values[i] = col_name
 
-            cols = ['name','customer_no','email','address_property_name','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','item_code','uom','energy_flow_direction','retail_price_category','invoice_amount', 'rate']
+            cols = ['name','customer_no','network','poc','email','address_property_name','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','item_code','uom','energy_flow_direction','retail_price_category','invoice_amount', 'rate']
             # Strip leading and trailing white space
             df['name'] = df['name'].apply(lambda x: x.lstrip())
             df['name'] = df['name'].apply(lambda x: x.rstrip())
             df['address_line1'] = df['address_line1'].apply(lambda x: x.lstrip())
             df['address_line1'] = df['address_line1'].apply(lambda x: x.rstrip())
             df = df[cols]
-            hdr = ['NAME', 'CUSTOMER_NO', 'EMAIL', 'PROPERTY_NAME', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'ITEM_CODE', 'UOM', 'FLOW_DIRECTION', 'CUSTOMER_CATEGORY', 'QUANTITY', 'UNITAMOUNT']
+            hdr = ['NAME', 'CUSTOMER_NO', 'NETWORK', 'POC', 'EMAIL', 'PROPERTY_NAME', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'ITEM_CODE', 'UOM', 'FLOW_DIRECTION', 'CUSTOMER_CATEGORY', 'QUANTITY', 'UNITAMOUNT']
             # Need to add in manually: *InvoiceDate, *DueDate, InventoryItemCode, *Description, *UnitAmount, BrandingTheme
 
             ## EXPORT CSV
