@@ -25,9 +25,8 @@
                 <th>Customer ID</th>
                 <th>Name</th>
                 <th>Start Date</th>
-                <th>MEP</th>
-                <th>Network</th>
-                <th>Customer Category</th>
+                <th>Property name</th>
+                <th>Plan</th>
                 <th>Registry</th>
                 <th colspan="2">Actions</th>
             </tr>
@@ -36,8 +35,7 @@
                     <td>{{c.customer_no}}</td>      
                     <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
                     <td>{{c.start_date}}</td>
-                    <td>{{c.mep}}</td>
-                    <td>{{c.network}}</td>
+                    <td>{{c.address_property_name}}</td>
                     <td>{{c.customer_category}}</td>
                     <td>{{c.rgst_check}}</td>
                     <td><a href="{% url 'updateCustomer' c.id %}">Update</a></td>
