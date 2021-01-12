@@ -21,6 +21,9 @@ def index(request):
 def prices(request):
     return render(request, 'personal/prices.html')
 
+def outages(request):
+    return render(request, 'personal/outages.html')
+
 def terms(request):
     return render(request, 'personal/terms.html')
 
