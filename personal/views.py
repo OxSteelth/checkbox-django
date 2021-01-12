@@ -31,7 +31,7 @@ def privacy(request):
     return render(request, 'personal/privacy.html')
 
 
-def contactView(request):
+def contact(request):
     if request.method == 'GET':
         form = ContactForm()
     else:
@@ -61,7 +61,7 @@ def contactView(request):
                 return HttpResponse('Invalid header found.')
             messages.success(request, 'Email sent!')
             return redirect('/contact/')
-    return render(request, "personal/email.html", {'form': form})
+    return render(request, "personal/contact.html", {'form': form})
 
 
 def notification_context(request):
