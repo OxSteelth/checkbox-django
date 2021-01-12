@@ -195,11 +195,11 @@ CELERY_TIMEZONE = 'Pacific/Auckland'
 # EMAIL BACKEND
 DEFAULT_FROM_EMAIL = 'info@3tcompany.co.nz'
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_HOST = 'email-smtp.ap-southeast-2.amazonaws.com'
 EMAIL_USE_TLS = True
 EMAIL_PORT = 587
-EMAIL_HOST_USER = 'checkbox@3tcompany.co.nz'
-EMAIL_HOST_PASSWORD = '3Tcompany2020'
+EMAIL_HOST_USER = 'AKIASLGRMK4PKT7HYMM5'
+EMAIL_HOST_PASSWORD = 'BGvSM8gGWCLZQh6Ihumi0W1S38xfSXGJyTykb5sWdzb3'
 
 # AWS SETTINGS FOR USER FILES
 DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
