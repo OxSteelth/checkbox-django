@@ -124,6 +124,15 @@
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 
+<!-- Google Maps Javascript library-->
+<script>
+    var onLoaded = function() {
+       // I am assuming your field has id of where_load, it might be different
+        var location_input = document.getElementById('where_load');
+        var autocomplete = new google.maps.places.Autocomplete(location_input);
+    }
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCWSex2kVuSqOPSO_OgQtnsuQEjMVk6x_8&libraries=places&callback=onLoaded" async defer></script>
 
 </body>
 
