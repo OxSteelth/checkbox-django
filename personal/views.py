@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage, BadHeaderError
 from django.http import HttpResponse, HttpResponseRedirect
@@ -38,21 +39,21 @@ def contact(request):
         form = ContactForm(request.POST)
         if form.is_valid():
             name = form.cleaned_data['name']
-            from_email = form.cleaned_data['from_email']
+            replyto = form.cleaned_data['from_email']
             address = form.cleaned_data['address']
             message = form.cleaned_data['message']
             body = "Name: " +  name + "\n"      \
-                   + "Contact: " + from_email + "\n"    \
+                   + "Contact: " + replyto + "\n"    \
                    + "Address: " +  address + "\n"      \
                    + "Message: " + message
             try:
                 msg = EmailMessage(
                     'Website contact',
                     body,
-                    from_email,
+                    [],
                     ['info@3tcompany.co.nz'],
                     [],
-                    reply_to=[from_email],
+                    reply_to=[replyto],
                     headers={'Message-ID': 'CheckBox'},
                     )
                 msg.send()
