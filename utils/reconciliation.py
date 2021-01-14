@@ -1,4 +1,3 @@
-from customers.resource import CustomerInvoicesResource
 import pandas as pd
 import pexpect
 # import wexpect
@@ -15,10 +14,8 @@ import zipfile as zipfile
 from io import BytesIO
 from io import StringIO
 import shutil
-from tablib import Dataset
 
 from utils.credentials import *
-from utils.xero import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 host_rm = 'sftp1.energy.nzx.com'
@@ -251,37 +248,23 @@ def s_icpdays(billing_month, billing_year):
 
 def s_billed(billing_month, billing_year):
 
-	df = XeroRequestsInvoices()
-	
-	cols = [f.name for f in customers.models.CustomerInvoices._meta.get_fields()][1:]
-	data = Dataset(headers=cols)
-	data.extend(df.to_records(index=False))
-	resource_obj = CustomerInvoicesResource()
-	result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
-
-	errors = [result.has_validation_errors(), result.has_errors()]
-	if any(errors):
-		print("Error", result.invalid_rows)
-
-	else:
-		result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
-		print("Success", result.totals)
-
-		fields = ['icp_identifier__poc','icp_identifier__price_category_code__network',]
-		qs = customers.models.CustomerInvoices.objects.filter(invoice_date__year=billing_year,invoice_date__month=billing_month,item_code__uom='KWH')
+    fields = ['icp_identifier__poc',
+        'icp_identifier__price_category_code__network',
+    ]
+	# billing for load/exit only (generation 'gifted')
+    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year,from_datetime__month=billing_month,energy_flow_direction='X')
+    qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
+    qs = qs.annotate(total=Sum('consumption_value'))
+    df = pd.DataFrame(list(qs), dtype=str)
     
-		# billing for load/exit only (generation 'gifted')
-		qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
-		qs = qs.annotate(total=Sum('quantity'))
-		df = pd.DataFrame(list(qs), dtype=str)
-		df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+    df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
-		df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-		df.insert(3, 'trader', trader)
-		
-		df = df.set_index(list(df.iloc[:,:3].columns))
+    df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
+    df.insert(3, 'trader', trader)
+    
+    df = df.set_index(list(df.iloc[:,:3].columns))
 
-	return df
+    return df
 
 
 def s_hhraggr(billing_month, billing_year):
