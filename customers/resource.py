@@ -179,6 +179,33 @@ class MissingHalfHourReadsResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
+
+# BILLING AND INVOICING
+
+class CustomerInvoicesResource(resources.ModelResource):
+    item_code = fields.Field(column_name='item_code',
+                        attribute='item_code',
+                        widget=ForeignkeyRequiredWidget(RetailPriceComponent, 'item_code'),
+                        saves_null_values=False)
+    icp_identifier = fields.Field(column_name='icp_identifier',
+                        attribute='icp_identifier',
+                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+                        saves_null_values=False)
+    invoice_date = fields.Field(column_name='invoice_date',
+                        attribute='invoice_date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+
+    class Meta:
+        model = CustomerInvoices
+        exclude = ('id',)
+        import_id_fields = ('icp_identifier','invoice_date','invoice_number','item_code')
+        fields = [f.name for f in CustomerInvoices._meta.get_fields()]
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
+
 # NETWORK PRICING
 
 class NetworkPricingCategoryResource(resources.ModelResource):

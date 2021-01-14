@@ -64,8 +64,7 @@ class RetailPriceComponent(models.Model):
         unique_together = (("customer_category", "uom", "retail_price_category"),)
 
     def __str__(self):
-        return "{}".format(self.retail_price_category)
-
+        return "{}".format(self.item_code)
 
 class Customers(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -132,6 +131,25 @@ class Customers(models.Model):
             self.customer_no = self.customer_no
             super(Customers, self).save(*args, **kwargs)
 
+
+class CustomerInvoices(models.Model):
+
+    item_code = models.ForeignKey(RetailPriceComponent, on_delete=models.PROTECT)
+    customer_category = models.CharField(max_length=120, verbose_name="Pricing Component Description")
+    unit_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Unit price ($/unit)")
+    tax_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Tax amount ($)")
+    line_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Amount ($)")
+    account_code = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Account code")
+    quantity = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Quantity (kWh or days)")
+    invoice_number = models.CharField(max_length=12, verbose_name="Invoice Number")
+    invoice_date = models.DateField(verbose_name="Invoice Date")
+    icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
+
+    class Meta:
+        verbose_name_plural = "Customer Invoices"
+
+    def __str__(self):
+        return "{}".format(self.invoice_number)
 
 class HalfHourReads(models.Model):
 

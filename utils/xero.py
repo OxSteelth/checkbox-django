@@ -93,13 +93,13 @@ def XeroRefreshToken(refresh_token):
 
 
 # 6.2 Call the API
-def XeroRequests():
+def XeroRequestsInvoices():
     obj = s3.get_object(Bucket=bucket, Key='admin' + '/' + 'refresh_token.txt')
     old_refresh_token = obj['Body'].read().decode('utf-8')
     new_tokens = XeroRefreshToken(old_refresh_token)
     xero_tenant_id = XeroTenants(new_tokens[0])
     
-    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=DRAFT,SUBMITTED' + 'where=Type=="ACCREC"'
+    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=DRAFT,SUBMITTED,AUTHORISED' + 'where=Type=="ACCREC"'
     response = requests.get(get_url,
                            headers = {
                                'Authorization': 'Bearer ' + new_tokens[0],
@@ -107,13 +107,18 @@ def XeroRequests():
                                'Accept': 'application/json'
                            })
     json_response = response.json()
-    df = pd.json_normalize(json_response['Invoices'], record_path=['LineItems'], meta=['Reference'])
+    df = pd.json_normalize(json_response['Invoices'], record_path=['LineItems'], meta=['InvoiceNumber','DateString','Reference'])
     # Group sum by ICP number (Reference), all VARI charges
+    df.drop(['TaxType', 'Tracking', 'LineItemID'], axis=1, inplace=True)
+    df['DateString'] = pd.to_datetime(df['DateString'])
+    df['DateString'] = df['DateString'].dt.date
+    df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier']
     
+    return df
 
 # First time running the script
-old_tokens = XeroFirstAuth()
-XeroRefreshToken(old_tokens[1])
+# old_tokens = XeroFirstAuth()
+# XeroRefreshToken(old_tokens[1])
 
 # Every other time
-XeroRequests()
+# df = XeroRequestsInvoices()

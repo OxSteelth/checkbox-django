@@ -4,7 +4,7 @@
 {% load static %}
 
 <head>
-	<title>3T COMPANY | Auckland, New Zealand</title>
+	<title>3T POWER | Auckland, New Zealand</title>
 	<link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.ico' %}"/>
 	
 	<meta charset="utf-8" />
@@ -103,7 +103,7 @@
 			<li class="nav-item dropdown">
 				{% if user.is_authenticated %}
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				STAFF
+				CHECKBOX
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 				<a class="dropdown-item px-lg-3" href='/customers/'>CUSTOMERS {% if event_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ event_notifications.count }}</span>{% endif %} {% if missing_data.count > 0 %}<span class="badge badge-dark align-middle">{{ missing_data.count }}</span>{% endif %}</a>
