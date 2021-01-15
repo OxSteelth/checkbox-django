@@ -14,9 +14,11 @@ from django.http import HttpResponse
 from customers.models import *
 from customers.resource import *
 from customers.forms import *
+from utils.xerorequests import *
 import pandas as pd
 from tablib import Dataset
 import datetime
+import calendar
 import pytz
 import csv
 
@@ -194,6 +196,13 @@ def raiseInvoices(request):
 
         if form.is_valid():
 
+            # Make sure all customers are on Xero
+            json_response = XeroRequestsCustomers()
+            print(json_response)
+
+            contactlist = XeroRequestsContactList()
+
+            # Prepare invoice import file
             cd = form.cleaned_data
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
@@ -201,33 +210,22 @@ def raiseInvoices(request):
             # Preparing the data
 
             fields = [
-                'icp_identifier__address_property_name',
-                'icp_identifier__address_suburb',
-                'icp_identifier__address_postcode',
-                'icp_identifier__address_region',
-                'icp_identifier__email',
+                'icp_identifier__customer_firstname',
+                'icp_identifier__customer_lastname',
                 'icp_identifier__icp_identifier',
-                'icp_identifier__poc',
-                'icp_identifier__network',
-                'icp_identifier__customer_no',
-                'energy_flow_direction',
                 'icp_identifier__customer_category__retailpricecomponent__item_code',
-                'icp_identifier__customer_category__retailpricecomponent__uom',
-                'icp_identifier__customer_category__retailpricecomponent__retail_price_category',
-                'icp_identifier__customer_category__retailpricecomponent__rate',
             ]
 
             # query dataset for billing month and network
             qs = HalfHourReads.objects.filter(
                 from_datetime__year=billing_year,
                 from_datetime__month=billing_month,
+                energy_flow_direction='X',          # Gifting generation for now
                 )
 
             # Construct data frame
             qs = qs.values(*fields,)
             qs = qs.annotate(
-                name=Concat('icp_identifier__customer_firstname', Value(' '), 'icp_identifier__customer_lastname'),
-                address_line1 = Concat('icp_identifier__address_unit',Value(' '),'icp_identifier__address_number',Value(' '),'icp_identifier__address_street'),
                 start_date=TruncDate(Min('from_datetime')),
                 end_date=TruncDate(Max('to_datetime')),
                 unit=Sum('consumption_value'),
@@ -248,16 +246,25 @@ def raiseInvoices(request):
                 col_name = val[max(0,val.rfind('__')):].replace('__','')
                 df.columns.values[i] = col_name
 
-            cols = ['name','customer_no','network','poc','email','address_property_name','address_line1','address_suburb','address_region','address_postcode','icp_identifier','start_date','end_date','item_code','uom','energy_flow_direction','retail_price_category','invoice_amount', 'rate']
-            # Strip leading and trailing white space
-            df['name'] = df['name'].apply(lambda x: x.lstrip())
-            df['name'] = df['name'].apply(lambda x: x.rstrip())
-            df['address_line1'] = df['address_line1'].apply(lambda x: x.lstrip())
-            df['address_line1'] = df['address_line1'].apply(lambda x: x.rstrip())
-            df = df[cols]
-            hdr = ['NAME', 'CUSTOMER_NO', 'NETWORK', 'POC', 'EMAIL', 'PROPERTY_NAME', 'ADDRESS', 'SUBURB', 'REGION', 'POSTCODE', 'ICP_ID', 'START_DATE', 'END_DATE', 'ITEM_CODE', 'UOM', 'FLOW_DIRECTION', 'CUSTOMER_CATEGORY', 'QUANTITY', 'UNITAMOUNT']
-            # Need to add in manually: *InvoiceDate, *DueDate, InventoryItemCode, *Description, *UnitAmount, BrandingTheme
+            df.reset_index(inplace=True)
+            df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
+            df.insert(0,'Type','ACCREC')
+            df.insert(0,'Status','DRAFT')
+            df.insert(0,'AccountCode','200')
+            df.insert(0,'Date', (datetime.datetime(billing_year,billing_month,1).date() + pd.offsets.MonthEnd(0) + pd.DateOffset(days=1)).date())
 
+            cols = ['Type','ContactID','icp_identifier','Status','item_code','invoice_amount','AccountCode','Date']
+            hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Quantity', 'AccountCode','Date']
+            df = df[cols]
+            df.columns = hdr
+
+            # Upload to Xero
+            json_response = XeroRequestsDraftInvoices(df)
+            print(json_response)
+            if json_response['Status']=='OK':
+                messages.success(request, 'Successfully added records to billing')
+            else:
+                messages.error(request, str(json_response['Status']))
             ## EXPORT CSV
             response = HttpResponse(content_type='text/csv')
             writer = csv.writer(response)
@@ -479,7 +486,7 @@ def estimate(request, pk):
             else:
                 break
         
-        return redirect('/customers/')    
+        return redirect('/customers/')
 
     context = {'row_obj':row_obj,
         }

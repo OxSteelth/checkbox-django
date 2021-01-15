@@ -6,18 +6,16 @@
 
     <h1>CUSTOMERS AND DATA</h1>
     <p>This is the customer database which retrieves raw meter data from MEPs, and validates records before uploading onto our servers.</p>
-    <div class="container mb-5">
+    <div class="container mb-3">
         <div class="row">
             <div>
-                <a class="mr-5" href="{% url 'createNewCustomer' %}">Create new customer</a>
+                <a class="mr-5" href="{% url 'createNewCustomer' %}">Create customer</a>
             </div>
             <div>
-                <a class="mr-5" href="{% url 'exportCustomers' %}">Export new customers</a>
-            </div>
-            <div>
-                <a href="{% url 'raiseInvoices' %}">Create invoices file</a>
+                <a class="mr-5" href="{% url 'exportCustomers' %}">Export customers</a>
             </div>
         </div>
+
     </div>
     <div class="table-responsive">
         <table class="table table-hover table-sm">
@@ -47,9 +45,17 @@
     </div>
 </div>
 
+<div class="pt-3 pb-5">
+    <h4>Customer Billing</h4>
+    <div>
+        <p>Raise draft invoices to billing system before creating submission and network billing files.</p>
+        <a href="{% url 'raiseInvoices' %}">Add invoices</a>
+    </div>
+</div>
 
-<div class="pb-5">
+<div class="pt-3 pb-5">
     <h4>Event Notifications</h4>
+    <p>Notifications received from MEPs.</p>
     <div class="table-responsive">
         <table class="table table-hover table-sm">
             <tr>
@@ -75,7 +81,8 @@
 
 <div class="pt-3 pb-5">
 
-    <h4 class="pb-2">Record of Missing Data</h4>
+    <h4 class="pb-2">Missing Data Records</h4>
+    <p>List of missing data records in database.</p>
     <div class="table-responsive">
         <table class="table table-hover table-sm">
             <tr>
