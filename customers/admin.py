@@ -13,12 +13,17 @@ class CustomerInvoicesAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'invoice_number', 
     'item_code', 'customer_category', 'quantity', 'unit_amount')
 
+class RsIcpListAdmin(admin.ModelAdmin):
+    list_display = ('icp_identifier', 'mep', 'icp_status',
+    'poc', 'rec_type', 'install_type', 'address_property_name')
+
 admin.site.register(HalfHourReads, HalfHourReadsAdmin)
 admin.site.register(MidnightReads)
 admin.site.register(RegisterReads)
 admin.site.register(MissingHalfHourReads)
 admin.site.register(CustomerInvoices, CustomerInvoicesAdmin)
 admin.site.register(Customers, CustomersAdmin)
+admin.site.register(RsIcpList, RsIcpListAdmin)
 
 class NetworkPricingComponentAdmin(admin.TabularInline):
     model = NetworkPricingComponent
