@@ -6,8 +6,8 @@ from django.db.models import F, Q, Sum
 from django.db.models.functions import TruncMonth
 from django import forms
 
-from utils.reconciliation import *
-from utils.credentials import *
+from utils.inputs.reconciliation import *
+from utils.inputs.credentials import *
 
 import pandas as pd
 from tablib import Dataset

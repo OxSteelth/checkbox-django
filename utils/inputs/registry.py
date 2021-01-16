@@ -10,7 +10,7 @@ from io import BytesIO
 from io import StringIO
 from stat import S_ISDIR, S_ISREG
 
-from utils.credentials import *
+from utils.inputs.credentials import *
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 host_rgst = 'sftp.electricityregistry.co.nz'

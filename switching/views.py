@@ -6,8 +6,8 @@ import switching.models
 from django.contrib import messages
 from django import forms
 
-from utils.registry import *
-from utils.credentials import *
+from utils.inputs.registry import *
+from utils.inputs.credentials import *
 
 import pandas as pd
 from .forms import *

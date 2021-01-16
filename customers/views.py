@@ -14,7 +14,7 @@ from django.http import HttpResponse
 from customers.models import *
 from customers.resource import *
 from customers.forms import *
-from utils.xerorequests import *
+from utils.inputs.xerorequests import *
 import pandas as pd
 from tablib import Dataset
 import datetime

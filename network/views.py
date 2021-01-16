@@ -13,8 +13,8 @@ from tablib import Dataset
 from network.resource import *
 from customers.resource import *
 
-from utils.network import *
-from utils.credentials import *
+from utils.inputs.network import *
+from utils.inputs.credentials import *
 
 # INPUTS AND NOTIFICATIONS
 

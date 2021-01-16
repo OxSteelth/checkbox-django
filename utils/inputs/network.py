@@ -6,7 +6,7 @@ from django.db.models import Sum, Min, Max, F, Q, Case, When
 from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
-from utils.credentials import *
+from utils.inputs.credentials import *
 from datetime import datetime
 import pandas as pd
 import re

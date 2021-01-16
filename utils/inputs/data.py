@@ -11,7 +11,7 @@ from io import StringIO
 from stat import S_ISDIR, S_ISREG
 from customers.models import *
 from customers.resource import *
-from utils.credentials import *
+from utils.inputs.credentials import *
 
 # MEP_IHUB: Input SFTP access details
 host_ihub = 'ftp.ihub-services.net'

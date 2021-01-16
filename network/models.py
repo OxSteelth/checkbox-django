@@ -1,6 +1,6 @@
 from django.db import models
 from customers.models import *
-from utils.choices import *
+from utils.inputs.choices import *
 
 
 # Create your models here.

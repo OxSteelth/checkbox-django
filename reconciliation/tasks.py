@@ -6,8 +6,8 @@ from django.conf import settings
 import pandas as pd
 from tablib import Dataset
 from django.db import connection
-from utils.reconciliation import *
-from utils.credentials import *
+from utils.inputs.reconciliation import *
+from utils.inputs.credentials import *
 
 import datetime
 import pytz

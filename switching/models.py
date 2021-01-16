@@ -1,5 +1,5 @@
 from django.db import models
-from utils.choices import *
+from utils.inputs.choices import *
 
 
 class RegistryNotifications(models.Model):

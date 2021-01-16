@@ -10,8 +10,8 @@ import datetime
 from tablib import Dataset
 
 from django.db import connection
-from utils.registry import *
-from utils.credentials import *
+from utils.inputs.registry import *
+from utils.inputs.credentials import *
 
 @app.task
 def getRgstFiles():

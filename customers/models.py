@@ -1,6 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
-from utils.choices import *
+from utils.inputs.choices import *
 import uuid
 
 # Create your models here.

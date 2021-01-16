@@ -8,7 +8,7 @@ import pysftp
 
 trader = 'TTTL'
 bucket = '3tcompany'
-known_hosts = r'utils/known_hosts'
+known_hosts = r'utils/inputs/known_hosts'
 ##################################
 # SECURITY CHECKS AND VALIDATION #
 ##################################

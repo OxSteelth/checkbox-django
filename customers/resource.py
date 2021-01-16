@@ -1,7 +1,7 @@
 from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget, DateWidget
 from django.forms import ValidationError
-from utils import credentials
+from utils.inputs import credentials
 from customers.models import *
 import datetime
 

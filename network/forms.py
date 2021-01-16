@@ -1,6 +1,6 @@
 from django import forms
 from .models import *
-from utils.choices import *
+from utils.inputs.choices import *
 import datetime, calendar
 
 YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]

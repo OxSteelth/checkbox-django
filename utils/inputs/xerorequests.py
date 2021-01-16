@@ -4,7 +4,7 @@ import requests
 import webbrowser
 import base64
 import boto3
-from utils.credentials import *
+from utils.inputs.credentials import *
 from io import BytesIO, StringIO
 
 from django.db.models.functions import Concat

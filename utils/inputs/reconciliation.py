@@ -17,8 +17,8 @@ from io import StringIO
 import shutil
 from tablib import Dataset
 
-from utils.credentials import *
-from utils.xerorequests import *
+from utils.inputs.credentials import *
+from utils.inputs.xerorequests import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
 host_rm = 'sftp1.energy.nzx.com'

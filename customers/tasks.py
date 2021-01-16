@@ -6,8 +6,8 @@ import pandas as pd
 from tablib import Dataset
 
 from django.db import connection
-from utils.data import *
-from utils.credentials import *
+from utils.inputs.data import *
+from utils.inputs.credentials import *
 
 # GET MEP EVENT FILES
 @app.task
