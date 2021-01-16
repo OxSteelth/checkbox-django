@@ -23,14 +23,14 @@ class NetworkSupplyPointsResource(resources.ModelResource):
     end_date = fields.Field(column_name='start_date',
                 attribute='start_date',
                 widget=DateWidget(),
-                saves_null_values=False)
+                saves_null_values=True)
     input_datetime = fields.Field(column_name='input_datetime',
                         attribute='input_datetime',
-                        widget=DateTimeWidget(),
+                        widget=DateTimeWidget("%d/%m/%Y %H:%M"),
                         saves_null_values=False)
     delete_datetime = fields.Field(column_name='delete_datetime',
                         attribute='delete_datetime',
-                        widget=DateTimeWidget(),
+                        widget=DateTimeWidget("%d/%m/%Y %H:%M"),
                         saves_null_values=True)
 
     class Meta:
