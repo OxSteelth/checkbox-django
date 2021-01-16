@@ -25,30 +25,5 @@ admin.site.register(CustomerInvoices, CustomerInvoicesAdmin)
 admin.site.register(Customers, CustomersAdmin)
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
-class NetworkPricingComponentAdmin(admin.TabularInline):
-    model = NetworkPricingComponent
-    extra = 1
-
-class NetworkPricingCategoryAdmin(admin.ModelAdmin):
-    list_display = (
-        'price_category_code',
-        'network',
-        )
-    inlines = [NetworkPricingComponentAdmin,]
-
-admin.site.register(NetworkPricingCategory,NetworkPricingCategoryAdmin)
 admin.site.register(EventNotifications)
-
-class RetailPriceComponentAdmin(admin.TabularInline):
-    model = RetailPriceComponent
-    extra = 1
-
-class RetailPricePlanAdmin(admin.ModelAdmin):
-    list_display = (
-        'network',
-        'customer_category',
-        )
-    inlines = [RetailPriceComponentAdmin,]
-
-admin.site.register(RetailPricePlan,RetailPricePlanAdmin)
 

@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MinValueValidator
 from utils.inputs.choices import *
+import utils.models
 import uuid
 
 # Create your models here.
@@ -105,9 +106,9 @@ class Customers(models.Model):
     highest_metering_category = models.DecimalField(max_digits=1, decimal_places=0, verbose_name="Highest Metering Category")
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
-    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
+    customer_category = models.ForeignKey(utils.models.RetailPricePlan, on_delete=models.PROTECT)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
-    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
+    price_category_code = models.ForeignKey(utils.models.NetworkPricingCategory, on_delete=models.PROTECT)
     poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
