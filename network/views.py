@@ -11,7 +11,7 @@ import csv
 from tablib import Dataset
 
 from network.resource import *
-from customers.resource import *
+from utils.resource import *
 
 from utils.inputs.network import *
 from utils.inputs.credentials import *
