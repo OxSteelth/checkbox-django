@@ -13,9 +13,6 @@ urlpatterns = [
     path('delete_eiep1/', views.delete_eiep1, name='delete_eiep1'),
     path('delete_eiep3/', views.delete_eiep3, name='delete_eiep3'),
 
-    path('update_network_categories/', views.update_network_categories, name='update_network_categories'),
-    path('update_network_components/', views.update_network_components, name='update_network_components'),
-
     path('deleteNetNotification/<str:pk>/', views.deleteNetNotification, name='deleteNetNotification'),
     path('updateNetNotification/<str:pk>/', views.updateNetNotification, name='updateNetNotification'),
 

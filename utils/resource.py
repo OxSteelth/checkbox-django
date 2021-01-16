@@ -13,6 +13,48 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
         else:
             raise ValueError(self.field+ " required")
 
+# STATIC TABLES
+
+class NetworkSupplyPointsResource(resources.ModelResource):
+    start_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget(),
+                saves_null_values=False)
+    end_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget(),
+                saves_null_values=False)
+    input_datetime = fields.Field(column_name='input_datetime',
+                        attribute='input_datetime',
+                        widget=DateTimeWidget(),
+                        saves_null_values=False)
+    delete_datetime = fields.Field(column_name='delete_datetime',
+                        attribute='delete_datetime',
+                        widget=DateTimeWidget(),
+                        saves_null_values=True)
+
+    class Meta:
+        model = NetworkSupplyPoints
+        exclude = ('id',)
+        import_id_fields = ("distributor", "rgst_poc", "nsp_network","network_type",
+        "balancing_area","start_date","start_trading_period",)
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
+class LossCategoryCodesResource(resources.ModelResource):
+
+    class Meta:
+        model = LossCategoryCodes
+        exclude = ('id',)
+        import_id_fields = ('network',
+            'price_category_code',
+            )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
+
 
 # NETWORK PRICING
 
@@ -24,6 +66,9 @@ class NetworkPricingCategoryResource(resources.ModelResource):
         import_id_fields = ('network',
             'price_category_code',
             )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
 
 class NetworkPricingComponentResource(resources.ModelResource):
     price_category_code = fields.Field(column_name='price_category_code',

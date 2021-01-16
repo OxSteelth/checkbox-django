@@ -1,0 +1,21 @@
+{% extends "personal/header.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h1 style='padding-bottom: 15px'>Import CSV to Database</h1>
+
+<div class="p-3">
+    <div class="row">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form | crispy }}
+            <input type="file" class="mb-5" name="myfile">
+            <button type="submit" class="btn btn-outline-secondary btn-block">Upload</button>
+          </form>        
+    </div>
+</div>
+
+
+
+{% endblock %}

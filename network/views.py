@@ -18,52 +18,6 @@ from utils.inputs.credentials import *
 
 # INPUTS AND NOTIFICATIONS
 
-@login_required
-def update_network_categories(request):
-    if request.method == 'POST':
-        myfile = request.FILES['myfile']
-
-        cols = [f.name for f in NetworkPricingCategory._meta.get_fields()][3:]
-        data, imported_data = Dataset(headers=cols), Dataset()
-        imported_data = imported_data.load(myfile.read().decode(), format='csv', headers=None)
-        data.extend(imported_data)
-
-        resource_obj = NetworkPricingCategoryResource()
-        result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
-
-        errors = [result.has_validation_errors(), result.has_errors()]
-        if any(errors):
-            print("Error", result.invalid_rows)
-
-        else:
-            result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
-            messages.info(request, result.totals)
-
-    return render(request, 'network/importview.html')
-
-@login_required
-def update_network_components(request):
-    if request.method == 'POST':
-        myfile = request.FILES['myfile']
-
-        cols = [f.name for f in NetworkPricingComponent._meta.get_fields()][1:]
-        data, imported_data = Dataset(headers=cols), Dataset()
-        imported_data = imported_data.load(myfile.read().decode(), format='csv', headers=None)
-        data.extend(imported_data)
-        
-        resource_obj = NetworkPricingComponentResource()
-        result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
-
-        errors = [result.has_validation_errors(), result.has_errors()]
-        if any(errors):
-            print("Error", result.invalid_rows)
-
-        else:
-            result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
-            messages.info(request, result.totals)
-
-    return render(request, 'network/importview.html')
-
 def deleteNetNotification(request, pk):
     
     notification_file = NetworkNotifications.objects.get(id=pk)

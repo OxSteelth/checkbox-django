@@ -72,8 +72,8 @@ class NetworkSupplyPoints(models.Model):
     end_trading_period = models.CharField(max_length=2, verbose_name="End Period")
     input_datetime = models.DateTimeField(verbose_name="Input Datetime")
     input_by = models.CharField(max_length=4, verbose_name="Input By")
-    delete_datetime = models.DateTimeField(verbose_name="Delete Datetime")
-    delete_by = models.CharField(max_length=4, verbose_name="Delete By")
+    delete_datetime = models.DateTimeField(blank=True, null=True, verbose_name="Delete Datetime")
+    delete_by = models.CharField(max_length=4, blank=True, null=True, verbose_name="Delete By")
 
     class Meta:
         verbose_name_plural = "Network Supply Points (Static Data)"

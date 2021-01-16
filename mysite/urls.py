@@ -9,6 +9,7 @@ urlpatterns = [
     path('reconciliation/', include('reconciliation.urls')),
     path('network/', include('network.urls')),
     path('blog/', include('blog.urls')),
+    path('utils/', include('utils.urls')),
 ]
 
 urlpatterns += [
