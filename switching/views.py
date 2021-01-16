@@ -29,7 +29,7 @@ def delete_rgstfile(request, pk):
 
     if request.method == "POST":
         rgst_file.delete()
-        messages.info(request, 'Switch file deleted')
+        messages.info(request, 'Notification deleted')
         return redirect('/switching/')
 
     context = {
@@ -63,7 +63,7 @@ def delete_switchfile(request, pk):
 
     if request.method == "POST":
         switch_file.delete()
-        messages.info(request, 'Switch file deleted')
+        messages.info(request, 'Notification deleted')
         return redirect('/switching/')
     
     context = {
