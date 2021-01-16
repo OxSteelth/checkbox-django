@@ -2,6 +2,7 @@ from import_export import fields, resources, widgets
 from import_export.widgets import ForeignKeyWidget, DateTimeWidget, DateWidget
 from django.forms import ValidationError
 from utils.inputs import credentials
+from utils.models import *
 from customers.models import *
 import datetime
 
@@ -185,7 +186,7 @@ class MissingHalfHourReadsResource(resources.ModelResource):
 class CustomerInvoicesResource(resources.ModelResource):
     item_code = fields.Field(column_name='item_code',
                         attribute='item_code',
-                        widget=ForeignkeyRequiredWidget(utils.models.RetailPriceComponent, 'item_code'),
+                        widget=ForeignkeyRequiredWidget(RetailPriceComponent, 'item_code'),
                         saves_null_values=False)
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
