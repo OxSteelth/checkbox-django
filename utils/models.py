@@ -6,8 +6,8 @@ import uuid
 # Create your models here.
 
 class NetworkPricingCategory(models.Model):
-    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
-    price_category_code = models.CharField(max_length=50, choices=PRICE_CATEGORY, verbose_name="Price Category Code")
+    network = models.CharField(max_length=4, verbose_name="Network Code")
+    price_category_code = models.CharField(max_length=50, verbose_name="Price Category Code")
 
     class Meta:
         verbose_name_plural = "Network Pricing Categories"
@@ -16,7 +16,7 @@ class NetworkPricingCategory(models.Model):
         return "{}".format(self.price_category_code)
 
 class NetworkPricingComponent(models.Model):
-    price_component_code = models.CharField(max_length=25, choices=PRICE_COMPONENT_CODES, verbose_name="Price Component Code")
+    price_component_code = models.CharField(max_length=25, verbose_name="Price Component Code")
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
     delivery_price = models.DecimalField(max_digits=12, decimal_places=6, blank=True, null=True, verbose_name="Delivery price")
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
@@ -29,7 +29,7 @@ class NetworkPricingComponent(models.Model):
 
 
 class RetailPricePlan(models.Model):
-    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
+    network = models.CharField(max_length=4, verbose_name="Network Code")
     customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
 
     class Meta:
@@ -52,3 +52,51 @@ class RetailPriceComponent(models.Model):
 
     def __str__(self):
         return "{}".format(self.item_code)
+
+
+class NetworkSupplyPoints(models.Model):
+
+    distributor = models.CharField(max_length=4, verbose_name="Distributor (Owner)")
+    rgst_poc = models.CharField(max_length=7, verbose_name="Registry Point of Connection")
+    nsp_network = models.CharField(max_length=4, verbose_name="NSP Network")
+    nsp_description = models.CharField(max_length=32, verbose_name="NSP Description")
+    parent_poc = models.CharField(max_length=7, blank=True, null=True, verbose_name="Parent Point of Connection")
+    parent_network = models.CharField(max_length=4, blank=True, null=True, verbose_name="Parent Network")
+    balancing_area = models.CharField(max_length=12, verbose_name="Balancing Area")
+    network_type = models.CharField(max_length=1, choices=[('G','Grid'), ('E','Embedded'), ('I','Interconnection Point')], verbose_name="Network Type")
+    sb_icp =  models.CharField(max_length=15, blank=True, null=True, verbose_name="SB ICP Identifier")
+    active =  models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Active")
+    start_date = models.DateField(verbose_name="Start Date")
+    start_trading_period = models.CharField(max_length=2, verbose_name="Start Trading Period")
+    end_date = models.DateField(verbose_name="End Trading Date")
+    end_trading_period = models.CharField(max_length=2, verbose_name="End Period")
+    input_datetime = models.DateTimeField(verbose_name="Input Datetime")
+    input_by = models.CharField(max_length=4, verbose_name="Input By")
+    delete_datetime = models.DateTimeField(verbose_name="Delete Datetime")
+    delete_by = models.CharField(max_length=4, verbose_name="Delete By")
+
+    class Meta:
+        verbose_name_plural = "Network Supply Points (Static Data)"
+        unique_together = (("distributor", "rgst_poc", "nsp_network","network_type",
+        "balancing_area","start_date","start_trading_period"),)
+
+    def __str__(self):
+        return "{}".format(self.rgst_poc)
+
+
+class LossCategoryCodes(models.Model):
+    network = models.CharField(max_length=4, verbose_name="Network Participant Identifier")
+    loss_category_code = models.CharField(max_length=7, verbose_name="Distributor Loss Category Code")
+    loss_factor_consumption = models.DecimalField(max_digits=5, decimal_places=4, verbose_name="Loss Factor Consumption")
+    loss_factor_generation = models.DecimalField(max_digits=5, decimal_places=4, blank=True, null=True, verbose_name="Loss Factor Generation")
+    start_date = models.DateField(verbose_name="Start date")
+    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
+    start_period = models.DecimalField(max_digits=2, decimal_places=0, blank=True, null=True, verbose_name="Start period")
+    end_period = models.DecimalField(max_digits=2, decimal_places=0, blank=True, null=True, verbose_name="End period")
+    last_updated = models.DateTimeField(verbose_name="Last updated")
+
+    class Meta:
+        verbose_name_plural = "Loss Category Codes (Static Data)"
+
+    def __str__(self):
+        return "{}".format(self.loss_category_code)
