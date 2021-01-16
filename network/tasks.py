@@ -9,7 +9,7 @@ from utils.credentials import *
 
 @app.task
 def getEiepFiles():
-    # GET REGISTRY NOTIFICATIONS    
+    # GET EIEP FILE NOTIFICATIONS    
     task_result = {}
     ls = []
     key = 'rgst/eiepin'
