@@ -22,7 +22,6 @@ def update_nsp_table(request):
         data, imported_data = Dataset(headers=cols), Dataset()
         imported_data = imported_data.load(myfile.read().decode(), format='csv')
         data.extend(imported_data)
-        print(data)
 
         resource_obj = NetworkSupplyPointsResource()
         result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)

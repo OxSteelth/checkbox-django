@@ -1,8 +1,8 @@
 from django.db import models
-from utils.inputs.choices import POC_CODES, LOSS_CATEGORY, RECONCILIATION_TYPE, NETWORK_CODES
+from utils.inputs.choices import *
+from utils.models import *
 
 # Create your models here.
-
 class ReconciliationNotifications(models.Model):
     date_received = models.DateTimeField()
     filepath = models.CharField(max_length=100)
@@ -18,7 +18,7 @@ class ReconciliationNotifications(models.Model):
 
 
 class HHRVols(models.Model):
-    poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     rec_participant = models.CharField(max_length=4, verbose_name="Reconciliation Participant")
@@ -46,7 +46,7 @@ append_to_class(HHRVols)
 
 
 class ICPDays(models.Model):
-    poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     metering_type = models.CharField(max_length=3, choices=[('HHR','HHR Half-hour'), ('NHH','NHH Non half-hour')], default='HHR', verbose_name="Metering Type")
@@ -62,7 +62,7 @@ class ICPDays(models.Model):
 
 
 class Billed(models.Model):
-    poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     rec_participant = models.CharField(max_length=4, verbose_name="Reconciliation Participant")
@@ -80,7 +80,7 @@ class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
     rec_participant = models.CharField(max_length=4, verbose_name="Reconciliation Participant")
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     icp_identifier = models.CharField(max_length=15, verbose_name="ICP ID")
-    poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     flow_direction = models.CharField(max_length=1, choices=[('X', 'Load (exit)'), ('I', 'Injection')], verbose_name="Flow Direction")
     monthly_qty_kwh = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Actual Sales kWh")

@@ -18,11 +18,11 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
 class NetworkSupplyPointsResource(resources.ModelResource):
     start_date = fields.Field(column_name='start_date',
                 attribute='start_date',
-                widget=DateWidget(),
+                widget=DateWidget("%d/%m/%Y"),
                 saves_null_values=False)
     end_date = fields.Field(column_name='start_date',
                 attribute='start_date',
-                widget=DateWidget(),
+                widget=DateWidget("%d/%m/%Y"),
                 saves_null_values=True)
     input_datetime = fields.Field(column_name='input_datetime',
                         attribute='input_datetime',
@@ -43,13 +43,23 @@ class NetworkSupplyPointsResource(resources.ModelResource):
         report_skipped = True
 
 class LossCategoryCodesResource(resources.ModelResource):
+    start_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=False)
+    end_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
+    last_updated = fields.Field(column_name='last_updated',
+                        attribute='last_updated',
+                        widget=DateTimeWidget("%d/%m/%Y %H:%M"),
+                        saves_null_values=False)
 
     class Meta:
         model = LossCategoryCodes
         exclude = ('id',)
-        import_id_fields = ('network',
-            'price_category_code',
-            )
+        import_id_fields = ('network','loss_category_code','start_date','start_period',)
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True

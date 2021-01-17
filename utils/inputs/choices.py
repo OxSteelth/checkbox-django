@@ -144,17 +144,6 @@ NETWORK_CODES = [
     (COUP, "COUP"),
 ]
 
-
-df_poc = pd.read_csv(r'utils/inputs/Network_supply_points_table_20200905161504.csv', header=0, skiprows=6)
-networks = [i[0] for i in NETWORK_CODES]
-df_poc = df_poc[df_poc['Network participant'].isin(networks) & df_poc['Current flag']==1].iloc[:,3:5]
-df_poc.drop_duplicates(inplace=True)
-pocMapList = df_poc.values.tolist()
-POC_MAPPER = dict(pocMapList)
-pocList = [i for i in POC_MAPPER.keys()]
-POC_CODES = list(zip(tuple(pocList), tuple(pocList)))
-
-
 VECA1 = "VECA1"
 VECA2 = "VECA2"
 VECA3 = "VECA3"
@@ -234,16 +223,6 @@ FIXED_VARIABLE = [
     (F, "Fixed"),
     (V, "Variable")
 ]
-
-df_category_codes = pd.read_csv(r'utils/inputs/PRICECATEGORYCODES.csv', header=None)
-df_category_codes = df_category_codes.values.tolist()
-PRICE_CATEGORY_CODE_MAPPER = dict(df_category_codes)
-category_codes = [i for i in PRICE_CATEGORY_CODE_MAPPER.keys()]
-PRICE_CATEGORY = list(zip(tuple(category_codes), tuple(category_codes)))
-
-df_component_codes = pd.read_csv(r'utils/inputs/PRICECOMPONENTCODES.csv', header=None)
-df_component_codes = df_component_codes.iloc[:,0].values
-PRICE_COMPONENT_CODES = list(zip(tuple(df_component_codes), tuple(df_component_codes)))
 
 F = "F"
 E = "E"

@@ -5,7 +5,6 @@ from utils.models import *
 import uuid
 
 # Create your models here.
-
 class EventNotifications(models.Model):
     date_received = models.DateTimeField()
     filepath = models.CharField(max_length=100)
@@ -61,7 +60,7 @@ class Customers(models.Model):
     customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
-    poc = models.CharField(max_length=7, choices=POC_CODES, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
     loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code")

@@ -9,21 +9,20 @@
 
     <h1>SETTINGS</h1>
     <p>Change settings and upload static data here.</p>
-
-
-    <h4>Update Static Data</h4>
-
-        <div class="row py-5">
-            <a class="ml-3" href="{% url 'update_nsp_table' %}">Update NSP table</a>
-            <a class="ml-3" href="{% url 'update_loss_category_codes' %}">Update Loss Category Codes</a>
+    
+    <h4 class="py-3">Update Static Data</h4>
+        <p>Update NSP tables and Loss Category (Factor) Codes using current Registry data.</p>
+        <div class="row pb-5">
+            <a class="ml-3" href="{% url 'update_nsp_table' %}">NSP table</a>
+            <a class="ml-5" href="{% url 'update_loss_category_codes' %}">Loss Category Codes</a>
         </div>
 
     
-    <h4>Upload Network Categories</h4>
-
-        <div class="row py-5">
-            <a class="ml-3" href="{% url 'update_network_categories' %}">Add Network Categories</a>
-            <a class="ml-3" href="{% url 'update_network_components' %}">Add Network Price Components</a>
+    <h4 class="py-3">Upload Network Categories</h4>
+        <p>Update network category codes using current Registry data.</p>
+        <div class="row pb-5">
+            <a class="ml-3" href="{% url 'update_network_categories' %}">Network Categories</a>
+            <a class="ml-5" href="{% url 'update_network_components' %}">Network Price Components</a>
         </div>
 
 

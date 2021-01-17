@@ -13,8 +13,6 @@ class NetworkPricingCategoryAdmin(admin.ModelAdmin):
         )
     inlines = [NetworkPricingComponentAdmin,]
 
-admin.site.register(NetworkPricingCategory,NetworkPricingCategoryAdmin)
-
 class RetailPriceComponentAdmin(admin.TabularInline):
     model = RetailPriceComponent
     extra = 1
@@ -26,4 +24,14 @@ class RetailPricePlanAdmin(admin.ModelAdmin):
         )
     inlines = [RetailPriceComponentAdmin,]
 
+class NetworkSupplyPointsAdmin(admin.ModelAdmin):
+    list_display = ("distributor", "rgst_poc", "nsp_network","network_type",
+        "balancing_area","start_date","start_trading_period",)
+
+class LossCategoryCodesAdmin(admin.ModelAdmin):
+    list_display = ('network','loss_category_code','start_date','start_period',)
+
+admin.site.register(NetworkSupplyPoints, NetworkSupplyPointsAdmin)
+admin.site.register(LossCategoryCodes,LossCategoryCodesAdmin)
+admin.site.register(NetworkPricingCategory,NetworkPricingCategoryAdmin)
 admin.site.register(RetailPricePlan,RetailPricePlanAdmin)
