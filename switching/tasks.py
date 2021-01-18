@@ -106,7 +106,7 @@ def getRgstFiles():
 
                 # If file is automated monthly ICP list from Registry (PR-020)
                 elif fileType=='RSSWBRCURD':
-                    if noRecords > 0:
+                    if int(noRecords) > 0:
 
                         addrow = RegistryNotifications(
                             date_received=fileCreationDateTime,
@@ -119,7 +119,7 @@ def getRgstFiles():
                             task_result[f] = list()
                         task_result[f].append('Added to ' + s3_key[idx])
 
-                    elif noRecords == 0:
+                    elif int(noRecords) == 0:
                         if f not in task_result:
                             task_result[f] = list()
                         task_result[f].append('No data to parse')
