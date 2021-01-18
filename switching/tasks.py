@@ -104,6 +104,26 @@ def getRgstFiles():
                         task_result[f].append("Successfully uploaded")
                         task_result[f].append(importResult.totals)
 
+                # If file is automated monthly ICP list from Registry (PR-020)
+                elif fileType=='RSSWBRCURD':
+                    if noRecords > 0:
+
+                        addrow = RegistryNotifications(
+                            date_received=fileCreationDateTime,
+                            filepath=s3_key[idx] + '/',
+                            filename=f,
+                            comment=str(commentFile) + ', ' + str(userReference) + ', ' + str(noRecords))
+                        addrow.save()
+                    
+                        if f not in task_result:
+                            task_result[f] = list()
+                        task_result[f].append('Added to ' + s3_key[idx])
+
+                    elif noRecords == 0:
+                        if f not in task_result:
+                            task_result[f] = list()
+                        task_result[f].append('No data to parse')
+
                 else:
                     # Else, just record uploaded file to notifications and task_result
                     addrow = RegistryNotifications(
