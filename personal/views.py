@@ -12,7 +12,10 @@ from switching.models import SwitchNotifications
 from network.models import NetworkNotifications
 from reconciliation.models import ReconciliationNotifications
 
-from .forms import ContactForm
+from utils.models import *
+from utils.inputs.choices import *
+from .forms import ContactForm, JoinForm, SelectPropertyForm
+from utils.inputs.registryapi import getIDBySearch, getByID
 
 # Create your views here.
 def index(request):
@@ -64,6 +67,108 @@ def contact(request):
             return redirect('/contact/')
     return render(request, "personal/contact.html", {'form': form})
 
+def join(request):
+    if request.method == 'GET':
+        form = JoinForm()
+
+    else:
+        form = JoinForm(request.POST)
+
+        if form.is_valid() and request.method=='POST':
+
+            street_number = form.cleaned_data['street_number']
+            street_name = form.cleaned_data['street_name']
+            suburb = form.cleaned_data['suburb']
+            city = form.cleaned_data['city']
+
+            property_choices = getIDBySearch(
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown=suburb,
+                region=city)
+
+            if property_choices:
+                request.session['property_choices'] = property_choices
+                messages.success(request, 'Please select your property')
+                return redirect('/join/select_property/')
+
+            else:
+                messages.success(request, "Sorry, we couldn't find your property. Please contact us directly.")
+                return redirect('/contact/')
+                    
+    return render(request, "personal/join.html", {'form': form})
+
+
+def select_property(request):
+
+    data = request.session['property_choices']
+
+    properties = {x['ICPIdentifier']: 
+        x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
+        x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
+        x['Address']['PropertyNameOrDescription'] + ' ' +
+        x['ICPIdentifier'
+        ] for x in data}
+    properties = [(i, properties[i]) for i in properties]
+
+    form = SelectPropertyForm(properties)
+
+    if request.method == 'POST':
+
+        form = SelectPropertyForm(data=request.POST, propertyList=properties)
+
+        if form.is_valid():
+
+            property_name = form.cleaned_data['property_name']
+            print(property_name)
+            data = getByID(id=property_name)
+            print(data)
+
+            id_status = [
+                data[0]['ICPStatus'],           # Needs to be 2
+                data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
+                data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
+                data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
+                data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
+                data[0]['Trader']['ProfileCode'],
+                data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
+                data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
+                max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
+                'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']]       # a HHR component exists
+            ]
+
+            qs = NetworkPricingCategory.objects.all().distinct()
+            qs = qs.values_list(*['price_category_code'], flat=True)
+            DistributorPriceCategoryCode = list(qs)
+
+            checklist = [
+                [2],
+                [i for i,j in NETWORK_CODES],
+                [i for i,j in RECONCILIATION_TYPE],
+                DistributorPriceCategoryCode,
+                [False],
+                ['HHR','PV1'],
+                [''],
+                [i for i,j in MEP_CODES],
+                [1],
+                [True],
+                ]
+
+            print([id_status[i] in v for i, v in enumerate(checklist)])
+
+            if all([id_status[i] in v for i, v in enumerate(checklist)]):
+                messages.success(request, "We're able to supply you with power. Fill in your contact details and we'll get in touch.")
+                return redirect('/contact/')
+            
+            else:
+                messages.info(request, "Unfortunately we're unable to supply you at this time")
+                return redirect('/join/')
+
+    context = {
+        'form': form,
+    }
+
+    return render(request, 'personal/select_property.html', context)
 
 def notification_context(request):
     if request.user.is_authenticated:

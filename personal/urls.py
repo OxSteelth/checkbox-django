@@ -7,6 +7,9 @@ urlpatterns = [
     path('outages/', views.outages, name='outages'),
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
+
     path('contact/', views.contact, name='contact'),
+    path('join/', views.join, name='join'),
+    path('join/select_property/', views.select_property, name='select_property'),
 
 ]

@@ -118,8 +118,14 @@
 				<a class="nav-link dropdown-toggle disabled" href="#" tabindex="-1" aria-disabled="true">STAFF</a>
 			</li>	 -->
 			{% endif %}
-			<li class="nav-item">
-				<a class="nav-link" href='/contact/'>CONTACT</a>
+			<li class="nav-item dropdown">
+				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				CONTACT
+				</a>
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+					<a class="dropdown-item px-lg-3" href="{% url 'join'%}">JOIN</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'contact'%}">CONTACT</a>
+				</div>
 			</li>
 			</ul>
 			<ul class="navbar-nav ml-auto mt-4 mt-lg-0">
