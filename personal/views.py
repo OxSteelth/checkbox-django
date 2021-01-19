@@ -89,7 +89,6 @@ def join(request):
 
             if property_choices:
                 request.session['property_choices'] = property_choices
-                messages.success(request, 'Please select your property')
                 return redirect('/join/select_property/')
 
             else:
@@ -157,11 +156,11 @@ def select_property(request):
             print([id_status[i] in v for i, v in enumerate(checklist)])
 
             if all([id_status[i] in v for i, v in enumerate(checklist)]):
-                messages.success(request, "We're able to supply you with power. Fill in your contact details and we'll get in touch.")
+                messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
                 return redirect('/contact/')
             
             else:
-                messages.info(request, "Unfortunately we're unable to supply you at this time")
+                messages.info(request, "Unfortunately we're unable to supply you with power at this time. Please try again later.")
                 return redirect('/join/')
 
     context = {
