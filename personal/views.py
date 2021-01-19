@@ -123,44 +123,48 @@ def select_property(request):
             data = getByID(id=property_name)
             print(data)
 
-            id_status = [
-                data[0]['ICPStatus'],           # Needs to be 2
-                data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
-                data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
-                data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
-                data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
-                data[0]['Trader']['ProfileCode'],
-                data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
-                data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
-                max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
-                'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']]       # a HHR component exists
-            ]
-
-            qs = NetworkPricingCategory.objects.all().distinct()
-            qs = qs.values_list(*['price_category_code'], flat=True)
-            DistributorPriceCategoryCode = list(qs)
-
-            checklist = [
-                [2],
-                [i for i,j in NETWORK_CODES],
-                [i for i,j in RECONCILIATION_TYPE],
-                DistributorPriceCategoryCode,
-                [False],
-                ['HHR','PV1'],
-                [''],
-                [i for i,j in MEP_CODES],
-                [1],
-                [True],
+            try:
+                id_status = [
+                    data[0]['ICPStatus'],           # Needs to be 2
+                    data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
+                    data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
+                    data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
+                    data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
+                    data[0]['Trader']['ProfileCode'],
+                    data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
+                    data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
+                    max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
+                    'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']]       # a HHR component exists
                 ]
 
-            print([id_status[i] in v for i, v in enumerate(checklist)])
+                qs = NetworkPricingCategory.objects.all().distinct()
+                qs = qs.values_list(*['price_category_code'], flat=True)
+                DistributorPriceCategoryCode = list(qs)
 
-            if all([id_status[i] in v for i, v in enumerate(checklist)]):
-                messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
-                return redirect('/contact/')
-            
-            else:
-                messages.info(request, "Unfortunately we're unable to supply you with power at this time. Please try again later.")
+                checklist = [
+                    [2],
+                    [i for i,j in NETWORK_CODES],
+                    [i for i,j in RECONCILIATION_TYPE],
+                    DistributorPriceCategoryCode,
+                    [False],
+                    ['HHR','PV1'],
+                    [''],
+                    [i for i,j in MEP_CODES],
+                    [1],
+                    [True],
+                    ]
+
+                print([id_status[i] in v for i, v in enumerate(checklist)])
+
+                if all([id_status[i] in v for i, v in enumerate(checklist)]):
+                    messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
+                    return redirect('/contact/')
+                
+                else:
+                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
+                    return redirect('/join/')
+            except:
+                messages.info(request, "Oops, something's gone wrong. Please try again.")
                 return redirect('/join/')
 
     context = {
