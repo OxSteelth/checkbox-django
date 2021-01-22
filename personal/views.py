@@ -134,8 +134,13 @@ def select_property(request):
                     data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
                     data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
                     max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
-                    'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']]       # a HHR component exists
+                    'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']],       # a HHR component exists
                 ]
+
+                # if customer has an HHR / AMI meter, and is a "Meter" Component Type (and not L-Control Device, or D-Data Storage)
+                metering_components = [{x['MeteringComponentSerialNumber']:[x['MeterType'], x['AMIFlag'], x['ComponentType']]} for x in [i for j in [i['ComponentInformation'] for i in data[0]['Metering']['InstallationInformation']] for i in j]]
+                metering_components = any([list(x.values())==[['HHR',True,'M']] for x in metering_components])
+                id_status.append(metering_components)
 
                 qs = NetworkPricingCategory.objects.all().distinct()
                 qs = qs.values_list(*['price_category_code'], flat=True)
@@ -147,11 +152,12 @@ def select_property(request):
                     [i for i,j in RECONCILIATION_TYPE],
                     DistributorPriceCategoryCode,
                     [False],
-                    ['HHR','PV1'],
+                    ['HHR','PV1','RPS'],
                     [''],
                     [i for i,j in MEP_CODES],
                     [1],
                     [True],
+                    [True]
                     ]
 
                 print([id_status[i] in v for i, v in enumerate(checklist)])
