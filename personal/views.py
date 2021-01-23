@@ -15,7 +15,7 @@ from reconciliation.models import ReconciliationNotifications
 from utils.models import *
 from utils.inputs.choices import *
 from .forms import ContactForm, JoinForm, SelectPropertyForm
-from utils.inputs.registryapi import getIDBySearch, getByID
+from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustomer
 
 # Create your views here.
 def index(request):
@@ -120,56 +120,17 @@ def select_property(request):
 
             property_name = form.cleaned_data['property_name']
             print(property_name)
-            data = getByID(id=property_name)
-            print(data)
+            result = validateICPAsCustomer(id=property_name)
 
-            try:
-                id_status = [
-                    data[0]['ICPStatus'],           # Needs to be 2
-                    data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
-                    data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
-                    data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
-                    data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
-                    data[0]['Trader']['ProfileCode'],
-                    data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
-                    data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
-                    max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
-                    'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']],       # a HHR component exists
-                ]
+            if result=='CanSupply':
+                messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
+                return redirect('/contact/')
+            
+            elif result=='CannotSupply':
+                messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
+                return redirect('/join/')
 
-                # if customer has an HHR / AMI meter, and is a "Meter" Component Type (and not L-Control Device, or D-Data Storage)
-                metering_components = [{x['MeteringComponentSerialNumber']:[x['MeterType'], x['AMIFlag'], x['ComponentType']]} for x in [i for j in [i['ComponentInformation'] for i in data[0]['Metering']['InstallationInformation']] for i in j]]
-                metering_components = any([list(x.values())==[['HHR',True,'M']] for x in metering_components])
-                id_status.append(metering_components)
-
-                qs = NetworkPricingCategory.objects.all().distinct()
-                qs = qs.values_list(*['price_category_code'], flat=True)
-                DistributorPriceCategoryCode = list(qs)
-
-                checklist = [
-                    [2],
-                    [i for i,j in NETWORK_CODES],
-                    [i for i,j in RECONCILIATION_TYPE],
-                    DistributorPriceCategoryCode,
-                    [False],
-                    ['HHR','PV1','RPS'],
-                    [''],
-                    [i for i,j in MEP_CODES],
-                    [1],
-                    [True],
-                    [True]
-                    ]
-
-                print([id_status[i] in v for i, v in enumerate(checklist)])
-
-                if all([id_status[i] in v for i, v in enumerate(checklist)]):
-                    messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
-                    return redirect('/contact/')
-                
-                else:
-                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
-                    return redirect('/join/')
-            except:
+            elif result=='ValidationFailed':
                 messages.info(request, "Oops, something's gone wrong. Please try again.")
                 return redirect('/join/')
 

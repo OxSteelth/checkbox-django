@@ -8,7 +8,7 @@ from django import forms
 
 from utils.inputs.registry import *
 from utils.inputs.credentials import *
-
+from utils.inputs.registryapi import *
 import pandas as pd
 from .forms import *
 
@@ -1095,11 +1095,22 @@ def createNTSwitch(request, pk):
         form = NTSwitchForm(request.POST)
 
         if form.is_valid():
-            messages.success(request, 'Switch file created')
+            
+            icp_entry = form.cleaned_data['icp_identifier']
+            result = validateICPAsCustomer(id=icp_entry)
+
+            if result=='CanSupply':
+                messages.success(request, 'Switch file created')
+            elif result=='CannotSupply':
+                messages.warning(request, "Doesn't meet our requirements to be our customer. Please confirm ICP details.")
+            elif result=='ValidationFailed':
+                messages.warning(request, 'Failed Registry validation. Please check ICP details before sending.')
+
             form.save()
             if pk!='':
                 switch_object.nt_switch = datetime.now(timezone.utc)
                 switch_object.save()
+
             return redirect('/switching/')
     
     return render(request, 'switching/form.html', {"form": form})

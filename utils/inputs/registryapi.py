@@ -1,5 +1,7 @@
 import http.client, urllib.request, urllib.parse, urllib.error, base64
 import json
+from utils.models import *
+from utils.inputs.choices import *
 
 PRIMARY_KEY = 'e5caed19b44744b482961f47fe0d0d12'
 SECONDARY_KEY = 'fc5ebb9ae2b14c18a8af0d74db6e143f'
@@ -53,3 +55,56 @@ def getByID(id, PRIMARY_KEY = PRIMARY_KEY):
         print("[Errno {0}] {1}", e)
 
     return data
+
+
+def validateICPAsCustomer(id):
+    # Checks ICP using Registry API whether ICP meets our requirements to be our customer
+    # returns either 'CanSupply', 'CannotSupply', or 'ValidationFailed'
+    data = getByID(id=id)
+    print(data)
+
+    try:
+        id_status = [
+            data[0]['ICPStatus'],           # Needs to be 2
+            data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
+            data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
+            data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
+            data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
+            data[0]['Trader']['ProfileCode'],
+            data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
+            data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
+            max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
+            'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']],       # a HHR component exists
+        ]
+
+        # if customer has an HHR / AMI meter, and is a "Meter" Component Type (and not L-Control Device, or D-Data Storage)
+        metering_components = [{x['MeteringComponentSerialNumber']:[x['MeterType'], x['AMIFlag'], x['ComponentType']]} for x in [i for j in [i['ComponentInformation'] for i in data[0]['Metering']['InstallationInformation']] for i in j]]
+        metering_components = any([list(x.values())==[['HHR',True,'M']] for x in metering_components])
+        id_status.append(metering_components)
+
+        qs = NetworkPricingCategory.objects.all().distinct()
+        qs = qs.values_list(*['price_category_code'], flat=True)
+        DistributorPriceCategoryCode = list(qs)
+
+        checklist = [
+            [2],
+            [i for i,j in NETWORK_CODES],
+            [i for i,j in RECONCILIATION_TYPE],
+            DistributorPriceCategoryCode,
+            [False],
+            ['HHR','PV1','RPS'],
+            [''],
+            [i for i,j in MEP_CODES],
+            [1],
+            [True],
+            [True]
+            ]
+
+        print([id_status[i] in v for i, v in enumerate(checklist)])
+
+        if all([id_status[i] in v for i, v in enumerate(checklist)]):
+            return 'CanSupply'
+        else:
+            return 'CannotSupply'
+    except:
+        return 'ValidationFailed'
