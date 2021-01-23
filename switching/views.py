@@ -756,7 +756,7 @@ def send_csswitch(request):
             all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
 
             # Set up data
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            qs = qs.values(*all_fields[1:])      # note * unpacks arguments from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
 
             df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
@@ -1215,9 +1215,12 @@ def createCSSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
-        form = CSSwitchForm(initial={'icp_identifier': icp_identifier})
+        form = CSSwitchForm(initial={
+            'icp_identifier': icp_identifier,
+            'transfer_date': datetime.now().date
+            })
     else:
-        form = CSSwitchForm()
+        form = CSSwitchForm(initial={'transfer_date': datetime.now().date})
 
     if request.method == 'POST':
         form = CSSwitchForm(request.POST)
