@@ -122,12 +122,14 @@ RECONCILIATION_TYPE = [
 ]
 
 IHUB = "IHUB"   # Intellihub
+COUP = "COUP"   # Intellihub
 MTRX = "MTRX"   # Intellihub
 NGCM = "NGCM"   # Vector AMS
 SMCO = "SMCO"   # Vector AMS
 
 MEP_CODES = [
     (IHUB, "IHUB"),
+    (COUP, "COUP"),
     (MTRX, "MTRX"),
     (NGCM, "NGCM"),
     (SMCO, "SMCO"),
