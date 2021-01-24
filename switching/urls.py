@@ -27,7 +27,7 @@ urlpatterns = [
     path('create_acswitch/', views.createACSwitch, kwargs={'pk': ''}),
     path('create_rrswitch/', views.createRRSwitch, kwargs={'pk': ''}),
 
-    # path('create_csswitch/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
+    path('create_csswitch/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
 
     # URL paths for updating switches
     path('update_ntswitch/<str:pk>/', views.updateNTSwitch, name='update_ntswitch'),
@@ -35,7 +35,7 @@ urlpatterns = [
     path('update_nwswitch/<str:pk>/', views.updateNWSwitch, name='update_nwswitch'),
     path('update_awswitch/<str:pk>/', views.updateAWSwitch, name='update_awswitch'),
     path('update_acswitch/<str:pk>/', views.updateACSwitch, name='update_acswitch'),
-    # path('update_csswitch/<str:pk>/', views.EditCSSwitchView.as_view(), name='buildings-edit'),
+    path('update_csswitch/<str:pk>/', views.EditCSSwitchView.as_view(), name='buildings-edit'),
     path('update_rrswitch/<str:pk>/', views.updateRRSwitch, name='update_rrswitch'),
 
     # URL paths for deleting switches
@@ -44,7 +44,7 @@ urlpatterns = [
     path('delete_nwswitch/<str:pk>/', views.deleteNWSwitch, name='delete_nwswitch'),
     path('delete_awswitch/<str:pk>/', views.deleteAWSwitch, name='delete_awswitch'),
     path('delete_acswitch/<str:pk>/', views.deleteACSwitch, name='delete_acswitch'),
-    # path('delete_csswitch/<str:pk>/', views.deleteCSSwitch, name='delete_csswitch'),
+    path('delete_csswitch/<str:pk>/', views.deleteCSSwitch, name='delete_csswitch'),
     path('delete_rrswitch/<str:pk>/', views.deleteRRSwitch, name='delete_rrswitch'),
 
     # URL paths for exporting switches
@@ -53,7 +53,7 @@ urlpatterns = [
     path('export_nwswitch/', views.export_nwswitch, name='export_nwswitch'),
     path('export_awswitch/', views.export_awswitch, name='export_awswitch'),
     path('export_acswitch/', views.export_acswitch, name='export_acswitch'),
-    # path('export_csswitch/', views.export_csswitch, name='export_csswitch'),
+    path('export_csswitch/', views.export_csswitch, name='export_csswitch'),
     path('export_rrswitch/', views.export_rrswitch, name='export_rrswitch'),
 
     # URL paths for sending switches
@@ -62,7 +62,7 @@ urlpatterns = [
     path('send_nwswitch/', views.send_nwswitch, name='send_nwswitch'),
     path('send_awswitch/', views.send_awswitch, name='send_awswitch'),
     path('send_acswitch/', views.send_acswitch, name='send_acswitch'),
-    # path('send_csswitch/', views.send_csswitch, name='send_csswitch'),
+    path('send_csswitch/', views.send_csswitch, name='send_csswitch'),
     path('send_rrswitch/', views.send_rrswitch, name='send_rrswitch'),
 
 ]

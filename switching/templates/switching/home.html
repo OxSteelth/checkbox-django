@@ -57,7 +57,7 @@
                     <td><a href="{% url 'update_switchfile' f.id %}" title="Update">Update</a></td>
                     {% if f.switch_type == 'NT' %}
                         <td>{% if f.an_switch == None %}<a href="{% url 'create_answitch' f.id %}" title="Switch Acknowledgement">AN</a>{% endif%}</td>
-                        {% comment %} <td>{% if f.cs_switch == None %}<a href="{% url 'blocks-new' %}" title="Complete Switch">CS</a>{% endif%}</td> {% endcomment %}
+                        <td>{% if f.cs_switch == None %}<a href="{% url 'blocks-new' %}" title="Complete Switch">CS</a>{% endif%}</td>
                         <td></td>
                         <td>{% if f.nw_switch == None %}<a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a>{% endif%}</td>
                         <td></td>
@@ -211,7 +211,7 @@
 </div>
 
 
-{% comment %} <div class="accordion mb-5" id="accordionExample">
+<div class="accordion mb-5" id="accordionExample">
     <div class="card">
       <div class="card-header" id="headingThree" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
           <p class="mb-0 float-left">
@@ -254,7 +254,7 @@
         </div>
       </div>
     </div>
-  </div> {% endcomment %}
+  </div>
 
 <div class="accordion mb-5" id="accordionExample">
     <div class="card">
