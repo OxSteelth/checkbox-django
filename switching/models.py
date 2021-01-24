@@ -104,6 +104,56 @@ class CSSwitch(models.Model):
     def __str__(self):
         return self.icp_identifier
 
+
+## 
+
+class CSSwitchInstallation(models.Model):
+    
+    icp_identifier = models.CharField(max_length=15)
+    transfer_date = models.DateField()
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    meter_installation_id = models.DecimalField(max_digits=3, decimal_places=0)
+    average_daily_consumption = models.DecimalField(max_digits=6, decimal_places=0)
+    key_held_indicator = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')])
+
+    class Meta:
+        verbose_name_plural = "Complete Switch CS [RS-050], Metering Installations"
+        unique_together = (("icp_identifier", "meter_installation_id"),)
+
+    def __str__(self):
+        return self.icp_identifier
+
+class CSSwitchComponent(models.Model):
+    
+    meter_installation_id = models.ForeignKey(CSSwitchInstallation, on_delete=models.CASCADE)
+
+    meter_serial_id = models.CharField(max_length=25)
+    last_read_date = models.DateField()
+    meter_reader_notes = models.TextField(blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = "Complete Switch CS [RS-050], Metering Components"
+
+    def __str__(self):
+        return self.meter_serial_id
+
+
+class CSSwitchChannels(models.Model):
+    
+    meter_serial_id = models.ForeignKey(CSSwitchComponent, on_delete=models.CASCADE)
+
+    channel_number = models.DecimalField(max_digits=2, decimal_places=0)
+    reading = models.DecimalField(max_digits=12, decimal_places=0)
+    actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
+
+    class Meta:
+        verbose_name_plural = "Complete Switch CS [RS-050], Metering Channels"
+
+    def __str__(self):
+        return self.channel_number
+
+
 class RRSwitch(models.Model):
     
     icp_identifier = models.CharField(max_length=15)

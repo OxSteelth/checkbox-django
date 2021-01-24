@@ -17,8 +17,16 @@ import csv
 from datetime import date, datetime, timezone
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 # START OF CLASSES AND FUNCTIONS
+from django.urls import reverse
+from django.forms.models import inlineformset_factory
+from nested_formset import nestedformset_factory
+from django.views.generic import (
+    CreateView,
+    UpdateView,
+)
 
 # NOTIFICATIONS
 
@@ -106,7 +114,7 @@ def home(request):
     switch_nw = switching.models.NWSwitch.objects.all().order_by('-icp_identifier')
     switch_aw = switching.models.AWSwitch.objects.all().order_by('-icp_identifier')
     switch_ac = switching.models.ACSwitch.objects.all().order_by('-actual_transfer_date')
-    switch_cs = switching.models.CSSwitch.objects.all().order_by('-transfer_date')
+    # switch_cs = switching.models.CSSwitchInstallation.objects.all().order_by('-transfer_date')
     switch_rr = switching.models.RRSwitch.objects.all().order_by('-transfer_date')
 
     form = CommentBox(request.POST)
@@ -153,13 +161,13 @@ def home(request):
             messages.info(request, 'Send AC switch file')
             return redirect('/switching/send_acswitch/')
         
-        if 'export_csswitch' in request.POST:
-            messages.info(request, 'Export CS switch file')
-            return redirect('/switching/export_csswitch/')
+        # if 'export_csswitch' in request.POST:
+        #     messages.info(request, 'Export CS switch file')
+        #     return redirect('/switching/export_csswitch/')
 
-        if 'send_csswitch' in request.POST:
-            messages.info(request, 'Send CS switch file')
-            return redirect('/switching/send_csswitch/')
+        # if 'send_csswitch' in request.POST:
+        #     messages.info(request, 'Send CS switch file')
+        #     return redirect('/switching/send_csswitch/')
 
         if 'export_rrswitch' in request.POST:
             messages.info(request, 'Export RR switch file')
@@ -179,7 +187,7 @@ def home(request):
         'switch_nw':switch_nw,
         'switch_aw':switch_aw,
         'switch_ac':switch_ac,
-        'switch_cs':switch_cs,
+        # 'switch_cs':switch_cs,
         'switch_rr':switch_rr,
 
     }
@@ -413,54 +421,61 @@ def export_acswitch(request):
 
     return render(request, 'switching/export.html', context)
 
-@login_required
-def export_csswitch(request):
+# @login_required
+# def export_csswitch(request):
             
-    if request.method=='POST':
+#     if request.method=='POST':
 
-        form = CommentBox(request.POST)
+#         form = CommentBox(request.POST)
 
-        if form.is_valid():
+#         if form.is_valid():
 
-            # Initial setup of data
-            cd = form.cleaned_data
-            ref = cd.get('comment')
+#             # Initial setup of data
+#             cd = form.cleaned_data
+#             ref = cd.get('comment')
 
-            qs = switching.models.CSSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
+#             qs = switching.models.CSSwitchChannels.objects.all()
 
-            # Set up data
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+#             all_fields = ['meter_serial_id__meter_installation_id__' + f.name for f in switching.models.CSSwitchInstallation._meta.get_fields()][2:]
+#             all_fields.extend(['meter_serial_id__' + f.name for f in switching.models.CSSwitchComponent._meta.get_fields()][3:])
+#             all_fields.extend([f.name for f in switching.models.CSSwitchChannels._meta.get_fields()][2:])
 
-            df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-            df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-            df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
+#             # Set up data
+#             qs = qs.values(*all_fields)      # note * unpacks arguements from list, ** unpacks a dict
+#             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = s_switchcs(df=df, trader=trader)
-            data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+#             for i, val in enumerate(df.columns.values):
+#                 col_name = val[max(0,val.rfind('__')):].replace('__','')
+#                 df.columns.values[i] = col_name
 
-            s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+#             df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+#             df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+#             df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
 
-            # CSV export
-            response = HttpResponse(content_type='text/csv')
+#             df = s_switchcs(df=df, trader=trader)
+#             data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
 
-            writer = csv.writer(response)
+#             s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
-            for entry in data:
-                writer.writerow(entry)
+#             # CSV export
+#             response = HttpResponse(content_type='text/csv')
 
-            response['Content-Disposition'] = 'attachment; filename='+ s_filename
+#             writer = csv.writer(response)
 
-            return response
+#             for entry in data:
+#                 writer.writerow(entry)
 
-    form = CommentBox()
+#             response['Content-Disposition'] = 'attachment; filename='+ s_filename
 
-    context = {
-        "form":form
-    }
+#             return response
 
-    return render(request, 'switching/export.html', context)
+#     form = CommentBox()
+
+#     context = {
+#         "form":form
+#     }
+
+#     return render(request, 'switching/export.html', context)
 
 @login_required
 def export_rrswitch(request):
@@ -739,55 +754,62 @@ def send_acswitch(request):
 
     return render(request, 'switching/send.html', context)
 
-@login_required
-def send_csswitch(request):
+# @login_required
+# def send_csswitch(request):
             
-    if request.method=='POST':
+#     if request.method=='POST':
 
-        form = CommentBox(request.POST)
+#         form = CommentBox(request.POST)
 
-        if form.is_valid():
+#         if form.is_valid():
 
-            # Initial setup of data
-            cd = form.cleaned_data
-            ref = cd.get('comment')
+#             # Initial setup of data
+#             cd = form.cleaned_data
+#             ref = cd.get('comment')
 
-            qs = switching.models.CSSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.CSSwitch._meta.get_fields()]
+#             qs = switching.models.CSSwitchChannels.objects.all()
 
-            # Set up data
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguments from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+#             all_fields = ['meter_serial_id__meter_installation_id__' + f.name for f in switching.models.CSSwitchInstallation._meta.get_fields()][2:]
+#             all_fields.extend(['meter_serial_id__' + f.name for f in switching.models.CSSwitchComponent._meta.get_fields()][3:])
+#             all_fields.extend([f.name for f in switching.models.CSSwitchChannels._meta.get_fields()][2:])
 
-            df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-            df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
-            df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
+#             # Set up data
+#             qs = qs.values(*all_fields)      # note * unpacks arguements from list, ** unpacks a dict
+#             df = pd.DataFrame(list(qs), dtype=str)
 
-            df = s_switchcs(df=df, trader=trader)
-            data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
+#             for i, val in enumerate(df.columns.values):
+#                 col_name = val[max(0,val.rfind('__')):].replace('__','')
+#                 df.columns.values[i] = col_name
 
-            s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
+#             df.insert(6, 'meter_installation_id_1', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+#             df.insert(10, 'meter_installation_id_2', df['meter_installation_id'].values.tolist(), allow_duplicates=True)
+#             df.insert(11, 'meter_serial_id_1', df['meter_serial_id'].values.tolist(), allow_duplicates=True)
 
-            # CSV export
-            upload(data=data,
-                    s_filename=s_filename,
-                    host=host_rgst,
-                    user=user_rgst,
-                    pw=pw_rgst,
-                    port=port_rgst,                  
-                    sftp_dir='toreg'
-                    )
-            messages.success(request, "File sent: " + s_filename)
-            switching.models.CSSwitch.objects.all().delete()
-            return redirect('/switching/')
+#             df = s_switchcs(df=df, trader=trader)
+#             data, ts = add_header(trader=trader, process_identifier='RQSWITCHCS', data=df, ref=str(ref))
 
-    form = CommentBox()
+#             s_filename = 'CS' + ts.strftime("%Y%m%d") + ts.strftime('%H%M%S') + '.txt'
 
-    context = {
-        "form":form
-    }
+#             # CSV export
+#             upload(data=data,
+#                     s_filename=s_filename,
+#                     host=host_rgst,
+#                     user=user_rgst,
+#                     pw=pw_rgst,
+#                     port=port_rgst,                  
+#                     sftp_dir='toreg'
+#                     )
+#             messages.success(request, "File sent: " + s_filename)
+#             switching.models.CSSwitch.objects.all().delete()
+#             return redirect('/switching/')
 
-    return render(request, 'switching/send.html', context)
+#     form = CommentBox()
+
+#     context = {
+#         "form":form
+#     }
+
+#     return render(request, 'switching/send.html', context)
 
 @login_required
 def send_rrswitch(request):
@@ -928,23 +950,35 @@ def updateACSwitch(request, pk):
 
     return render(request, 'switching/form.html', context)
 
-@login_required
-def updateCSSwitch(request, pk):
 
-    switch_object = CSSwitch.objects.get(id=pk)
-    form = CSSwitchForm(instance=switch_object)
+# class EditCSSwitchView(LoginRequiredMixin, UpdateView):
 
-    if request.method == 'POST':
-        form = CSSwitchForm(request.POST, instance=switch_object)
+#     model = CSSwitchInstallation
+#     fields = '__all__'
 
-        if form.is_valid():
+#     def get_template_names(self):
 
-            form.save()
-            return redirect('/switching/')
+#         return ['switching/csswitchcomponent_form.html']
 
-    context = {"form": form}
+#     def get_form_class(self):
 
-    return render(request, 'switching/form.html', context)
+#         return nestedformset_factory(
+#             CSSwitchInstallation,
+#             CSSwitchComponent,
+#             nested_formset=inlineformset_factory(
+#                 CSSwitchComponent,
+#                 CSSwitchChannels,
+#                 fields = '__all__',
+#                 extra=1,
+#             ),
+#             extra=1,
+#             widgets={'last_read_date' : DateInput()}
+#         )
+
+#     def get_success_url(self):
+
+#         return reverse('switching_home')
+
 
 @login_required
 def updateRRSwitch(request, pk):
@@ -1047,21 +1081,21 @@ def deleteACSwitch(request, pk):
 
     return render(request, 'switching/delete.html', context)
 
-@login_required
-def deleteCSSwitch(request, pk):
-    url_name = 'delete_csswitch'
-    switch_object = CSSwitch.objects.get(id=pk)
+# @login_required
+# def deleteCSSwitch(request, pk):
+#     url_name = 'delete_csswitch'
+#     switch_object = CSSwitchInstallation.objects.get(id=pk)
 
-    if request.method == "POST":
-        switch_object.delete()
-        messages.info(request, 'Switch file deleted')
-        return redirect('/switching/')
+#     if request.method == "POST":
+#         switch_object.delete()
+#         messages.info(request, 'Switch file deleted')
+#         return redirect('/switching/')
     
-    context = {
-        'switch_object':switch_object,
-        'url_name':url_name,}
+#     context = {
+#         'switch_object':switch_object,
+#         'url_name':url_name,}
 
-    return render(request, 'switching/delete.html', context)
+#     return render(request, 'switching/delete.html', context)
 
 @login_required
 def deleteRRSwitch(request, pk):
@@ -1210,32 +1244,21 @@ def createACSwitch(request, pk):
     
     return render(request, 'switching/form.html', {"form": form})
 
-@login_required
-def createCSSwitch(request, pk):
-    if pk!='':
-        switch_object = SwitchNotifications.objects.get(id=pk)
-        icp_identifier = switch_object.icp_identifier
-        form = CSSwitchForm(initial={
-            'icp_identifier': icp_identifier,
-            'transfer_date': datetime.now().date
-            })
-    else:
-        form = CSSwitchForm(initial={'transfer_date': datetime.now().date})
 
-    if request.method == 'POST':
-        form = CSSwitchForm(request.POST)
-        
-        if form.is_valid():
-            messages.success(request, 'Switch file created')
-            form.save()
-            if pk!='':
-                switch_object.cs_switch = datetime.now(timezone.utc)
-                switch_object.save()
-                return redirect('delete_switchfile', pk=pk)
-            else:
-                return redirect('/switching/')
+# class CreateCSSwitchView(LoginRequiredMixin, CreateView):
 
-    return render(request, 'switching/form.html', {'form':form})
+#     model = CSSwitchInstallation
+#     fields = '__all__'
+
+#     def get_success_url(self):
+
+#         return reverse('switching_home')
+
+#     def get_form(self):
+#         form = super(CreateCSSwitchView, self).get_form()
+#         form.fields['transfer_date'].widget = DateInput()
+#         return form
+
 
 @login_required
 def createRRSwitch(request, pk):

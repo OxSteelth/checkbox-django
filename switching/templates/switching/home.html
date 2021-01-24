@@ -57,7 +57,7 @@
                     <td><a href="{% url 'update_switchfile' f.id %}" title="Update">Update</a></td>
                     {% if f.switch_type == 'NT' %}
                         <td>{% if f.an_switch == None %}<a href="{% url 'create_answitch' f.id %}" title="Switch Acknowledgement">AN</a>{% endif%}</td>
-                        <td>{% if f.cs_switch == None %}<a href="{% url 'create_csswitch' f.id %}" title="Complete Switch">CS</a>{% endif%}</td>
+                        {% comment %} <td>{% if f.cs_switch == None %}<a href="{% url 'blocks-new' %}" title="Complete Switch">CS</a>{% endif%}</td> {% endcomment %}
                         <td></td>
                         <td>{% if f.nw_switch == None %}<a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a>{% endif%}</td>
                         <td></td>
@@ -211,7 +211,7 @@
 </div>
 
 
-<div class="accordion mb-5" id="accordionExample">
+{% comment %} <div class="accordion mb-5" id="accordionExample">
     <div class="card">
       <div class="card-header" id="headingThree" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
           <p class="mb-0 float-left">
@@ -228,8 +228,6 @@
                         <th>Transfer Date</th>
                         <th>ICP ID</th>
                         <th>Meter Installation ID</th>
-                        <th>Meter Serial ID</th>
-                        <th>Channel Number</th>
                         <th colspan="2">Actions</th>
                     </tr>
                     {% for cs in switch_cs %}
@@ -237,9 +235,7 @@
                             <td>{{cs.transfer_date}}</td>
                             <td>{{cs.icp_identifier}}</td>
                             <td>{{cs.meter_installation_id}}</td>
-                            <td>{{cs.meter_serial_id}}</td>
-                            <td>{{cs.channel_number}}</td>
-                            <td><a href="{% url 'update_csswitch' cs.id %}">Update</a></td>
+                            <td><a href="{% url 'buildings-edit' cs.id %}">Update</a></td>
                             <td><a href="{% url 'delete_csswitch' cs.id %}">Delete</a></td>
                         </tr>
                     {% endfor %}
@@ -251,14 +247,14 @@
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-secondary", name="export_csswitch">Export CSV</button>
                         <button type="submit" class="btn btn-outline-secondary ml-1", name="send_csswitch">Send</button>
-                        <a class="ml-3" href="/switching/create_csswitch/">Add entry</a>
+                        <a class="ml-3" href="{% url 'blocks-new' %}">Add entry</a>
                     </form>
                 </div>
             </div>
         </div>
       </div>
     </div>
-  </div>
+  </div> {% endcomment %}
 
 <div class="accordion mb-5" id="accordionExample">
     <div class="card">
