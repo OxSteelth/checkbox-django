@@ -79,34 +79,6 @@ class ANSwitch(models.Model):
     def __str__(self):
         return self.icp_identifier
 
-
-class CSSwitch(models.Model):
-    
-    icp_identifier = models.CharField(max_length=15)
-    transfer_date = models.DateField()
-    user_reference = models.CharField(max_length=32, blank=True, null=True)
-
-    meter_installation_id = models.DecimalField(max_digits=3, decimal_places=0)
-    average_daily_consumption = models.DecimalField(max_digits=6, decimal_places=0)
-    key_held_indicator = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')])
-
-    meter_serial_id = models.CharField(max_length=25)
-    last_read_date = models.DateField()
-    meter_reader_notes = models.TextField(blank=True, null=True)
-
-    channel_number = models.DecimalField(max_digits=2, decimal_places=0)
-    reading = models.DecimalField(max_digits=12, decimal_places=0)
-    actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
-
-    class Meta:
-        verbose_name_plural = "Complete Switch CS [RS-050]"
-
-    def __str__(self):
-        return self.icp_identifier
-
-
-## 
-
 class CSSwitchInstallation(models.Model):
     
     icp_identifier = models.CharField(max_length=15)

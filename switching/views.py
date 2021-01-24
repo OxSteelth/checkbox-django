@@ -800,7 +800,7 @@ def send_csswitch(request):
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
-            switching.models.CSSwitch.objects.all().delete()
+            switching.models.CSSwitchInstallation.objects.all().delete()
             return redirect('/switching/')
 
     form = CommentBox()
