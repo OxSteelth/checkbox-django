@@ -148,7 +148,7 @@ def s_eiep1(billing_month, billing_year, network):
 
     # Setting up columns
     mapper = {'KVAH':'7302', 'KWH':'7304', 'KVARH':'7306'}
-    df['rcc'] = df.apply(lambda x: str(mapper[x['uom']]) if x['fixed_variable']=='V' else None, axis=1)
+    df['rcc'] = df.apply(lambda x: x['rcc_period'] if x['fixed_variable']=='V' else None, axis=1)
     df['period'] = df.apply(lambda x: str(24) if x['fixed_variable']=='V' else None, axis=1)
     df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
     df['consumer_no'] = df['customer_no']

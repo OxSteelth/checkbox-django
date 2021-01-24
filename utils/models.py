@@ -100,3 +100,17 @@ class LossCategoryCodes(models.Model):
 
     def __str__(self):
         return "{}".format(self.loss_category_code)
+
+
+class RegisterContentCodes(models.Model):
+    code_value = models.CharField(max_length=15, verbose_name="Code value")
+    description = models.CharField(max_length=150, verbose_name="Description")
+    start_date = models.DateField(verbose_name="Start date")
+    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
+    discontinued = models.CharField(max_length=1, verbose_name="Discontinued")
+
+    class Meta:
+        verbose_name_plural = "Register Content Codes (Static Data)"
+
+    def __str__(self):
+        return "{}".format(self.code_value)

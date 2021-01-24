@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 
 from switching.models import *
 from .forms import *
@@ -1251,7 +1251,8 @@ class CreateCSSwitchView(LoginRequiredMixin, CreateView):
     fields = '__all__'
 
     def get_success_url(self):
-
+        # pk = self.request.session['initialID']
+        # return reverse('delete_switchfile', kwargs={'pk': pk})
         return reverse('switching_home')
 
     def get_form(self):
@@ -1259,6 +1260,17 @@ class CreateCSSwitchView(LoginRequiredMixin, CreateView):
         form.fields['transfer_date'].widget = DateInput()
         return form
 
+    def get_initial(self):
+        try:
+            initialID = get_object_or_404(SwitchNotifications, id=self.kwargs.get('pk')).icp_identifier
+            # self.request.session['initialID'] = self.kwargs.get('pk')
+        except:
+            initialID = None
+
+        return {
+            'icp_identifier': initialID,
+            'transfer_date': datetime.now().date
+        }
 
 @login_required
 def createRRSwitch(request, pk):

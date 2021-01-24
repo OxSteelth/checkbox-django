@@ -19,6 +19,7 @@ urlpatterns = [
     path('create_awswitch/<str:pk>/', views.createAWSwitch, name='create_awswitch'),
     path('create_acswitch/<str:pk>/', views.createACSwitch, name='create_acswitch'),
     path('create_rrswitch/<str:pk>/', views.createRRSwitch, name='create_rrswitch'),
+    path('create_csswitch/<str:pk>/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
 
     path('create_ntswitch/', views.createNTSwitch, kwargs={'pk': ''}),
     path('create_answitch/', views.createANSwitch, kwargs={'pk': ''}),

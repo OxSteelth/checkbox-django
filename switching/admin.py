@@ -24,6 +24,18 @@ class RRSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in RRSwitch._meta.get_fields()]
 
 
+class CSSwitchComponentAdmin(admin.TabularInline):
+    model = CSSwitchComponent
+    extra = 1
+
+class CSSwitchInstallationAdmin(admin.ModelAdmin):
+    list_display = (
+        'icp_identifier',
+        'meter_installation_id',
+        )
+    inlines = [CSSwitchComponentAdmin,]
+
+
 admin.site.register(SwitchNotifications, SwitchNotificationsAdmin)
 admin.site.register(RegistryNotifications)
 
@@ -33,3 +45,5 @@ admin.site.register(NWSwitch, NWSwitchAdmin)
 admin.site.register(AWSwitch, AWSwitchAdmin)
 admin.site.register(ACSwitch, ACSwitchAdmin)
 admin.site.register(RRSwitch, RRSwitchAdmin)
+
+admin.site.register(CSSwitchInstallation,CSSwitchInstallationAdmin)
