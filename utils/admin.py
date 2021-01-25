@@ -32,7 +32,7 @@ class LossCategoryCodesAdmin(admin.ModelAdmin):
     list_display = ('network','loss_category_code','start_date','start_period',)
 
 class RegisterContentCodesAdmin(admin.ModelAdmin):
-    list_display = ('code_value','start_date',)
+    list_display = ('code_value','start_date','description',)
 
 admin.site.register(NetworkSupplyPoints, NetworkSupplyPointsAdmin)
 admin.site.register(LossCategoryCodes,LossCategoryCodesAdmin)
