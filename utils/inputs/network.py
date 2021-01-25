@@ -151,7 +151,7 @@ def s_eiep1(billing_month, billing_year, network):
     qs = qs.values_list(*['code_value'], flat=True)
     REGISTER_CONTENT_CODES = list(qs)
     df['rcc'] = df.apply(lambda x: [ext for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else None, axis=1)
-    df['period'] = df.apply(lambda x: [x['rcc_period'].strip(ext) for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else None, axis=1)
+    df['period'] = df.apply(lambda x: [min(int(x['rcc_period'].strip(ext) or 25), 24) for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else '', axis=1)
     df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
     df['consumer_no'] = df['customer_no']
     df.insert(0, 'detail_record_type', value='DET')
