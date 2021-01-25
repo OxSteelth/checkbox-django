@@ -9,7 +9,7 @@ class ContactForm(forms.Form):
 
 
 class JoinForm(forms.Form):
-    address = forms.CharField(required=True, label='Your address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting typing your address...",'onFocus':"geolocate()", 'type':"text"}))
+    address = forms.CharField(required=True, label=False, widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
     street_number = forms.CharField(required=True, label='Street Number', widget=forms.TextInput(attrs={'id':"street_number",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     street_name = forms.CharField(required=True, label='Street Name', widget=forms.TextInput(attrs={'id':"route",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
