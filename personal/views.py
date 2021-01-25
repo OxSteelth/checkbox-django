@@ -111,7 +111,7 @@ def select_property(request):
         x['ICPIdentifier'
         ] for x in data}
         properties = [(i, properties[i]) for i in properties]
-        properties.append(('ICP', 'None of the above? Enter your ICP below'))
+        properties.append(('ICP', 'None of the above? Enter your ICP below.'))
     else:
         properties = [('ICP', "Use your ICP below")]
 
