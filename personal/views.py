@@ -87,28 +87,33 @@ def join(request):
                 suburbOrTown=suburb,
                 region=city)
 
+            if 'property_choices' in request.session:
+                del request.session['property_choices']
+
             if property_choices:
                 request.session['property_choices'] = property_choices
                 return redirect('/join/select_property/')
 
             else:
-                messages.success(request, "Sorry, we couldn't find your property. Please contact us directly.")
-                return redirect('/contact/')
+                messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+                return redirect('/join/select_property/')
                     
     return render(request, "personal/join.html", {'form': form})
 
 
 def select_property(request):
-
-    data = request.session['property_choices']
-
-    properties = {x['ICPIdentifier']: 
+    if 'property_choices' in request.session:
+        data = request.session['property_choices']
+        properties = {x['ICPIdentifier']: 
         x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
         x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
         x['Address']['PropertyNameOrDescription'] + ' ' +
         x['ICPIdentifier'
         ] for x in data}
-    properties = [(i, properties[i]) for i in properties]
+        properties = [(i, properties[i]) for i in properties]
+        properties.append(('ICP', 'None of the above? Enter your ICP below'))
+    else:
+        properties = [('ICP', "Use your ICP below")]
 
     form = SelectPropertyForm(properties)
 
@@ -117,10 +122,12 @@ def select_property(request):
         form = SelectPropertyForm(data=request.POST, propertyList=properties)
 
         if form.is_valid():
-
-            property_name = form.cleaned_data['property_name']
-            print(property_name)
-            result = validateICPAsCustomer(id=property_name)
+            if form.cleaned_data['property_name'] == 'ICP':
+                result = validateICPAsCustomer(id=form.cleaned_data['icp_identifier'])
+            else:
+                property_name = form.cleaned_data['property_name']
+                print(property_name)
+                result = validateICPAsCustomer(id=property_name)
 
             if result=='CanSupply':
                 messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")

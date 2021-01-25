@@ -18,7 +18,8 @@ class JoinForm(forms.Form):
 
 
 class SelectPropertyForm(forms.Form):
-    property_name = forms.ChoiceField()
+    property_name = forms.ChoiceField(initial='ICP')
+    icp_identifier = forms.CharField(required=False, label=False, widget=forms.TextInput(attrs={'placeholder': "Enter your ICP no."}))
 
     def __init__(self, propertyList, *args, **kwargs):
         self.propertyList = propertyList
