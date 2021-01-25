@@ -20,8 +20,8 @@ class NetworkSupplyPointsResource(resources.ModelResource):
                 attribute='start_date',
                 widget=DateWidget("%d/%m/%Y"),
                 saves_null_values=False)
-    end_date = fields.Field(column_name='start_date',
-                attribute='start_date',
+    end_date = fields.Field(column_name='end_date',
+                attribute='end_date',
                 widget=DateWidget("%d/%m/%Y"),
                 saves_null_values=True)
     input_datetime = fields.Field(column_name='input_datetime',
@@ -41,6 +41,25 @@ class NetworkSupplyPointsResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
+
+class RegisterContentCodesResource(resources.ModelResource):
+    start_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=False)
+    end_date = fields.Field(column_name='end_date',
+                attribute='end_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
+
+    class Meta:
+        model = RegisterContentCodes
+        exclude = ('id',)
+        import_id_fields = ('code_value','start_date',)
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
 
 class LossCategoryCodesResource(resources.ModelResource):
     start_date = fields.Field(column_name='start_date',

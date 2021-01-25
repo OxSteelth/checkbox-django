@@ -104,7 +104,7 @@ class LossCategoryCodes(models.Model):
 
 class RegisterContentCodes(models.Model):
     code_value = models.CharField(max_length=15, verbose_name="Code value")
-    description = models.CharField(max_length=150, verbose_name="Description")
+    description = models.TextField(verbose_name="Description")
     start_date = models.DateField(verbose_name="Start date")
     end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     discontinued = models.CharField(max_length=1, verbose_name="Discontinued")
