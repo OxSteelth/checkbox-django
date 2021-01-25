@@ -10,7 +10,7 @@ class ReconciliationNotifications(models.Model):
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Reconciliation notifications"
+        verbose_name_plural = "Notifications | Reconciliation"
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
@@ -29,7 +29,7 @@ class HHRVols(models.Model):
     date = models.DateField()
 
     class Meta:
-        verbose_name_plural = "HHR Submission [AV-090]"
+        verbose_name_plural = "HHR Volumes | AV-090 | Submission Files"
         # unique_together = (("poc", "network","rec_type","rec_participant","profiles",
         # "loss_category_code","flow_direction","dedicated_nsp","date"),)
 
@@ -54,7 +54,7 @@ class ICPDays(models.Model):
     active_icp_days = models.DecimalField(max_digits=8, decimal_places=0, verbose_name="Active ICP days")
 
     class Meta:
-        verbose_name_plural = "ICP Days [AV-110]"
+        verbose_name_plural = "ICP Days | AV-110 | Submission Files"
         # unique_together = (("poc", "network","consumption_period","metering_type","rec_participant"),)
 
     def __str__(self):
@@ -69,7 +69,7 @@ class Billed(models.Model):
     actual_sales_kwh = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Actual Sales kWh")
 
     class Meta:
-        verbose_name_plural = "Electricity Supplied Data [AV-120]"
+        verbose_name_plural = "Electricity Supplied Data | AV-120 | Submission Files"
         # unique_together = (("poc", "network","consumption_period","rec_participant"),)
 
     def __str__(self):
@@ -86,7 +86,7 @@ class HHRAggr(models.Model):    # Set ICP as foreign key to Customer model
     monthly_qty_kwh = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="Actual Sales kWh")
 
     class Meta:
-        verbose_name_plural = "Monthly HHR ICP Aggregates [AV-140]"
+        verbose_name_plural = "Monthly HHR ICP Aggregates | AV-140 | Submission Files"
         # unique_together = (("rec_participant","consumption_period", "icp_identifier","poc",
         # "network","flow_direction"),)
 
@@ -105,7 +105,7 @@ class ICPMiss(models.Model):
     icp_identifier = models.CharField(max_length=15, verbose_name="ICP ID")
 
     class Meta:
-        verbose_name_plural = "Missing HHR ICPs [GR-090]"
+        verbose_name_plural = "Missing HHR ICPs | GR-090 | Reports"
         unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
         "network","rec_participant","icp_identifier"),)
     
@@ -119,7 +119,7 @@ class ICPMSum(models.Model):
     discrepancies = models.DecimalField(max_digits=8, decimal_places=0, blank=True, null=True, verbose_name="Number of discrepancies")
 
     class Meta:
-        verbose_name_plural = "Missing HHR ICPs summary [GR-140]"
+        verbose_name_plural = "Missing HHR ICPs summary | GR-140 | Reports"
         unique_together = (("consumption_period","revision_cycle","rec_participant"),)
     
     def __str__(self):
@@ -139,7 +139,7 @@ class ICPComp(models.Model):
     percentage_difference = models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True, verbose_name="Percentage difference (calculated)")
 
     class Meta:
-        verbose_name_plural = "ICP days comparison [GR-100]"
+        verbose_name_plural = "ICP days comparison | GR-100 | Reports"
         unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
         "network","rec_participant","submission_type"),)
 
@@ -154,7 +154,7 @@ class ICPCSum(models.Model):
     difference = models.DecimalField(max_digits=10, decimal_places=0, blank=True, null=True, verbose_name="Difference (Registry - Purchaser)")
 
     class Meta:
-        verbose_name_plural = "ICP days comparison summary [GR-150]"
+        verbose_name_plural = "ICP days comparison summary | GR-150 | Reports"
         unique_together = (("consumption_period","revision_cycle","rec_participant","submission_type"),)
 
     def __str__(self):
@@ -172,7 +172,7 @@ class ESupSub(models.Model):
     sales_submission_ratio = models.DecimalField(max_digits=16, decimal_places=4, blank=True, null=True, verbose_name="Sales/submission ratio")
 
     class Meta:
-        verbose_name_plural = "Electricity supplied/submitted comparison [GR-130]"
+        verbose_name_plural = "Electricity supplied/submitted comparison | GR-130 | Reports"
         unique_together = (("consumption_period","revision_cycle","balancing_area","rec_participant"),)
 
     def __str__(self):
@@ -193,7 +193,7 @@ class Accy(models.Model):
     percentage_variation_historical_estimate =  models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Percentage variation of this revision's historical estimate against the historical estimate in the initial revision cycle")
 
     class Meta:
-        verbose_name_plural = "Purchasers' submission accuracy [GR-170]"
+        verbose_name_plural = "Purchasers' submission accuracy | GR-170 | Reports"
         unique_together = (("consumption_period","revision_cycle","balancing_area","poc",
         "network","rec_participant","submission_type"),)
 

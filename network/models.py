@@ -34,7 +34,7 @@ class NetworkNotifications(models.Model):
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Network notifications"
+        verbose_name_plural = "Notifications | EIEP Network Operators"
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
@@ -68,7 +68,7 @@ class EIEP1(models.Model):
     energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, verbose_name="Energy flow direction")       #
 
     class Meta:
-        verbose_name_plural = "Detailed Billing and Volume Information (EIEP1)"
+        verbose_name_plural = "Detailed Billing and Volume Information | EIEP1"
 
     def __str__(self):
         return self.customer_no
@@ -88,7 +88,7 @@ class EIEP3(models.Model):
     data_stream_type = models.CharField(max_length=10, blank=True, null=True, verbose_name="Data stream type")
 
     class Meta:
-        verbose_name_plural = "Half Hour Metering Information (EIEP3)"
+        verbose_name_plural = "Half Hour Metering Information | EIEP3"
 
     def __str__(self):
         return self.icp_identifier.icp_identifier

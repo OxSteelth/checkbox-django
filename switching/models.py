@@ -9,7 +9,7 @@ class RegistryNotifications(models.Model):
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Registry notifications"
+        verbose_name_plural = "Notifications | Registry"
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
@@ -33,7 +33,7 @@ class SwitchNotifications(models.Model):
     ac_switch = models.DateTimeField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Switch notifications"
+        verbose_name_plural = "Notifications | Switching"
         unique_together = (("switch_type", "timestamp", "filename","icp_identifier"),)
 
     def __str__(self):
@@ -61,7 +61,7 @@ class NTSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Make Switch Request NT [RS-010]"
+        verbose_name_plural = "Make Switch Request NT | RS-010"
 
     def __str__(self):
         return self.icp_identifier
@@ -74,7 +74,7 @@ class ANSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Acknowledge Switch Request AN [RS-020]"
+        verbose_name_plural = "Acknowledge Switch Request AN | RS-020"
 
     def __str__(self):
         return self.icp_identifier
@@ -90,7 +90,7 @@ class CSSwitchInstallation(models.Model):
     key_held_indicator = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')])
 
     class Meta:
-        verbose_name_plural = "Complete Switch CS [RS-050], Metering Installations"
+        verbose_name_plural = "Complete Switch CS | RS-050 | Meter Installations"
         unique_together = (("icp_identifier", "meter_installation_id"),)
 
     def __str__(self):
@@ -105,7 +105,7 @@ class CSSwitchComponent(models.Model):
     meter_reader_notes = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Complete Switch CS [RS-050], Metering Components"
+        verbose_name_plural = "Complete Switch CS | RS-050 | Meter Components"
 
     def __str__(self):
         return self.meter_serial_id
@@ -120,7 +120,7 @@ class CSSwitchChannels(models.Model):
     actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
 
     class Meta:
-        verbose_name_plural = "Complete Switch CS [RS-050], Metering Channels"
+        verbose_name_plural = "Complete Switch CS | RS-050 | Meter Channels"
 
     def __str__(self):
         return self.channel_number
@@ -139,7 +139,7 @@ class RRSwitch(models.Model):
     actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
 
     class Meta:
-        verbose_name_plural = "Replace Switch Reading RR [RS-050]"
+        verbose_name_plural = "Replace Switch Reading RR | RS-050"
 
     def __str__(self):
         return self.icp_identifier
@@ -152,7 +152,7 @@ class NWSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
     
     class Meta:
-        verbose_name_plural = "Make Withdrawal Request NW [RW-010]"
+        verbose_name_plural = "Make Withdrawal Request NW | RW-010"
 
     def __str__(self):
         return self.icp_identifier
@@ -164,7 +164,7 @@ class AWSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Acknowledge Withdrawal Request AW [RW-020]"
+        verbose_name_plural = "Acknowledge Withdrawal Request AW | RW-020"
 
     def __str__(self):
         return self.icp_identifier
@@ -177,7 +177,7 @@ class ACSwitch(models.Model):
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Acknowledge Switch Read Change AC [RC-020]"
+        verbose_name_plural = "Acknowledge Switch Read Change AC | RC-020"
 
     def __str__(self):
         return self.icp_identifier

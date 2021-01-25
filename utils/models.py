@@ -10,7 +10,7 @@ class NetworkPricingCategory(models.Model):
     price_category_code = models.CharField(max_length=50, verbose_name="Price Category Code")
 
     class Meta:
-        verbose_name_plural = "Network Pricing Categories"
+        verbose_name_plural = "Price Categories | Network"
 
     def __str__(self):
         return "{}".format(self.price_category_code)
@@ -22,7 +22,7 @@ class NetworkPricingComponent(models.Model):
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
 
     class Meta:
-        verbose_name_plural = "Network Pricing Components"
+        verbose_name_plural = "Price Components | Network"
 
     def __str__(self):
         return "{}".format(self.price_component_code)
@@ -33,7 +33,7 @@ class RetailPricePlan(models.Model):
     customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
 
     class Meta:
-        verbose_name_plural = "Retail Price Plans"
+        verbose_name_plural = "Price Plans | Retail"
         unique_together = (("network", "customer_category"),)
 
     def __str__(self):
@@ -47,7 +47,7 @@ class RetailPriceComponent(models.Model):
     rate = models.DecimalField(max_digits=12, decimal_places=6, verbose_name="Tariff/delivery price")
 
     class Meta:
-        verbose_name_plural = "Retail Price Components"
+        verbose_name_plural = "Individual Price Components | Retail"
         unique_together = (("customer_category", "uom", "retail_price_category"),)
 
     def __str__(self):
@@ -76,7 +76,7 @@ class NetworkSupplyPoints(models.Model):
     delete_by = models.CharField(max_length=4, blank=True, null=True, verbose_name="Delete By")
 
     class Meta:
-        verbose_name_plural = "Network Supply Points (Static Data)"
+        verbose_name_plural = "Network Supply Points | Static Data"
         unique_together = (("distributor", "rgst_poc", "nsp_network","network_type",
         "balancing_area","start_date","start_trading_period"),)
 
@@ -96,7 +96,7 @@ class LossCategoryCodes(models.Model):
     last_updated = models.DateTimeField(verbose_name="Last updated")
 
     class Meta:
-        verbose_name_plural = "Loss Category Codes (Static Data)"
+        verbose_name_plural = "Loss Category Codes | Static Data"
 
     def __str__(self):
         return "{}".format(self.loss_category_code)
@@ -110,7 +110,7 @@ class RegisterContentCodes(models.Model):
     discontinued = models.CharField(max_length=1, verbose_name="Discontinued")
 
     class Meta:
-        verbose_name_plural = "Register Content Codes (Static Data)"
+        verbose_name_plural = "Register Content Codes | Static Data"
 
     def __str__(self):
         return "{}".format(self.code_value)
