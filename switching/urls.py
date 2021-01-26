@@ -13,7 +13,7 @@ urlpatterns = [
 
 
     # URL paths for creating switches
-    path('create_ntswitch/<str:pk>/', views.createNTSwitch, name='create_ntswitch'),
+
     path('create_answitch/<str:pk>/', views.createANSwitch, name='create_answitch'),
     path('create_nwswitch/<str:pk>/', views.createNWSwitch, name='create_nwswitch'),
     path('create_awswitch/<str:pk>/', views.createAWSwitch, name='create_awswitch'),
@@ -21,7 +21,7 @@ urlpatterns = [
     path('create_rrswitch/<str:pk>/', views.createRRSwitch, name='create_rrswitch'),
     path('create_csswitch/<str:pk>/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
 
-    path('create_ntswitch/', views.createNTSwitch, kwargs={'pk': ''}),
+    path('create_ntswitch/', views.createNTSwitch, name='create_ntswitch'),
     path('create_answitch/', views.createANSwitch, kwargs={'pk': ''}),
     path('create_nwswitch/', views.createNWSwitch, kwargs={'pk': ''}),
     path('create_awswitch/', views.createAWSwitch, kwargs={'pk': ''}),

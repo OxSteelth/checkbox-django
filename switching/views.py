@@ -1117,13 +1117,10 @@ def deleteRRSwitch(request, pk):
 # CREATE VIEWS
 
 @login_required
-def createNTSwitch(request, pk):
-    if pk!='':
-        switch_object = SwitchNotifications.objects.get(id=pk)
-        icp_identifier = switch_object.icp_identifier
-        form = NTSwitchForm(initial={'icp_identifier': icp_identifier})
-    else:
-        form = NTSwitchForm()
+def createNTSwitch(request):
+    form = NTSwitchForm(initial={
+            'transfer_date': datetime.now().date
+            })
 
     if request.method == 'POST':
         form = NTSwitchForm(request.POST)
@@ -1141,9 +1138,6 @@ def createNTSwitch(request, pk):
                 messages.warning(request, 'Failed Registry validation. Please check ICP details before sending.')
 
             form.save()
-            if pk!='':
-                switch_object.nt_switch = datetime.now(timezone.utc)
-                switch_object.save()
 
             return redirect('/switching/')
     
@@ -1154,7 +1148,10 @@ def createANSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
         icp_identifier = switch_object.icp_identifier
-        form = ANSwitchForm(initial={'icp_identifier': icp_identifier})
+        form = ANSwitchForm(initial={
+            'icp_identifier': icp_identifier,
+            'transfer_date': datetime.now().date
+            })
     else:
         form = ANSwitchForm()
 
