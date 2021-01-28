@@ -4,21 +4,26 @@
 
 {% block content %}
 
-<h1>JOIN US</h1>
+<div class="container">
 
-<div class="p-3">
-    <div class="row">
-        <p>Please select your property from the list below.</p>
-    </div>
-    <div class="row">
-        <form method="post">
-            {% csrf_token %}
-            {{ form | crispy }}
-            <div class="form-actions">
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Next</button>
-            </div>
-        </form>
+    <h1>JOIN US</h1>
+
+    <div class="p-3">
+        <div class="row">
+            <p>Please select your property from the list below.</p>
+        </div>
+        <div class="row">
+            <form method="post">
+                {% csrf_token %}
+                {{ form | crispy }}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Next</button>
+                </div>
+            </form>
+        </div>
+
     </div>
 
 </div>
+
 {% endblock %}

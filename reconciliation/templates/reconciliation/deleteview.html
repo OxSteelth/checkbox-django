@@ -3,24 +3,28 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<h1 style='padding-bottom: 15px'>Delete reconciliation entry</h1>
 
-<div class="p-1">
-    <p>Are you sure you want to delete {{s_rows}}?</p>
+<div class="container">
+    <h1 style='padding-bottom: 15px'>Delete reconciliation entry</h1>
 
-    <div class="row">
+    <div class="p-1">
+        <p>Are you sure you want to delete {{s_rows}}?</p>
 
-        <a class="ml-3 mr-3" href="{% url 'reconciliation_home' %}">
-            <button class="btn btn-outline-secondary">Cancel</button>
-        </a>
+        <div class="row">
 
-        <form method="post">
-            {% csrf_token %}
-            {{ form | crispy }}
-            <button type="submit" class="btn btn-outline-secondary" name="confirm">Delete</button>
+            <a class="ml-3 mr-3" href="{% url 'reconciliation_home' %}">
+                <button class="btn btn-outline-secondary">Cancel</button>
+            </a>
 
-        </form>
+            <form method="post">
+                {% csrf_token %}
+                {{ form | crispy }}
+                <button type="submit" class="btn btn-outline-secondary" name="confirm">Delete</button>
+
+            </form>
+        </div>
     </div>
+
 </div>
 
 

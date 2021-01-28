@@ -3,26 +3,29 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<h1 style='padding-bottom: 15px'>Estimate row item</h1>
 
-<div class="p-1">
-    <p>Are you sure you want to estimate {{row_obj.from_datetime}} for {{row_obj}}?</p>
+<div class="container">
 
-    <div class="row">
+    <h1 style='padding-bottom: 15px'>Estimate row item</h1>
 
-        <a class="ml-3 mr-3" href="{% url 'customers_home' %}">
-            <button class="btn btn-outline-secondary">Cancel</button>
-        </a>
+    <div class="p-1">
+        <p>Are you sure you want to estimate {{row_obj.from_datetime}} for {{row_obj}}?</p>
 
-        <form action="{% url 'estimate' row_obj.id %}" method="post">
-            {% csrf_token %}
-            {{ form | crispy }}
-            <button type="submit" class="btn btn-outline-secondary" name="confirm">Estimate</button>
+        <div class="row">
 
-        </form>
+            <a class="ml-3 mr-3" href="{% url 'customers_home' %}">
+                <button class="btn btn-outline-secondary">Cancel</button>
+            </a>
+
+            <form action="{% url 'estimate' row_obj.id %}" method="post">
+                {% csrf_token %}
+                {{ form | crispy }}
+                <button type="submit" class="btn btn-outline-secondary" name="confirm">Estimate</button>
+
+            </form>
+        </div>
     </div>
+
 </div>
-
-
 
 {% endblock %}
