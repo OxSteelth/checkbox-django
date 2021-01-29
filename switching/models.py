@@ -145,6 +145,50 @@ class RRSwitch(models.Model):
         return self.icp_identifier
 
 
+class RRSwitchInstallation(models.Model):
+    
+    icp_identifier = models.CharField(max_length=15)
+    transfer_date = models.DateField()
+    user_reference = models.CharField(max_length=32, blank=True, null=True)
+
+    meter_installation_id = models.DecimalField(max_digits=3, decimal_places=0)
+
+    class Meta:
+        verbose_name_plural = "Replace Switch Reading RR | RS-050 | Meter Installations"
+        unique_together = (("icp_identifier", "meter_installation_id"),)
+
+    def __str__(self):
+        return self.icp_identifier
+
+
+class RRSwitchComponent(models.Model):
+    
+    meter_installation_id = models.ForeignKey(RRSwitchInstallation, on_delete=models.CASCADE)
+
+    meter_serial_id = models.CharField(max_length=25)
+
+    class Meta:
+        verbose_name_plural = "Replace Switch Reading RR | RS-050 | Meter Components"
+
+    def __str__(self):
+        return self.meter_serial_id
+
+
+class RRSwitchChannels(models.Model):
+    
+    meter_serial_id = models.ForeignKey(RRSwitchComponent, on_delete=models.CASCADE)
+
+    channel_number = models.DecimalField(max_digits=2, decimal_places=0)
+    reading = models.DecimalField(max_digits=12, decimal_places=0)
+    actual_estimate = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate')])
+
+    class Meta:
+        verbose_name_plural = "Replace Switch Reading RR | RS-050 | Meter Channels"
+
+    def __str__(self):
+        return self.channel_number
+
+
 class NWSwitch(models.Model):
 
     icp_identifier = models.CharField(max_length=15, unique=True)
