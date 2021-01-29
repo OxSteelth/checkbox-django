@@ -115,7 +115,7 @@ def home(request):
     switch_aw = switching.models.AWSwitch.objects.all().order_by('-icp_identifier')
     switch_ac = switching.models.ACSwitch.objects.all().order_by('-actual_transfer_date')
     switch_cs = switching.models.CSSwitchInstallation.objects.all().order_by('-transfer_date')
-    switch_rr = switching.models.RRSwitch.objects.all().order_by('-transfer_date')
+    switch_rr = switching.models.RRSwitchInstallation.objects.all().order_by('-transfer_date')
 
     form = CommentBox(request.POST)
 
@@ -490,12 +490,19 @@ def export_rrswitch(request):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
-            qs = switching.models.RRSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.RRSwitch._meta.get_fields()]
+            qs = switching.models.RRSwitchChannels.objects.all()
+
+            all_fields = ['meter_serial_id__meter_installation_id__' + f.name for f in switching.models.RRSwitchInstallation._meta.get_fields()][2:]
+            all_fields.extend(['meter_serial_id__' + f.name for f in switching.models.RRSwitchComponent._meta.get_fields()][3:])
+            all_fields.extend([f.name for f in switching.models.RRSwitchChannels._meta.get_fields()][2:])
 
             # Set up data
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            qs = qs.values(*all_fields)      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
+
+            for i, val in enumerate(df.columns.values):
+                col_name = val[max(0,val.rfind('__')):].replace('__','')
+                df.columns.values[i] = col_name
 
             df = s_switchrr(df=df, trader=trader)
             data, ts = add_header(trader=trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
@@ -824,12 +831,19 @@ def send_rrswitch(request):
             cd = form.cleaned_data
             ref = cd.get('comment')
 
-            qs = switching.models.RRSwitch.objects.all()
-            all_fields = [f.name for f in switching.models.RRSwitch._meta.get_fields()]
+            qs = switching.models.RRSwitchChannels.objects.all()
+
+            all_fields = ['meter_serial_id__meter_installation_id__' + f.name for f in switching.models.RRSwitchInstallation._meta.get_fields()][2:]
+            all_fields.extend(['meter_serial_id__' + f.name for f in switching.models.RRSwitchComponent._meta.get_fields()][3:])
+            all_fields.extend([f.name for f in switching.models.RRSwitchChannels._meta.get_fields()][2:])
 
             # Set up data
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            qs = qs.values(*all_fields)      # note * unpacks arguements from list, ** unpacks a dict
             df = pd.DataFrame(list(qs), dtype=str)
+
+            for i, val in enumerate(df.columns.values):
+                col_name = val[max(0,val.rfind('__')):].replace('__','')
+                df.columns.values[i] = col_name
 
             df = s_switchrr(df=df, trader=trader)
             data, ts = add_header(trader=trader, process_identifier='RQSWITCHRR', data=df, ref=str(ref))
@@ -846,7 +860,7 @@ def send_rrswitch(request):
                     sftp_dir='toreg'
                     )
             messages.success(request, "File sent: " + s_filename)
-            switching.models.RRSwitch.objects.all().delete()
+            switching.models.RRSwitchInstallation.objects.all().delete()
             return redirect('/switching/')
 
     form = CommentBox()
@@ -979,24 +993,34 @@ class EditCSSwitchView(LoginRequiredMixin, UpdateView):
 
         return reverse('switching_home')
 
+class EditRRSwitchView(LoginRequiredMixin, UpdateView):
 
-@login_required
-def updateRRSwitch(request, pk):
+    model = RRSwitchInstallation
+    fields = '__all__'
 
-    switch_object = RRSwitch.objects.get(id=pk)
-    form = RRSwitchForm(instance=switch_object)
+    def get_template_names(self):
 
-    if request.method == 'POST':
-        form = RRSwitchForm(request.POST, instance=switch_object)
+        return ['switching/rrswitchcomponent_form.html']
 
-        if form.is_valid():
+    def get_form_class(self):
 
-            form.save()
-            return redirect('/switching/')
+        return nestedformset_factory(
+            RRSwitchInstallation,
+            RRSwitchComponent,
+            nested_formset=inlineformset_factory(
+                RRSwitchComponent,
+                RRSwitchChannels,
+                fields = '__all__',
+                extra=1,
+            ),
+            extra=1,
+            widgets={'last_read_date' : DateInput()}
+        )
 
-    context = {"form": form}
+    def get_success_url(self):
 
-    return render(request, 'switching/form.html', context)
+        return reverse('switching_home')
+
 
 
 # DELETE VIEWS
@@ -1100,7 +1124,7 @@ def deleteCSSwitch(request, pk):
 @login_required
 def deleteRRSwitch(request, pk):
     url_name = 'delete_rrswitch'
-    switch_object = RRSwitch.objects.get(id=pk)
+    switch_object = RRSwitchInstallation.objects.get(id=pk)
 
     if request.method == "POST":
         switch_object.delete()
@@ -1269,24 +1293,27 @@ class CreateCSSwitchView(LoginRequiredMixin, CreateView):
             'transfer_date': datetime.now().date
         }
 
-@login_required
-def createRRSwitch(request, pk):
-    if pk!='':
-        switch_object = SwitchNotifications.objects.get(id=pk)
-        icp_identifier = switch_object.icp_identifier
-        form = RRSwitchForm(initial={'icp_identifier': icp_identifier})
-    else:
-        form = RRSwitchForm()
 
-    if request.method == 'POST':
-        form = RRSwitchForm(request.POST)
+class CreateRRSwitchView(LoginRequiredMixin, CreateView):
 
-        if form.is_valid():
-            messages.success(request, 'Switch file created')
-            form.save()
-            if pk!='':
-                switch_object.rr_switch = datetime.now(timezone.utc)
-                switch_object.save()
-            return redirect('/switching/')
+    model = RRSwitchInstallation
+    fields = '__all__'
 
-    return render(request, 'switching/form.html', {'form':form})
+    def get_success_url(self):
+        return reverse('switching_home')
+
+    def get_form(self):
+        form = super(CreateRRSwitchView, self).get_form()
+        form.fields['transfer_date'].widget = DateInput()
+        return form
+
+    def get_initial(self):
+        try:
+            initialID = get_object_or_404(SwitchNotifications, id=self.kwargs.get('pk')).icp_identifier
+        except:
+            initialID = None
+
+        return {
+            'icp_identifier': initialID,
+            'transfer_date': datetime.now().date
+        }

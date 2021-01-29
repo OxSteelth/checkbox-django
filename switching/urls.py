@@ -18,17 +18,17 @@ urlpatterns = [
     path('create_nwswitch/<str:pk>/', views.createNWSwitch, name='create_nwswitch'),
     path('create_awswitch/<str:pk>/', views.createAWSwitch, name='create_awswitch'),
     path('create_acswitch/<str:pk>/', views.createACSwitch, name='create_acswitch'),
-    path('create_rrswitch/<str:pk>/', views.createRRSwitch, name='create_rrswitch'),
     path('create_csswitch/<str:pk>/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
+    path('create_rrswitch/<str:pk>/', views.CreateRRSwitchView.as_view(), name='blocks-new-rr'),
 
     path('create_ntswitch/', views.createNTSwitch, name='create_ntswitch'),
     path('create_answitch/', views.createANSwitch, kwargs={'pk': ''}),
     path('create_nwswitch/', views.createNWSwitch, kwargs={'pk': ''}),
     path('create_awswitch/', views.createAWSwitch, kwargs={'pk': ''}),
     path('create_acswitch/', views.createACSwitch, kwargs={'pk': ''}),
-    path('create_rrswitch/', views.createRRSwitch, kwargs={'pk': ''}),
 
     path('create_csswitch/', views.CreateCSSwitchView.as_view(), name='blocks-new'),
+    path('create_rrswitch/', views.CreateRRSwitchView.as_view(), name='blocks-new-rr'),
 
     # URL paths for updating switches
     path('update_ntswitch/<str:pk>/', views.updateNTSwitch, name='update_ntswitch'),
@@ -37,7 +37,7 @@ urlpatterns = [
     path('update_awswitch/<str:pk>/', views.updateAWSwitch, name='update_awswitch'),
     path('update_acswitch/<str:pk>/', views.updateACSwitch, name='update_acswitch'),
     path('update_csswitch/<str:pk>/', views.EditCSSwitchView.as_view(), name='buildings-edit'),
-    path('update_rrswitch/<str:pk>/', views.updateRRSwitch, name='update_rrswitch'),
+    path('update_rrswitch/<str:pk>/', views.EditRRSwitchView.as_view(), name='buildings-edit-rr'),
 
     # URL paths for deleting switches
     path('delete_ntswitch/<str:pk>/', views.deleteNTSwitch, name='delete_ntswitch'),

@@ -76,7 +76,7 @@
                         {% elif f.switch_type == 'CS' %}
                             <td></td>
                             <td></td>
-                            <td>{% if f.rr_switch == None %}<a href="{% url 'create_rrswitch' f.id %}" title="Replace Switch Reading">RR</a>{% endif%}</td>
+                            <td>{% if f.rr_switch == None %}<a href="{% url 'blocks-new-rr' f.id %}" title="Replace Switch Reading">RR</a>{% endif%}</td>
                             <td>{% if f.nw_switch == None %}<a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a>{% endif%}</td>
                             <td></td>
                             <td></td>
@@ -275,8 +275,6 @@
                             <th>Transfer Date</th>
                             <th>ICP ID</th>
                             <th>Meter Installation ID</th>
-                            <th>Meter Serial ID</th>
-                            <th>Channel Number</th>
                             <th colspan="2">Actions</th>
                         </tr>
                         {% for rr in switch_rr %}
@@ -284,9 +282,7 @@
                                 <td>{{rr.transfer_date}}</td>
                                 <td>{{rr.icp_identifier}}</td>
                                 <td>{{rr.meter_installation_id}}</td>
-                                <td>{{rr.meter_serial_id}}</td>
-                                <td>{{rr.channel_number}}</td>
-                                <td><a href="{% url 'update_rrswitch' rr.id %}">Update</a></td>
+                                <td><a href="{% url 'buildings-edit-rr' rr.id %}">Update</a></td>
                                 <td><a href="{% url 'delete_rrswitch' rr.id %}">Delete</a></td>
                             </tr>
                         {% endfor %}
@@ -298,7 +294,7 @@
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-secondary", name="export_rrswitch">Export CSV</button>
                             <button type="submit" class="btn btn-outline-secondary ml-1", name="send_rrswitch">Send</button>
-                            <a class="ml-3" href="/switching/create_rrswitch/">Add entry</a>
+                            <a class="ml-3" href="{% url 'blocks-new-rr' %}">Add entry</a>
                         </form>
                     </div>
                 </div>

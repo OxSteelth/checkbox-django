@@ -1,0 +1,43 @@
+{% extends "personal/header.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+
+<div class="container">
+
+    <div class="p-3">
+        <div class="row">
+            <form action="{% url 'buildings-edit-rr' pk=rrswitchinstallation.id %}" method="POST">
+            {% csrf_token %}
+            <div class="pb-3">
+                <h1>Complete metering information</h1>
+                    <p>ICP identifier: {{ rrswitchinstallation.icp_identifier }}</p>
+                    <p>Metering Installation ID: {{rrswitchinstallation.meter_installation_id}}</p>
+            </div>
+
+            {{ form.management_form }}
+
+            {% for component in form %}
+
+                <h3>Edit Metering Components</h3>
+                
+                {{ component | crispy }}
+                
+                <h4>Edit Metering Channels</h4>
+
+                {{ component.nested.management_form }}
+                {% for channel in component.nested %}
+                    {{ channel | crispy }}
+                {% endfor %}
+
+            {% endfor %}
+
+            <input type="submit" value="Save" />
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

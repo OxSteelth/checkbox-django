@@ -1,5 +1,5 @@
 from django import forms
-from .models import NTSwitch, ANSwitch, NWSwitch, AWSwitch, ACSwitch, RRSwitch
+from .models import NTSwitch, ANSwitch, NWSwitch, AWSwitch, ACSwitch
 from .models import SwitchNotifications
 from .models import RegistryNotifications
 
@@ -149,33 +149,4 @@ class ACSwitchForm(forms.ModelForm):
         }
         widgets = {
             'actual_transfer_date' : DateInput(),
-        }
-
-
-class RRSwitchForm(forms.ModelForm):
-
-    class Meta:
-        model = RRSwitch
-        fields = (
-            'icp_identifier',
-            'transfer_date',
-            'user_reference',
-            'meter_installation_id',
-            'meter_serial_id',
-            'channel_number',
-            'reading',
-            'actual_estimate',
-            )
-        labels = {
-            'icp_identifier': 'ICP identifier',
-            'transfer_date': 'Actual transfer date',
-            'user_reference' : 'Premises notes',
-            'meter_installation_id' : 'Meter installation ID',
-            'meter_serial_id' : 'Meter component serial number',
-            'channel_number': 'Channel number',
-            'reading' : 'Reading',
-            'actual_estimate' : 'Actual or estimate',
-        }
-        widgets = {
-            'transfer_date' : DateInput(),
         }
