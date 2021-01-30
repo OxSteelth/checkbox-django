@@ -54,6 +54,36 @@ a:hover, a:hover h2, a:hover h4{
 }
 
 
+a.button1 {
+  display:inline-block;
+  padding:0.35em 1.2em;
+  border:0.1em solid #e33056ff;
+  margin:0 0.3em 0.3em 0;
+  border-radius:0.12em;
+  box-sizing: border-box;
+  text-decoration:none;
+  font-family:'Montserrat',sans-serif;
+  font-weight:300;
+  color:#e33056ff;
+  text-align:center;
+  transition: all 0.2s;
+  font-size:18px;
+}
+
+a.button1:hover{
+  color:#fff;
+  font-weight:300;
+  background-color:#aaa;
+  border:0.1em solid #aaa;
+}
+
+@media all and (max-width:30em){
+  a.button1{
+    display:block;
+    margin:0.4em auto;
+  }
+}
+
 .myfooter {
   background-color: #fff;
   border-top:1px solid #aaa;

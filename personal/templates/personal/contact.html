@@ -6,19 +6,28 @@
 
 <div class="container">
 
-    <h1>CONTACT US</h1>
 
     <!-- templates/email.html -->
     <div class="p-3">
 
         <div class="row">
-            <form method="post">
-                {% csrf_token %}
-                {{ form | crispy }}
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Send</button>
-                </div>
-            </form>
+            <div class="col-md pb-5 pr-5">
+
+                <h1>CONTACT US</h1>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form | crispy }}
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Send</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-md p-3">
+                <img class="img-fluid rounded mb-4 mb-lg-0" src="/staticfiles/img/armand-khoury-dLGJl7I3Tas-unsplash.jpg" alt="" style="filter: grayscale(80%) opacity(80%);">
+            </div>
+
         </div>
 
     </div>
