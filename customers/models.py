@@ -4,6 +4,10 @@ from utils.inputs.choices import *
 from utils.models import *
 import uuid
 
+lcc = list(LossCategoryCodes.objects.filter(network__in=[i for (i,j) in NETWORK_CODES]).distinct().values_list('loss_category_code', flat=True))
+LOSS_CATEGORY = [(x,y) for x,y in zip(lcc,lcc)]
+
+
 # Create your models here.
 class EventNotifications(models.Model):
     date_received = models.DateTimeField()

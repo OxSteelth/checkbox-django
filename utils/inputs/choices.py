@@ -151,13 +151,6 @@ VECA2 = "VECA2"
 VECA3 = "VECA3"
 VECA4 = "VECA4"
 
-LOSS_CATEGORY = [
-    (VECA1, "VECA1"),
-    (VECA2, "VECA2"),
-    (VECA3, "VECA3"),
-    (VECA4, "VECA4")
-]
-
 KWH = "KWH"
 KW = "KW"
 KVAH = "KVAH"
