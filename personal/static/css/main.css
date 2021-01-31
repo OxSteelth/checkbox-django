@@ -78,10 +78,12 @@ a.button1:hover{
 }
 
 @media all and (max-width:30em){
+
   a.button1{
     display:block;
     margin:0.4em auto;
   }
+
 }
 
 .myfooter {
@@ -94,6 +96,14 @@ h1, h2, h3, h4 {
     font-family: "Montserrat", sans-serif;
     color: #e33056ff;
   }
+
+h5 {
+  
+  font-family: "Montserrat", sans-serif;
+  color: #333333;
+  font-weight:400;
+
+}
 
 p, li, td, th{
     font-family: "Montserrat", sans-serif;
