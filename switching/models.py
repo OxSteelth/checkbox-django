@@ -18,23 +18,20 @@ class RegistryNotifications(models.Model):
 
 class SwitchNotifications(models.Model):
 
-    switch_type = models.CharField(max_length=2, choices=SWITCHTYPES)
-    timestamp = models.DateTimeField()
-    filename = models.CharField(max_length=50)
-    icp_identifier = models.CharField(max_length=15)
-    comment = models.TextField(blank=True, null=True)
-    
-    nt_switch = models.DateTimeField(blank=True, null=True)
-    an_switch = models.DateTimeField(blank=True, null=True)
-    cs_switch = models.DateTimeField(blank=True, null=True)
-    rr_switch = models.DateTimeField(blank=True, null=True)
-    nw_switch = models.DateTimeField(blank=True, null=True)
-    aw_switch = models.DateTimeField(blank=True, null=True)
-    ac_switch = models.DateTimeField(blank=True, null=True)
+    record_type = models.CharField(max_length=3)
+    switch_type = models.CharField(max_length=2, choices=NT_RESPONSE_CHOICES, verbose_name="Switch type")
+    breach_type = models.CharField(max_length=2, choices=SWITCH_BREACH_TYPES, verbose_name="Breach type")
+    defaulting_participant = models.CharField(max_length=4, verbose_name="Defaulting Participant ID")
+    other_participant = models.CharField(max_length=4, verbose_name="Non-Defaulting Participant ID")
+    icp_identifier = models.CharField(max_length=15, verbose_name="ICP identifier")
+    sent_date = models.DateField(verbose_name="Sent date")
+    due_date = models.DateField(verbose_name="Due date")
+    days_due = models.DecimalField(max_digits=5, decimal_places=0, verbose_name="Days till due")
+    days_overdue = models.DecimalField(max_digits=5, decimal_places=0, blank=True, null=True, verbose_name="Days overdue")
 
     class Meta:
-        verbose_name_plural = "Notifications | Switching"
-        unique_together = (("switch_type", "timestamp", "filename","icp_identifier"),)
+        verbose_name_plural = "Switch Breach Compliance Report | PR-040"
+        unique_together = (("switch_type", "breach_type", "icp_identifier", "defaulting_participant"),)
 
     def __str__(self):
         return self.icp_identifier

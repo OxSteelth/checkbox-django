@@ -1,4 +1,5 @@
 from customers.resource import RsIcpListResource
+from switching.resource import SwitchNotificationsResource
 from customers.models import RsIcpList
 from mysite.celery import app
 from django.conf import settings
@@ -57,24 +58,12 @@ def getRgstFiles():
                 fileCreationDateTime = timezone.localize(fileCreationDateTime)
                 noRecords = hdr[6]
                 userReference = hdr[7]
-                # if file is a switch receive file
+                # if file is a switch receive file move file into s3 bucket for archiving
                 if fileType in switchcodes:
                     # row data
                     body = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
                     switchList = body.iloc[:,1].tolist()         # second entry is the ICP identifier
                     switchList = list(set(switchList))
-
-                    for icp in switchList:
-                        addrow = SwitchNotifications(
-                            switch_type=fileType[-2:],
-                            timestamp=fileCreationDateTime,    # CCYYMMDD + HHMMSS timestamp of creation
-                            filename=f,
-                            icp_identifier=icp,
-                            comment=userReference)
-                        addrow.save()
-                        if f not in task_result:
-                            task_result[f] = list()
-                        task_result[f].append('Added (ICP) ' + str(icp) + ', from source: ' + s3_key[idx])
 
                     move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
 
@@ -106,23 +95,30 @@ def getRgstFiles():
 
                 # If file is automated monthly ICP list from Registry (PR-020)
                 elif fileType=='RSSWBRCURD':
-                    if int(noRecords) > 0:
+                    SwitchNotifications.objects.all().delete()      # clear all previous switching notifications
+                    # Prepare dataset
+                    cols = [f.name for f in SwitchNotifications._meta.get_fields()][1:]
+                    data, data_import = Dataset(headers=cols), Dataset()
+                    data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
+                    data.extend(data_import)
+                    # Import data on dry run
+                    resourceObj = SwitchNotificationsResource()
+                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
 
-                        addrow = RegistryNotifications(
-                            date_received=fileCreationDateTime,
-                            filepath=s3_key[idx] + '/',
-                            filename=f,
-                            comment=str(commentFile) + ', ' + str(userReference) + ', ' + str(noRecords))
-                        addrow.save()
-                    
+                    errors = [importResult.has_validation_errors(), importResult.has_errors()]
+                    if any(errors):
+                        print(f, "Error", importResult.invalid_rows)
                         if f not in task_result:
                             task_result[f] = list()
-                        task_result[f].append('Added to ' + s3_key[idx])
-
-                    elif int(noRecords) == 0:
+                        task_result[f].append('Errors found in dry run import')
+                    else:
+                        # Import data for real
+                        importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
+                        print(f, "Successfully uploaded")
                         if f not in task_result:
                             task_result[f] = list()
-                        task_result[f].append('No data to parse')
+                        task_result[f].append("Successfully uploaded")
+                        task_result[f].append(importResult.totals)
 
                 else:
                     # Else, just record uploaded file to notifications and task_result

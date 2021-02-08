@@ -273,3 +273,21 @@ SWITCHTYPES = [
     (AW, "Acknowledge withdrawal request"),
     (AC, "Acknowledge switch read request"),
 ]
+
+
+SWITCH_BREACH_TYPES = [
+    ('AN','AN delivery'),
+    ('CS','CS received after an AN'),
+    ('T2','CS received after an NT'),
+    ('E2','CS Event Date'),
+    ('RR','RR delivery'),
+    ('AC','AC delivery'),
+    ('NW','NW delivery before switch completion'),
+    ('NA','NW delivery after switch completion'),
+    ('AW','AW delivery'),
+    ('SR','NW after initial withdrawal rejection'),
+    ('ET','AN Expected Transfer Date'),
+    ('PT','NT Proposed Transfer Date'),
+    ('WR','Switch completion after withdrawal rejection'),
+    ('MN','MN delivery'),
+]

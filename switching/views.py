@@ -106,7 +106,7 @@ def update_switchfile(request, pk):
 @login_required
 def home(request):
 
-    switch_files = SwitchNotifications.objects.all().order_by('-timestamp')
+    switch_files = SwitchNotifications.objects.filter(defaulting_participant=trader).order_by('icp_identifier','-due_date')
     rgst_files = RegistryNotifications.objects.all().order_by('-date_received')
 
     switch_nt = switching.models.NTSwitch.objects.all().order_by('-transfer_date')
@@ -1185,9 +1185,6 @@ def createANSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            if pk!='':
-                switch_object.an_switch = datetime.now(timezone.utc)
-                switch_object.save()
             return redirect('/switching/')
 
     return render(request, 'switching/form.html', {"form": form})
@@ -1207,9 +1204,6 @@ def createNWSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            if pk!='':
-                switch_object.nw_switch = datetime.now(timezone.utc)
-                switch_object.save()
             return redirect('/switching/')            
     
     return render(request, 'switching/form.html', {"form": form})
@@ -1229,15 +1223,7 @@ def createAWSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            if pk!='':
-                switch_object.aw_switch = datetime.now(timezone.utc)
-                switch_object.save()
-                if pk!='':
-                    switch_object.aw_switch = datetime.now(timezone.utc)
-                    switch_object.save()
-                return redirect('delete_switchfile', pk=pk)
-            else:
-                return redirect('/switching/')
+            return redirect('/switching/')
 
     return render(request, 'switching/form.html', {"form": form})
 
@@ -1256,12 +1242,7 @@ def createACSwitch(request, pk):
         if form.is_valid():
             messages.success(request, 'Switch file created')
             form.save()
-            if pk!='':
-                switch_object.ac_switch = datetime.now(timezone.utc)
-                switch_object.save()
-                return redirect('delete_switchfile', pk=pk)
-            else:
-                return redirect('/switching/')
+            return redirect('/switching/')
     
     return render(request, 'switching/form.html', {"form": form})
 

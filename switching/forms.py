@@ -33,16 +33,29 @@ class SwitchNotificationsForm(forms.ModelForm):
         model = SwitchNotifications
         fields = (
             'switch_type',
-            'timestamp',
-            'filename',
+            'breach_type',
+            'defaulting_participant',
+            'other_participant',
             'icp_identifier',
-            'comment')
+            'sent_date',
+            'due_date',
+            'days_due',
+            'days_overdue',
+            )
         labels = {
             'switch_type': 'Switch type',
-            'timestamp': 'Timestamp',
-            'filename' : 'Filename',
-            'icp_identifier' : 'ICP',
-            'comment' : 'Comment',
+            'breach_type' : 'Breach type',
+            'defaulting_participant' : 'Defaulting Participant',
+            'other_participant' : 'Other Participant',
+            'icp_identifier' : 'ICP ID',
+            'sent_date' : 'Sent Date',
+            'due_date' : 'Due Date',
+            'days_due' : 'Days Due',
+            'days_overdue' : 'Days Overdue'
+        }
+        widgets = {
+            'sent_date' : DateInput(),
+            'due_date' : DateInput(),
         }
 
 

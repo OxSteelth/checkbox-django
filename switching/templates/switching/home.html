@@ -42,78 +42,44 @@
         <div class="table-responsive">
             <table class="table table-hover table-sm">
                 <tr>
-                    <th>Timestamp</th>
-                    <th>Switch type</th>
+                    <th>Due Date</th>
+                    <th>Days Due</th>
                     <th>ICP ID</th>
-                    <th>Filename</th>
-                    <th>Comment</th>
+                    <th>Switch Type</th>
+                    <th>Breach Type</th>
+                    <th>Defaulting Participant</th>
                     <th colspan="8">Actions</th>
                 </tr>
                 {% for f in switch_files %}
                     <tr>
-                        <td>{{f.timestamp}}</td>                        
-                        <td>{{f.switch_type}}</td>
+                        <td>{{f.due_date}}</td>                        
+                        <td>{{f.days_due}}</td>
                         <td>{{f.icp_identifier}}</td>
-                        <td>{{f.filename}}</td>
-                        <td>{{f.comment}}</td>
+                        <td>{{f.switch_type}}</td>
+                        <td>{{f.breach_type}}</td>
+                        <td>{{f.defaulting_participant}}</td>
                         <td><a href="{% url 'update_switchfile' f.id %}" title="Update">Update</a></td>
-                        {% if f.switch_type == 'NT' %}
-                            <td>{% if f.an_switch == None %}<a href="{% url 'create_answitch' f.id %}" title="Switch Acknowledgement">AN</a>{% endif%}</td>
-                            <td>{% if f.cs_switch == None %}<a href="{% url 'blocks-new' f.id %}" title="Complete Switch">CS</a>{% endif%}</td>
-                            <td></td>
-                            <td>{% if f.nw_switch == None %}<a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a>{% endif%}</td>
-                            <td></td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Switch Notification">Delete</a></td>
-                        {% elif f.switch_type == 'AN' %}
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-                        {% elif f.switch_type == 'CS' %}
-                            <td></td>
-                            <td></td>
-                            <td>{% if f.rr_switch == None %}<a href="{% url 'blocks-new-rr' f.id %}" title="Replace Switch Reading">RR</a>{% endif%}</td>
-                            <td>{% if f.nw_switch == None %}<a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a>{% endif%}</td>
-                            <td></td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-                        {% elif f.switch_type == 'RR' %}
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td>{% if f.ac_switch == None %}<a href="{% url 'create_acswitch' f.id %}" title="Acknowledge Switch Read Change">AC</a>{% endif%}</td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-                        {% elif f.switch_type == 'NW' %}
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td>{% if f.aw_switch == None %}<a href="{% url 'create_awswitch' f.id %}" title="Acknowledge Withdrawal Request">AW</a>{% endif%}</td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-                        {% elif f.switch_type == 'AW' %}
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-                        {% elif f.switch_type == 'AC' %}
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
-
+                        <td><a href="{% url 'delete_switchfile' f.id %}" title="Delete">Delete</a></td>
+                        {% if f.breach_type == 'AN' %}
+                            <td><a href="{% url 'create_answitch' f.id %}" title="Switch Acknowledgement">AN</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'CS' %}
+                            <td><a href="{% url 'blocks-new' f.id %}" title="Complete Switch">CS</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'T2' %}
+                            <td><a href="{% url 'blocks-new' f.id %}" title="Complete Switch">CS</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'RR' %}
+                            <td><a href="{% url 'blocks-new-rr' f.id %}" title="Replace Switch Reading">RR</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'AC' %}
+                            <td><a href="{% url 'create_acswitch' f.id %}" title="Acknowledge Switch Read Change">AC</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'NW' %}
+                            <td><a href="{% url 'create_nwswitch' f.id %}" title="Make Withdrawal Request">NW</a></td>
+                        {% endif %}
+                        {% if f.breach_type == 'AW' %}
+                            <td><a href="{% url 'create_awswitch' f.id %}" title="Acknowledge Withdrawal Request">AW</a></td>
                         {% endif %}
                     </tr>
                 {% endfor %}
