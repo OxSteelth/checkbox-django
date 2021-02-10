@@ -16,6 +16,7 @@ from utils.models import *
 from utils.inputs.choices import *
 from .forms import ContactForm, JoinForm, SelectPropertyForm
 from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustomer
+from utils.inputs.credentials import trader
 
 # Create your views here.
 def index(request):
@@ -153,7 +154,7 @@ def notification_context(request):
         event_notifications = EventNotifications.objects.all()
         missing_data = MissingHalfHourReads.objects.all()
         registry_notifications = RegistryNotifications.objects.all()
-        switch_notifications = SwitchNotifications.objects.all()
+        switch_notifications = SwitchNotifications.objects.filter(defaulting_participant=trader)
         network_notifications = NetworkNotifications.objects.all()
         reconciliation_notifications = ReconciliationNotifications.objects.all()
 
