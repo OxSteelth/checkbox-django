@@ -57,7 +57,7 @@ def getRgstFiles():
                 timezone = pytz.timezone(settings.TIME_ZONE)
                 fileCreationDateTime = timezone.localize(fileCreationDateTime)
                 noRecords = hdr[6]
-                userReference = hdr[7]
+                # userReference = hdr[7]
                 # if file is a switch receive file move file into s3 bucket for archiving
                 if fileType in switchcodes:
                     # row data
