@@ -1,5 +1,7 @@
 from django.db import models
 from datetime import datetime
+from django.shortcuts import reverse
+from django.utils.text import slugify
 
 # Class is table, element is column, and data constraints
 # https://docs.djangoproject.com/en/3.1/ref/models/fields/
@@ -15,6 +17,8 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_modified = models.DateTimeField(auto_now=True)
 
+    slug = models.SlugField(null=True, blank=True)
+
     def save(self, *args, **kwargs):
         """
         Set publish date to the date when post's published status is switched to True, 
@@ -24,8 +28,16 @@ class Post(models.Model):
             self.pub_date = datetime.now()
         elif not self.published and self.pub_date is not None:
             self.pub_date = None
+        
+        self.slug = slugify(self.title)
+
         super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
 
+    def get_absolute_url(self):
+        
+        return reverse('post', kwargs={'slug': self.slug})
+        
+        # return f'/blog/{self.slug}'
