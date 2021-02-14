@@ -39,6 +39,7 @@ def getRgstFiles():
         ls = [ls_1, ls_2, ls_3]
 
         switchcodes = ['RQSWITCHNT','RQSWITCHAN','RQSWITCHCS','RQSWITCHRR','RQSWITCHNW','RQSWITCHAW','RQSWITCHAC']
+        switchcodes.extend([s.replace('RQ','RS') for s in switchcodes])
 
         for idx, i in enumerate(ls, start=0):
             for j in i:
