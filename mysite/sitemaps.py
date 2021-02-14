@@ -1,6 +1,6 @@
 from django.contrib.sitemaps import Sitemap
 from django.shortcuts import reverse
-
+import datetime
 from blog.models import Post
 
 class StaticViewSitemap(Sitemap):
@@ -8,6 +8,7 @@ class StaticViewSitemap(Sitemap):
     changefreq = "daily"
     priority = 0.5
     protocol = 'https'
+    lastmod = datetime.datetime.now()
 
     def items(self):
         return['index','prices','outages','terms','privacy','contact','join','select_property','blog']
