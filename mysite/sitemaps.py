@@ -7,6 +7,7 @@ class StaticViewSitemap(Sitemap):
     # Sitemap for static pages
     changefreq = "daily"
     priority = 0.5
+    protocol = 'https'
 
     def items(self):
         return['index','prices','outages','terms','privacy','contact','join','select_property','blog']
@@ -18,6 +19,7 @@ class StaticViewSitemap(Sitemap):
 class PostSitemap(Sitemap):
         changefreq = "weekly"
         priority = 0.5
+        protocol = 'https'
 
         def items(self):
                 return Post.objects.filter(published=True)
