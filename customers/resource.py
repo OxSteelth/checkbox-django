@@ -232,7 +232,7 @@ class RsIcpListResource(resources.ModelResource):
     initially_connected = fields.Field(column_name='initially_connected',
                 attribute='initially_connected',
                 widget=DateWidget("%d/%m/%Y",),
-                saves_null_values=False)
+                saves_null_values=True)
 
     def before_import_row(self, row, **kwargs):
 
