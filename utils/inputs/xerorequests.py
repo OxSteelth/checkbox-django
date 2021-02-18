@@ -146,7 +146,7 @@ def XeroRequestsCustomers():
                     'address_postcode',
                 ]
 
-    qs = Customers.objects.filter(customer_firstname='Marcus')
+    qs = Customers.objects.all()
     # Construct data frame
     qs = qs.annotate(
         Name=Concat('customer_firstname', Value(' '), 'customer_lastname'),
