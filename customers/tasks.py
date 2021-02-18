@@ -221,9 +221,10 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             task_result[f].append({'Header': hdr})
             # Split rows between HHR and midnight reads
             cols = [i for i in range(0,14)]
-            
+
             df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[7,8])
             df_hhr = df_hhr[df_hhr[6]!='ED']
+            df_hhr.dropna(axis=1, subset=[13,], how='all', inplace=True)
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
             task_result_1 = hhrreads(data_input=df_hhr)
 
