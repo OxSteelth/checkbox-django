@@ -220,12 +220,14 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
                 task_result[f] = list()
             task_result[f].append({'Header': hdr})
             # Split rows between HHR and midnight reads
-            df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python', parse_dates=[7,8])
+            cols = [i for i in range(0,14)]
+            
+            df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[7,8])
             df_hhr = df_hhr[df_hhr[6]!='ED']
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
             task_result_1 = hhrreads(data_input=df_hhr)
 
-            df_mr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python', parse_dates=[8])
+            df_mr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[8])
             df_mr = df_mr[df_mr[6]=='ED']
             df_mr.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
             df_mr['from_datetime'] = None
@@ -239,7 +241,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
     return task_result
 
 @app.task
-def ihub_rr(from_key='validate/rr/ihub', to_key='archive/hhr/ihub'):
+def ihub_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
     
     task_result = {}
     result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
