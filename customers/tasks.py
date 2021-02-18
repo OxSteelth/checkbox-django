@@ -8,6 +8,7 @@ from tablib import Dataset
 from django.db import connection
 from utils.inputs.data import *
 from utils.inputs.credentials import *
+from utils.inputs.xerorequests import *
 
 # GET MEP EVENT FILES
 @app.task
@@ -624,3 +625,12 @@ def raiseMissing():
         taskresult['Result'] = 'No missing data rows'
 
     return taskresult
+
+
+@app.task
+def updateBillingCustomers():
+
+    json_response = XeroRequestsCustomers()
+    print(json_response)
+
+    return json_response
