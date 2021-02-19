@@ -160,7 +160,6 @@ def XeroRequestsCustomers():
     df.columns = ['FirstName','LastName','AccountNumber','EmailAddress','AddressType','IsCustomer','AddressLine2','City','PostalCode','Name','AddressLine1']
     df['PostalCode'] = df['PostalCode'].apply(lambda x: "" if x is None else str(x))
     df['Name'] = df['Name'].apply(lambda x: x.lstrip())
-    df['Name'] = df['Name'].apply(lambda x: x.lstrip())
     df['Name'] = df['Name'].apply(lambda x: x.rstrip())
     df['AddressLine1'] = df['AddressLine1'].apply(lambda x: x.lstrip())
     df['AddressLine1'] = df['AddressLine1'].apply(lambda x: x.rstrip())
