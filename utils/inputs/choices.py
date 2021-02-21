@@ -179,12 +179,13 @@ UOM_CHOICES = [
 ICPHHAB = "ICPHHAB"
 ICPMMRM = "ICPMMRM"
 ICPHH = "ICPHH"
-
+CUSIN = "CUSIN"
 
 FILE_TYPES = [
     (ICPHHAB, "As Billed (for HHR ICPs)"),
     (ICPMMRM, "Replacement RM normalised (for MM ICPs)"),
     (ICPHH, "ICPHHR"),
+    (CUSIN, "Customer Information Listing"),
 ]
 
 I = "I"

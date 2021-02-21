@@ -93,7 +93,7 @@
 
     <div class="accordion mb-5" id="accordionExample">
         <div class="card">
-        <div class="card-header" id="headinTwo" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+        <div class="card-header" id="headingTwo" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
             <p class="mb-0 float-left">
                 [EIEP 3] Half Hour Metering Information
             </p>
@@ -148,6 +148,57 @@
         </div>
     </div>
   
+
+    <div class="accordion mb-5" id="accordionExample">
+        <div class="card">
+        <div class="card-header" id="headingThree" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+            <p class="mb-0 float-left">
+                [EIEP 4] Customer Information
+            </p>
+        </div>
+    
+        <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">
+            <div class="card-body">
+                <form method='POST'>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <tr>
+                                <th>Start Date</th>
+                                <th>Account number</th>
+                                <th>Customer name</th>
+                                <th>ICP</th>
+                                <th>MDC</th>
+                                <th>Finalled date</th>
+                                <th>Actions</th>
+                            </tr>
+                            {% for e in eiep4_obj %}
+                                <tr>
+                                    <td>{{e.event_date|date:"d M Y"}}</td>
+                                    <td>{{e.customer_no}}</td>
+                                    <td>{{e.customer_name}}</td>
+                                    <td>{{e.icp_identifier}}</td>
+                                    <td>{{e.disconnection_restriction}}</td>
+                                    <td>{{e.finalled_date}}</td>
+                                    <td><a href="{% url 'delete_eiep4' e.id %}">Delete</a></td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                
+                    {% csrf_token %}
+                        <div class="form-inline">
+                            <button type="submit" class="btn btn-outline-secondary", name="export_eiep4">Export CSV</button>
+                            <button type="submit" class="btn btn-outline-secondary ml-3", name="send_eiep4">Send</button>
+                            <a class="ml-3" href="{% url 'create_eiep4' %}">Add entry</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        </div>
+    </div>
+
+
+
 </div>
 
 

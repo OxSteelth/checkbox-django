@@ -9,17 +9,7 @@
 
         <h1>CUSTOMERS AND DATA</h1>
         <p>This is the customer database which retrieves raw meter data from MEPs, and validates records before uploading onto our servers.</p>
-        <div class="container mb-3">
-            <div class="row">
-                <div>
-                    <a class="mr-5" href="{% url 'createNewCustomer' %}">Create customer</a>
-                </div>
-                <div>
-                    <a class="mr-5" href="{% url 'exportCustomers' %}">Export customers</a>
-                </div>
-            </div>
 
-        </div>
         <div class="table-responsive">
             <table class="table table-hover table-sm">
                 <tr>
@@ -27,6 +17,7 @@
                     <th>Property name</th>
                     <th>Contact name</th>
                     <th>Start Date</th>
+                    <th>End Date</th>
                     <th>Plan</th>
                     <th>Registry</th>
                     <th colspan="2">Actions</th>
@@ -37,6 +28,7 @@
                         <td>{{c.address_property_name}}</td>
                         <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
                         <td>{{c.start_date}}</td>
+                        <td>{{c.finalled_date}}</td>
                         <td>{{c.customer_category}}</td>
                         <td>{{c.rgst_check}}</td>
                         <td><a href="{% url 'updateCustomer' c.id %}">Update</a></td>
@@ -46,13 +38,21 @@
                 {% endfor %}
             </table>
         </div>
+        <div class="container mb-3">
+            <div class="row">
+                <div>
+                    <a class="mr-5" href="{% url 'createNewCustomer' %}">Create new customer</a>
+                </div>
+            </div>
+
+        </div>
     </div>
 
     <div class="pt-3 pb-5">
         <h4>Customer Billing</h4>
         <div>
             <p>Raise draft invoices to billing system before creating submission and network billing files.</p>
-            <a href="{% url 'raiseInvoices' %}">Add invoices</a>
+            <a href="{% url 'raiseInvoices' %}">Add new invoice</a>
         </div>
     </div>
 

@@ -92,3 +92,40 @@ class EIEP3(models.Model):
 
     def __str__(self):
         return self.icp_identifier.icp_identifier
+
+
+
+class EIEP4(models.Model):
+    
+    detail_record_type = models.CharField(max_length=3, verbose_name="Detailed record type")
+    icp_identifier =  models.ForeignKey(Customers, on_delete=models.PROTECT)
+    customer_name = models.CharField(max_length=100, verbose_name="Customer name")
+    phone_number_home = models.CharField(max_length=20, blank=True, null=True, verbose_name="Phone number home")
+    phone_number_work = models.CharField(max_length=20, blank=True, null=True, verbose_name="Phone number work")
+    phone_number_mobile = models.CharField(max_length=20, blank=True, null=True, verbose_name="Phone number mobile")
+    phone_number_fax = models.CharField(max_length=15, blank=True, null=True, verbose_name="Fax number")
+    email = models.CharField(max_length=254, verbose_name="Email address")
+    postal_free_form = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal free form")
+    postal_address_unit = models.CharField(max_length=25, blank=True, null=True, verbose_name="Postal address unit")
+    postal_address_num = models.CharField(max_length=25, blank=True, null=True, verbose_name="Postal address number")
+    postal_address_street = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal address street")
+    postal_box = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal Box/RD")
+    postal_address_suburb = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal address suburb")
+    postal_address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal address town")
+    postal_address_postcode = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal address postcode")
+    postal_address_country = models.CharField(max_length=30, blank=True, null=True, verbose_name="Postal address country")
+    event_date = models.DateField(verbose_name="Event date")
+    disconnection_restriction = models.CharField(max_length=1, choices=[('Y', 'Yes'), ('N', 'No')], verbose_name="Disconnection restriction")
+    medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
+    customer_no = models.CharField(max_length=15, verbose_name="Customer account number")
+    consumer_no = models.CharField(max_length=15, blank=True, null=True, verbose_name="Consumer number")
+    customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
+    surname = models.CharField(max_length=100, verbose_name="Customer surname") 
+    first_name = models.CharField(max_length=100, blank=True, null=True, verbose_name="Customer first name")
+    finalled_date = models.DateField(blank=True, null=True, verbose_name="Finalled date")
+
+    class Meta:
+        verbose_name_plural = "Customer Information | EIEP4"
+
+    def __str__(self):
+        return self.icp_identifier.icp_identifier

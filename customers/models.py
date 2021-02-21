@@ -28,6 +28,8 @@ class Customers(models.Model):
     customer_no = models.CharField(max_length=8, unique=True, editable=False)
     
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
+
+    customer_title = customer_title = models.CharField(max_length=20, verbose_name="Customer title")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
     customer_lastname = models.CharField(max_length=75, verbose_name="Last name")
@@ -37,7 +39,10 @@ class Customers(models.Model):
     email = models.CharField(max_length=30, verbose_name="Email")
 
     start_date = models.DateField(verbose_name="Contract start date")
+    finalled_date = models.DateField(blank=True, null=True, verbose_name="Contract end date")
     medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
+    medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
+
     vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 

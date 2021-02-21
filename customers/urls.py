@@ -14,7 +14,6 @@ urlpatterns = [
     path('createNewCustomer/', views.createNewCustomer, name='createNewCustomer'),
     path('updateCustomer/<str:pk>/', views.updateCustomer, name='updateCustomer'),
     path('deleteCustomer/<str:pk>/', views.deleteCustomer, name='deleteCustomer'),
-    path('exportCustomers/', views.exportCustomers, name='exportCustomers'),
     path('raiseInvoices/', views.raiseInvoices, name='raiseInvoices'),
 
 ]

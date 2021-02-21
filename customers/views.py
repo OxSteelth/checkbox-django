@@ -125,67 +125,6 @@ def createNewCustomer(request):
 
     return render(request, 'customers/create.html', context)
 
-@login_required
-def exportCustomers(request):
-
-    form = YearMonthForm(request.POST)
-
-    if request.method == 'POST':
-
-        if form.is_valid():
-            
-            cd = form.cleaned_data
-            billing_month = int(cd.get('month'))
-            billing_year = int(cd.get('year'))
-
-            fields = [
-                'customer_no',
-                'customer_firstname',
-                'customer_lastname',
-                'phone',
-                'mobile',
-                'email',
-                'start_date',
-                'address_unit',
-                'address_number',
-                'address_street',
-                'address_suburb',
-                'address_town',
-                'address_postcode',
-                'address_region',
-            ]
-
-            qs = Customers.objects.filter(
-                start_date__year=billing_year,
-                start_date__month=billing_month,
-                )
-
-            # Construct data frame
-            qs = qs.values(*fields,)
-            qs.order_by(*fields,)
-            df = pd.DataFrame(list(qs))
-
-            hdr = fields
-
-            ## EXPORT CSV
-            response = HttpResponse(content_type='text/csv')
-            writer = csv.writer(response)
-
-            writer.writerow(hdr)
-
-            ts = str(billing_month).zfill(2) + str(billing_year)
-
-            for entry in df.values.tolist():
-                writer.writerow(entry)
-            response['Content-Disposition'] = 'attachment; filename='+ 'CustomersAsAt_' + ts + '.csv'
-
-            return response
-
-
-    context = {"form": form}
-
-    return render(request, 'customers/export.html', context)
-
 
 @login_required
 def raiseInvoices(request):
@@ -282,8 +221,6 @@ def raiseInvoices(request):
     context = {"form": form}
 
     return render(request, 'customers/export.html', context)
-
-
 
 
 @login_required

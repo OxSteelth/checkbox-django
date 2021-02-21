@@ -263,3 +263,90 @@ def s_eiep3(billing_month, billing_year, network):
     df = df.set_index(list(df.iloc[:,:5].columns))
 
     return df
+
+
+
+def s_eiep4(billing_month, billing_year, network):
+
+    fields = [
+                'icp_identifier',
+                'customer_title',
+                'customer_firstname',
+                'customer_lastname',
+                
+                'phone',
+                'mobile',
+                'email',
+
+                'address_unit',
+                'address_number',
+                'address_street',
+                'address_suburb',
+                'address_town',
+                'address_postcode',
+                'address_region',
+
+                'customer_no',
+
+                'start_date',
+                'finalled_date',
+                'medically_dependent_customer',
+                'medical_restriction_type',
+                
+            ]
+
+    qs = Customers.objects.filter(
+        Q(start_date__year=billing_year, start_date__month=billing_month, network=network) |
+        Q(finalled_date__year=billing_year, finalled_date__month=billing_month, network=network)
+        )
+
+    # Construct data frame
+    qs = qs.values(*fields,)
+    qs.order_by(*fields,)
+    df = pd.DataFrame(list(qs))
+
+    cols = [
+        'detail_record_type',
+        'icp_identifier',
+        'customer_name',
+        'phone',
+        'phone_number_work',
+        'mobile',
+        'phone_number_fax',
+        'email',
+        'postal_free_form',
+        'address_unit',
+        'address_number',
+        'address_street',
+        'postal_box',
+        'address_suburb',
+        'address_region',
+        'address_postcode',
+        'postal_address_country',
+        'start_date',
+        'medically_dependent_customer',
+        'medical_restriction_type',
+        'customer_no',
+        'consumer_no',
+        'customer_title',
+        'customer_lastname',
+        'customer_firstname',
+        'finalled_date',
+        ]
+
+    if len(df) > 0:
+        df['customer_name'] = (df['customer_firstname'] + ' ' + df['customer_lastname']).str.strip()
+
+        df.insert(0, 'detail_record_type', value='DET')
+        df.insert(0, 'phone_number_work', value='')
+        df.insert(0, 'phone_number_fax', value='')
+        df.insert(0, 'postal_free_form', value='')
+        df.insert(0, 'postal_box', value='')
+        df.insert(0, 'postal_address_country', value='New Zealand')
+        df.insert(0, 'consumer_no', value='')
+
+        df = df[cols]
+    else:
+        df = pd.DataFrame(columns=cols)
+
+    return df

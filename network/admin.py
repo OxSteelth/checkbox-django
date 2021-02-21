@@ -12,4 +12,9 @@ class EIEP3Admin(admin.ModelAdmin):
 
 admin.site.register(EIEP3, EIEP3Admin)
 
+class EIEP4Admin(admin.ModelAdmin):
+    list_display = [f.name for f in EIEP4._meta.get_fields()]
+
+admin.site.register(EIEP4, EIEP4Admin)
+
 admin.site.register(NetworkNotifications)
