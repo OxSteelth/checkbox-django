@@ -50,15 +50,19 @@ def getRgstFiles():
                 csv_string = body.read().decode('utf-8')
                 # header
                 hdr = StringIO(csv_string).read().split('\n')[0].split(',')
-                fileType = hdr[1]
-                commentFile = fileType
-                fileCreationDate = hdr[4]		# DD/MM/YYYY
-                fileCreationTime = hdr[5]		# HH:MM:SS
-                fileCreationDateTime = datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
-                timezone = pytz.timezone(settings.TIME_ZONE)
-                fileCreationDateTime = timezone.localize(fileCreationDateTime)
-                noRecords = hdr[6]
-                # userReference = hdr[7]
+                if len(hdr)>1:
+                    fileType = hdr[1]
+                    commentFile = fileType
+                    fileCreationDate = hdr[4]		# DD/MM/YYYY
+                    fileCreationTime = hdr[5]		# HH:MM:SS
+                    fileCreationDateTime = datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
+                    timezone = pytz.timezone(settings.TIME_ZONE)
+                    fileCreationDateTime = timezone.localize(fileCreationDateTime)
+                    noRecords = hdr[6]
+                    # userReference = hdr[7]
+                else:
+                    # Participant Monthly Usage CSV File 
+                    fileType = 'MONTHLYUSAGE'
                 # if file is a switch receive file move file into s3 bucket for archiving
                 if fileType in switchcodes:
                     # row data
@@ -120,6 +124,9 @@ def getRgstFiles():
                             task_result[f] = list()
                         task_result[f].append("Successfully uploaded")
                         task_result[f].append(importResult.totals)
+
+                elif fileType=='MONTHLYUSAGE':
+                    move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
 
                 else:
                     # Else, just record uploaded file to notifications and task_result
