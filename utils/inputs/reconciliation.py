@@ -267,8 +267,11 @@ def s_billed(billing_month, billing_year):
 		result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
 		print("Success", result.totals)
 
-		fields = ['icp_identifier__poc','icp_identifier__price_category_code__network',]
-		qs = customers.models.CustomerInvoices.objects.filter(invoice_date__year=billing_year,invoice_date__month=billing_month,item_code__uom='KWH')
+		fields = ['icp_identifier__poc','icp_identifier__price_category_code__network','consumption_period',]
+		qs = customers.models.CustomerInvoices.objects.filter(
+			consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
+			item_code__uom='KWH'
+			)
     
 		# billing for load/exit only (generation 'gifted')
 		qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
@@ -276,7 +279,6 @@ def s_billed(billing_month, billing_year):
 		df = pd.DataFrame(list(qs), dtype=str)
 		df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
-		df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
 		df.insert(3, 'trader', trader)
 		
 		df = df.set_index(list(df.iloc[:,:3].columns))

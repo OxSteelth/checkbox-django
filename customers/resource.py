@@ -200,7 +200,13 @@ class CustomerInvoicesResource(resources.ModelResource):
     class Meta:
         model = CustomerInvoices
         exclude = ('id',)
-        import_id_fields = ('icp_identifier','invoice_date','invoice_number','item_code')
+        import_id_fields = (
+            'icp_identifier',
+            'invoice_date',
+            'invoice_number',
+            'item_code',
+            'consumption_period'
+            )
         fields = [f.name for f in CustomerInvoices._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True

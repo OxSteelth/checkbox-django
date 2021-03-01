@@ -105,6 +105,7 @@ class CustomerInvoices(models.Model):
     invoice_number = models.CharField(max_length=12, verbose_name="Invoice Number")
     invoice_date = models.DateField(verbose_name="Invoice Date")
     icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
+    consumption_period = models.CharField(max_length=7, verbose_name="Consumption Period")
 
     class Meta:
         verbose_name_plural = "Customer Invoices"
