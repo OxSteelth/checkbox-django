@@ -126,7 +126,7 @@ def getRgstFiles():
                         task_result[f].append(importResult.totals)
 
                 elif fileType=='MONTHLYUSAGE':
-                    move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
+                    pass
 
                 else:
                     # Else, just record uploaded file to notifications and task_result
