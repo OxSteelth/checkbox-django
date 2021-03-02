@@ -82,8 +82,8 @@ def s_eiep1(billing_month, billing_year, network):
         end_date=TruncDate(Max('to_datetime')),
 
         unit=Sum('consumption_value', filter=Q(energy_flow_direction='X',)),
-        peak=Sum('consumption_value', filter=(Q(from_datetime__hour__in=peak_hours,) & Q(energy_flow_direction='X'))),
-        ofpk=Sum('consumption_value', filter=(Q(from_datetime__hour__in=ofpk_hours,) & Q(energy_flow_direction='X'))),
+        peak=Sum('consumption_value', filter=(Q(from_datetime__hour__in=peak_hours,) & Q(from_datetime__week_day__in=[2,3,4,5,6]) & Q(energy_flow_direction='X'))),
+        ofpk=Sum('consumption_value', filter=((Q(from_datetime__hour__in=ofpk_hours,) & Q(from_datetime__week_day__in=[2,3,4,5,6]) & Q(energy_flow_direction='X')) | (Q(from_datetime__week_day__in=[1,7]) & Q(energy_flow_direction='X')))),
         injt=Sum('consumption_value', filter=Q(energy_flow_direction='I',)),
 
         snit=Sum('consumption_value', filter=(Q(from_datetime__month__in=summer_months,) & Q(from_datetime__hour__in=night_hours_hours) & Q(energy_flow_direction='X') )),
