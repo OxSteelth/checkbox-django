@@ -43,6 +43,7 @@ def getFromRM():
 
 			elif fileType=='RMACK' or f.endswitch(".ack"):
 				fileCreationDateTime = hdr[6]		# DD/MM/YYYY HH:MM:SS
+				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDateTime), '%d/%m/%Y %H:%M:%S')
 
 				timezone = pytz.timezone(settings.TIME_ZONE)
 				fileCreationDateTime = timezone.localize(fileCreationDateTime)
