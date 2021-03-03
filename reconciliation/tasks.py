@@ -40,6 +40,15 @@ def getFromRM():
 				fileCreationDateTime = datetime.datetime.strptime(hdr[6], '%d/%m/%Y %H:%M:%S')
 				body = StringIO(csv_string).read().split('\n')[1]
 				fileComment = body
+
+			elif fileType=='RMACK' or f.endswitch(".ack"):
+				fileCreationDateTime = hdr[6]		# DD/MM/YYYY HH:MM:SS
+
+				timezone = pytz.timezone(settings.TIME_ZONE)
+				fileCreationDateTime = timezone.localize(fileCreationDateTime)
+
+				fileComment = hdr[2]	# File name
+
 			else:
 				fileCreationDate = hdr[4]		# DD/MM/YYYY
 				fileCreationTime = hdr[5]		# HH:MM:SS
@@ -73,6 +82,14 @@ def getFromRM():
 					result[f].append({'UploadStatus': importResult.totals})
 					
 			elif fileType=='RMERR':
+				addrow = ReconciliationNotifications(
+								date_received=fileCreationDateTime,
+								filepath=key + '/',
+								filename=f,
+								comment=fileComment)
+				addrow.save()
+
+			elif fileType=='RMACK':
 				addrow = ReconciliationNotifications(
 								date_received=fileCreationDateTime,
 								filepath=key + '/',
