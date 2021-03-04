@@ -645,6 +645,7 @@ def send_eiep1(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
 
@@ -734,6 +735,7 @@ def send_eiep3(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
 
@@ -806,6 +808,7 @@ def send_eiep4(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
 
