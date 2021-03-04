@@ -15,10 +15,10 @@ from io import BytesIO
 from io import StringIO
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rgst = 'ftp-x.ihub-services.net'
-user_rgst = 'thethreetasters_u'
-pw_rgst = 'gQdHxNvs5EFM5n5ndmlZ'
-port_rgst = 6022
+host_rgst = 'sftp.electricityregistry.co.nz'
+user_rgst = 'martttl'
+pw_rgst = 'UY8!jCn#45Q@'
+port_rgst = 22
 
 # known_hosts_rgst = hostkey(host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst)
 cnopts = pysftp.CnOpts(knownhosts=known_hosts)
