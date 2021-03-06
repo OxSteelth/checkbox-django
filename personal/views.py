@@ -100,7 +100,7 @@ def contact(request):
     context = {
         'form': form,
         'seo_title': '3T POWER NZ | Contact Us',
-        'seo_description': 'Hit us up for a chat with one of our team'}
+        'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.'}
 
     return render(request, "personal/contact.html", context)
 
@@ -138,7 +138,7 @@ def join(request):
     context = {
         'form': form,
         'seo_title': '3T POWER NZ | Join Us',
-        'seo_description': 'Hit us up for a chat with one of our team',
+        'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.',
         }
 
     return render(request, "personal/join.html", context)
@@ -187,7 +187,7 @@ def select_property(request):
     context = {
         'form': form,
         'seo_title': '3T POWER NZ | Join Us',
-        'seo_description': 'Hit us up for a chat with one of our team',
+        'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.',
         }
 
     return render(request, 'personal/select_property.html', context)
