@@ -307,7 +307,7 @@ class RsIcpListResource(resources.ModelResource):
         eventStartDate = datetime.datetime.strptime(row['event_start'], "%d/%m/%Y").date()
         eventEndDate = datetime.datetime.strptime(row['event_end'], "%d/%m/%Y").date()
 
-        if eventStartDate > lastValidatedAt:
+        if eventEndDate >= lastValidatedAt >= eventStartDate:
 
             rgst_values = [dict(row)[x] for x in rgst_fields]
             db_values = [p_row[x] for x in our_fields]
