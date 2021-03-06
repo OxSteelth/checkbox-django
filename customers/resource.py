@@ -263,9 +263,12 @@ class RsIcpListResource(resources.ModelResource):
             'loss_category_code',
             'price_category_code__price_category_code',
             
+            'address_unit',
+            'address_number',
             'address_street',
             'address_suburb',
             'address_region',
+            'address_postcode',
             'address_property_name',
             'install_type',
             ]
@@ -292,9 +295,12 @@ class RsIcpListResource(resources.ModelResource):
             'distributor_loss_category_code',
             'distributor_price_category_code',
 
+            'physical_address_unit',
+            'physical_address_number',
             'physical_address_street',
             'physical_address_suburb',
             'physical_address_region',
+            'physical_address_postcode',
             'address_property_name',
             'install_type',
             ]
@@ -311,10 +317,9 @@ class RsIcpListResource(resources.ModelResource):
 
             rgst_values = [dict(row)[x] for x in rgst_fields]
             db_values = [p_row[x] for x in our_fields]
+            db_values = ['' if s is None else str(s) for s in db_values]
 
-            db_values = [str(i) for i in db_values]
-
-            compareList = [(i, j) for i, j in zip(rgst_values, db_values) if i != j]
+            compareList = [(i, j) for i, j in zip(rgst_values, db_values) if i.lower() != j.lower()]
             # Compare other fields in Registry
             otherComp = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status

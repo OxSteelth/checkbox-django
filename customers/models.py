@@ -46,12 +46,12 @@ class Customers(models.Model):
     vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 
-    address_property_name = models.CharField(max_length=75, verbose_name='Address property name')
-    address_unit = models.CharField(max_length=20, blank=True, verbose_name="Address unit")
-    address_number = models.CharField(max_length=25, blank=True, verbose_name="Address number")
+    address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name')
+    address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
+    address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
     address_street = models.CharField(max_length=30, verbose_name="Address street")
     address_suburb = models.CharField(max_length=30, verbose_name="Address suburb")
-    address_town = models.CharField(max_length=30, blank=True, verbose_name="Address town")
+    address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town")
     address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
     address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region")
     

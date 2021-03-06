@@ -10,7 +10,7 @@ class PostListView(ListView):
     def get_context_data(self, **kwargs):
         context = super(PostListView, self).get_context_data(**kwargs)
         context['seo_title'] = 'Blog | 3T POWER NZ'
-        context['seo_description'] = 'A simple, transparent, secure service that prioritises customers first. Contact us know to find out more.'
+        context['seo_description'] = 'A simple, transparent, secure service that prioritises customers first. Contact us now to find out more.'
 
         return context
 
