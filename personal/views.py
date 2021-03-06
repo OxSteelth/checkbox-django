@@ -177,3 +177,10 @@ def notification_context(request):
             'reconciliation_notifications': ReconciliationNotifications.objects.none(),
             }
 
+def seo_attr(request):
+
+    return {
+        'seo_title': '3T POWER NZ | Your independent power company',
+        'seo_keywords': 'power, NZ, Auckland, electricity, supplier, independent, retailer',
+        'seo_description': 'We\'re focused on a simple, transparent, secure power service that prioritises our customers above all else',
+    }

@@ -4,9 +4,9 @@
 {% load static %}
 
 <head>
-	<title>3T POWER NZ | Your independent power company</title>
-	<meta name="keywords" content="power, NZ, Auckland, electricity, supplier, independent, retailer">
-	<meta name="description" content="We're focused on a simple, transparent, secure power service that prioritises our customers above all else 😁">
+	<title>{{ seo_title | safe }}</title>
+	<meta name="keywords" content="{{ seo_keywords | safe }}">
+	<meta name="description" content="{{ seo_description | safe }}">
 	<link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.ico' %}"/>
 	
 	{% load static %}
