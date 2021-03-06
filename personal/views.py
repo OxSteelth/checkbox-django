@@ -20,20 +20,50 @@ from utils.inputs.credentials import trader
 
 # Create your views here.
 def index(request):
-    return render(request, 'personal/home.html')
+
+    context = {
+        'seo_title': '3T POWER NZ | Your independent power company',
+        'seo_description': 'We\'re focused on a simple, transparent, secure power service that prioritises our customers above all else.',
+        }
+
+    return render(request, 'personal/home.html', context)
 
 # basic html page for generic content pages
 def prices(request):
-    return render(request, 'personal/prices.html')
+
+    context = {
+        'seo_title': '3T POWER | Prices & Service Fees',
+        'seo_description': 'We offer standard and low user pricing plans to all our customers. Let us know what you\'re looking for. Whether you\'re residential or running a business, we can always talk through some options to find what\'s right for you.',
+        }
+
+    return render(request, 'personal/prices.html', context)
 
 def outages(request):
-    return render(request, 'personal/outages.html')
+
+    context = {
+        'seo_title': '3T POWER | Outages & Faults',
+        'seo_description': 'An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
+        }
+
+    return render(request, 'personal/outages.html', context)
 
 def terms(request):
-    return render(request, 'personal/terms.html')
+
+    context = {
+        'seo_title': '3T POWER | Terms & Conditions',
+        'seo_description': 'There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
+        }
+
+    return render(request, 'personal/terms.html', context)
 
 def privacy(request):
-    return render(request, 'personal/privacy.html')
+
+    context = {
+        'seo_title': '3T POWER | Privacy Policy',
+        'seo_description': 'This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        }
+
+    return render(request, 'personal/privacy.html', context)
 
 
 def contact(request):
@@ -66,7 +96,13 @@ def contact(request):
                 return HttpResponse('Invalid header found.')
             messages.success(request, 'Email sent!')
             return redirect('/contact/')
-    return render(request, "personal/contact.html", {'form': form})
+
+    context = {
+        'form': form,
+        'seo_title': '3T POWER | Contact Us',
+        'seo_description': 'Hit us up for a chat with one of our team'}
+
+    return render(request, "personal/contact.html", context)
 
 def join(request):
     if request.method == 'GET':
@@ -98,8 +134,14 @@ def join(request):
             else:
                 messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
                 return redirect('/join/select_property/')
-                    
-    return render(request, "personal/join.html", {'form': form})
+
+    context = {
+        'form': form,
+        'seo_title': '3T POWER | Join Us',
+        'seo_description': 'Hit us up for a chat with one of our team',
+        }
+
+    return render(request, "personal/join.html", context)
 
 
 def select_property(request):
@@ -144,7 +186,9 @@ def select_property(request):
 
     context = {
         'form': form,
-    }
+        'seo_title': '3T POWER | Join Us',
+        'seo_description': 'Hit us up for a chat with one of our team',
+        }
 
     return render(request, 'personal/select_property.html', context)
 
@@ -182,5 +226,5 @@ def seo_attr(request):
     return {
         'seo_title': '3T POWER NZ | Your independent power company',
         'seo_keywords': 'power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'We\'re focused on a simple, transparent, secure power service that prioritises our customers above all else',
+        'seo_description': 'We\'re focused on a simple, transparent, secure power service that prioritises our customers above all else.',
     }
