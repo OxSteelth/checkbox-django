@@ -32,7 +32,7 @@ def index(request):
 def prices(request):
 
     context = {
-        'seo_title': '3T POWER NZ | Prices & Service Fees',
+        'seo_title': 'Prices & Service Fees | 3T POWER NZ',
         'seo_description': 'We offer standard and low user pricing plans to all our customers. Let us know what you\'re looking for. Whether you\'re residential or running a business, we can always talk through some options to find what\'s right for you.',
         }
 
@@ -41,7 +41,7 @@ def prices(request):
 def outages(request):
 
     context = {
-        'seo_title': '3T POWER NZ | Outages & Faults',
+        'seo_title': 'Outages & Faults | 3T POWER NZ',
         'seo_description': 'An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
         }
 
@@ -50,7 +50,7 @@ def outages(request):
 def terms(request):
 
     context = {
-        'seo_title': '3T POWER NZ | Terms & Conditions',
+        'seo_title': 'Terms & Conditions | 3T POWER NZ',
         'seo_description': 'There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
         }
 
@@ -59,7 +59,7 @@ def terms(request):
 def privacy(request):
 
     context = {
-        'seo_title': '3T POWER NZ | Privacy Policy',
+        'seo_title': 'Privacy Policy | 3T POWER NZ',
         'seo_description': 'This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
         }
 
@@ -99,7 +99,7 @@ def contact(request):
 
     context = {
         'form': form,
-        'seo_title': '3T POWER NZ | Contact Us',
+        'seo_title': 'Contact Us | 3T POWER NZ',
         'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.'}
 
     return render(request, "personal/contact.html", context)
@@ -137,7 +137,7 @@ def join(request):
 
     context = {
         'form': form,
-        'seo_title': '3T POWER NZ | Join Us',
+        'seo_title': 'Join Us | 3T POWER NZ',
         'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.',
         }
 
@@ -186,7 +186,7 @@ def select_property(request):
 
     context = {
         'form': form,
-        'seo_title': '3T POWER NZ | Join Us',
+        'seo_title': 'Join Us | Select Property | 3T POWER NZ',
         'seo_description': 'A simple, transparent, secure service that prioritises customers first. Hit us up for a friendly chat with one of our team.',
         }
 
