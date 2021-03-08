@@ -185,18 +185,23 @@ def raiseInvoices(request):
                 col_name = val[max(0,val.rfind('__')):].replace('__','')
                 df.columns.values[i] = col_name
 
+            # Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
+            appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
+            appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
+            appendDf.reset_index(inplace=True)
+            df.insert(0,'AccountCode','200')
+            df = df.append(appendDf, ignore_index=True)
+            df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
             df.reset_index(inplace=True)
             df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
             df.insert(0,'Type','ACCREC')
             df.insert(0,'Status','DRAFT')
-            df.insert(0,'AccountCode','200')
             df.insert(0,'Date', (datetime.datetime(billing_year,billing_month,1).date() + pd.offsets.MonthEnd(0) + pd.DateOffset(days=1)).date())
 
-            cols = ['Type','ContactID','icp_identifier','Status','item_code','invoice_amount','AccountCode','Date']
-            hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Quantity', 'AccountCode','Date']
+            cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
+            hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
             df = df[cols]
             df.columns = hdr
-
             # Upload to Xero
             json_response = XeroRequestsDraftInvoices(df)
             print(json_response)

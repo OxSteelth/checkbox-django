@@ -218,7 +218,9 @@ def XeroRequestsContactList():
     contactlist = {k[2]+' '+k[3]:k[0] for k in contactlist}
     
     return contactlist
-    
+
+def remove_nulls(d):
+    return {k: v for k, v in d.items() if v is not None}
 
 def XeroRequestsDraftInvoices(df):
     # Automatically creates and/or updates customers on Xero for billing
@@ -236,12 +238,12 @@ def XeroRequestsDraftInvoices(df):
     data_upload.rename(columns={'ContactID':'Contact'}, inplace=True)
     data_upload['Date'] = data_upload['Date'].astype(str)
     data_upload = data_upload.to_json(orient='records')
-    data_upload = json.loads(data_upload)
+    data_upload = json.loads(data_upload, object_hook=remove_nulls)     # object_hook added to remove keys with None value
     # Different json structure for Xero if more than one element
     data_upload = {"Invoices": data_upload}
 
     # Upload draft invoices to Xero
-    post_url = 'https://api.xero.com/api.xro/2.0/Invoices'
+    post_url = 'https://api.xero.com/api.xro/2.0/Invoices?unitdp=4'
     response = requests.post(post_url,
                             headers = {
                                 'Authorization': 'Bearer ' + new_tokens[0],
