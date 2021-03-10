@@ -41,7 +41,7 @@ def getFromRM():
 				body = StringIO(csv_string).read().split('\n')[1]
 				fileComment = body
 
-			elif fileType=='RMACK' or f.endswitch(".ack"):
+			elif fileType=='RMACK' or f.endswith(".ack"):
 				fileCreationDateTime = hdr[6]		# DD/MM/YYYY HH:MM:SS
 				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDateTime), '%d/%m/%Y %H:%M:%S')
 
