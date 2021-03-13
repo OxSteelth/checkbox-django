@@ -142,6 +142,16 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 	# Create file on ec2 instance
 	loc = '/' + ec2_path + '/' + s_filename
 
+	# Archiving to s3 bucket
+	output = StringIO()
+	writer = csv.writer(output, delimiter=',')
+	writer.writerows(data)
+	flo = BytesIO(output.getvalue().encode())
+	flo.seek(0)
+
+	s3.upload_fileobj(flo, bucket, 'archive_sent' + '/' + 'to_rm' + '/' + s_filename)
+
+	# Sending to sftp
 	output = StringIO()
 	writer = csv.writer(output, delimiter=',')
 	writer.writerows(data)

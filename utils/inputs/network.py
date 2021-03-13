@@ -27,15 +27,15 @@ s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access a
 s3_resource = boto3.resource('s3')
 
 def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
-    # Save file to s3 bucket
+    # Archiving to s3 bucket
     output = StringIO()
     writer = csv.writer(output, delimiter=',')
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
-    s3.upload_fileobj(flo, bucket, 'rgst' + '/' + sftp_dir + '/' + s_filename)
+    s3.upload_fileobj(flo, bucket, 'archive_sent' + '/' + sftp_dir + '/' + s_filename)
     
-    # Send file to sftp server
+    # Sending to sftp
     output = StringIO()
     writer = csv.writer(output, delimiter=',')
     writer.writerows(data)
