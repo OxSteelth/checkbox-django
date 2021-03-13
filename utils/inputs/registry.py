@@ -93,18 +93,16 @@ def add_header(trader, process_identifier, data, ref, recipient='RGST'):
 
 def upload(data, s_filename, host, user, pw, port, sftp_dir='toreg'):
     
-    # Archiving to s3 bucket
     output = StringIO()
     writer = csv.writer(output, delimiter=',')
     writer.writerows(data)
+
+    # Archiving to s3 bucket
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
     s3.upload_fileobj(flo, bucket, 'archive_sent' + '/' + sftp_dir + '/' + s_filename)
 
     # Sending to sftp
-    output = StringIO()
-    writer = csv.writer(output, delimiter=',')
-    writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
     
