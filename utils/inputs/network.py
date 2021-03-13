@@ -36,9 +36,6 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     s3.upload_fileobj(flo, bucket, 'archive_sent' + '/' + sftp_dir + '/' + s_filename)
     
     # Sending to sftp
-    output = StringIO()
-    writer = csv.writer(output, delimiter=',')
-    writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
     cnopts = pysftp.CnOpts(knownhosts=known_hosts)
