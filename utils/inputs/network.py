@@ -15,7 +15,7 @@ from io import BytesIO
 from io import StringIO
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rgst = 'sftp.electricityregistry.co.nz'
+host_rgst = 'sftp.uat.electricityregistry.co.nz'
 user_rgst = 'martttl'
 pw_rgst = 'UY8!jCn#45Q@'
 port_rgst = 22
@@ -32,6 +32,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     writer.writerows(data)
     flo = BytesIO(output.getvalue().encode())
     flo.seek(0)
+    s3.upload_fileobj(flo, bucket, 'rgst' + '/' + sftp_dir + '/' + s_filename)
     cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
