@@ -35,11 +35,15 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     flo.seek(0)
     s3.upload_fileobj(flo, bucket, 'rgst' + '/' + sftp_dir + '/' + s_filename)
     # Send via sftp
-    flo.seek(0)
+    
+    csv_obj = s3.get_object(Bucket=bucket, Key='rgst' + '/' + sftp_dir + '/' + s_filename)
+    body = csv_obj['Body']
+    csv_string = body.read().decode('utf-8')
+
     cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.putfo(flo, sftp_dir + '/' + s_filename)
+        sftp.putfo(csv_string, sftp_dir + '/' + s_filename)
 
 # EIEP PROTOCOLS
 
