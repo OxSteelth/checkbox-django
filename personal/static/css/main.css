@@ -247,3 +247,13 @@ p, li, td, th{
   color:#333333;
 
 }
+
+
+.content_area {
+  width:100%;
+  padding-top: 7%;
+  padding-bottom: 0%;
+  background: url("/staticfiles/img/wave.svg") no-repeat top left;
+  background-size: cover;
+}
+
