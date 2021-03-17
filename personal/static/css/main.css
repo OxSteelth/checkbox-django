@@ -177,14 +177,12 @@ p, li, td, th{
     text-align: left;
     position: absolute;
     top: 30%;
-    left: 10%;
+    left: 5%;
     
   }
 
-  .hero-text p {
+  .hero-text h1, .hero-text h5 {
     color: #fff;
-    font-size:120%;
-    font-weight: 500;
     /* background-color: #f7e39cff; */
   }
 }
