@@ -91,10 +91,23 @@ a.button1:hover{
 }
 
 .myfooter {
-  background-color: #fff;
-  border-top:1px solid #aaa;
+  background-color: #333333;
+  /* border-top:1px solid #aaa; */
+  text-align: center;
+
 }
 
+.myfooter p, .myfooter a, .myfooter h5 {
+  color: #fff;
+  margin-top:1px;
+  margin-bottom:1px;
+  font-size:100%;
+
+}
+
+.myfooter .small-stuff p {
+  font-size: 80%;
+} 
 
 h1, h2, h3, h4 {
     font-family: "Montserrat", sans-serif;
