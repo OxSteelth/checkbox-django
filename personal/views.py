@@ -225,6 +225,6 @@ def seo_attr(request):
 
     return {
         'seo_title': '3T POWER NZ | Your independent power company',
-        'seo_keywords': 'power, NZ, Auckland, electricity, supplier, independent, retailer',
+        'seo_keywords': 'small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
         'seo_description': 'NZ\'s independent power company. We partner with you to meet all of your energy needs. We\'re focused on a simple, transparent, secure power service that prioritises our customers above all else.',
     }
