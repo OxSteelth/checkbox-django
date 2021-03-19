@@ -81,6 +81,12 @@ a.button1:hover{
   border:0.1em solid #aaa;
 }
 
+.txt-highlight {
+  color:#e33056ff;
+  font-weight:600;
+  font-size:150%;
+}
+
 @media all and (max-width:30em){
 
   a.button1{
