@@ -83,9 +83,10 @@ a.button1:hover{
 
 .txt-highlight {
   color:#e33056ff;
-  font-weight:600;
+  font-weight:400;
   font-size:150%;
 }
+
 
 @media all and (max-width:30em){
 
