@@ -3,13 +3,15 @@ from datetime import datetime
 from django.shortcuts import reverse
 from django.utils.text import slugify
 
+from ckeditor.fields import RichTextField
+
 # Class is table, element is column, and data constraints
 # https://docs.djangoproject.com/en/3.1/ref/models/fields/
 
 class Post(models.Model):
     title = models.CharField(max_length=140)
     subtitle = models.CharField(max_length=140)
-    body = models.TextField()
+    body = RichTextField()
     image = models.ImageField(blank=True, null=True, upload_to='blog/img')
     published = models.BooleanField(default=False)
 

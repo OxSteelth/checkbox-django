@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'utils',
     'import_export',
     'crispy_forms',
+    'ckeditor',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
