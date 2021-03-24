@@ -105,6 +105,8 @@ def contact(request):
     return render(request, "personal/contact.html", context)
 
 def join(request):
+    request.session.clear()
+
     if request.method == 'GET':
         form = JoinForm()
 
@@ -123,9 +125,6 @@ def join(request):
                 streetName=street_name,
                 suburbOrTown=suburb,
                 region=city)
-
-            if 'property_choices' in request.session:
-                del request.session['property_choices']
 
             if property_choices:
                 request.session['property_choices'] = property_choices
@@ -171,6 +170,8 @@ def select_property(request):
                 property_name = form.cleaned_data['property_name']
                 print(property_name)
                 result = validateICPAsCustomer(id=property_name)
+
+            request.session.clear()
 
             if result=='CanSupply':
                 messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")

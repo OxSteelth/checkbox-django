@@ -2,12 +2,12 @@ import http.client, urllib.request, urllib.parse, urllib.error, base64
 import json
 from utils.models import *
 from utils.inputs.choices import *
+from unidecode import unidecode
 
 PRIMARY_KEY = 'e5caed19b44744b482961f47fe0d0d12'
 SECONDARY_KEY = 'fc5ebb9ae2b14c18a8af0d74db6e143f'
 
 def getIDBySearch(streetNumber, streetName, suburbOrTown, region, PRIMARY_KEY = PRIMARY_KEY):
-
     headers = {
         # Request headers
         'Ocp-Apim-Subscription-Key': PRIMARY_KEY,
@@ -15,10 +15,10 @@ def getIDBySearch(streetNumber, streetName, suburbOrTown, region, PRIMARY_KEY = 
 
     params = urllib.parse.urlencode({
         # Request parameters
-        'streetNumber': streetNumber,
-        'streetName': streetName,
-        'suburbOrTown': suburbOrTown,
-        'region': region,
+        'streetNumber': unidecode(streetNumber),
+        'streetName': unidecode(streetName),
+        'suburbOrTown': unidecode(suburbOrTown),
+        'region': unidecode(region),
     })
 
     try:
