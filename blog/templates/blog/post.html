@@ -3,15 +3,25 @@
 {% block content %}
 
 <div class="container">
-    <h2>
-        {{post.title}}
-    </h2>
-    <p>
-        Posted on {{post.pub_date}}
-    </p>
-    <div class="pb-3">
-        {{post.body|safe}}
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-md-left">
+            <h2>
+                {{post.title}}
+            </h2>
+            <p>
+                Posted on {{post.pub_date}}
+            </p>
+        </div>
     </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-md-left">
+            <div class="pb-3">
+                {{post.body|safe}}
+            </div>
+        </div>
+    </div>
+        
 </div>
 
 {% endblock %}
