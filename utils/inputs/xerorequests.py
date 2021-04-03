@@ -111,7 +111,7 @@ def XeroRequestsInvoices():
     new_tokens = XeroRefreshToken(old_refresh_token)
     xero_tenant_id = XeroTenants(new_tokens[0])
     
-    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=DRAFT,SUBMITTED,AUTHORISED' + 'where=Type=="ACCREC"' + '&unitdp=4'
+    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=PAID,DRAFT,SUBMITTED,AUTHORISED' + '&where=Type=="ACCREC"' + '&unitdp=4'
     response = requests.get(get_url,
                            headers = {
                                'Authorization': 'Bearer ' + new_tokens[0],
@@ -128,6 +128,16 @@ def XeroRequestsInvoices():
     df['ConsumptionPeriod'] = df['ConsumptionPeriod'].apply(lambda x: str(x.month).zfill(2) + '/' + str(x.year))
     df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier','consumption_period']
     
+    # Replace consumption period values if consumption period description exists in invoice, otherwise use previous month to invoiced date as consumption month  
+    date_dict = df[df['item_code'].isna()][['invoice_number','customer_category']]
+    date_dict['customer_category'] = date_dict['customer_category'].apply(lambda x: x[17:28])
+    date_dict['customer_category'] = pd.to_datetime(date_dict['customer_category'], format='%d %b %Y')
+    date_dict = date_dict.to_dict('records')
+    date_dict = {i['invoice_number']:i['customer_category'] for i in date_dict}
+    df.dropna(inplace=True,axis=1,subset=['item_code'])
+    
+    df['consumption_period'] = df.apply(lambda x: date_dict[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in date_dict else x.consumption_period, axis=1)
+
     return df
 
 def XeroRequestsCustomers():
