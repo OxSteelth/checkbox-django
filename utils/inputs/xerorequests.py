@@ -134,7 +134,7 @@ def XeroRequestsInvoices():
     date_dict['customer_category'] = pd.to_datetime(date_dict['customer_category'], format='%d %b %Y')
     date_dict = date_dict.to_dict('records')
     date_dict = {i['invoice_number']:i['customer_category'] for i in date_dict}
-    df.dropna(inplace=True,axis=1,subset=['item_code'])
+    df.dropna(inplace=True,subset=['item_code'])
     
     df['consumption_period'] = df.apply(lambda x: date_dict[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in date_dict else x.consumption_period, axis=1)
 
