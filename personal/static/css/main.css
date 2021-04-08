@@ -121,6 +121,12 @@ h1, h2, h3, h4 {
     color: #e33056ff;
   }
 
+
+.content_area h1, .content_area h2, .content_area h3, .content_area h4 {
+  font-family: "Montserrat", sans-serif;
+  color: #333333;
+}
+
 h5 {
   
   font-family: "Montserrat", sans-serif;
