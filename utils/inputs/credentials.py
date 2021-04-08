@@ -3,12 +3,15 @@ import psycopg2
 
 import paramiko
 import pysftp
+import os
 
 # Note: Files should be transferred using binary rather than ASCII format
 
 trader = 'TTTL'
 bucket = '3tcompany'
-known_hosts = r'utils/inputs/known_hosts'
+
+known_hosts = os.path.join(os.path.dirname(__file__), "known_hosts")
+
 ##################################
 # SECURITY CHECKS AND VALIDATION #
 ##################################
