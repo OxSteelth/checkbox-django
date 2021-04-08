@@ -1,4 +1,5 @@
 import pandas as pd
+import os
 
 TR = "TR"
 MI = "MI"
@@ -52,8 +53,9 @@ REGION_CHOICES = [
     (WestCoast, "West Coast"),
 ]
 
+anzic_path = os.path.join(os.path.dirname(__file__), "anzsic.txt")
 
-df = pd.read_csv(r'utils/inputs/anzsic.txt', header=None, dtype=str)
+df = pd.read_csv(anzic_path, header=None, dtype=str)
 ANZSIC_TYPE_CHOICES = [tuple(x) for x in df.to_numpy()]
 
 
