@@ -63,6 +63,7 @@ def getFromRM():
 			
 			# If file is in list of types of GS reports
 			if fileType in gsReports:
+				gsModels[gsReports.index(fileType)].objects.all().delete()
 				# Prepare dataset
 				cols = [f.name for f in gsModels[gsReports.index(fileType)]._meta.get_fields()][1:]
 				data, data_import = Dataset(headers=cols), Dataset()
