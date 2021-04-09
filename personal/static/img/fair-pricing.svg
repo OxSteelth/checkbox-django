@@ -29,10 +29,10 @@
      inkscape:window-height="1285"
      id="namedview18"
      showgrid="false"
-     inkscape:zoom="0.25978161"
-     inkscape:cx="-122.25622"
-     inkscape:cy="686.87784"
-     inkscape:window-x="-8"
+     inkscape:zoom="0.51956322"
+     inkscape:cx="670.67645"
+     inkscape:cy="1411.0861"
+     inkscape:window-x="2392"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
      inkscape:current-layer="g1016"
@@ -49,7 +49,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -87,28 +87,32 @@
              width="38.583561"
              height="13.08374"
              fill="#2f2e41"
-             id="rect962" />
+             id="rect962"
+             style="fill:#333333;fill-opacity:1" />
           <ellipse
              cx="190.78168"
              cy="531.23157"
              rx="4.0886798"
              ry="10.90314"
              fill="#2f2e41"
-             id="ellipse964" />
+             id="ellipse964"
+             style="fill:#333333;fill-opacity:1" />
           <rect
              x="142.92554"
              y="528.0509"
              width="38.583561"
              height="13.08374"
              fill="#2f2e41"
-             id="rect966" />
+             id="rect966"
+             style="fill:#333333;fill-opacity:1" />
           <ellipse
              cx="181.78168"
              cy="530.23157"
              rx="4.0886798"
              ry="10.90314"
              fill="#2f2e41"
-             id="ellipse968" />
+             id="ellipse968"
+             style="fill:#333333;fill-opacity:1" />
           <path
              d="m 97.830851,459.39533 c -3.47748,-15.5738 7.638659,-31.31043 24.828659,-35.14881 17.19,-3.83838 33.94421,5.67511 37.42169,21.2489 3.47748,15.57379 -7.91492,21.31769 -25.10486,25.156 -17.18994,3.83831 -33.66799,4.3177 -37.145489,-11.25609 z"
              fill="#6c63ff"
@@ -134,7 +138,8 @@
              ry="23.892441"
              transform="rotate(-14.4613)"
              fill="#2f2e41"
-             id="ellipse978" />
+             id="ellipse978"
+             style="fill:#333333;fill-opacity:1" />
           <path
              d="m 202.28872,448.10653 h -16.38565 a 0.77274,0.77274 0 0 1 -0.51881,-1.3455 l 14.90017,-13.49467 h -13.7669 a 0.77274,0.77274 0 0 1 0,-1.54548 h 15.77119 a 0.77275,0.77275 0 0 1 0.51881,1.34551 l -14.90016,13.49465 h 14.38135 a 0.77274,0.77274 0 1 1 0,1.54548 z"
              fill="#cbcbcb"
