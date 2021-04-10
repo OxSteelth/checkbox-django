@@ -23,5 +23,6 @@ class PostDetailView(DetailView):
         context = super(PostDetailView, self).get_context_data(**kwargs)
         context['seo_title'] = self.object.title + ' | 3T POWER NZ'
         context['seo_description'] = self.object.subtitle
+        context['seo_keywords'] = self.object.keywords
 
         return context
