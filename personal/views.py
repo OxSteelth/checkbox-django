@@ -32,7 +32,7 @@ def index(request):
 def prices(request):
 
     context = {
-        'seo_title': 'Prices & Service Fees | 3T POWER NZ',
+        'seo_title': 'Prices and Service Fees | 3T POWER NZ',
         'seo_description': 'Switch to a more affordable and fair power company. We offer a range of pricing plans that can be tailor fit to meet any of our customer\'s needs. Whether you\'re moving in a new home or running a business, we can always talk through some options to find what\'s right for you.',
         }
 
@@ -41,7 +41,7 @@ def prices(request):
 def outages(request):
 
     context = {
-        'seo_title': 'Outages & Faults | 3T POWER NZ',
+        'seo_title': 'Outages and Faults | 3T POWER NZ',
         'seo_description': 'Switch to a more affordable and fair power company. An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
         }
 
@@ -50,7 +50,7 @@ def outages(request):
 def terms(request):
 
     context = {
-        'seo_title': 'Terms & Conditions | 3T POWER NZ',
+        'seo_title': 'Terms and Conditions | 3T POWER NZ',
         'seo_description': 'NZ\'s independent power company. There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
         }
 
