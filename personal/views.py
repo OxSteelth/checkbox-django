@@ -23,7 +23,7 @@ def index(request):
 
     context = {
         'seo_title': '3T POWER NZ | Your independent power company',
-        'seo_description': 'Join NZ\'s independent power company. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving into a new home or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'seo_description': 'Join NZ\'s best independent power company. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving into a new home or starting a new business, we can talk through some options to find out what\'s right for you.',
         }
 
     return render(request, 'personal/home.html', context)
@@ -33,7 +33,7 @@ def prices(request):
 
     context = {
         'seo_title': 'Prices and Service Fees | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company. We offer a range of pricing plans that can be tailor fit to meet any of our customer\'s needs. Whether you\'re moving in a new home or running a business, we can always talk through some options to find what\'s right for you.',
+        'seo_description': 'Switch to a more affordable and fair power company. We offer a range of pricing plans that can best meet our customer\'s needs. Whether you\'re moving in a new home or running a business, we can always talk through some options to find what\'s right for you.',
         }
 
     return render(request, 'personal/prices.html', context)
@@ -100,7 +100,7 @@ def contact(request):
     context = {
         'form': form,
         'seo_title': 'Contact Us | 3T POWER NZ',
-        'seo_description': 'Join a more affordable and fair power company now. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.'}
+        'seo_description': 'Join NZ\'s best independent power company. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.'}
 
     return render(request, "personal/contact.html", context)
 
@@ -137,7 +137,7 @@ def join(request):
     context = {
         'form': form,
         'seo_title': 'Join Us | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company now. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'seo_description': 'Switch to a more affordable and fair power company. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
         }
 
     return render(request, "personal/join.html", context)
@@ -188,7 +188,7 @@ def select_property(request):
     context = {
         'form': form,
         'seo_title': 'Join Us | Select Property | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company now. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'seo_description': 'Switch to a more affordable and fair power company. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
         }
 
     return render(request, 'personal/select_property.html', context)
@@ -226,6 +226,6 @@ def seo_attr(request):
 
     return {
         'seo_title': '3T POWER NZ | Your independent power company',
-        'seo_keywords': 'small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'Join NZ\'s independent power company now for more affordable and fair power rates. A simple service that prioritises our customers above all else. Whether you\'re moving into a new home or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'seo_keywords': 'best power company, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
+        'seo_description': 'Join NZ\'s best independent power company now for more affordable and fair rates. A simple service that prioritises our customers above all else. Whether you\'re moving into a new home or starting a new business, we can talk through some options to find out what\'s right for you.',
     }
