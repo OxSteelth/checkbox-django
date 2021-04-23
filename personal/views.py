@@ -23,7 +23,7 @@ def index(request):
 
     context = {
         'seo_title': '3T POWER NZ | Your independent power company for your business',
-        'seo_description': 'Join NZ\'s best independent power company for businesses. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site, or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'seo_description': 'Join NZ\'s best independent power company for businesses. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
         }
 
     return render(request, 'personal/home.html', context)
@@ -42,7 +42,7 @@ def outages(request):
 
     context = {
         'seo_title': 'Outages and Faults | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company. An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
+        'seo_description': 'Switch your business to a more affordable and fair power company. An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
         }
 
     return render(request, 'personal/outages.html', context)
@@ -51,7 +51,7 @@ def terms(request):
 
     context = {
         'seo_title': 'Terms and Conditions | 3T POWER NZ',
-        'seo_description': 'NZ\'s independent power company for businesses. There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
+        'seo_description': 'NZ\'s best power company for businesses. There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
         }
 
     return render(request, 'personal/terms.html', context)
@@ -60,7 +60,7 @@ def privacy(request):
 
     context = {
         'seo_title': 'Privacy Policy | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
         }
 
     return render(request, 'personal/privacy.html', context)
@@ -137,7 +137,7 @@ def join(request):
     context = {
         'form': form,
         'seo_title': 'Join Us | 3T POWER NZ',
-        'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'seo_description': 'NZ\'s best power company for businesses. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
         }
 
     return render(request, "personal/join.html", context)
@@ -227,5 +227,5 @@ def seo_attr(request):
     return {
         'seo_title': '3T POWER NZ | Your independent power company',
         'seo_keywords': 'best power company, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'Join NZ\'s best independent power company now. Switch to our business power plans for more affordable and fair rates. A simple service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'seo_description': 'Join NZ\'s best power company for businesses. Switch to our business power plans for more affordable and fair rates. A simple service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
     }
