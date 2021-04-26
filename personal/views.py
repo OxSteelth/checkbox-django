@@ -100,7 +100,7 @@ def contact(request):
     context = {
         'form': form,
         'seo_title': 'Contact Us | 3T POWER NZ',
-        'seo_description': 'Join NZ\'s best independent power company for businesses. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.'}
+        'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.'}
 
     return render(request, "personal/contact.html", context)
 
@@ -137,7 +137,7 @@ def join(request):
     context = {
         'form': form,
         'seo_title': 'Join Us | 3T POWER NZ',
-        'seo_description': 'NZ\'s best power company for businesses. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
+        'seo_description': 'NZ\'s best power company for your business. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
         }
 
     return render(request, "personal/join.html", context)
