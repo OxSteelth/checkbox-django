@@ -203,6 +203,7 @@ def raiseInvoices(request):
             df = df[cols]
             df.columns = hdr
             # Upload to Xero
+            print(df)
             json_response = XeroRequestsDraftInvoices(df)
             print(json_response)
             if json_response['Status']=='OK':
