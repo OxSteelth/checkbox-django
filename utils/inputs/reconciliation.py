@@ -218,7 +218,7 @@ def s_hhrvols(billing_month, billing_year):
     df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
 
     df = df.pivot_table(index=fields[:-1],
-        columns=['interval_number'], values='total', fill_value=0)
+        columns=['interval_number'], values='total', fill_value=None)
     df.reset_index(inplace=True)
     
     df.insert(3, 'trader', trader)
