@@ -649,7 +649,7 @@ def send_eiep1(request):
 
             return redirect('/network/')
 
-    form = HeaderRecordForm(initial={'file_type': 'ICPHHAB', 'eiep_version': 11.1})
+    form = HeaderRecordForm(initial={'file_type': 'ICPMMRM', 'eiep_version': 11.1})
 
     context = {
         "form":form
