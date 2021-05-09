@@ -398,7 +398,7 @@ def export_eiep1(request):
             
             return response
 
-    form = HeaderRecordForm(initial={'file_type': 'ICPHHAB', 'eiep_version': 11.1})
+    form = HeaderRecordForm(initial={'file_type': 'ICPMMRM', 'eiep_version': 11.1})
 
     context = {
         "form":form
