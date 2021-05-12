@@ -18,6 +18,10 @@
                 <form method="post">
                     {% csrf_token %}
                     {{ form | crispy }}
+    
+                    <!-- reCAPTCHA input -->
+                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
+    
                     <div class="form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Send</button>
                     </div>

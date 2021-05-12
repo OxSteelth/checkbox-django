@@ -18,6 +18,8 @@ from .forms import ContactForm, JoinForm, SelectPropertyForm
 from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustomer
 from utils.inputs.credentials import trader
 
+import requests
+
 # Create your views here.
 def index(request):
 
@@ -72,35 +74,58 @@ def contact(request):
     else:
         form = ContactForm(request.POST)
         if form.is_valid():
-            name = form.cleaned_data['name']
-            replyto = form.cleaned_data['from_email']
-            address = form.cleaned_data['address']
-            message = form.cleaned_data['message']
-            body = "Name: " +  name + "\n"      \
-                   + "Contact: " + replyto + "\n"    \
-                   + "Address: " +  address + "\n"      \
-                   + "Message: " + message
-            try:
-                msg = EmailMessage(
-                    'Website contact',
-                    body,
-                    [],
-                    ['info@3tcompany.co.nz'],
-                    [],
-                    reply_to=[replyto],
-                    headers={'Message-ID': 'CheckBox'},
-                    )
-                msg.send()
+			
+            ''' reCAPTCHA validation '''
+            recaptcha_response = request.POST.get('g-recaptcha-response')
+            
+            data = {
+            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+            'response': recaptcha_response
+            }
+            
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
 
-            except BadHeaderError:
-                return HttpResponse('Invalid header found.')
-            messages.success(request, 'Email sent!')
+            print(result)
+
+            ''' if reCAPTCHA returns True '''
+            if result['success']:
+                name = form.cleaned_data['name']
+                replyto = form.cleaned_data['from_email']
+                address = form.cleaned_data['address']
+                message = form.cleaned_data['message']
+                body = "Name: " +  name + "\n"      \
+					+ "Contact: " + replyto + "\n"    \
+					+ "Address: " +  address + "\n"      \
+					+ "Message: " + message
+                try:
+                    msg = EmailMessage(
+                        'Website contact',
+                        body,
+                        [],
+                        ['info@3tcompany.co.nz'],
+                        [],
+                        reply_to=[replyto],
+                        headers={'Message-ID': 'CheckBox'},
+                        )
+                    msg.send()
+
+                except BadHeaderError:
+                    return HttpResponse('Invalid header found.')
+                messages.success(request, 'Email sent!')
+
+            else:
+                ''' if reCAPTCHA returns False '''
+                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+            
             return redirect('/contact/')
 
     context = {
         'form': form,
         'seo_title': 'Contact Us | 3T POWER NZ',
-        'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.'}
+        'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
+        }
 
     return render(request, "personal/contact.html", context)
 

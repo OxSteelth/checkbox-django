@@ -19,6 +19,10 @@
 		gtag('config', 'UA-170101087-1');
 	</script>
 
+	<!-- reCAPTCHA API -->
+	<script src='https://www.google.com/recaptcha/api.js?render={{recaptcha_site_key}}'></script>
+
+
 	<link rel="preconnect" href="https://fonts.gstatic.com">
 	<link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
 	
@@ -152,6 +156,16 @@
 		
 {% include "personal/includes/htmlsnippet.html" %}
 	
+
+  <script>
+    //global grecaptcha
+    grecaptcha.ready(function() {
+      grecaptcha.execute('{{recaptcha_site_key}}', {action: "/contact/"}).then(function(token) {
+        document.getElementById('g-recaptcha-response').value = token;
+      });
+    });
+  </script>
+
 
 <!-- jQuery first, then Popper.js, then Bootstrap JS -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>

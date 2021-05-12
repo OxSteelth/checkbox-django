@@ -22,6 +22,10 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
 
+GOOGLE_RECAPTCHA_SITE_KEY = '6LfncdEaAAAAANJEaR_lsXBxq8D6B4KaCChavnX2' #your reCAPTCHA SITE key 
+GOOGLE_RECAPTCHA_SECRET_KEY = '6LfncdEaAAAAAL4AXt3eMwuyMpI-5828l9Mb6GJi' #your reCAPTCHA SECRET key 
+SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
@@ -43,6 +47,7 @@ INSTALLED_APPS = [
     'import_export',
     'crispy_forms',
     'ckeditor',
+    'captcha',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
