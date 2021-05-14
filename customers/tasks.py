@@ -531,7 +531,6 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                     df = df.round({'value': 4})
 
                     df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
-                    df.to_csv(r'C:\Users\sinma\desktop\test.csv')
                     # Upload to database
                     output = registerreads(data_input=df, raise_errors=True)
 
