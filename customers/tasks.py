@@ -372,7 +372,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                                 ]
                     df['channel_total_at_datetime'] = pd.to_datetime(df['channel_total_at_datetime'], format='%Y%m%d')
                     df['channel_total_at_datetime'] = df.apply(lambda x: x['channel_total_at_datetime'].replace(hour=23, minute=59, second=59), axis=1)
-                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('Pacific/Auckland')
                     
                     df['from_datetime'] = None
                     df['interval_number'] = 'ED'
@@ -448,7 +448,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                                 ]
                     df['channel_total_at_datetime'] = pd.to_datetime(df['channel_total_at_datetime'], format='%Y%m%d')
                     df['channel_total_at_datetime'] = df.apply(lambda x: x['channel_total_at_datetime'].replace(hour=23, minute=59, second=59), axis=1)
-                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    df['channel_total_at_datetime'] = df['channel_total_at_datetime'].dt.tz_localize('Pacific/Auckland')
                     
                     df['from_datetime'] = None
                     df['interval_number'] = 'ED'
@@ -518,7 +518,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                     df['reading_time'] = pd.to_datetime(df['reading_time'], format='%H%M%S')
                     df['reading_time'] = df.apply(lambda x: x['reading_date'].replace(hour=23, minute=59, second=59) if pd.isnull(x['reading_time']) else x['reading_time'], axis=1)
                     df['timestamp'] = df.apply(lambda x: x['reading_date'].replace(hour=x['reading_time'].hour, minute=x['reading_time'].minute, second=x['reading_time'].second), axis=1)
-                    df['timestamp'] = df['timestamp'].dt.tz_localize('UTC').dt.tz_convert('Pacific/Auckland')
+                    df['timestamp'] = df['timestamp'].dt.tz_localize('Pacific/Auckland')
                     df['stoptime'] = df['timestamp']
                     
                     df['reading_type'] = df.apply(lambda x: 'A' if x['reading_type']=='R' else 'M', axis=1)
