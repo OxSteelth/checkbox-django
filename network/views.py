@@ -521,6 +521,11 @@ def export_eiep4(request):
             qs = qs.values_list(*all_fields)        # or .values() which will include headers
             df = pd.DataFrame(list(qs), dtype=str)
 
+            # Formatting date and meter_read_status columns 
+            for i in [-1,-9]:
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
+
             # Header record
             ts = datetime.now()
             billing_cycle = list(qs.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
@@ -539,8 +544,8 @@ def export_eiep4(request):
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
             detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-            report_period_start = date(billing_year, billing_month, 1)
-            report_period_end = date(billing_year, billing_month, num_days)
+            report_period_start = date(billing_year, billing_month, 1).strftime("%d/%m/%Y")
+            report_period_end = date(billing_year, billing_month, num_days).strftime("%d/%m/%Y")
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
             utility_type = 'E'     # E, electricity
@@ -769,6 +774,11 @@ def send_eiep4(request):
             qs = qs.values_list(*all_fields)        # or .values() which will include headers
             df = pd.DataFrame(list(qs), dtype=str)
 
+            # Formatting date and meter_read_status columns 
+            for i in [-1,-9]:
+                df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
+
             # Header record
             ts = datetime.now()
             billing_cycle = list(qs.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
@@ -787,8 +797,8 @@ def send_eiep4(request):
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
             detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-            report_period_start = date(billing_year, billing_month, 1)
-            report_period_end = date(billing_year, billing_month, num_days)
+            report_period_start = date(billing_year, billing_month, 1).strftime("%d/%m/%Y")
+            report_period_end = date(billing_year, billing_month, num_days).strftime("%d/%m/%Y")
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
             utility_type = 'E'     # E, electricity
