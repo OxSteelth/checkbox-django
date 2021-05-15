@@ -121,7 +121,7 @@ class HalfHourReads(models.Model):
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
     rcc_period = models.CharField(max_length=20)
     energy_flow_direction = models.CharField(max_length=1, choices=[('I','I—Injection'), ('X','X—Load (exit)')])
-    interval_number = models.CharField(max_length=3)
+    interval_number = models.IntegerField()     # Changed to IntegerField
     from_datetime = models.DateTimeField()
     to_datetime = models.DateTimeField()
     consumption_value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
@@ -197,7 +197,7 @@ class MissingHalfHourReads(models.Model):
     channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
     rcc_period = models.CharField(max_length=20, blank=True, null=True)
     energy_flow_direction = models.CharField(max_length=1)
-    interval_number = models.CharField(max_length=3, blank=True, null=True)
+    interval_number = models.IntegerField(blank=True, null=True)        # Changed to IntegerField
     from_datetime = models.DateTimeField()
     to_datetime = models.DateTimeField(blank=True, null=True)
     consumption_value = models.DecimalField(max_digits=12, decimal_places=4, blank=True, null=True)

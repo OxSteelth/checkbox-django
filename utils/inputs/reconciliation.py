@@ -214,6 +214,7 @@ def s_hhrvols(billing_month, billing_year):
     df = pd.DataFrame(list(qs), dtype=str)
 
     df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+    df.total = df.total.round(2)		# rounds all values in column to 2 decimals, consistent with Reconsiliation Manager Functional Specifications
     df.iloc[:,-2] = df.iloc[:,-2].astype(int)
     df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
 
