@@ -140,24 +140,24 @@ def join(request):
 
         if form.is_valid() and request.method=='POST':
 
-                street_number = form.cleaned_data['street_number']
-                street_name = form.cleaned_data['street_name']
-                suburb = form.cleaned_data['suburb']
-                city = form.cleaned_data['city']
+            street_number = form.cleaned_data['street_number']
+            street_name = form.cleaned_data['street_name']
+            suburb = form.cleaned_data['suburb']
+            city = form.cleaned_data['city']
 
-                property_choices = getIDBySearch(
-                    streetNumber=street_number,
-                    streetName=street_name,
-                    suburbOrTown=suburb,
-                    region=city)
+            property_choices = getIDBySearch(
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown=suburb,
+                region=city)
 
-                if property_choices:
-                    request.session['property_choices'] = property_choices
+            if property_choices:
+                request.session['property_choices'] = property_choices
 
-                else:
-                    messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+            else:
+                messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
-                return redirect('/join/select_property/')
+            return redirect('/join/select_property/')
 
     context = {
         'form': form,
