@@ -140,23 +140,6 @@ def join(request):
 
         if form.is_valid() and request.method=='POST':
 
-            ''' reCAPTCHA validation '''
-            recaptcha_response = request.POST.get('g-recaptcha-response')
-            
-            data = {
-            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-            'response': recaptcha_response
-            }
-            
-            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-            result = r.json()
-
-            print(result)
-
-
-            ''' if reCAPTCHA returns True '''
-            if result['success']:
-
                 street_number = form.cleaned_data['street_number']
                 street_name = form.cleaned_data['street_name']
                 suburb = form.cleaned_data['suburb']
@@ -174,17 +157,12 @@ def join(request):
                 else:
                     messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
-            else:
-                ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
-
-            return redirect('/join/select_property/')
+                return redirect('/join/select_property/')
 
     context = {
         'form': form,
         'seo_title': 'Join Us | 3T POWER NZ',
         'seo_description': 'NZ\'s best power company for your business. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
-        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
     return render(request, "personal/join.html", context)
