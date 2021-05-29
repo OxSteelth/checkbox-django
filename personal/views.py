@@ -155,7 +155,15 @@ def join(request):
                 request.session['property_choices'] = property_choices
 
             else:
-                messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+                property_choices = getIDBySearch(
+                    streetNumber=street_number,
+                    streetName=street_name,
+                    suburbOrTown='',
+                    region='AUCKLAND')
+                if property_choices:
+                    request.session['property_choices'] = property_choices
+                else:
+                    messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
             return redirect('/join/select_property/')
 
