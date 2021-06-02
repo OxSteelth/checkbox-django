@@ -1,5 +1,10 @@
 /* 3T Company CSS */
 
+html {
+  scroll-behavior: smooth;
+}
+
+
 a {
     color: #e33056ff;
 }
@@ -163,6 +168,23 @@ p, li, td, th{
   padding-left: 0;
   margin-bottom: 6px;
 }
+
+.img-overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.img-overlay:before {
+  content: ' ';
+  display: block;
+  /* adjust 'height' to position overlay content vertically */
+  height: 85%;
+}
+
 
 
 /* The hero image */
