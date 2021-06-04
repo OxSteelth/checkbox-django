@@ -186,6 +186,23 @@ p, li, td, th{
 }
 
 
+.bounce {
+  -moz-animation: bounce 2s infinite;
+  -webkit-animation: bounce 2s infinite;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-30px);
+  }
+  60% {
+    transform: translateY(-15px);
+  }
+}
 
 /* The hero image */
 @media (max-width: 1200px){
@@ -229,7 +246,7 @@ p, li, td, th{
     
   }
 
-  .hero-text h1, .hero-text h5 {
+  .hero-text h1, .hero-text h3 {
     color: #fff;
     /* background-color: #f7e39cff; */
   }
@@ -276,19 +293,10 @@ p, li, td, th{
     
   }
 
-  .hero-text h1 {
-    color: white;
-    /* font-size:170%; */
-    /* font-weight: 600; */
-    /* background-color: #e33056ff; */
+  .hero-text h1, .hero-text h3 {
+    color: #fff;
   }
 
-  .hero-text h5 {
-    color: white;
-    /* font-size:170%; */
-    /* font-weight: 600; */
-    /* background-color: #e33056ff; */
-  }
 }
 
 
