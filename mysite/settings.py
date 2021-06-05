@@ -27,7 +27,7 @@ GOOGLE_RECAPTCHA_SECRET_KEY = '6LfncdEaAAAAAL4AXt3eMwuyMpI-5828l9Mb6GJi' #your r
 SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'checkbox-env.ap-southeast-2.elasticbeanstalk.com',
