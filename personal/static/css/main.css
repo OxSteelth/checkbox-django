@@ -227,7 +227,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/hero.jpg");
+    background-image: url("/staticfiles/img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -276,7 +276,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/hero.jpg");
+    background-image: url("/staticfiles/img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -339,3 +339,27 @@ p, li, td, th{
 
 
 
+.wave-container {
+  background: #fff;
+  position: relative;
+  background: #fff;
+  color: #FFF;
+  text-align: center;
+  overflow: hidden;
+
+}
+
+
+@keyframes animateWave {
+  0% {
+    transform: scale(1,0);
+  }
+  100% {
+    transform: scale(1,1);
+  }
+}
+.wave-container > svg {
+  display: block;
+  transform-origin: bottom;
+  animation: animateWave 1000ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
