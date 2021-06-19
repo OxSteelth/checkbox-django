@@ -326,7 +326,7 @@ p, li, td, th{
   width: 100%;
   top: 0;
   left: 0;
-  background: linear-gradient(#e33056ff, #9198e5);
+  background: radial-gradient(circle at top left, #e33056ff 20%, #9198e5 80%);
   border-radius: 0% 0% 0% 0%;
 
   opacity:0.7;
