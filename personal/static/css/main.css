@@ -346,6 +346,7 @@ p, li, td, th{
   color: #FFF;
   text-align: center;
   overflow: hidden;
+  transform: rotate(45deg) rotate(-45deg);
 
 }
 
