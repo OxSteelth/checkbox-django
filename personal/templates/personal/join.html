@@ -2,26 +2,36 @@
 
 {% load crispy_forms_tags %}
 
+{% block js %}
+
+{% load static %}
+
+<!-- Google Maps Javascript library-->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" async defer></script>
+<script src="{% static 'js/google-api.js' %}"></script>
+
+{% endblock %}
+
+
 {% block content %}
 
 <div class="container">
-    <h1>JOIN US</h1>
+    <h1>Enter your details</h1>
 
-    <!-- templates/email.html -->
     <div class="p-3">
         <div class="row">
-            <p>Please fill in your property details below to check if we can supply you with power.</p>
+            <p>Please fill in your details below to check if we can supply you with power.</p>
         </div>
         <div class="row">
             <div class="col-md-4 p-0">
                 <form method="post">
-                        {% csrf_token %}
-                        {{ form | crispy }}
-                        
+                    {% csrf_token %}
+                    {% crispy form %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
             </div>
-                <div class="form-actions p-0 px-md-3 col-md-2">
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
-                </div>
+
+            </div>
                 </form>
         </div>
 

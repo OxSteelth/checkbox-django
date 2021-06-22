@@ -1,5 +1,13 @@
 from django import forms
 from .models import *
+from django.utils.safestring import mark_safe
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout, Field, Div, ButtonHolder, Submit
+from crispy_forms.bootstrap import FormActions
+
+
+class DateInput(forms.DateInput):
+    input_type = "date"
 
 class ContactForm(forms.Form):
     name = forms.CharField(required=True, label='Your full name', widget=forms.TextInput(attrs={'placeholder': "Joe Bloggs"}))
@@ -9,16 +17,100 @@ class ContactForm(forms.Form):
 
 
 class JoinForm(forms.Form):
-    address = forms.CharField(required=True, label=False, widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
+    firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
+    lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
+    from_email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
+
+    address = forms.CharField(required=True, label='Your property address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
     street_number = forms.CharField(required=True, label='Street Number', widget=forms.TextInput(attrs={'id':"street_number",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     street_name = forms.CharField(required=True, label='Street Name', widget=forms.TextInput(attrs={'id':"route",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     suburb = forms.CharField(required=False, label='Suburb', widget=forms.TextInput(attrs={'id':"sublocality_level_1",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     city = forms.CharField(required=False, label='City', widget=forms.TextInput(attrs={'id':"locality",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+
+
+        self.helper.layout = Layout(
+            Div(
+                Div('firstname',css_class='col-md-6',),
+                Div('lastname',css_class='col-md-6',),
+                css_class='row',
+            ),
+            'from_email',
+            'address',
+            'street_number',
+            'street_name',
+            'suburb',
+            'city',
+            # ButtonHolder(
+            #     Submit('submit', 'Submit', css_class="btn btn-outline-secondary btn-block"),
+            # ),
+        )
+
+
+class NewCustomerSignUpForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+
+        self.helper.layout = Layout(
+                'companyname',
+                'industry',
+                'phone',
+                'mobile',
+                'newconnection',
+                'medicallydependent',
+                'vulnerablecustomer',
+                Field('switchtype', id="id_switchtype"),
+                Div('moveindate', id="id_moveindate"),
+                Div('previousaddress', id="id_previousaddress"),
+            )
+
+    class Meta:
+        model = NewCustomerSignUp
+        fields = (
+            'companyname',
+            'industry',
+            'phone',
+            'mobile',
+            'newconnection',
+            'medicallydependent',
+            'vulnerablecustomer',
+            # Switch type
+            'switchtype',
+            'moveindate',
+            'previousaddress',
+            )
+        labels = {
+            'companyname': 'Your business name',
+            'industry': 'What is your premises being used for?',
+            'phone' : 'Your landline',
+            'mobile' : 'Your mobile number',
+            'newconnection': 'Are you a new connection?',
+            'medicallydependent': 'Does anyone in your premises require power for critical medical equipment?',
+            'vulnerablecustomer': mark_safe("Is anyone on your premises vulnerable? <br /> <span class='small'>*vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]</span>"),
+            # switch type
+            'switchtype': 'Please choose the one that best describes your situation',
+            'moveindate': "If moving, please provide your move in date",
+            'previousaddress': 'If moving, please provide your previous address',
+        }
+        widgets = {
+            'moveindate': DateInput(),
+            'previousaddress': forms.TextInput(attrs={'name':"previousaddress", 'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"})
+        }
+
+
 
 class SelectPropertyForm(forms.Form):
-    property_name = forms.ChoiceField(initial='ICP', label=False)
+    property_name = forms.ChoiceField(label=False)
     icp_identifier = forms.CharField(required=False, label=False, widget=forms.TextInput(attrs={'placeholder': "Enter your ICP no."}))
 
     def __init__(self, propertyList, *args, **kwargs):

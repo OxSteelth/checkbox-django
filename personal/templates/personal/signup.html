@@ -1,0 +1,108 @@
+{% extends "personal/header.html" %}
+
+{% block js %}
+
+{% load static %}
+
+<!-- Google Maps Javascript library-->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" async defer></script>
+<script src="{% static 'js/google-api.js' %}"></script>
+
+<script>
+
+    // function that hides/shows field_four based upon field_three value
+    function check_field_value(new_val) {
+        if(new_val != 'MI') {
+            // #id_field_four should be actually the id of the HTML element
+            // that surrounds everything you want to hide.  Since you did
+            // not post your HTML I can't finish this part for you.
+            $('#id_moveindate').addClass('d-none');
+            $('#id_previousaddress').addClass('d-none');
+        } else {
+            $('#id_moveindate').removeClass('d-none');
+            $('#id_previousaddress').removeClass('d-none');
+        }
+    }
+
+
+
+    // this is executed once when the page loads
+    $(document).ready(function() {
+
+        // set things up so my function will be called when field_three changes
+        $('#id_switchtype').each( function() {
+            check_field_value(this.value);
+        });
+        
+        // set things up so my function will be called when field_three changes
+        $('#id_switchtype').change( function() {
+            check_field_value(this.value);
+        });
+
+    });
+
+</script>
+
+<script>
+    //global grecaptcha
+    grecaptcha.ready(function() {
+      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
+        document.getElementById('g-recaptcha-response').value = token;
+      });
+    });
+</script>
+
+{% endblock %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<div class="container">
+
+
+    <!-- templates/email.html -->
+    <div class="p-3">
+
+        <div class="row align-items-center">
+            <div class="col pb-3">
+
+                <h1>Complete your application</h1>
+                <p>Please complete the form below to sign up to our service.</p>
+
+                <h5>Customer name: {{ customername }}</h5>
+                <h5>{{ propertyname }}</h5>
+                <h5>Email: {{ email }}</h5>
+                {% comment %} <h5>ICP Number: {{ icp }}</h5> {% endcomment %}
+              
+            </div>
+
+        </div>
+
+        <div class="row">
+            <form method="post">
+                <div class="col">
+                    {% csrf_token %}
+                    {% crispy form %}
+
+                    <!-- reCAPTCHA input -->
+                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
+
+                    <div class="py-md-3">
+                        <h5>Disclaimer</h5>
+                        <p>I understand that this information is collected so 3T POWER NZ can provide me with further information on pricing and contract details to supply me with electricity.</p>
+                        <p>By submitting this form, I acknowledge that all the information I have supplied is correct to the best of my knowledge, and I agree to take the supply of electricity from 3T POWER NZ on its <a href={% url 'terms'%} target="_blank">Standard Terms and Conditions</a>. I also acknowledge that the details set out in the quote which will be emailed to me will form part of final agreement.</p>
+                    </div>
+
+
+                    <div class=" form-actions">
+                        <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

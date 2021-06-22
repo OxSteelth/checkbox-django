@@ -1,5 +1,24 @@
 {% extends "personal/header.html" %}
 
+{% block js %}
+
+{% load static %}
+
+<!-- Google Maps Javascript library-->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" async defer></script>
+<script src="{% static 'js/google-api.js' %}"></script>
+
+  <script>
+    //global grecaptcha
+    grecaptcha.ready(function() {
+      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
+        document.getElementById('g-recaptcha-response').value = token;
+      });
+    });
+  </script>
+
+{% endblock %}
+
 {% load crispy_forms_tags %}
 
 {% block content %}

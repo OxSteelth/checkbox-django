@@ -14,7 +14,7 @@ from reconciliation.models import ReconciliationNotifications
 
 from utils.models import *
 from utils.inputs.choices import *
-from .forms import ContactForm, JoinForm, SelectPropertyForm
+from .forms import ContactForm, JoinForm, SelectPropertyForm, NewCustomerSignUpForm
 from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustomer
 from utils.inputs.credentials import trader
 
@@ -152,16 +152,29 @@ def join(request):
                 region=city)
 
             if property_choices:
+                # create list of property choices from specific match
                 request.session['property_choices'] = property_choices
+                # save customer name and email into session data
+                request.session['customerfirstname'] = form.cleaned_data['firstname']
+                request.session['customerlastname'] = form.cleaned_data['lastname']
+                request.session['customeremail'] = form.cleaned_data['from_email']
 
             else:
+                # else, create list of property choices from street name and number only [without suburb] and in AKL
                 property_choices = getIDBySearch(
                     streetNumber=street_number,
                     streetName=street_name,
                     suburbOrTown='',
                     region='AUCKLAND')
+                
                 if property_choices:
+                    # if property choices exist, save into session data
                     request.session['property_choices'] = property_choices
+                    # save customer name and email into session data
+                    request.session['customerfirstname'] = form.cleaned_data['firstname']
+                    request.session['customerlastname'] = form.cleaned_data['lastname']
+                    request.session['customeremail'] = form.cleaned_data['from_email']
+
                 else:
                     messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
@@ -177,14 +190,17 @@ def join(request):
 
 
 def select_property(request):
+
     if 'property_choices' in request.session:
         data = request.session['property_choices']
-        properties = {x['ICPIdentifier']: 
-        x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
-        x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
-        x['Address']['PropertyNameOrDescription'] + ' ' +
-        x['ICPIdentifier'
-        ] for x in data}
+        properties = {
+            x['ICPIdentifier']: 
+            x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
+            x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
+            x['Address']['PropertyNameOrDescription'] + ' ' +
+            x['ICPIdentifier'
+            ] for x in data
+        }
         properties = [(i, properties[i]) for i in properties]
         properties.append(('ICP', 'None of the above? Enter your ICP below.'))
     else:
@@ -198,23 +214,32 @@ def select_property(request):
 
         if form.is_valid():
             if form.cleaned_data['property_name'] == 'ICP':
-                result = validateICPAsCustomer(id=form.cleaned_data['icp_identifier'])
+                customericp = form.cleaned_data['icp_identifier']
+                result = validateICPAsCustomer(id=customericp)
+                
             else:
-                property_name = form.cleaned_data['property_name']
-                print(property_name)
-                result = validateICPAsCustomer(id=property_name)
+                customericp = form.cleaned_data['property_name']
+                result = validateICPAsCustomer(id=customericp)
 
-            request.session.clear()
-
+            # successful validation
             if result=='CanSupply':
+                request.session['customericp'] = customericp
+                _,a = properties[[a for a,b in properties].index(customericp)]
+                request.session['propertyname'] = a
+
                 messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
-                return redirect('/contact/')
+                return redirect('/join/select_property/signup/')
             
+            # Error messages follow:
             elif result=='CannotSupply':
+                request.session.clear()
+
                 messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
                 return redirect('/join/')
 
             elif result=='ValidationFailed':
+                request.session.clear()
+
                 messages.info(request, "Oops, something's gone wrong. Please try again.")
                 return redirect('/join/')
 
@@ -225,6 +250,86 @@ def select_property(request):
         }
 
     return render(request, 'personal/select_property.html', context)
+
+
+def signup(request):
+
+    customerfirstname = request.session['customerfirstname']
+    customerlastname = request.session['customerlastname']
+    customeremail = request.session['customeremail']
+    propertyname = request.session['propertyname']
+    customericp = request.session['customericp']
+
+    if request.method == 'GET':
+        form = NewCustomerSignUpForm()
+    else:
+        form = NewCustomerSignUpForm(request.POST)
+        if form.is_valid():
+			
+            ''' reCAPTCHA validation '''
+            recaptcha_response = request.POST.get('g-recaptcha-response')
+            
+            data = {
+            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+            'response': recaptcha_response
+            }
+            
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
+
+            print(result)
+
+            ''' if reCAPTCHA returns True '''
+            if result['success']:
+                print(str(form.cleaned_data))
+                name = customerfirstname + ' ' + customerlastname
+                replyto = customeremail
+                propertyname = propertyname
+                icp = customericp
+
+                message = form.cleaned_data
+                
+                body = "Name : " +  name + "\n"      \
+					+ "Contact : " + replyto + "\n"    \
+					+ "Property : " + propertyname + "\n"    \
+					+ "ICP # : " +  icp + "\n"      \
+					+ "Message : " + str(message)
+                try:
+                    msg = EmailMessage(
+                        'Website contact',
+                        body,
+                        [],
+                        ['info@3tcompany.co.nz'],
+                        [],
+                        reply_to=[replyto],
+                        headers={'Message-ID': 'CheckBox'},
+                        )
+                    msg.send()
+
+                except BadHeaderError:
+                    return HttpResponse('Invalid header found.')
+                messages.success(request, 'Email sent!')
+
+            else:
+                ''' if reCAPTCHA returns False '''
+                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+            
+            return redirect('/')
+
+    context = {
+        'propertyname': propertyname,
+        'customername': customerfirstname + ' ' + customerlastname,
+        'email': customeremail,
+        'icp': customericp,
+        'form': form,
+        'seo_title': 'Sign Up | 3T POWER NZ',
+        'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY,
+        }
+
+    return render(request, 'personal/signup.html', context)
+
+
 
 def notification_context(request):
     if request.user.is_authenticated:

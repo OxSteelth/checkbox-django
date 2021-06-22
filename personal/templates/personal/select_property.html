@@ -1,12 +1,47 @@
 {% extends "personal/header.html" %}
 
+{% block js %}
+<script>
+
+    // function that hides/shows field_four based upon field_three value
+    function check_field_value(new_val) {
+        if(new_val != 'ICP') {
+            // #id_field_four should be actually the id of the HTML element
+            // that surrounds everything you want to hide.  Since you did
+            // not post your HTML I can't finish this part for you.
+            $('#id_icp_identifier').addClass('d-none');
+        } else {
+            $('#id_icp_identifier').removeClass('d-none');
+        }
+    }
+
+
+
+    // this is executed once when the page loads
+    $(document).ready(function() {
+
+        // set things up so my function will be called when field_three changes
+        $("input[name$='property_name']").each( function() {
+            check_field_value(this.value);
+        });
+        
+        // set things up so my function will be called when field_three changes
+        $("input[name$='property_name']").click( function() {
+            check_field_value(this.value);
+        });
+
+    });
+
+</script>
+{% endblock %}
+
 {% load crispy_forms_tags %}
 
 {% block content %}
 
 <div class="container">
 
-    <h1>JOIN US</h1>
+    <h1>Confirm your address</h1>
 
     <div class="p-3">
         <div class="row">
