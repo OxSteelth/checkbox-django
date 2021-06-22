@@ -7,7 +7,7 @@
 {% load static %}
 
 <!-- Google Maps Javascript library-->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" defer></script>
 <script src="{% static 'js/google-api.js' %}"></script>
 
 {% endblock %}
@@ -15,7 +15,7 @@
 
 {% block content %}
 
-<div class="container">
+<div class="container p-3">
     <h1>Enter your details</h1>
 
     <div class="p-3">
@@ -23,11 +23,11 @@
             <p>Please fill in your details below to check if we can supply you with power.</p>
         </div>
         <div class="row">
-            <div class="col-md-4 p-0">
+            <div class="col-md p-0">
                 <form method="post">
                     {% csrf_token %}
                     {% crispy form %}
-            <div class="form-actions">
+            <div class="py-md-3 form-actions">
                 <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
             </div>
 

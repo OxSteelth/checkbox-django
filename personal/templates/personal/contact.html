@@ -5,7 +5,7 @@
 {% load static %}
 
 <!-- Google Maps Javascript library-->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" defer></script>
 <script src="{% static 'js/google-api.js' %}"></script>
 
   <script>
@@ -32,7 +32,7 @@
         <div class="row align-items-center">
             <div class="col-md-6 pb-5 pr-5">
 
-                <h1>CONTACT US</h1>
+                <h1>Contact us</h1>
 
                 <form method="post">
                     {% csrf_token %}
