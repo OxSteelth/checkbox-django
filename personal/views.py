@@ -130,7 +130,7 @@ def contact(request):
     return render(request, "personal/contact.html", context)
 
 def join(request):
-    request.session.clear()
+    request.session.clear_expired()
 
     if request.method == 'GET':
         form = JoinForm()
@@ -190,6 +190,7 @@ def join(request):
 
 
 def select_property(request):
+    request.session.clear_expired()
 
     if 'property_choices' in request.session:
         data = request.session['property_choices']
@@ -232,13 +233,11 @@ def select_property(request):
             
             # Error messages follow:
             elif result=='CannotSupply':
-                request.session.clear()
 
                 messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
                 return redirect('/join/')
 
             elif result=='ValidationFailed':
-                request.session.clear()
 
                 messages.info(request, "Oops, something's gone wrong. Please try again.")
                 return redirect('/join/')
