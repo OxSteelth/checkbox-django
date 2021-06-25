@@ -112,7 +112,7 @@ def contact(request):
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
-                messages.success(request, 'Email sent!')
+                messages.success(request, 'Your email has been sent! We\'ll get in touch right away.')
 
             else:
                 ''' if reCAPTCHA returns False '''
@@ -307,7 +307,7 @@ def signup(request):
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
-                messages.success(request, 'Email sent!')
+                messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
             else:
                 ''' if reCAPTCHA returns False '''
