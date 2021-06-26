@@ -195,17 +195,21 @@ def select_property(request):
     request.session.clear_expired()
 
     if 'property_choices' in request.session:
-        data = request.session['property_choices']
-        properties = {
-            x['ICPIdentifier']: 
-            x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
-            x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
-            x['Address']['PropertyNameOrDescription'] + ' ' +
-            x['ICPIdentifier'
-            ] for x in data
-        }
-        properties = [(i, properties[i]) for i in properties]
-        properties.append(('ICP', 'None of the above? Enter your ICP below.'))
+        try:
+            data = request.session['property_choices']
+            properties = {
+                x['ICPIdentifier']: 
+                x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
+                x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
+                x['Address']['PropertyNameOrDescription'] + ' ' +
+                x['ICPIdentifier'
+                ] for x in data
+            }
+            properties = [(i, properties[i]) for i in properties]
+            properties.append(('ICP', 'None of the above? Enter your ICP below.'))
+        except TypeError:
+            messages.info(request, "Oops, something's gone wrong. Please try again.")
+            return redirect('/join/')
     else:
         properties = [('ICP', "Use your ICP below")]
 

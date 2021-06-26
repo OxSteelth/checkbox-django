@@ -4,7 +4,7 @@ from django.utils.safestring import mark_safe
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Field, Div, ButtonHolder, Submit
 from crispy_forms.bootstrap import FormActions
-
+from django.core.validators import EMPTY_VALUES
 
 class DateInput(forms.DateInput):
     input_type = "date"
@@ -54,6 +54,7 @@ class JoinForm(forms.Form):
 
 
 class NewCustomerSignUpForm(forms.ModelForm):
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper(self)
@@ -75,6 +76,15 @@ class NewCustomerSignUpForm(forms.ModelForm):
             )
         self.fields['vulnerablecustomer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
 
+    def clean(self):
+        switchtype = self.cleaned_data.get('switchtype', False)
+        if switchtype=='MI':
+            # validate the move in date
+            moveindate = self.cleaned_data.get('moveindate', None)
+            if moveindate in EMPTY_VALUES:
+                self._errors['moveindate'] = self.error_class([
+                    'A move in date is required'])
+        return self.cleaned_data
 
     class Meta:
         model = NewCustomerSignUp
