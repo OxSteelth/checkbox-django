@@ -73,6 +73,8 @@ class NewCustomerSignUpForm(forms.ModelForm):
                 Div('moveindate', id="id_moveindate"),
                 Div('previousaddress', id="id_previousaddress"),
             )
+        self.fields['vulnerablecustomer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
+
 
     class Meta:
         model = NewCustomerSignUp
@@ -96,7 +98,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'mobile' : 'Your mobile number',
             'newconnection': 'Are you a new connection?',
             'medicallydependent': 'Does anyone in your premises require power for critical medical equipment?',
-            'vulnerablecustomer': mark_safe("Is anyone on your premises vulnerable? <br /> <span class='small'>*vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]</span>"),
+            'vulnerablecustomer': "Is anyone on your premises vulnerable?",
             # switch type
             'switchtype': 'Please choose the one that best describes your situation',
             'moveindate': "If moving, please provide your move in date",

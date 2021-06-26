@@ -19,6 +19,8 @@ from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustom
 from utils.inputs.credentials import trader
 
 import requests
+import csv
+from io import StringIO
 
 # Create your views here.
 def index(request):
@@ -112,13 +114,13 @@ def contact(request):
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
-                messages.success(request, 'Your email has been sent! We\'ll get in touch right away.')
+                messages.success(request, 'Your message has been sent! We\'ll get in touch with you as soon as possible.')
 
             else:
                 ''' if reCAPTCHA returns False '''
                 messages.error(request, 'Invalid reCAPTCHA. Please try again.')
             
-            return redirect('/contact/')
+            return redirect('/')
 
     context = {
         'form': form,
@@ -235,7 +237,7 @@ def select_property(request):
             elif result=='CannotSupply':
 
                 messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
-                return redirect('/join/')
+                return redirect('/')
 
             elif result=='ValidationFailed':
 
@@ -286,13 +288,26 @@ def signup(request):
                 propertyname = propertyname
                 icp = customericp
 
-                message = form.cleaned_data
+                customerdata = {
+                    "firstname": customerfirstname,
+                    "lastname": customerlastname,
+                    "email": replyto,
+                    "propertyname":propertyname,
+                    "icp": icp,
+                    }
+
+                customerdata.update(form.cleaned_data)
+
+                data = pd.DataFrame.from_dict(customerdata, orient='index')
+
+                output = StringIO()
+                data.to_csv(output, header=False, index=True)
                 
                 body = "Name : " +  name + "\n"      \
 					+ "Contact : " + replyto + "\n"    \
 					+ "Property : " + propertyname + "\n"    \
 					+ "ICP # : " +  icp + "\n"      \
-					+ "Message : " + str(message)
+					+ "Message : " + str(form.cleaned_data)
                 try:
                     msg = EmailMessage(
                         'Website contact',
@@ -303,6 +318,7 @@ def signup(request):
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
                         )
+                    msg.attach('customersignupdata.csv', output.getvalue(), 'text/csv')
                     msg.send()
 
                 except BadHeaderError:

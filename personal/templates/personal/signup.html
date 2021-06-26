@@ -44,6 +44,33 @@
 </script>
 
 <script>
+
+$("#popup").submit(function(event){
+    event.preventDefault(); // cancel submit
+
+    var pre = document.createElement('pre');
+    // custom style.
+    pre.style.maxHeight = "400px";
+    pre.style.margin = "0";
+    pre.style.padding = "24px";
+    pre.style.whiteSpace = "pre-line";
+    pre.style.textAlign = "justify";
+    pre.appendChild(document.createTextNode($('#la').text()));
+
+    alertify.confirm(pre, function (e) {
+        if (e) {
+            // user clicked "ok"
+            // alertify.success("Accepted");
+            $("#popup")[0].submit(); // submit form skipping jQuery bound handler
+        } else {
+            // user clicked "cancel"
+            // alertify.error("Declined");
+        }
+    }).set({title:"Disclaimer"}).set({labels:{ok:'Accept', cancel: 'Decline'}, padding: false});
+});
+</script>
+
+<script>
     //global grecaptcha
     grecaptcha.ready(function() {
       grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
@@ -70,17 +97,16 @@
                 <h1>Complete your application</h1>
                 <p>Please complete the form below to sign up to our service.</p>
 
-                <h5>Customer name: {{ customername }}</h5>
+                <h5>{{ customername }}</h5>
+                <h5>{{ email }}</h5>
                 <h5>{{ propertyname }}</h5>
-                <h5>Email: {{ email }}</h5>
-                {% comment %} <h5>ICP Number: {{ icp }}</h5> {% endcomment %}
               
             </div>
 
         </div>
 
         <div class="row">
-            <form method="post">
+            <form id="popup" method="post">
                 <div class="col">
                     {% csrf_token %}
                     {% crispy form %}
@@ -88,14 +114,15 @@
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
 
-                    <div class="py-md-3">
-                        <h5>Disclaimer</h5>
-                        <p>I understand that this information is collected so 3T POWER NZ can provide me with further information on pricing and contract details to supply me with electricity.</p>
-                        <p>By submitting this form, I acknowledge that all the information I have supplied is correct to the best of my knowledge, and I agree to take the supply of electricity from 3T POWER NZ on its <a href={% url 'terms'%} target="_blank">Standard Terms and Conditions</a>. I also acknowledge that the details set out in the quote which will be emailed to me will form part of final agreement.</p>
+                    <div id="la" style="display:none;">
+                        I understand that this information is collected so 3T POWER NZ can provide me with further information on pricing and contract details to supply me with electricity.
+                        
+                        By submitting this form, I acknowledge that all the information I have supplied is correct to the best of my knowledge, and I agree to take the supply of electricity from 3T POWER NZ on its Standard Terms and Conditions.
+                        
+                        I also acknowledge that the details set out in the quote which will be emailed to me will form part of final agreement.                     
                     </div>
 
-
-                    <div class=" form-actions">
+                    <div class="pt-3 form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
                     </div>
                 </div>
