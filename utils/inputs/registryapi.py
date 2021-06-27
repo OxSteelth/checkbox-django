@@ -73,6 +73,15 @@ def validateICPAsCustomer(id):
             'DistributorLossCategoryCode': lossCode
             }
 
+        propertynameUnit = data[0]['Address']['PhysicalAddressUnit']
+        propertynameNumber = data[0]['Address']['PhysicalAddressNumber']
+        propertynameStreet = data[0]['Address']['PhysicalAddressStreet']
+        propertynameSuburb = data[0]['Address']['PhysicalAddressSuburb']
+        propertynameRegion = data[0]['Address']['PhysicalAddressRegion']            
+
+        propertyname = (propertynameUnit + ', ') if propertynameUnit != '' else ''
+        propertyname = propertyname + propertynameNumber + ' ' +  propertynameStreet + ' ' + propertynameSuburb + ' ' + propertynameRegion
+
         id_status = [
             data[0]['ICPStatus'],           # Needs to be 2
             data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
@@ -112,8 +121,8 @@ def validateICPAsCustomer(id):
         print([id_status[i] in v for i, v in enumerate(checklist)])
 
         if all([id_status[i] in v for i, v in enumerate(checklist)]):
-            return 'CanSupply', customerCategory
+            return 'CanSupply', customerCategory, propertyname
         else:
-            return 'CannotSupply', customerCategory
+            return 'CannotSupply', customerCategory, propertyname
     except Exception as e:
-        return 'ValidationFailed', [str(e)]
+        return 'ValidationFailed', [str(e)], None

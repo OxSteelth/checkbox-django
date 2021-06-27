@@ -1152,7 +1152,7 @@ def createNTSwitch(request):
         if form.is_valid():
             
             icp_entry = form.cleaned_data['icp_identifier']
-            result, customerCategory = validateICPAsCustomer(id=icp_entry)
+            result, customerCategory, propertyname = validateICPAsCustomer(id=icp_entry)
 
             if result=='CanSupply':
                 messages.success(request, 'Switch file created')

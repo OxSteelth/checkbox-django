@@ -222,17 +222,18 @@ def select_property(request):
         if form.is_valid():
             if form.cleaned_data['property_name'] == 'ICP':
                 customericp = form.cleaned_data['icp_identifier']
-                result, customerCategory = validateICPAsCustomer(id=customericp)
+                result, customerCategory, propertyName = validateICPAsCustomer(id=customericp)
                 
             else:
                 customericp = form.cleaned_data['property_name']
-                result, customerCategory = validateICPAsCustomer(id=customericp)
+                result, customerCategory, propertyName = validateICPAsCustomer(id=customericp)
 
             # successful validation
             if result=='CanSupply':
                 request.session['customericp'] = customericp
-                _,a = properties[[a for a,b in properties].index(customericp)]
-                request.session['propertyname'] = a
+                
+                # _,a = properties[[a for a,b in properties].index(customericp)]
+                request.session['propertyname'] = propertyName
                 request.session['customercategory'] = customerCategory
 
                 messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
