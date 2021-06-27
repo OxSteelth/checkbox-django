@@ -79,7 +79,7 @@ def validateICPAsCustomer(id):
         propertynameSuburb = data[0]['Address']['PhysicalAddressSuburb']
         propertynameRegion = data[0]['Address']['PhysicalAddressRegion']            
 
-        propertyname = (propertynameUnit + ', ') if propertynameUnit != '' else ''
+        propertyname = ('UNIT ' + propertynameUnit + ', ') if propertynameUnit != '' else ''
         propertyname = propertyname + propertynameNumber + ' ' +  propertynameStreet + ' ' + propertynameSuburb + ' ' + propertynameRegion
 
         id_status = [
