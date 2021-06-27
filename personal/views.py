@@ -199,6 +199,7 @@ def select_property(request):
             data = request.session['property_choices']
             properties = {
                 x['ICPIdentifier']: 
+                (('UNIT ' + x['Address']['PhysicalAddressUnit'] + ', ') if x['Address']['PhysicalAddressUnit'] != '' else '') +
                 x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
                 x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
                 x['Address']['PropertyNameOrDescription'] + ' ' +
