@@ -259,6 +259,7 @@ def select_property(request):
 
 
 def signup(request):
+    request.session.clear_expired()
 
     customerfirstname = request.session['customerfirstname']
     customerlastname = request.session['customerlastname']
@@ -266,18 +267,22 @@ def signup(request):
     propertyname = request.session['propertyname']
     customericp = request.session['customericp']
 
-    planCategory = request.session['customercategory']
+    try:
+        planCategory = request.session['customercategory']
 
-    planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
-        networkcategory=planCategory['DistributorPriceCategoryCode'],
-        mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-        losscategory=planCategory['DistributorLossCategoryCode'],
-    )
-    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-        customer_category__customer_category=planType,
-    ))
+        planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
+            networkcategory=planCategory['DistributorPriceCategoryCode'],
+            mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
+            losscategory=planCategory['DistributorLossCategoryCode'],
+        )
+        customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+            customer_category__customer_category=planType,
+        ))
 
-    fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+    
+    except (IndexError, RetailPricePlan.DoesNotExist):
+        fixd_con, vari_kwh = None, None
 
     if request.method == 'GET':
         form = NewCustomerSignUpForm()
@@ -347,7 +352,7 @@ def signup(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                messages.error(request, "Oops, something's gone wrong. Please try again.")
             
             return redirect('/')
 

@@ -109,6 +109,7 @@ $("#popup").submit(function(event){
 
         </div>
 
+        {% if variablecharge != None or fixedcharge != None %}
         <div class="row align-items-center">
 
             <div class="col-md">
@@ -119,7 +120,15 @@ $("#popup").submit(function(event){
 
             </div>
         </div>
+        {% else %}
+        <div class="row align-items-center">
 
+            <div class="col-md">
+                <h4 class="pb-3">What you'll pay</h4>
+                <p>We'll send through confirmation of what you'll be paying before we process your application.</p>
+            </div>
+        </div>
+        {% endif %}
 
         <div class="row pt-3">
             <div class="p-3">
@@ -135,11 +144,11 @@ $("#popup").submit(function(event){
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
 
                     <div id="la" style="display:none;">
-                        I understand that this information is collected so 3T POWER NZ can provide me with further information on pricing and contract details to supply me with electricity.
+                        I understand that this information is collected so 3T POWER NZ can provide me with information on pricing and the contract agreement to supply me with electricity.
                         
                         By submitting this form, I acknowledge that all the information I have supplied is correct to the best of my knowledge, and I agree to take the supply of electricity from 3T POWER NZ on its Standard Terms and Conditions.
                         
-                        I also acknowledge that the details set out in the quote which will be emailed to me will form part of final agreement.                     
+                        I also acknowledge that the details set out in the quote may be subject to final confirmation, and forms part of customer contract with 3T POWER NZ.
                     </div>
 
                     <div class="pt-3 form-actions">
