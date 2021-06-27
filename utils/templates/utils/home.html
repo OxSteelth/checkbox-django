@@ -7,33 +7,46 @@
 <div class="container">
     <div class="p-3">
 
-        <h1>SETTINGS</h1>
-        <p>Change settings and upload static data here.</p>
+        <h1>CheckBox Settings</h1>
 
-        <h4 class="py-3">Static Data</h4>
-        <p>Update NSP tables, Loss Category (Factor) Codes, and Register Content Codes using current Registry data.</p>
-        
-        <div class="row">
-                <a class="ml-3" href="{% url 'update_nsp_table' %}">NSP table</a>
-        </div>
-        <div class="row">
-                <a class="ml-3" href="{% url 'update_loss_category_codes' %}">Loss Category Codes</a>
-        </div>
-        <div class="row pb-5">
-                <a class="ml-3" href="{% url 'update_register_content_codes' %}">Register Content Codes</a>
+        <div class="py-3">
+            <h4 class="py-3">Pricing Plans</h4>
+                <p>Update with new prices here.</p>
+                <div class="row">
+                    <a class="ml-3" href="{% url 'updatepriceplans' %}">Update Pricing Plans</a>
+                </div>
+                <div class="row">
+                    <a class="ml-3" href="{% url 'updatepriceplancomponents' %}">Update Pricing Plan Components</a>
+                </div>
         </div>
 
-        
-        <h4 class="py-3">Network Category Codes</h4>
-            <p>Set up network category codes using current Registry data.</p>
+
+        <div class="py-3">
+            <h4 class="py-3">Static Data</h4>
+            <p>Update NSP tables, Loss Category (Factor) Codes, and Register Content Codes using current Registry data.</p>
+            
             <div class="row">
-                <a class="ml-3" href="{% url 'update_network_categories' %}">Network Categories</a>
+                    <a class="ml-3" href="{% url 'update_nsp_table' %}">NSP table</a>
             </div>
-            <div class="row pb-5">
-                <a class="ml-3" href="{% url 'update_network_components' %}">Network Price Components</a>
+            <div class="row">
+                    <a class="ml-3" href="{% url 'update_loss_category_codes' %}">Loss Category Codes</a>
             </div>
+            <div class="row">
+                    <a class="ml-3" href="{% url 'update_register_content_codes' %}">Register Content Codes</a>
+            </div>
+        </div>
 
-
+        
+        <div class="py-3">
+            <h4 class="py-3">Network Category Codes</h4>
+                <p>Set up network category codes using current Registry data.</p>
+                <div class="row">
+                    <a class="ml-3" href="{% url 'update_network_categories' %}">Network Categories</a>
+                </div>
+                <div class="row">
+                    <a class="ml-3" href="{% url 'update_network_components' %}">Network Price Components</a>
+                </div>
+        </div>
 
     </div>
 

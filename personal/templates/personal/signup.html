@@ -93,19 +93,39 @@ $("#popup").submit(function(event){
 
         <div class="row align-items-center">
             <div class="col pb-3">
-
                 <h1>Complete your application</h1>
-                <p>Please complete the form below to sign up to our service.</p>
+            </div>
+        </div>
 
-                <h5>{{ customername }}</h5>
-                <h5>{{ email }}</h5>
-                <h5>{{ propertyname }}</h5>
+        <div class="row align-items-center">
+
+            <div class="col-md pb-3">
+
+                <h5 class="pb-1">{{ customername }}</h5>
+                <p>{{ email }}</p>
+                <p>{{ propertyname }}</p>
               
             </div>
 
         </div>
 
-        <div class="row">
+        <div class="row align-items-center">
+
+            <div class="col-md">
+                <h4 class="pb-3">What you'll pay</h4>
+                <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
+                <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
+                <p>All prices are exclusive of GST</p>
+
+            </div>
+        </div>
+
+
+        <div class="row pt-3">
+            <div class="p-3">
+                <p>Please complete the form below to sign up to our service.</p>
+            </div>
+
             <form id="popup" method="post">
                 <div class="col">
                     {% csrf_token %}

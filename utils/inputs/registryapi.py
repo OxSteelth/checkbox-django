@@ -64,15 +64,24 @@ def validateICPAsCustomer(id):
     print(data)
 
     try:
+        networkPricingCode = data[0]['Pricing']['DistributorPriceCategoryCode']
+        lossCode = data[0]['Pricing']['DistributorLossCategoryCode']
+        mepCode = data[0]['Metering']['MeteringEquipmentProviderParticipantID']
+        customerCategory = {
+            'DistributorPriceCategoryCode': networkPricingCode,
+            'MeteringEquipmentProviderParticipantID': mepCode,
+            'DistributorLossCategoryCode': lossCode
+            }
+
         id_status = [
             data[0]['ICPStatus'],           # Needs to be 2
             data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
             data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
-            data[0]['Pricing']['DistributorPriceCategoryCode'],     # Needs to match
+            networkPricingCode,     # Needs to match
             data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
             data[0]['Trader']['ProfileCode'],
             data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
-            data[0]['Metering']['MeteringEquipmentProviderParticipantID'],      # equals one of our listed MEP providers
+            mepCode,      # equals one of our listed MEP providers
             max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
             'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']],       # a HHR component exists
         ]
@@ -103,8 +112,8 @@ def validateICPAsCustomer(id):
         print([id_status[i] in v for i, v in enumerate(checklist)])
 
         if all([id_status[i] in v for i, v in enumerate(checklist)]):
-            return 'CanSupply'
+            return 'CanSupply', customerCategory
         else:
-            return 'CannotSupply'
-    except:
-        return 'ValidationFailed'
+            return 'CannotSupply', customerCategory
+    except Exception as e:
+        return 'ValidationFailed', [str(e)]

@@ -222,17 +222,18 @@ def select_property(request):
         if form.is_valid():
             if form.cleaned_data['property_name'] == 'ICP':
                 customericp = form.cleaned_data['icp_identifier']
-                result = validateICPAsCustomer(id=customericp)
+                result, customerCategory = validateICPAsCustomer(id=customericp)
                 
             else:
                 customericp = form.cleaned_data['property_name']
-                result = validateICPAsCustomer(id=customericp)
+                result, customerCategory = validateICPAsCustomer(id=customericp)
 
             # successful validation
             if result=='CanSupply':
                 request.session['customericp'] = customericp
                 _,a = properties[[a for a,b in properties].index(customericp)]
                 request.session['propertyname'] = a
+                request.session['customercategory'] = customerCategory
 
                 messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
                 return redirect('/join/select_property/signup/')
@@ -265,6 +266,19 @@ def signup(request):
     propertyname = request.session['propertyname']
     customericp = request.session['customericp']
 
+    planCategory = request.session['customercategory']
+
+    planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
+        networkcategory=planCategory['DistributorPriceCategoryCode'],
+        mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
+        losscategory=planCategory['DistributorLossCategoryCode'],
+    )
+    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+        customer_category__customer_category=planType,
+    ))
+
+    fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+
     if request.method == 'GET':
         form = NewCustomerSignUpForm()
     else:
@@ -296,8 +310,10 @@ def signup(request):
                     "firstname": customerfirstname,
                     "lastname": customerlastname,
                     "email": replyto,
-                    "propertyname":propertyname,
+                    "propertyname": propertyname,
                     "icp": icp,
+                    "fixedprice": fixd_con,
+                    "variableprice": vari_kwh,
                     }
 
                 customerdata.update(form.cleaned_data)
@@ -311,7 +327,7 @@ def signup(request):
 					+ "Contact : " + replyto + "\n"    \
 					+ "Property : " + propertyname + "\n"    \
 					+ "ICP # : " +  icp + "\n"      \
-					+ "Message : " + str(form.cleaned_data)
+					+ "Message : " + str("New customer sign up. See attached.")
                 try:
                     msg = EmailMessage(
                         'Website contact',
@@ -322,7 +338,7 @@ def signup(request):
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
                         )
-                    msg.attach('customersignupdata.csv', output.getvalue(), 'text/csv')
+                    msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
                     msg.send()
 
                 except BadHeaderError:
@@ -340,6 +356,8 @@ def signup(request):
         'customername': customerfirstname + ' ' + customerlastname,
         'email': customeremail,
         'icp': customericp,
+        'fixedcharge': fixd_con,
+        'variablecharge': vari_kwh,
         'form': form,
         'seo_title': 'Sign Up | 3T POWER NZ',
         'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',

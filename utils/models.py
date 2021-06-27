@@ -31,6 +31,9 @@ class NetworkPricingComponent(models.Model):
 class RetailPricePlan(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network Code")
     customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
+    networkcategory = models.CharField(max_length=32, verbose_name="Network Pricing Category")
+    mepcode = models.CharField(max_length=32, verbose_name="Registered MEP")
+    losscategory = models.CharField(max_length=32, verbose_name="Loss code category")
 
     class Meta:
         verbose_name_plural = "Price Plans | Retail"

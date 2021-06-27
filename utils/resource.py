@@ -116,3 +116,32 @@ class NetworkPricingComponentResource(resources.ModelResource):
         report_skipped = True
 
 
+# RETAIL PRICING
+
+class RetailPricePlanResource(resources.ModelResource):
+
+    class Meta:
+        model = RetailPricePlan
+        exclude = ('id',)
+        import_id_fields = ('network',
+            'customer_category',
+            )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
+
+class RetailPriceComponentResource(resources.ModelResource):
+    customer_category = fields.Field(column_name='customer_category',
+                        attribute='customer_category',
+                        widget=ForeignkeyRequiredWidget(RetailPricePlan, 'customer_category'),
+                        saves_null_values=False)
+
+    class Meta:
+        model = RetailPriceComponent
+        exclude = ('id',)
+        import_id_fields = ('item_code',
+            'customer_category',
+            )
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True

@@ -21,6 +21,9 @@ class RetailPricePlanAdmin(admin.ModelAdmin):
     list_display = (
         'network',
         'customer_category',
+        'networkcategory',
+        'mepcode',
+        'losscategory',
         )
     inlines = [RetailPriceComponentAdmin,]
 
