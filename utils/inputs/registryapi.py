@@ -121,8 +121,8 @@ def validateICPAsCustomer(id):
         print([id_status[i] in v for i, v in enumerate(checklist)])
 
         if all([id_status[i] in v for i, v in enumerate(checklist)]):
-            return 'CanSupply', customerCategory, propertyname
+            return 'CanSupply', customerCategory, propertyname, data
         else:
-            return 'CannotSupply', customerCategory, propertyname
+            return 'CannotSupply', customerCategory, propertyname, data
     except Exception as e:
-        return 'ValidationFailed', [str(e)], None
+        return 'ValidationFailed', [str(e)], None, data

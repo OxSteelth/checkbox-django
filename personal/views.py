@@ -20,6 +20,7 @@ from utils.inputs.credentials import trader
 
 import requests
 import csv
+import time
 from io import StringIO
 
 # Create your views here.
@@ -147,11 +148,19 @@ def join(request):
             suburb = form.cleaned_data['suburb']
             city = form.cleaned_data['city']
 
-            property_choices = getIDBySearch(
-                streetNumber=street_number,
-                streetName=street_name,
-                suburbOrTown=suburb,
-                region=city)
+            t_end = time.time() + 60 * 1        # 60 seconds timeout
+            while True and (time.time() < t_end):
+                property_choices = getIDBySearch(
+                    streetNumber=street_number,
+                    streetName=street_name,
+                    suburbOrTown=suburb,
+                    region=city)
+                if 'Code' in property_choices:
+                    if property_choices['Code']==500:
+                        print('error')
+                        continue
+                    else: break
+                else: break
 
             if property_choices:
                 # create list of property choices from specific match
@@ -163,11 +172,18 @@ def join(request):
 
             else:
                 # else, create list of property choices from street name and number only [without suburb] and in AKL
-                property_choices = getIDBySearch(
-                    streetNumber=street_number,
-                    streetName=street_name,
-                    suburbOrTown='',
-                    region='AUCKLAND')
+                t_end = time.time() + 60 * 1        # 60 seconds timeout
+                while True and (time.time() < t_end):
+                    property_choices = getIDBySearch(
+                        streetNumber=street_number,
+                        streetName=street_name,
+                        suburbOrTown='',
+                        region='AUCKLAND')
+                    if 'Code' in property_choices:
+                        if property_choices['Code']==500:
+                            continue
+                        else: break
+                    else: break
                 
                 if property_choices:
                     # if property choices exist, save into session data
@@ -178,7 +194,7 @@ def join(request):
                     request.session['customeremail'] = form.cleaned_data['from_email']
 
                 else:
-                    messages.success(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+                    messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
             return redirect('/join/select_property/')
 
@@ -223,11 +239,27 @@ def select_property(request):
         if form.is_valid():
             if form.cleaned_data['property_name'] == 'ICP':
                 customericp = form.cleaned_data['icp_identifier']
-                result, customerCategory, propertyName = validateICPAsCustomer(id=customericp)
                 
+                t_end = time.time() + 60 * 1
+                while True and (time.time() < t_end):
+                    result, customerCategory, propertyName, data = validateICPAsCustomer(id=customericp)
+                    if 'Code' in data:
+                        if data['Code']==500:
+                            continue
+                        else: break
+                    else: break
+
             else:
                 customericp = form.cleaned_data['property_name']
-                result, customerCategory, propertyName = validateICPAsCustomer(id=customericp)
+
+                t_end = time.time() + 60 * 1
+                while True and (time.time() < t_end):
+                    result, customerCategory, propertyName, data = validateICPAsCustomer(id=customericp)
+                    if 'Code' in data:
+                        if data['Code']==500:
+                            continue
+                        else: break
+                    else: break
 
             # successful validation
             if result=='CanSupply':

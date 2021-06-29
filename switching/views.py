@@ -11,7 +11,7 @@ from utils.inputs.credentials import *
 from utils.inputs.registryapi import *
 import pandas as pd
 from .forms import *
-
+import time
 from django.http import HttpResponse
 import csv
 from datetime import date, datetime, timezone
@@ -1152,7 +1152,15 @@ def createNTSwitch(request):
         if form.is_valid():
             
             icp_entry = form.cleaned_data['icp_identifier']
-            result, customerCategory, propertyname = validateICPAsCustomer(id=icp_entry)
+            
+            t_end = time.time() + 60 * 1
+            while True and (time.time() < t_end):
+                result, customerCategory, propertyname, data = validateICPAsCustomer(id=icp_entry)
+                if 'Code' in data:
+                    if data['Code']==500:
+                        continue
+                    else: break
+                else: break
 
             if result=='CanSupply':
                 messages.success(request, 'Switch file created')
