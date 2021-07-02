@@ -798,7 +798,7 @@ def send_eiep4(request):
             detail_records = len(qs.values_list('detail_record_type', flat=True))
 
             report_period_start = date(billing_year, billing_month, 1).strftime("%d/%m/%Y")
-            report_period_end = date(billing_year, billing_month, num_days).strftime("%d/%m/%Y")
+            report_period_end = max(list(qs.values_list('event_date', flat=True).distinct()))
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
             utility_type = 'E'     # E, electricity
