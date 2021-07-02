@@ -544,7 +544,7 @@ def export_eiep4(request):
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
             detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-            report_period_start = date(billing_year, billing_month, 1).strftime("%d/%m/%Y")
+            report_period_start = report_period_start = min(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
             report_period_end = max(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
@@ -797,7 +797,7 @@ def send_eiep4(request):
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
             detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-            report_period_start = date(billing_year, billing_month, 1).strftime("%d/%m/%Y")
+            report_period_start = min(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
             report_period_end = max(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
