@@ -706,29 +706,35 @@ def create_billed(request):
 
     if request.method=='POST':
         if form.is_valid():
-            cd = form.cleaned_data
-            billing_month = int(cd.get('month'))
-            billing_year = int(cd.get('year'))
 
-            df = s_billed(billing_month=billing_month, billing_year=billing_year)
-            cols = [f.name for f in Billed._meta.get_fields()][1:]
+            try:
+                cd = form.cleaned_data
+                billing_month = int(cd.get('month'))
+                billing_year = int(cd.get('year'))
 
-            data = Dataset(headers=cols)
-            data.extend(df.to_records(index=True))
-            resource_billed = BilledResource()
-            result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+                df = s_billed(billing_month=billing_month, billing_year=billing_year)
 
-            errors = [result.has_validation_errors(), result.has_errors()]
-            if any(errors):
-                messages.error("Error", result.invalid_rows)
+                cols = [f.name for f in Billed._meta.get_fields()][1:]
 
-            else:
-                result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
-                messages.success(request, result.totals)
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                resource_billed = BilledResource()
+                result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
 
-            form = BillingForm()
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.error("Error", result.invalid_rows)
 
-            return redirect('/reconciliation/')
+                else:
+                    result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                form = BillingForm()
+
+                return redirect('/reconciliation/')
+
+            except Exception as e:
+                messages.error(requests, str(e))
 
     return render(request, 'reconciliation/createview.html', {"form": form})
 
