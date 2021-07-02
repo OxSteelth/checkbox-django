@@ -37,7 +37,7 @@ class RetailPricePlan(models.Model):
 
     class Meta:
         verbose_name_plural = "Price Plans | Retail"
-        unique_together = (("network", "customer_category"),)
+        unique_together = (("network", "networkcategory", "mepcode", "losscategory"),)
 
     def __str__(self):
         return self.customer_category
@@ -51,7 +51,7 @@ class RetailPriceComponent(models.Model):
 
     class Meta:
         verbose_name_plural = "Individual Price Components | Retail"
-        unique_together = (("customer_category", "uom", "retail_price_category"),)
+        unique_together = (("customer_category", "item_code"),)
 
     def __str__(self):
         return "{}".format(self.item_code)
