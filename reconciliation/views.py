@@ -707,34 +707,31 @@ def create_billed(request):
     if request.method=='POST':
         if form.is_valid():
 
-            try:
-                cd = form.cleaned_data
-                billing_month = int(cd.get('month'))
-                billing_year = int(cd.get('year'))
+            cd = form.cleaned_data
+            billing_month = int(cd.get('month'))
+            billing_year = int(cd.get('year'))
 
-                df = s_billed(billing_month=billing_month, billing_year=billing_year)
+            df = s_billed(billing_month=billing_month, billing_year=billing_year)
 
-                cols = [f.name for f in Billed._meta.get_fields()][1:]
+            cols = [f.name for f in Billed._meta.get_fields()][1:]
 
-                data = Dataset(headers=cols)
-                data.extend(df.to_records(index=True))
-                resource_billed = BilledResource()
-                result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+            data = Dataset(headers=cols)
+            data.extend(df.to_records(index=True))
+            resource_billed = BilledResource()
+            result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
 
-                errors = [result.has_validation_errors(), result.has_errors()]
-                if any(errors):
-                    messages.error("Error", result.invalid_rows)
+            errors = [result.has_validation_errors(), result.has_errors()]
+            if any(errors):
+                messages.error("Error", result.invalid_rows)
 
-                else:
-                    result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
-                    messages.success(request, result.totals)
+            else:
+                result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
+                messages.success(request, result.totals)
 
-                form = BillingForm()
+            form = BillingForm()
 
-                return redirect('/reconciliation/')
+            return redirect('/reconciliation/')
 
-            except Exception as e:
-                messages.error(requests, str(e))
 
     return render(request, 'reconciliation/createview.html', {"form": form})
 
