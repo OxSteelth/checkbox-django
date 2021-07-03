@@ -15,7 +15,7 @@ from customers.models import *
 client_id = 'B203D8CB8E2C4CB8AF8C7D52ACF893F1'
 client_secret = 'N5UIyJ6NpQnHUgmJhcfcQljOw5F_54W02UcW1AN109R1K7Nw'
 redirect_url = 'https://www.xero.com/nz/'
-scope = 'offline_access accounting.transactions accounting.contacts'
+scope = 'offline_access accounting.transactions accounting.settings accounting.contacts'
 b64_id_secret = base64.b64encode(bytes(client_id + ':' + client_secret, 'utf-8')).decode('utf-8')
 s3 = boto3.client('s3')
 
@@ -265,3 +265,69 @@ def XeroRequestsDraftInvoices(df):
     json_response = response.json()
 
     return json_response
+
+def XeroRequestsUpdateItems(ls):
+    # Automatically creates and/or updates customers on Xero for billing
+    obj = s3.get_object(Bucket=bucket, Key='admin' + '/' + 'refresh_token.txt')
+    old_refresh_token = obj['Body'].read().decode('utf-8')
+    new_tokens = XeroRefreshToken(old_refresh_token)
+    xero_tenant_id = XeroTenants(new_tokens[0])
+    
+    # Creation of json file
+    
+    # qs = RetailPriceComponent.objects.all()
+
+    # filter by list of items updated
+    qs = RetailPriceComponent.objects.filter(
+        item_code__in=ls,
+    )
+
+    fields = [f.name for f in RetailPriceComponent._meta.get_fields()][3:]
+    qs = qs.values(*fields,)
+    qs.order_by(*fields,)
+    df = pd.DataFrame(list(qs))
+    df.drop('uom', axis=1, inplace=True)
+    df.columns = ['Code', 'Name', 'UnitPrice']
+    df['Description'] = df['Name']                         # Sales Description that shows up on invoice
+    df.insert(4, column='AccountCode', value=str(200))    # code all items to '200 - Sales to customers'
+    df.insert(5, column='IsSold', value=True)
+    df.insert(6, column='IsPurchased', value=False)
+
+    # Nest the dataframe
+    cols = df.columns.difference(['Code','Name','Description','IsSold','IsPurchased'])    # columns to keep as meta
+    data_upload = df.groupby(['Code','Name','Description','IsSold','IsPurchased'])[cols]
+    data_upload = data_upload.apply(lambda x: x.to_dict('records')[0])
+    data_upload = data_upload.reset_index(name='SalesDetails')
+    
+    n = 100     # chunk size, Xero API Items can only upload 100 items at a time
+    chunked_data = [data_upload[i:i+n] for i in range(0, data_upload.shape[0], n)]
+
+    json_result = []
+
+    for i in range(0, len(chunked_data)):
+
+        data = chunked_data[i].to_json(orient='records')
+        data = json.loads(data, object_hook=remove_nulls)     # object_hook added to remove keys with None value
+        # Different json structure for Xero if more than one element
+        data = {"Items": data}
+
+        # Upload draft invoices to Xero
+        post_url = 'https://api.xero.com/api.xro/2.0/Items?unitdp=4'
+        response = requests.post(post_url,
+                                headers = {
+                                    'Authorization': 'Bearer ' + new_tokens[0],
+                                    'Xero-tenant-id': xero_tenant_id,
+                                    'Accept': 'application/json'
+                                },
+                                json = data)
+                                
+        json_response = response.json()
+        print(json_response)
+
+        if 'Status' in json_response:
+            json_result.append(json_response['Status'])
+
+        else:
+            json_result.append(json_response)
+    
+    return json_result

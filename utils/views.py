@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect
 from tablib import Dataset
 from utils.resource import *
+from utils.inputs.xerorequests import *
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils.safestring import mark_safe
+
 
 # Create your views here.
 @login_required
@@ -53,17 +56,29 @@ def updatepriceplancomponents(request):
         data, imported_data = Dataset(headers=cols), Dataset()
         imported_data = imported_data.load(myfile.read().decode(), format='csv')
         data.extend(imported_data)
-
+      
         resource_obj = RetailPriceComponentResource()
         result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
-
         errors = [result.has_validation_errors(), result.has_errors()]
         if any(errors):
             print("Error", result.invalid_rows)
 
         else:
             result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
-            messages.info(request, result.totals)
+        
+            try:
+                # only updates item codes that are new or updated 
+                ls = [i.object_id for i in result.rows if (i.import_type=='new' or i.import_type=='update')]
+                ls = [RetailPriceComponent.objects.get(id=x).item_code for x in ls]
+
+                if ls:
+                    json_result = XeroRequestsUpdateItems(ls)
+                    print(ls, json_result)
+
+            except AttributeError as e:
+                print("Error", e)
+            
+            messages.info(request, mark_safe(', <br/>'.join('{}: {}'.format(key, val) for key, val in result.totals.items())))
 
         return redirect('/utils/')
 
