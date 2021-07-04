@@ -446,11 +446,10 @@ def seo_attr(request):
         'og_type': 'website',
         'og_title': '3T POWER NZ | The independent power company for your business',
         'og_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
-        'og_img': 'img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg',
+        'default_og_img': 'img/default.jpg',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
-        'twitter_domain': '',
         'twitter_title': '3T POWER NZ | The independent power company for your business',
         'twitter_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
-        'twitter_img': 'img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg',
+        'default_twitter_img': 'img/default.jpg',
     }
