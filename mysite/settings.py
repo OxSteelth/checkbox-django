@@ -35,8 +35,8 @@ ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'www.3tcompany.co.nz']
 
 # USE_X_FORWARDED_HOST = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-
+# SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True
 
 # Application definition
 
