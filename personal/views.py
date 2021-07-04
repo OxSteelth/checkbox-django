@@ -442,4 +442,15 @@ def seo_attr(request):
         'seo_title': '3T POWER NZ | The independent power company for your business',
         'seo_keywords': 'best power company, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
         'seo_description': 'Join NZ\'s best power company for your business. Switch to our business power plans for more affordable and fair rates. A simple service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        # <-- Facebook Meta Tags -->
+        'og_type': 'website',
+        'og_title': '3T POWER NZ | The independent power company for your business',
+        'og_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'og_img': 'img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg',
+        # <-- Twitter Meta Tags -->
+        'twitter_card':'summary_large_image',
+        'twitter_domain': '',
+        'twitter_title': '3T POWER NZ | The independent power company for your business',
+        'twitter_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'twitter_img': 'img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg',
     }
