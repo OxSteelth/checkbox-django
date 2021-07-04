@@ -10,19 +10,19 @@
 	<link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.ico' %}"/>
 
 	<!-- Facebook Meta Tags -->
-	<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+	{% comment %} <meta property="og:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}"> {% endcomment %}
 	<meta property="og:type" content="{{ og_type | safe }}">
 	<meta property="og:title" content="{{ og_title | safe }}">
 	<meta property="og:description" content="{{ og_description | safe }}">
-	<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static twitter_img | safe %}">
+	<meta property="og:image" content="{{ request.scheme }}s://{{ request.get_host }}{% static twitter_img | safe %}">
 
 	<!-- Twitter Meta Tags -->
 	<meta name="twitter:card" content="{{ twitter_card | safe }}">
 	<meta property="twitter:domain" content="{{ request.get_host }}{{ twitter_domain | safe }}">
-	<meta property="twitter:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+	{% comment %} <meta property="twitter:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}"> {% endcomment %}
 	<meta name="twitter:title" content="{{ twitter_title | safe }}">
 	<meta name="twitter:description" content="{{ twitter_description | safe }}">
-	<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static twitter_img | safe %}">
+	<meta name="twitter:image" content="{{ request.scheme }}s://{{ request.get_host }}{% static twitter_img | safe %}">
 
 	{% load static %}
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-170101087-1"></script>
