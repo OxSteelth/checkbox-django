@@ -13,14 +13,14 @@
 	<meta property="og:type" content="{{ og_type | safe }}">
 	<meta property="og:title" content="{{ og_title | safe }}">
 	<meta property="og:description" content="{{ og_description | safe }}">
-	<meta property="og:image" content="{% if og_img %}{{ og_img }}{% else %}{{ request.scheme }}s://{{ request.get_host }}{% static 'img/img.svg' %}{% endif %}">
+	<meta property="og:image" content="{% if og_img %}{{ og_img }}{% else %}https://checkbox-files.s3.ap-southeast-2.amazonaws.com/blog/img/default_img.jpg{% endif %}">
 	{% comment %} <meta property="og:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}"> {% endcomment %}
 
 	<!-- Twitter Meta Tags -->
 	<meta name="twitter:card" content="{{ twitter_card | safe }}">
 	<meta name="twitter:title" content="{{ twitter_title | safe }}">
 	<meta name="twitter:description" content="{{ twitter_description | safe }}">
-	<meta name="twitter:image" content="{% if twitter_img %}{{ twitter_img }}{% else %}{{ request.scheme }}s://{{ request.get_host }}{% static 'img/img.svg' %}{% endif %}">
+	<meta name="twitter:image" content="{% if twitter_img %}{{ twitter_img }}{% else %}https://checkbox-files.s3.ap-southeast-2.amazonaws.com/blog/img/default_img.jpg{% endif %}">
 	{% comment %} <meta property="twitter:domain" content="{{ request.get_host }}{{ twitter_domain | safe }}"> {% endcomment %}
 	{% comment %} <meta property="twitter:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}"> {% endcomment %}
 
