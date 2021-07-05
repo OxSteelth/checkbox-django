@@ -14,8 +14,8 @@
                 {% csrf_token %}
                 {{ form | crispy }}
 
-                <label for="cc-num" style="display:None;"></label>
-                <input name="cc-num" style="display:None;" required="" value="HubspotCollectedFormsWorkaround" id="cc-num">
+                <label for="amex" style="display:none">AMEX</label>
+                <input type="hidden" name="amex" required="" value="" id="amex">
 
                 <button type="submit" class="btn btn-outline-secondary btn-block", name="upload">Update</button>
             </form>
