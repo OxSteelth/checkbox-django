@@ -2,7 +2,7 @@ from django.shortcuts import render
 from blog.models import Post
 from django.views.generic import ListView, DetailView
 from django.utils.safestring import mark_safe
-
+from django.utils.html import escape
 
 # Create your views here.
 class PostListView(ListView):
@@ -22,16 +22,16 @@ class PostDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super(PostDetailView, self).get_context_data(**kwargs)
-        context['seo_title'] = mark_safe(self.object.title + ' | 3T POWER NZ')
-        context['seo_description'] = mark_safe(self.object.subtitle)
-        context['seo_keywords'] = mark_safe(self.object.keywords)
+        context['seo_title'] = escape(self.object.title + ' | 3T POWER NZ')
+        context['seo_description'] = escape(self.object.subtitle)
+        context['seo_keywords'] = escape(self.object.keywords)
 
-        context['og_title'] = mark_safe(self.object.title + ' | 3T POWER NZ')
-        context['og_description'] = mark_safe(self.object.subtitle)
+        context['og_title'] = escape(self.object.title + ' | 3T POWER NZ')
+        context['og_description'] = escape(self.object.subtitle)
         context['og_img'] = self.object.image.url
 
-        context['twitter_title'] = mark_safe(self.object.title + ' | 3T POWER NZ')
-        context['twitter_description'] = mark_safe(self.object.subtitle)
+        context['twitter_title'] = escape(self.object.title + ' | 3T POWER NZ')
+        context['twitter_description'] = escape(self.object.subtitle)
         context['twitter_img'] = self.object.image.url
 
         return context
