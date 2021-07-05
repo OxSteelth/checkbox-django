@@ -17,8 +17,8 @@
                 {% csrf_token %}
                 {{ form | crispy }}
 
-                <label for="cc-num" class="hidden">credit card HubspotCollectedFormsWorkaround https://community.hubspot.com/t5/APIs-Integrations/How-to-stop-collected-forms-from-collecting-a-form/m-p/299172#M28102</label>
-                <input name="cc-num" class="hidden" required="" value="HubspotCollectedFormsWorkaround" id="cc-num">
+                <label for="cc-num" style="display:None;"></label>
+                <input name="cc-num" style="display:None;" required="" value="HubspotCollectedFormsWorkaround" id="cc-num">
 
                 <button type="submit" class="btn btn-outline-secondary btn-block", name="upload">Create</button>
             </form>

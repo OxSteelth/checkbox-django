@@ -20,6 +20,10 @@
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
+
+                <label for="cc-num" style="display:None;"></label>
+                <input name="cc-num" style="display:None;" required="" value="HubspotCollectedFormsWorkaround" id="cc-num">
+
                 <button type="submit" class="btn btn-outline-secondary" name="confirm">Delete</button>
 
             </form>
