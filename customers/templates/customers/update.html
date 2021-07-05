@@ -1,5 +1,17 @@
 {% extends "personal/header.html" %}
 
+{% block js %}
+
+<script>
+
+$("#popup").submit(function(event){
+
+    });
+</script>
+
+{% endblock %}
+
+
 {% load crispy_forms_tags %}
 
 {% block content %}
@@ -10,12 +22,9 @@
 
     <div class="p-3">
         <div class="row">
-            <form method="post">
+            <form id="popup" method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
-
-                <span id="CollectedForms-9199665"></span>
-
                 <button type="submit" class="btn btn-outline-secondary btn-block", name="upload">Update</button>
             </form>
         </div>
