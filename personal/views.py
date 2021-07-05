@@ -441,13 +441,13 @@ def seo_attr(request):
     return {
         'seo_title': '3T POWER NZ: Join NZ\'s best independent power company',
         'seo_keywords': 'best power company, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'Join NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill against only what you use.',
+        'seo_description': 'NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill you against only what you use.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
         'og_title': '3T POWER NZ: Join NZ\'s best independent power company',
-        'og_description': 'Join NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill against only what you use.',
+        'og_description': 'NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill you against only what you use.',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
         'twitter_title': '3T POWER NZ: Join NZ\'s best independent power company',
-        'twitter_description': 'A more affordable and fair power company for your business. We use the latest data and cloud services to bill against only what you use.',
+        'twitter_description': 'NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill you against only what you use.',
     }
