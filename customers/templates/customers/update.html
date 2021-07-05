@@ -13,6 +13,7 @@
             <form method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
+                <label for="amex" style="display:none"></label>
                 <button type="submit" class="btn btn-outline-secondary btn-block", name="upload">Update</button>
             </form>
         </div>
