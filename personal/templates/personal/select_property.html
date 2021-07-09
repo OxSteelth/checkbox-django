@@ -64,7 +64,7 @@
             <p>Please select your property from the list below.</p>
         </div>
         <div class="row">
-            <form method="post">
+            <form id="selectproperty" method="post">
                 {% csrf_token %}
                 {{ form | crispy }}
                 <div class="py-md-3 form-actions">
