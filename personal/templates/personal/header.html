@@ -25,14 +25,6 @@
 	{% comment %} <meta property="twitter:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}"> {% endcomment %}
 
 	{% load static %}
-	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-170101087-1"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag(){dataLayer.push(arguments);}
-		gtag('js', new Date());
-
-		gtag('config', 'UA-170101087-1');
-	</script>
 
 	<!-- reCAPTCHA API -->
 	<script src='https://www.google.com/recaptcha/api.js?render={{recaptcha_site_key}}'></script>
@@ -95,9 +87,8 @@
 <!-- Alertify JavaScript -->
 <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>
 
-<!-- Start of HubSpot Embed Code -->
-<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
-<!-- End of HubSpot Embed Code -->
+{% block headerjs %}
+{% endblock %}
 
 </head>
 

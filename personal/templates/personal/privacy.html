@@ -1,5 +1,21 @@
 {% extends "personal/header.html" %}
 
+{% block headerjs %}
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-170101087-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-170101087-1');
+</script>
+
+<!-- Start of HubSpot Embed Code -->
+<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
+<!-- End of HubSpot Embed Code -->
+{% endblock %}
+
 {% block content %}
 <div class="container">
     <div class="col-md p-md-5">
