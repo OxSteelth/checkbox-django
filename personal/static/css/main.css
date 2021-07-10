@@ -127,11 +127,6 @@ h1, h2, h3, h4 {
   }
 
 
-.content_area h1, .content_area h2, .content_area h3, .content_area h4 {
-  font-family: "Montserrat", sans-serif;
-  color: #333333;
-}
-
 h5 {
   
   font-family: "Montserrat", sans-serif;
@@ -227,12 +222,12 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg");
+    background-image: url("/staticfiles/img/hero-home.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     
-    filter: grayscale(80%) opacity(80%);
+    filter: grayscale(40%) opacity(100%);
     
 
   }
@@ -276,12 +271,12 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/tyler-lastovich-etuPl3bjiOk-unsplash.jpg");
+    background-image: url("/staticfiles/img/hero-home.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     
-    filter: grayscale(70%) opacity(100%);
+    filter: grayscale(40%) opacity(100%);
     
 
   }
@@ -312,13 +307,7 @@ p, li, td, th{
 }
 
 
-.content_area {
-  width:100%;
-  padding-top: 5%;
-  padding-bottom: 0%;
-  background: url("/staticfiles/img/wave.svg") no-repeat top left;
-  background-size: cover;
-}
+
 
 .overlay {
   position: absolute;
@@ -326,7 +315,7 @@ p, li, td, th{
   width: 100%;
   top: 0;
   left: 0;
-  background: radial-gradient(circle at top left, #e33056ff 20%, #9198e5 80%);
+  background: radial-gradient(circle at top left, #e33056ff 50%, rgba(255, 255, 255, 0.0) 70%);
   border-radius: 0% 0% 0% 0%;
 
   opacity:0.7;
