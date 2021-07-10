@@ -45,6 +45,7 @@ else:
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
+
 SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
