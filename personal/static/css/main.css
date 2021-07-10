@@ -328,8 +328,8 @@ p, li, td, th{
   left: 0;
 
   background:
-    radial-gradient(circle at top left, #e33056ff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
-    radial-gradient(circle at bottom right, #e33056ff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
+    radial-gradient(ellipse at top left, #e33056ff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
+    radial-gradient(ellipse at bottom right, #e33056ff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
 
   border-radius: 0% 0% 0% 0%;
 
