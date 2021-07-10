@@ -26,6 +26,15 @@
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" defer></script>
 <script src="{% static 'js/google-api.js' %}"></script>
 
+  <script>
+    //global grecaptcha
+    grecaptcha.ready(function() {
+      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
+        document.getElementById('g-recaptcha-response').value = token;
+      });
+    });
+  </script>
+
 {% endblock %}
 
 
@@ -43,10 +52,12 @@
                 <form id="signup" method="post">
                     {% csrf_token %}
                     {% crispy form %}
-            <div class="py-3 form-actions">
-                <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
-            </div>
+                    <!-- reCAPTCHA input -->
+                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
 
+                    <div class="py-3 form-actions">
+                        <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
+                    </div>
             </div>
                 </form>
         </div>

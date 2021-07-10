@@ -142,51 +142,43 @@ def join(request):
         form = JoinForm(request.POST)
 
         if form.is_valid() and request.method=='POST':
+            ''' reCAPTCHA validation '''
+            recaptcha_response = request.POST.get('g-recaptcha-response')
+            
+            data = {
+            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+            'response': recaptcha_response
+            }
+            
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
 
-            street_number = form.cleaned_data['street_number']
-            street_name = form.cleaned_data['street_name']
-            suburb = form.cleaned_data['suburb']
-            city = form.cleaned_data['city']
+            print(result)
 
-            t_end = time.time() + 60 * 1        # 60 seconds timeout
-            while True and (time.time() < t_end):
-                property_choices = getIDBySearch(
-                    streetNumber=street_number,
-                    streetName=street_name,
-                    suburbOrTown=suburb,
-                    region=city)
-                if 'Code' in property_choices:
-                    if property_choices['Code']==500:
-                        print('error')
-                        continue
-                    else: break
-                else: break
+            ''' if reCAPTCHA returns True '''
+            if result['success']:
 
-            if property_choices:
-                # create list of property choices from specific match
-                request.session['property_choices'] = property_choices
-                # save customer name and email into session data
-                request.session['customerfirstname'] = form.cleaned_data['firstname']
-                request.session['customerlastname'] = form.cleaned_data['lastname']
-                request.session['customeremail'] = form.cleaned_data['from_email']
+                street_number = form.cleaned_data['street_number']
+                street_name = form.cleaned_data['street_name']
+                suburb = form.cleaned_data['suburb']
+                city = form.cleaned_data['city']
 
-            else:
-                # else, create list of property choices from street name and number only [without suburb] and in AKL
                 t_end = time.time() + 60 * 1        # 60 seconds timeout
                 while True and (time.time() < t_end):
                     property_choices = getIDBySearch(
                         streetNumber=street_number,
                         streetName=street_name,
-                        suburbOrTown='',
-                        region='AUCKLAND')
+                        suburbOrTown=suburb,
+                        region=city)
                     if 'Code' in property_choices:
                         if property_choices['Code']==500:
+                            print('error')
                             continue
                         else: break
                     else: break
-                
+
                 if property_choices:
-                    # if property choices exist, save into session data
+                    # create list of property choices from specific match
                     request.session['property_choices'] = property_choices
                     # save customer name and email into session data
                     request.session['customerfirstname'] = form.cleaned_data['firstname']
@@ -194,14 +186,43 @@ def join(request):
                     request.session['customeremail'] = form.cleaned_data['from_email']
 
                 else:
-                    messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+                    # else, create list of property choices from street name and number only [without suburb] and in AKL
+                    t_end = time.time() + 60 * 1        # 60 seconds timeout
+                    while True and (time.time() < t_end):
+                        property_choices = getIDBySearch(
+                            streetNumber=street_number,
+                            streetName=street_name,
+                            suburbOrTown='',
+                            region='AUCKLAND')
+                        if 'Code' in property_choices:
+                            if property_choices['Code']==500:
+                                continue
+                            else: break
+                        else: break
+                    
+                    if property_choices:
+                        # if property choices exist, save into session data
+                        request.session['property_choices'] = property_choices
+                        # save customer name and email into session data
+                        request.session['customerfirstname'] = form.cleaned_data['firstname']
+                        request.session['customerlastname'] = form.cleaned_data['lastname']
+                        request.session['customeremail'] = form.cleaned_data['from_email']
 
-            return redirect('/join/select_property/')
+                    else:
+                        messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+
+                return redirect('/join/select_property/')
+
+            else:
+                ''' if reCAPTCHA returns False '''
+                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                return redirect('/')
 
     context = {
         'form': form,
         'seo_title': 'Join Us | 3T POWER NZ',
         'seo_description': 'NZ\'s best power company for your business. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
+        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
     return render(request, "personal/join.html", context)

@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
+import json
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,15 +21,31 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'jkg$m+*9-+l%0hz@#1_%+(*i!l_8bs2y352npfs*vjv3-#r*wq'
+def get_secret(setting, secrets):
+    """Get secret setting or fail with ImproperlyConfigured"""
+    try:
+        return secrets[setting]
+    except KeyError:
+        raise ImproperlyConfigured("Set the {} setting".format(setting))
 
-GOOGLE_RECAPTCHA_SITE_KEY = '6LfncdEaAAAAANJEaR_lsXBxq8D6B4KaCChavnX2' #your reCAPTCHA SITE key 
-GOOGLE_RECAPTCHA_SECRET_KEY = '6LfncdEaAAAAAL4AXt3eMwuyMpI-5828l9Mb6GJi' #your reCAPTCHA SECRET key 
-SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
+if os.path.exists('secretkeys.json'):
+    with open(os.path.join(BASE_DIR, 'secretkeys.json')) as secretkeys:
+        secretkeys = json.load(secretkeys)
+
+    # SECURITY WARNING: keep the secret key used in production secret!
+    SECRET_KEY = get_secret('DJANGO_SECRET_KEY', secretkeys)
+    GOOGLE_RECAPTCHA_SITE_KEY = get_secret('GOOGLE_RECAPTCHA_SITE_KEY', secretkeys)
+    GOOGLE_RECAPTCHA_SECRET_KEY = get_secret('GOOGLE_RECAPTCHA_SECRET_KEY', secretkeys)
+
+else:
+    SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
+    GOOGLE_RECAPTCHA_SITE_KEY = os.environ['GOOGLE_RECAPTCHA_SITE_KEY']
+    GOOGLE_RECAPTCHA_SECRET_KEY = os.environ['GOOGLE_RECAPTCHA_SECRET_KEY']
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
+SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'checkbox-env.ap-southeast-2.elasticbeanstalk.com',
