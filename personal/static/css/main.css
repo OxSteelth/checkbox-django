@@ -96,8 +96,8 @@ a.button1:hover{
 @media all and (max-width:30em){
 
   a.button1{
-    display:block;
-    margin:0.4em auto;
+    display: block;
+    margin: 0.4em auto;
   }
 
 }
@@ -307,15 +307,30 @@ p, li, td, th{
 }
 
 
+/* animation for scroll down fade in */
+.tag {
+  opacity: 0;
+  transform: translate(0, 10vh);
+  transition: all 1s;
+}
 
+.tag.visible {
+  opacity: 1;
+  transform: translate(0, 0);
+}
 
+/* Hero fade in fade out overlay effect */
 .overlay {
   position: absolute;
   height: 100%;
   width: 100%;
   top: 0;
   left: 0;
-  background: radial-gradient(circle at top left, #e33056ff 50%, rgba(255, 255, 255, 0.0) 70%);
+
+  background:
+    radial-gradient(circle at top left, #e33056ff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
+    radial-gradient(circle at bottom right, #e33056ff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
+
   border-radius: 0% 0% 0% 0%;
 
   opacity:0.7;
@@ -324,9 +339,26 @@ p, li, td, th{
   align-items:center;
   justify-content: center;
   flex-direction: column;
+
+	-webkit-animation: gradientAnimation 15s ease infinite;
+	animation: gradientAnimation 15s ease infinite;
+
 }
 
 
+@-webkit-keyframes gradientAnimation {
+	0%   { background-position: 0% 30%, 0 0;}
+	50%  { background-position: 100% 70%, 0 0;}
+	100% { background-position: 0% 30%, 0 0;}
+}
+@keyframes gradientAnimation {
+	0%   { background-position: 0% 30%, 0 0;}
+	50%  { background-position: 100% 70%, 0 0;}
+	100% { background-position: 0% 30%, 0 0;}
+}
+
+
+/* Wave container stretch effect */
 
 .wave-container {
   background: #fff;
