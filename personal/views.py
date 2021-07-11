@@ -37,7 +37,7 @@ def index(request):
 def prices(request):
 
     context = {
-        'seo_title': 'Prices and Service Fees | 3T POWER NZ',
+        'seo_title': 'Prices and Rates | 3T POWER NZ',
         'seo_description': 'Switch to a more affordable and fair power company for your business. We offer a range of pricing plans that can best meet our customer\'s needs. Whether you\'re moving to a new site, or running a business, we can always talk through some options to find what\'s right for you.',
         }
 
