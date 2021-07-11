@@ -63,8 +63,8 @@ a:hover, a:hover h2, a:hover h4{
   font-size:90%;
 }
 
-.ajs-button.ajs-ok {
-  color: #e33056ff;
+.alertify .ajs-footer .ajs-buttons .ajs-button.ajs-ok {
+  color: #e33056ff !important;
 }
 
 
