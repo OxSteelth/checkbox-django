@@ -68,9 +68,10 @@ $("#popup").submit(function(event){
     // custom style.
     pre.style.maxHeight = "400px";
     pre.style.margin = "0";
-    pre.style.padding = "24px";
+    pre.style.padding = "12px 24px 30px 24px";
     pre.style.whiteSpace = "pre-line";
     pre.style.textAlign = "justify";
+    pre.style.fontFamily = "Montserrat, sans-serif";
     pre.appendChild(document.createTextNode($('#la').text()));
 
     alertify.confirm(pre, function (e) {
@@ -158,7 +159,7 @@ $("#popup").submit(function(event){
                     {% crispy form %}
 
                     <!-- reCAPTCHA input -->
-                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
+                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
 
                     <div id="la" style="display:none;">
                         I understand that this information is collected so 3T POWER NZ can provide me with information on pricing and the contract agreement to supply me with electricity.

@@ -63,6 +63,11 @@ a:hover, a:hover h2, a:hover h4{
   font-size:90%;
 }
 
+.ajs-button.ajs-ok {
+  color: #e33056ff;
+}
+
+
 a.button1 {
   display:inline-block;
   padding:0.35em 1.2em;
@@ -126,6 +131,9 @@ h1, h2, h3, h4 {
     color: #e33056ff;
   }
 
+label {
+  font-family: "Montserrat", sans-serif;
+  }
 
 h5 {
   
