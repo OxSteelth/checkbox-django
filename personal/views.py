@@ -93,11 +93,12 @@ def contact(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
-                name = form.cleaned_data['name']
+                firstname = form.cleaned_data['firstname']
+                lastname = form.cleaned_data['lastname']
                 replyto = form.cleaned_data['from_email']
                 address = form.cleaned_data['address']
                 message = form.cleaned_data['message']
-                body = "Name: " +  name + "\n"      \
+                body = "Name: " +  firstname + ' ' + lastname + "\n"      \
 					+ "Contact: " + replyto + "\n"    \
 					+ "Address: " +  address + "\n"      \
 					+ "Message: " + message

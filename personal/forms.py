@@ -10,10 +10,28 @@ class DateInput(forms.DateInput):
     input_type = "date"
 
 class ContactForm(forms.Form):
-    name = forms.CharField(required=True, label='Your full name', widget=forms.TextInput(attrs={'placeholder': "Joe Bloggs"}))
+    firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
+    lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
     from_email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
-    address = forms.CharField(required=True, label='Your address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting typing your address...",'onFocus':"geolocate()", 'type':"text"}))
+    address = forms.CharField(required=False, label='Your address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting typing your address...",'onFocus':"geolocate()", 'type':"text"}))
     message = forms.CharField(widget=forms.Textarea(attrs={'placeholder': "Enter your message"}), required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+
+        self.helper.layout = Layout(
+            Div(
+                Div('firstname',css_class='col-md-6',),
+                Div('lastname',css_class='col-md-6',),
+                css_class='row',
+            ),
+            'from_email',
+            'address',
+            'message',
+        )
 
 
 class JoinForm(forms.Form):

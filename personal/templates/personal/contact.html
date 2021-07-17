@@ -54,7 +54,7 @@
 
                 <form id="contactus" method="post">
                     {% csrf_token %}
-                    {{ form | crispy }}
+                    {% crispy form %}
     
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
