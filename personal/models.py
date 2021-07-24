@@ -19,26 +19,26 @@ class NewCustomerSignUp(models.Model):
 
     firstname = models.CharField(max_length=100, verbose_name="Customer first name")
     lastname = models.CharField(max_length=100, verbose_name="Customer last name")
-    customeremail = models.EmailField(max_length=254, verbose_name="Customer email")
+    email = models.EmailField(max_length=254, verbose_name="Customer email")
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
     # user enters
-    companyname = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")
+    company = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")
     industry = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000', verbose_name="ANZSIC code")
 
     phone = models.CharField(max_length=30, null=True, blank=True, verbose_name="Landline")
-    mobile = models.CharField(max_length=30, null=True, blank=True, verbose_name="Mobile number")
-    newconnection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
+    mobilephone = models.CharField(max_length=30, null=True, blank=True, verbose_name="Mobile number")
+    new_connection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
 
     # contract details
-    startdate = models.DateField(verbose_name="Contract start date")
-    medicallydependent = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Medically dependent customer")
-    vulnerablecustomer = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Vulnerable customer")
+    proposed_start_date = models.DateField(verbose_name="Contract start date")
+    medically_dependent = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Medically dependent customer")
+    vulnerable_customer = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Vulnerable customer")
 
     # TR standard switch, MI move in switch
-    switchtype = models.CharField(max_length=2, choices=SWITCH_TYPE_CHOICES, verbose_name="Switch type")
-    moveindate = models.DateField(null=True, blank=True, verbose_name="Move in date")
-    previousaddress = models.CharField(max_length=254, null=True, blank=True, verbose_name="Previous address")
+    switch_type = models.CharField(max_length=2, choices=SWITCH_TYPE_CHOICES, verbose_name="Switch type")
+    move_in_date = models.DateField(null=True, blank=True, verbose_name="Move in date")
+    previous_address = models.CharField(max_length=254, null=True, blank=True, verbose_name="Previous address")
 
     class Meta:
         verbose_name_plural = "New customer form"

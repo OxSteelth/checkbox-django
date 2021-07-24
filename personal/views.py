@@ -95,7 +95,7 @@ def contact(request):
             if result['success']:
                 firstname = form.cleaned_data['firstname']
                 lastname = form.cleaned_data['lastname']
-                replyto = form.cleaned_data['from_email']
+                replyto = form.cleaned_data['email']
                 address = form.cleaned_data['address']
                 message = form.cleaned_data['message']
                 body = "Name: " +  firstname + ' ' + lastname + "\n"      \
@@ -184,7 +184,7 @@ def join(request):
                     # save customer name and email into session data
                     request.session['customerfirstname'] = form.cleaned_data['firstname']
                     request.session['customerlastname'] = form.cleaned_data['lastname']
-                    request.session['customeremail'] = form.cleaned_data['from_email']
+                    request.session['customeremail'] = form.cleaned_data['email']
 
                 else:
                     # else, create list of property choices from street name and number only [without suburb] and in AKL
@@ -207,7 +207,7 @@ def join(request):
                         # save customer name and email into session data
                         request.session['customerfirstname'] = form.cleaned_data['firstname']
                         request.session['customerlastname'] = form.cleaned_data['lastname']
-                        request.session['customeremail'] = form.cleaned_data['from_email']
+                        request.session['customeremail'] = form.cleaned_data['email']
 
                     else:
                         messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
@@ -341,7 +341,12 @@ def signup(request):
         fixd_con, vari_kwh = None, None
 
     if request.method == 'GET':
-        form = NewCustomerSignUpForm()
+        form = NewCustomerSignUpForm(initial={
+            'firstname': customerfirstname,
+            'lastname': customerlastname,         
+            'email': customeremail,
+            'icp_identifier': customericp,
+            })
     else:
         form = NewCustomerSignUpForm(request.POST)
         if form.is_valid():

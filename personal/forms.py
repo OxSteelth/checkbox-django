@@ -2,7 +2,7 @@ from django import forms
 from .models import *
 from django.utils.safestring import mark_safe
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Field, Div, ButtonHolder, Submit
+from crispy_forms.layout import Layout, Field, Div, ButtonHolder, Submit, Hidden
 from crispy_forms.bootstrap import FormActions
 from django.core.validators import EMPTY_VALUES
 
@@ -12,7 +12,7 @@ class DateInput(forms.DateInput):
 class ContactForm(forms.Form):
     firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
     lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
-    from_email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
+    email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
     address = forms.CharField(required=False, label='Your address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting typing your address...",'onFocus':"geolocate()", 'type':"text"}))
     message = forms.CharField(widget=forms.Textarea(attrs={'placeholder': "Enter your message"}), required=False)
 
@@ -28,7 +28,7 @@ class ContactForm(forms.Form):
                 Div('lastname',css_class='col-md-6',),
                 css_class='row',
             ),
-            'from_email',
+            'email',
             'address',
             'message',
         )
@@ -37,7 +37,7 @@ class ContactForm(forms.Form):
 class JoinForm(forms.Form):
     firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
     lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
-    from_email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
+    email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
 
     address = forms.CharField(required=True, label='Your property address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
@@ -59,7 +59,7 @@ class JoinForm(forms.Form):
                 Div('lastname',css_class='col-md-6',),
                 css_class='row',
             ),
-            'from_email',
+            'email',
             'address',
             'street_number',
             'street_name',
@@ -81,60 +81,76 @@ class NewCustomerSignUpForm(forms.ModelForm):
         self.helper.disable_csrf = True
 
         self.helper.layout = Layout(
-                'companyname',
+                Div('firstname', css_class="hiddenformfield"),
+                Div('lastname', css_class="hiddenformfield"),
+                Div('email', css_class="hiddenformfield"),
+                Div('icp_identifier', css_class="hiddenformfield"),
+                'company',
                 'industry',
                 'phone',
-                'mobile',
-                'newconnection',
-                'medicallydependent',
-                'vulnerablecustomer',
-                Field('switchtype', id="id_switchtype"),
-                Div('moveindate', id="id_moveindate"),
-                Div('previousaddress', id="id_previousaddress"),
+                'mobilephone',
+                'new_connection',
+                'medically_dependent',
+                'vulnerable_customer',
+                Field('switch_type', id="id_switch_type"),
+                Div('move_in_date', id="id_move_in_date"),
+                Div('previous_address', id="id_previous_address"),
             )
-        self.fields['vulnerablecustomer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
+        self.fields['vulnerable_customer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
 
     def clean(self):
-        switchtype = self.cleaned_data.get('switchtype', False)
+        switchtype = self.cleaned_data.get('switch_type', False)
         if switchtype=='MI':
             # validate the move in date
-            moveindate = self.cleaned_data.get('moveindate', None)
+            moveindate = self.cleaned_data.get('move_in_date', None)
             if moveindate in EMPTY_VALUES:
-                self._errors['moveindate'] = self.error_class([
+                self._errors['move_in_date'] = self.error_class([
                     'A move in date is required'])
         return self.cleaned_data
 
     class Meta:
         model = NewCustomerSignUp
         fields = (
-            'companyname',
+            # pre populated
+            'firstname',
+            'lastname',
+            'email',
+            'icp_identifier',
+            # second stage form - new information
+            'company',
             'industry',
             'phone',
-            'mobile',
-            'newconnection',
-            'medicallydependent',
-            'vulnerablecustomer',
+            'mobilephone',
+            'new_connection',
+            'medically_dependent',
+            'vulnerable_customer',
             # Switch type
-            'switchtype',
-            'moveindate',
-            'previousaddress',
+            'switch_type',
+            'move_in_date',
+            'previous_address',
             )
         labels = {
-            'companyname': 'Your business name',
+            # pre populated
+            'firstname': 'Your first name',
+            'lastname': 'Your last name',
+            'email': 'Your email',
+            'icp_identifier': 'ICP identifier',
+            # second stage form - new information
+            'company': 'Your business name',
             'industry': 'What is your premises being used for?',
             'phone' : 'Your landline',
-            'mobile' : 'Your mobile number',
-            'newconnection': 'Are you a new connection?',
-            'medicallydependent': 'Does anyone in your premises require power for critical medical equipment?',
-            'vulnerablecustomer': "Is anyone on your premises vulnerable?",
+            'mobilephone' : 'Your mobile number',
+            'new_connection': 'Are you a new connection?',
+            'medically_dependent': 'Does anyone in your premises require power for critical medical equipment?',
+            'vulnerable_customer': "Is anyone on your premises vulnerable?",
             # switch type
-            'switchtype': 'Please choose the one that best describes your situation',
-            'moveindate': "If moving, please provide your move in date",
-            'previousaddress': 'If moving, please provide your previous address',
+            'switch_type': 'Please choose the one that best describes your situation',
+            'move_in_date': "If moving, please provide your move in date",
+            'previous_address': 'If moving, please provide your previous address',
         }
         widgets = {
-            'moveindate': DateInput(),
-            'previousaddress': forms.TextInput(attrs={'name':"previousaddress", 'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"})
+            'move_in_date': DateInput(),
+            'previous_address': forms.TextInput(attrs={'name':"previous_address", 'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"})
         }
 
 

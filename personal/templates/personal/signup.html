@@ -32,11 +32,11 @@
             // #id_field_four should be actually the id of the HTML element
             // that surrounds everything you want to hide.  Since you did
             // not post your HTML I can't finish this part for you.
-            $('#id_moveindate').addClass('d-none');
-            $('#id_previousaddress').addClass('d-none');
+            $('#id_move_in_date').addClass('d-none');
+            $('#id_previous_address').addClass('d-none');
         } else {
-            $('#id_moveindate').removeClass('d-none');
-            $('#id_previousaddress').removeClass('d-none');
+            $('#id_move_in_date').removeClass('d-none');
+            $('#id_previous_address').removeClass('d-none');
         }
     }
 
@@ -46,12 +46,12 @@
     $(document).ready(function() {
 
         // set things up so my function will be called when field_three changes
-        $('#id_switchtype').each( function() {
+        $('#id_switch_type').each( function() {
             check_field_value(this.value);
         });
         
         // set things up so my function will be called when field_three changes
-        $('#id_switchtype').change( function() {
+        $('#id_switch_type').change( function() {
             check_field_value(this.value);
         });
 
