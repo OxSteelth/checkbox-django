@@ -31,13 +31,13 @@ class NewCustomerSignUp(models.Model):
     new_connection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
 
     # contract details
-    proposed_start_date = models.DateField(verbose_name="Contract start date")
+    # proposed_start_date = models.DateField(verbose_name="Contract start date")
     medically_dependent = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Medically dependent customer")
     vulnerable_customer = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Vulnerable customer")
 
     # TR standard switch, MI move in switch
     switch_type = models.CharField(max_length=2, choices=SWITCH_TYPE_CHOICES, verbose_name="Switch type")
-    move_in_date = models.DateField(null=True, blank=True, verbose_name="Move in date")
+    proposed_transfer_date = models.DateField(null=True, blank=True, verbose_name="Proposed transfer date / Move in date")
     previous_address = models.CharField(max_length=254, null=True, blank=True, verbose_name="Previous address")
 
     class Meta:

@@ -93,7 +93,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
                 'medically_dependent',
                 'vulnerable_customer',
                 Field('switch_type', id="id_switch_type"),
-                Div('move_in_date', id="id_move_in_date"),
+                Div('proposed_transfer_date', id="id_proposed_transfer_date"),
                 Div('previous_address', id="id_previous_address"),
             )
         self.fields['vulnerable_customer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
@@ -102,10 +102,10 @@ class NewCustomerSignUpForm(forms.ModelForm):
         switchtype = self.cleaned_data.get('switch_type', False)
         if switchtype=='MI':
             # validate the move in date
-            moveindate = self.cleaned_data.get('move_in_date', None)
+            moveindate = self.cleaned_data.get('proposed_transfer_date', None)
             if moveindate in EMPTY_VALUES:
-                self._errors['move_in_date'] = self.error_class([
-                    'A move in date is required'])
+                self._errors['proposed_transfer_date'] = self.error_class([
+                    'A date is required'])
         return self.cleaned_data
 
     class Meta:
@@ -126,7 +126,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'vulnerable_customer',
             # Switch type
             'switch_type',
-            'move_in_date',
+            'proposed_transfer_date',
             'previous_address',
             )
         labels = {
@@ -145,11 +145,11 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'vulnerable_customer': "Is anyone on your premises vulnerable?",
             # switch type
             'switch_type': 'Please choose the one that best describes your situation',
-            'move_in_date': "If moving, please provide your move in date",
+            'proposed_transfer_date': "If moving, please provide your move in date",
             'previous_address': 'If moving, please provide your previous address',
         }
         widgets = {
-            'move_in_date': DateInput(),
+            'proposed_transfer_date': DateInput(),
             'previous_address': forms.TextInput(attrs={'name':"previous_address", 'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"})
         }
 
