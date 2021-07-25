@@ -73,7 +73,8 @@ def ihub_events():
                             filename=file)
                     addrow.save()
 
-                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
+                    # turn back on after checking with IntelliHub
+                    # deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
