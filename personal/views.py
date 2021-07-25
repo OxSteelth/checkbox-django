@@ -98,10 +98,19 @@ def contact(request):
                 replyto = form.cleaned_data['email']
                 address = form.cleaned_data['address']
                 message = form.cleaned_data['message']
-                body = "Name: " +  firstname + ' ' + lastname + "\n"      \
+                body = "Hi, " + "\n" \
+                    + "\n" \
+                    + "You have a message from the website." + "\n" \
+                    + "\n" \
+                    + "Name: " +  firstname + ' ' + lastname + "\n"      \
 					+ "Contact: " + replyto + "\n"    \
 					+ "Address: " +  address + "\n"      \
-					+ "Message: " + message
+					+ "\n"  \
+                    + str(message) + "\n"     \
+                    + "\n"      \
+                    + "\n"      \
+                    + "Kind regards," + "\n"        \
+                    + firstname + ' ' + lastname
                 try:
                     msg = EmailMessage(
                         'Website contact',
@@ -389,11 +398,19 @@ def signup(request):
                 output = StringIO()
                 data.to_csv(output, header=False, index=True)
                 
-                body = "Name : " +  name + "\n"      \
+                body = "Hi, " + "\n" \
+                    + "\n" \
+                    + "You have an enquiry from the website." + "\n" \
+                    + "\n" \
+                    + "Name : " +  name + "\n"      \
 					+ "Contact : " + replyto + "\n"    \
 					+ "Property : " + propertyname + "\n"    \
-					+ "ICP # : " +  icp + "\n"      \
-					+ "Message : " + str("New customer sign up. See attached.")
+					+ "ICP identifier : " +  icp + "\n"      \
+					+ str("More detailed information is attached.") + "\n"  \
+                    + "\n"      \
+                    + "\n"      \
+                    + "Kind regards," + "\n"        \
+                    + "3T POWER"
                 try:
                     msg = EmailMessage(
                         'Website contact',
