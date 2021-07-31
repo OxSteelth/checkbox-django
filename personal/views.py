@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage, BadHeaderError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.contrib import messages
+from django.template.loader import render_to_string, get_template
+from django.urls import reverse
 
 from customers.models import EventNotifications
 from customers.models import MissingHalfHourReads
@@ -376,15 +378,15 @@ def signup(request):
             ''' if reCAPTCHA returns True '''
             if result['success']:
                 print(str(form.cleaned_data))
-                name = customerfirstname + ' ' + customerlastname
-                replyto = customeremail
+                # name = customerfirstname + ' ' + customerlastname
+                replyto = 'info@3tcompany.co.nz'
                 propertyname = propertyname
                 icp = customericp
 
                 customerdata = {
                     "firstname": customerfirstname,
                     "lastname": customerlastname,
-                    "email": replyto,
+                    "email": 'info@3tcompany.co.nz',
                     "propertyname": propertyname,
                     "icp": icp,
                     "fixedprice": fixd_con,
@@ -398,30 +400,38 @@ def signup(request):
                 output = StringIO()
                 data.to_csv(output, header=False, index=True)
                 
-                body = "Hi, " + "\n" \
-                    + "\n" \
-                    + "You have an enquiry from the website." + "\n" \
-                    + "\n" \
-                    + "Name : " +  name + "\n"      \
-					+ "Contact : " + replyto + "\n"    \
-					+ "Property : " + propertyname + "\n"    \
-					+ "ICP identifier : " +  icp + "\n"      \
-					+ str("More detailed information is attached.") + "\n"  \
-                    + "\n"      \
-                    + "\n"      \
-                    + "Kind regards," + "\n"        \
-                    + "3T POWER"
+                # body = "Hi, " + "\n" \
+                #     + "\n" \
+                #     + "You have an enquiry from the website." + "\n" \
+                #     + "\n" \
+                #     + "Name : " +  name + "\n"      \
+				# 	+ "Contact : " + replyto + "\n"    \
+				# 	+ "Property : " + propertyname + "\n"    \
+				# 	+ "ICP identifier : " +  icp + "\n"      \
+				# 	+ str("More detailed information is attached.") + "\n"  \
+                #     + "\n"      \
+                #     + "\n"      \
+                #     + "Kind regards," + "\n"        \
+                #     + "3T POWER"
                 try:
+                    ctx = {
+                        'firstname': customerfirstname,
+                        'urlhome': reverse('index'),
+                        'urlterms': reverse('terms'),
+                        'replyto': replyto,
+                    }
+                    message = get_template('personal/mail.html').render(ctx)
                     msg = EmailMessage(
-                        'Website contact',
-                        body,
+                        'Welcome to 3T POWER',
+                        message,
                         [],
-                        ['info@3tcompany.co.nz'],
+                        [customeremail],
                         [],
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
                         )
-                    msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
+                    # msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
+                    msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
 
                 except BadHeaderError:
