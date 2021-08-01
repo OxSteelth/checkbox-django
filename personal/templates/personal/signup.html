@@ -120,16 +120,17 @@ $("#popup").submit(function(event){
     <div class="p-3">
 
         <div class="row align-items-center">
-            <div class="col pb-3">
-                <h1>Complete your application</h1>
+            <div class="col pb-5">
+                <h1>Fill the form below to complete your application</h1>
             </div>
         </div>
+
 
         <div class="row align-items-center">
 
             <div class="col-md pb-3">
 
-                <h5 class="pb-1"><u>{{ customername }}</u></h5>
+                <h5 class="pb-1">{{ customername }}</h5>
                 <p>{{ email }}</p>
                 <p>{{ propertyname }}</p>
                 <p>Your ICP is {{ icp }}</p>
@@ -142,7 +143,7 @@ $("#popup").submit(function(event){
         <div class="row align-items-center">
 
             <div class="col-md">
-                <h4 class="pb-3">What you'll pay</h4>
+                <h5 class="pb-3">What you'll pay</h5>
                 <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
                 <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
                 <p>All prices are exclusive of GST</p>
@@ -159,7 +160,14 @@ $("#popup").submit(function(event){
         </div>
         {% endif %}
 
-        <div class="row pt-3">
+        <div class="container py-5">
+            <div class="row justify-content-center justify-content-md-start">
+                <div class="col-1" style="border-top: 3px solid #e33056ff; margin-bottom:10px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
             <div class="p-3">
                 <p>Please complete the form below to sign up to our service.</p>
             </div>
