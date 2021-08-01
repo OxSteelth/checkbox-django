@@ -68,7 +68,7 @@ a:hover, a:hover h2, a:hover h4{
 }
 
 
-a.button1 {
+a.btn, button.btn {
   display:inline-block;
   padding:0.35em 1.2em;
   border:0.1em solid #e33056ff;
@@ -84,7 +84,7 @@ a.button1 {
   font-size:18px;
 }
 
-a.button1:hover{
+a.btn:hover{
   color:#fff;
   font-weight:300;
   background-color:#aaa;
