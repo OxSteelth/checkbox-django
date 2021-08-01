@@ -67,7 +67,7 @@ a:hover, a:hover h2, a:hover h4{
   color: #e33056ff !important;
 }
 
-input::placeholder {
+input::placeholder, textarea::placeholder {
   font-family:'Montserrat',sans-serif;
 }
 
