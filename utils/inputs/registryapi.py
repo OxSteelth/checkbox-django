@@ -110,7 +110,7 @@ def validateICPAsCustomer(id):
             [i for i,j in RECONCILIATION_TYPE],
             DistributorPriceCategoryCode,
             [False],
-            ['HHR','PV1','RPS'],
+            ['HHR','PV1','RPS','HHM'],
             [''],
             [i for i,j in MEP_CODES],
             [1],
