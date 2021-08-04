@@ -140,7 +140,7 @@ a.btn:hover{
   font-size: 80%;
 } 
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, a{
     font-family: "Montserrat", sans-serif;
     color: #e33056ff;
   }
