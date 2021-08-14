@@ -41,10 +41,12 @@ class JoinForm(forms.Form):
 
     address = forms.CharField(required=True, label='Your property address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
-    street_number = forms.CharField(required=True, label='Street Number', widget=forms.TextInput(attrs={'id':"street_number",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
-    street_name = forms.CharField(required=True, label='Street Name', widget=forms.TextInput(attrs={'id':"route",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
+    street_number = forms.CharField(required=False, label='Street Number', widget=forms.TextInput(attrs={'id':"street_number",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
+    street_name = forms.CharField(required=False, label='Street Name', widget=forms.TextInput(attrs={'id':"route",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     suburb = forms.CharField(required=False, label='Suburb', widget=forms.TextInput(attrs={'id':"sublocality_level_1",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
-    city = forms.CharField(required=False, label='City', widget=forms.TextInput(attrs={'id':"locality",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
+    city = forms.CharField(required=False, label='City', widget=forms.TextInput(attrs={'id':"administrative_area_level_1",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
+    region = forms.CharField(required=False, label='Region', widget=forms.TextInput(attrs={'id':"locality",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
+
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -65,6 +67,7 @@ class JoinForm(forms.Form):
             'street_name',
             'suburb',
             'city',
+            'region',
             # ButtonHolder(
             #     Submit('submit', 'Submit', css_class="btn btn-outline-secondary btn-block"),
             # ),

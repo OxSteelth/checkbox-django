@@ -154,6 +154,9 @@ def join(request):
         form = JoinForm(request.POST)
 
         if form.is_valid() and request.method=='POST':
+            
+            print(form.cleaned_data)
+
             ''' reCAPTCHA validation '''
             recaptcha_response = request.POST.get('g-recaptcha-response')
             
@@ -169,11 +172,27 @@ def join(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
+                # if street # could not be found, get street # from 'address' field as first digits
+                if form.cleaned_data['street_number']=='':
+                    unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
+                    unitNumber = unitNumber.split('/')[-1]
+                    unitNumber = unitNumber.split('-')[-1]
+                    street_number = [s for s in unitNumber if s.isdigit()][0]
+                elif form.cleaned_data['street_number']!='':
+                    street_number = form.cleaned_data['street_number']
+                                  
+                # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
+                if form.cleaned_data['suburb']=='':
+                    suburb = ''
+                    city = 'AUCKLAND'
+                    region = ''
+                # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
+                elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
+                    suburb = form.cleaned_data['suburb']
+                    city = form.cleaned_data['city'] 
+                    region = form.cleaned_data['region']
 
-                street_number = form.cleaned_data['street_number']
                 street_name = form.cleaned_data['street_name']
-                suburb = form.cleaned_data['suburb']
-                city = form.cleaned_data['city']
 
                 t_end = time.time() + 60 * 1        # 60 seconds timeout
                 while True and (time.time() < t_end):
@@ -198,30 +217,8 @@ def join(request):
                     request.session['customeremail'] = form.cleaned_data['email']
 
                 else:
-                    # else, create list of property choices from street name and number only [without suburb] and in AKL
-                    t_end = time.time() + 60 * 1        # 60 seconds timeout
-                    while True and (time.time() < t_end):
-                        property_choices = getIDBySearch(
-                            streetNumber=street_number,
-                            streetName=street_name,
-                            suburbOrTown='',
-                            region='AUCKLAND')
-                        if 'Code' in property_choices:
-                            if property_choices['Code']==500:
-                                continue
-                            else: break
-                        else: break
-                    
-                    if property_choices:
-                        # if property choices exist, save into session data
-                        request.session['property_choices'] = property_choices
-                        # save customer name and email into session data
-                        request.session['customerfirstname'] = form.cleaned_data['firstname']
-                        request.session['customerlastname'] = form.cleaned_data['lastname']
-                        request.session['customeremail'] = form.cleaned_data['email']
-
-                    else:
-                        messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+                    del request.session['property_choices']
+                    messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
                 return redirect('/join/select_property/')
 
@@ -229,6 +226,11 @@ def join(request):
                 ''' if reCAPTCHA returns False '''
                 messages.error(request, 'Invalid reCAPTCHA. Please try again.')
                 return redirect('/')
+        
+        else:
+            print(form.errors)
+            messages.error(request, "Oops, something's gone wrong. Please try again.")
+            return redirect('/join')
 
     context = {
         'form': form,
