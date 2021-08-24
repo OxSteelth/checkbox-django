@@ -172,6 +172,7 @@ def join(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
+
                 # if street # could not be found, get street # from 'address' field as first digits
                 if form.cleaned_data['street_number']=='':
                     unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
@@ -201,7 +202,15 @@ def join(request):
                         streetName=street_name,
                         suburbOrTown=suburb,
                         region=city)
+                    if not property_choices:
+                        # if nothing is returned by Registry, just search for # and street name
+                        property_choices = getIDBySearch(
+                        streetNumber=street_number,
+                        streetName=street_name,
+                        suburbOrTown='',
+                        region='AUCKLAND')
                     if 'Code' in property_choices:
+                        # if 500 error is returned, try again, otherwise break loop
                         if property_choices['Code']==500:
                             print('error')
                             continue
@@ -217,7 +226,8 @@ def join(request):
                     request.session['customeremail'] = form.cleaned_data['email']
 
                 else:
-                    del request.session['property_choices']
+                    if 'property_choices' in request.session:
+                        del request.session['property_choices']
                     messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
 
                 return redirect('/join/select_property/')
