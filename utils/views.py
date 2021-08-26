@@ -47,6 +47,7 @@ def updatepriceplans(request):
 
     return render(request, 'utils/importview.html', context)
 
+@login_required
 def updatepriceplancomponents(request):
 
     if request.method == 'POST':

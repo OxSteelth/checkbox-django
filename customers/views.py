@@ -23,7 +23,7 @@ import pytz
 import csv
 
 # Create your views here.
-
+@login_required
 def deleteEventNotification(request, pk):
     
     notification_file = EventNotifications.objects.get(id=pk)
@@ -57,6 +57,7 @@ def updateEventNotification(request, pk):
 
     return render(request, 'customers/update.html', context)
 
+@login_required
 def deleteCustomer(request, pk):
     
     customer = Customers.objects.get(id=pk)

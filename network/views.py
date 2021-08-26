@@ -18,7 +18,7 @@ from utils.inputs.network import *
 from utils.inputs.credentials import *
 
 # INPUTS AND NOTIFICATIONS
-
+@login_required
 def deleteNetNotification(request, pk):
     
     notification_file = NetworkNotifications.objects.get(id=pk)
