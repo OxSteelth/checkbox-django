@@ -44,7 +44,7 @@ else:
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
