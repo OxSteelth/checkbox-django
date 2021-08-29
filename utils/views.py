@@ -3,12 +3,14 @@ from tablib import Dataset
 from utils.resource import *
 from utils.inputs.xerorequests import *
 from django.contrib.auth.decorators import login_required
+from personal.decorators import allowed_users
 from django.contrib import messages
 from django.utils.safestring import mark_safe
 
 
 # Create your views here.
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def home(request):
 
     context = {
@@ -16,8 +18,8 @@ def home(request):
     
     return render(request, 'utils/home.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updatepriceplans(request):
 
     if request.method == 'POST':
@@ -48,6 +50,7 @@ def updatepriceplans(request):
     return render(request, 'utils/importview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updatepriceplancomponents(request):
 
     if request.method == 'POST':
@@ -89,8 +92,8 @@ def updatepriceplancomponents(request):
 
     return render(request, 'utils/importview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_nsp_table(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']
@@ -116,6 +119,7 @@ def update_nsp_table(request):
     return render(request, 'utils/importview.html')
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_loss_category_codes(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']
@@ -142,6 +146,7 @@ def update_loss_category_codes(request):
 
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_network_categories(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']
@@ -167,6 +172,7 @@ def update_network_categories(request):
     return render(request, 'utils/importview.html')
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_network_components(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']
@@ -193,6 +199,7 @@ def update_network_components(request):
 
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_register_content_codes(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']

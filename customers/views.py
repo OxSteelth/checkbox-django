@@ -9,6 +9,7 @@ from django.db.models.functions.datetime import ExtractDay
 from django.db.models.fields import DecimalField
 
 from django.contrib.auth.decorators import login_required
+from personal.decorators import allowed_users
 from django.http import HttpResponse
 
 from customers.models import *
@@ -24,6 +25,7 @@ import csv
 
 # Create your views here.
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteEventNotification(request, pk):
     
     notification_file = EventNotifications.objects.get(id=pk)
@@ -40,6 +42,7 @@ def deleteEventNotification(request, pk):
     return render(request, 'customers/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateEventNotification(request, pk):
 
     notification_file = EventNotifications.objects.get(id=pk)
@@ -58,6 +61,7 @@ def updateEventNotification(request, pk):
     return render(request, 'customers/update.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteCustomer(request, pk):
     
     customer = Customers.objects.get(id=pk)
@@ -74,6 +78,7 @@ def deleteCustomer(request, pk):
     return render(request, 'customers/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateCustomer(request, pk):
 
     customer = Customers.objects.get(id=pk)
@@ -91,8 +96,8 @@ def updateCustomer(request, pk):
 
     return render(request, 'customers/update.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def index(request):
 
     customers_object = Customers.objects.all().order_by('-start_date')
@@ -107,8 +112,8 @@ def index(request):
 
     return render(request, 'customers/home.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createNewCustomer(request):
 
     form = CustomersForm()
@@ -126,8 +131,8 @@ def createNewCustomer(request):
 
     return render(request, 'customers/create.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def raiseInvoices(request):
 
     form = YearMonthForm(request.POST)
@@ -228,8 +233,8 @@ def raiseInvoices(request):
 
     return render(request, 'customers/export.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def estimate(request, pk):
     row_obj = MissingHalfHourReads.objects.get(id=pk)
 
@@ -436,8 +441,8 @@ def estimate(request, pk):
     
     return render(request, 'customers/estimate.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update(request, pk):
     new_obj = MissingHalfHourReads.objects.get(id=pk)
 

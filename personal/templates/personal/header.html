@@ -2,6 +2,7 @@
 <html lang="en">
 
 {% load static %}
+{% load user_tags %}
 
 <head>
 	<title>{{ seo_title | safe }}</title>
@@ -129,8 +130,13 @@
 				<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">PRIVACY POLICY</a>
 				</div>
 			</li>
+			{% if user|has_group:"customer" %}
+			<li class="nav-item">
+				<a class="nav-link" href='/account/'>ACCOUNT</a>
+			</li>
+			{% endif %}
+			{% if user|has_group:"admin" %}
 			<li class="nav-item dropdown">
-				{% if user.is_authenticated %}
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 				CHECKBOX
 				</a>
@@ -142,7 +148,6 @@
 				<a class="dropdown-item px-lg-3" href='/utils/'>ADMIN</a>
 				</div>
 			</li>
-			{% else %}
 			{% endif %}
 			<li class="nav-item dropdown">
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

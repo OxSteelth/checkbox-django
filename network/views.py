@@ -1,6 +1,7 @@
 from .forms import *
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from personal.decorators import allowed_users
 from django.db.models.functions import TruncMonth
 from django.contrib import messages
 from django.db.models import Sum
@@ -19,6 +20,7 @@ from utils.inputs.credentials import *
 
 # INPUTS AND NOTIFICATIONS
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteNetNotification(request, pk):
     
     notification_file = NetworkNotifications.objects.get(id=pk)
@@ -35,6 +37,7 @@ def deleteNetNotification(request, pk):
     return render(request, 'network/deleteview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateNetNotification(request, pk):
 
     notification_file = NetworkNotifications.objects.get(id=pk)
@@ -54,8 +57,8 @@ def updateNetNotification(request, pk):
 
 
 # DASHBOARD VIEW
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def home(request):
 
     # Network notifications
@@ -187,8 +190,8 @@ def home(request):
     
     return render(request, 'network/home.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_eiep1(request):
 
     if request.method == 'POST':
@@ -233,6 +236,7 @@ def create_eiep1(request):
     return render(request, 'network/createview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_eiep3(request):
 
     if request.method == 'POST':
@@ -275,8 +279,8 @@ def create_eiep3(request):
 
     return render(request, 'network/createview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_eiep4(request):
 
     if request.method == 'POST':
@@ -318,8 +322,8 @@ def create_eiep4(request):
 
     return render(request, 'network/createview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_eiep1(request):
 
     if request.method == 'POST':
@@ -407,6 +411,7 @@ def export_eiep1(request):
     return render(request, 'network/exportview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_eiep3(request):
 
     if request.method == 'POST':
@@ -499,8 +504,8 @@ def export_eiep3(request):
 
     return render(request, 'network/exportview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_eiep4(request):
 
     if request.method == 'POST':
@@ -580,8 +585,8 @@ def export_eiep4(request):
 
     return render(request, 'network/exportview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_eiep1(request):
 
     if request.method == 'POST':
@@ -662,8 +667,8 @@ def send_eiep1(request):
 
     return render(request, 'network/sendview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_eiep3(request):
 
     if request.method == 'POST':
@@ -752,8 +757,8 @@ def send_eiep3(request):
 
     return render(request, 'network/sendview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_eiep4(request):
 
     if request.method == 'POST':
@@ -830,8 +835,8 @@ def send_eiep4(request):
 
     return render(request, 'network/sendview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_eiep1(request):
 
     s_rows = request.session['s_rows_eiep1']
@@ -858,6 +863,7 @@ def delete_eiep1(request):
     return render(request, 'network/deleteview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_eiep3(request):
 
     s_rows = request.session['s_rows_eiep3']
@@ -892,8 +898,8 @@ def delete_eiep3(request):
 
     return render(request, 'network/deleteview.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_eiep4(request, pk):
 
     deleteObj = EIEP4.objects.get(id=pk)

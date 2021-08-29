@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from personal.decorators import allowed_users
 from django.contrib import messages
 from django.http import HttpResponse
 from django.db.models import F, Q, Sum
@@ -20,8 +21,8 @@ from reconciliation.forms import *
 
 
 # NOTIFICATIONS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteRecNotification(request, pk):
     
     rec_object = ReconciliationNotifications.objects.get(id=pk)
@@ -39,6 +40,7 @@ def deleteRecNotification(request, pk):
     return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateRecNotification(request, pk):
 
     notification_file = ReconciliationNotifications.objects.get(id=pk)
@@ -59,6 +61,7 @@ def updateRecNotification(request, pk):
 
 # Main reconciliation home page
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def home(request):
 
     # Network notifications
@@ -224,6 +227,7 @@ def home(request):
 
 # EXPORT VIEWS
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_hhrvols(request):
     form = HeaderForm(request.POST)
 
@@ -295,6 +299,7 @@ def export_hhrvols(request):
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_icpdays(request):
     form = HeaderForm(request.POST)
 
@@ -341,6 +346,7 @@ def export_icpdays(request):
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_billed(request):
     form = HeaderForm(request.POST)
 
@@ -387,6 +393,7 @@ def export_billed(request):
     return render(request, 'reconciliation/exportview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_hhraggr(request):
     form = HeaderForm(request.POST)
 
@@ -435,6 +442,7 @@ def export_hhraggr(request):
 
 # SEND VIEWS
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_hhrvols(request):
     form = HeaderForm(request.POST)
 
@@ -502,6 +510,7 @@ def send_hhrvols(request):
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_icpdays(request):
     form = HeaderForm(request.POST)
 
@@ -545,6 +554,7 @@ def send_icpdays(request):
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_billed(request):
     form = HeaderForm(request.POST)
 
@@ -588,6 +598,7 @@ def send_billed(request):
     return render(request, 'reconciliation/sendview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_hhraggr(request):
     form = HeaderForm(request.POST)
 
@@ -635,6 +646,7 @@ def send_hhraggr(request):
 # CREATE VIEWS
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_hhrvols(request):
     form = BillingForm(request.POST)
 
@@ -669,6 +681,7 @@ def create_hhrvols(request):
     return render(request, 'reconciliation/createview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_icpdays(request):
     form = BillingForm(request.POST)
 
@@ -701,6 +714,7 @@ def create_icpdays(request):
     return render(request, 'reconciliation/createview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_billed(request):
     form = BillingForm(request.POST)
 
@@ -736,6 +750,7 @@ def create_billed(request):
     return render(request, 'reconciliation/createview.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def create_hhraggr(request):
 
     form = BillingForm(request.POST)
@@ -771,8 +786,8 @@ def create_hhraggr(request):
 
 
 # DELETE VIEWS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_hhrvols(request):
 
     s_rows = request.session['s_rows_hhrvols']
@@ -811,6 +826,7 @@ def delete_hhrvols(request):
     return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_icpdays(request, pk):
     
     rec_object = ICPDays.objects.get(id=pk)
@@ -825,7 +841,9 @@ def delete_icpdays(request, pk):
 
     return render(request, 'reconciliation/deleteview.html', context)
 
+
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_billed(request, pk):
     
     rec_object = Billed.objects.get(id=pk)
@@ -841,6 +859,7 @@ def delete_billed(request, pk):
     return render(request, 'reconciliation/deleteview.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_hhraggr(request, pk):
     
     rec_object = HHRAggr.objects.get(id=pk)

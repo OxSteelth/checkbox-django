@@ -1,5 +1,7 @@
 {% block content %}
 
+{% load user_tags %}
+
 
 <footer>
     <div class="wave-container">
@@ -22,6 +24,9 @@
                 </div>
 
                 <div class="col-md-4 my-5" style="text-align: left;">
+                    {% if user|has_group:"customer" %}
+				    <p><a href='/account/'>My Account</a></p>
+                    {% endif %}
 				    <p><a href='/blog/'>Blog</a></p>
 			        <p><a href='/outages/'>Outages</a></p>
                 </div>

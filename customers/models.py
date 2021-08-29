@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.contrib.auth.models import User
 from utils.inputs.choices import *
 from utils.models import *
 import uuid
@@ -23,21 +24,25 @@ class EventNotifications(models.Model):
         return self.filename
 
 class Customers(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
+    # key information
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
     customer_no = models.CharField(max_length=8, unique=True, editable=False)
-    
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
+    # profile information
     customer_title = customer_title = models.CharField(max_length=20, verbose_name="Customer title")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
     customer_lastname = models.CharField(max_length=75, verbose_name="Last name")
     
+    # contact information
     phone = models.CharField(max_length=30, verbose_name="Phone number")
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
     email = models.CharField(max_length=30, verbose_name="Email")
 
+    # Registry required information 
     start_date = models.DateField(verbose_name="Contract start date")
     finalled_date = models.DateField(blank=True, null=True, verbose_name="Contract end date")
     medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
@@ -46,6 +51,7 @@ class Customers(models.Model):
     vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 
+    # Physical address
     address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name')
     address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
     address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
@@ -66,6 +72,7 @@ class Customers(models.Model):
     highest_metering_category = models.DecimalField(max_digits=1, decimal_places=0, verbose_name="Highest Metering Category")
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
+    # Network information
     customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
@@ -75,6 +82,7 @@ class Customers(models.Model):
     loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code")
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
+    # Registry validation checks
     rgst_check = models.CharField(max_length=5, choices=[('OK','OK'), ('CHECK','CHECK')], default='OK', verbose_name="Registry OK")
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
 

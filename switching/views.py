@@ -17,7 +17,9 @@ import csv
 from datetime import date, datetime, timezone
 
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from personal.decorators import allowed_users
+from django.utils.decorators import method_decorator
+decorators = [login_required, allowed_users(allowed_roles=['admin'])]
 
 # START OF CLASSES AND FUNCTIONS
 from django.urls import reverse
@@ -29,8 +31,8 @@ from django.views.generic import (
 )
 
 # NOTIFICATIONS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_rgstfile(request, pk):
     url_name = 'delete_rgstfile'
     rgst_file = RegistryNotifications.objects.get(id=pk)
@@ -47,6 +49,7 @@ def delete_rgstfile(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_rgstfile(request, pk):
 
     rgst_file = RegistryNotifications.objects.get(id=pk)
@@ -65,6 +68,7 @@ def update_rgstfile(request, pk):
     return render(request, 'switching/form.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def delete_switchfile(request, pk):
     url_name = 'delete_switchfile'
     switch_file = SwitchNotifications.objects.get(id=pk)
@@ -80,8 +84,8 @@ def delete_switchfile(request, pk):
 
     return render(request, 'switching/delete.html', context)
 
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def update_switchfile(request, pk):
 
     switch_file = SwitchNotifications.objects.get(id=pk)
@@ -102,8 +106,8 @@ def update_switchfile(request, pk):
 
 
 # Dashboard View
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def home(request):
 
     switch_files = SwitchNotifications.objects.filter(defaulting_participant=trader).order_by('icp_identifier','-due_date')
@@ -197,6 +201,7 @@ def home(request):
 
 # EXPORT VIEWS
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_ntswitch(request):
             
     if request.method=='POST':
@@ -242,6 +247,7 @@ def export_ntswitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_answitch(request):
             
     if request.method=='POST':
@@ -287,6 +293,7 @@ def export_answitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_nwswitch(request):
             
     if request.method=='POST':
@@ -332,6 +339,7 @@ def export_nwswitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_awswitch(request):
             
     if request.method=='POST':
@@ -377,6 +385,7 @@ def export_awswitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_acswitch(request):
             
     if request.method=='POST':
@@ -422,6 +431,7 @@ def export_acswitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_csswitch(request):
             
     if request.method=='POST':
@@ -478,6 +488,7 @@ def export_csswitch(request):
     return render(request, 'switching/export.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def export_rrswitch(request):
             
     if request.method=='POST':
@@ -532,6 +543,7 @@ def export_rrswitch(request):
 
 # SEND VIEWS
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_ntswitch(request):
             
     if request.method=='POST':
@@ -578,6 +590,7 @@ def send_ntswitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_answitch(request):
             
     if request.method=='POST':
@@ -624,6 +637,7 @@ def send_answitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_nwswitch(request):
             
     if request.method=='POST':
@@ -670,6 +684,7 @@ def send_nwswitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_awswitch(request):
             
     if request.method=='POST':
@@ -716,6 +731,7 @@ def send_awswitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_acswitch(request):
             
     if request.method=='POST':
@@ -762,6 +778,7 @@ def send_acswitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_csswitch(request):
             
     if request.method=='POST':
@@ -819,6 +836,7 @@ def send_csswitch(request):
     return render(request, 'switching/send.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def send_rrswitch(request):
             
     if request.method=='POST':
@@ -873,8 +891,8 @@ def send_rrswitch(request):
 
 
 # UPDATE VIEWS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateNTSwitch(request, pk):
 
     switch_object = NTSwitch.objects.get(id=pk)
@@ -893,6 +911,7 @@ def updateNTSwitch(request, pk):
     return render(request, 'switching/form.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateANSwitch(request, pk):
 
     switch_object = ANSwitch.objects.get(id=pk)
@@ -911,6 +930,7 @@ def updateANSwitch(request, pk):
     return render(request, 'switching/form.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateNWSwitch(request, pk):
 
     switch_object = NWSwitch.objects.get(id=pk)
@@ -929,6 +949,7 @@ def updateNWSwitch(request, pk):
     return render(request, 'switching/form.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateAWSwitch(request, pk):
 
     switch_object = AWSwitch.objects.get(id=pk)
@@ -947,6 +968,7 @@ def updateAWSwitch(request, pk):
     return render(request, 'switching/form.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def updateACSwitch(request, pk):
 
     switch_object = ACSwitch.objects.get(id=pk)
@@ -964,8 +986,8 @@ def updateACSwitch(request, pk):
 
     return render(request, 'switching/form.html', context)
 
-
-class EditCSSwitchView(LoginRequiredMixin, UpdateView):
+@method_decorator(decorators, name='dispatch')
+class EditCSSwitchView(UpdateView):
 
     model = CSSwitchInstallation
     fields = '__all__'
@@ -993,7 +1015,8 @@ class EditCSSwitchView(LoginRequiredMixin, UpdateView):
 
         return reverse('switching_home')
 
-class EditRRSwitchView(LoginRequiredMixin, UpdateView):
+@method_decorator(decorators, name='dispatch')
+class EditRRSwitchView(UpdateView):
 
     model = RRSwitchInstallation
     fields = '__all__'
@@ -1024,8 +1047,8 @@ class EditRRSwitchView(LoginRequiredMixin, UpdateView):
 
 
 # DELETE VIEWS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteNTSwitch(request, pk):
     url_name = 'delete_ntswitch'
     switch_object = NTSwitch.objects.get(id=pk)
@@ -1042,6 +1065,7 @@ def deleteNTSwitch(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteANSwitch(request, pk):
     url_name = 'delete_answitch'
     switch_object = ANSwitch.objects.get(id=pk)
@@ -1056,8 +1080,10 @@ def deleteANSwitch(request, pk):
         'url_name':url_name,}
 
     return render(request, 'switching/delete.html', context)
-    
+
+
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteNWSwitch(request, pk):
     url_name = 'delete_nwswitch'
     switch_object = NWSwitch.objects.get(id=pk)
@@ -1074,6 +1100,7 @@ def deleteNWSwitch(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteAWSwitch(request, pk):
     url_name = 'delete_awswitch'
     switch_object = AWSwitch.objects.get(id=pk)
@@ -1090,6 +1117,7 @@ def deleteAWSwitch(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteACSwitch(request, pk):
     url_name = 'delete_acswitch'
     switch_object = ACSwitch.objects.get(id=pk)
@@ -1106,6 +1134,7 @@ def deleteACSwitch(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteCSSwitch(request, pk):
     url_name = 'delete_csswitch'
     switch_object = CSSwitchInstallation.objects.get(id=pk)
@@ -1122,6 +1151,7 @@ def deleteCSSwitch(request, pk):
     return render(request, 'switching/delete.html', context)
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def deleteRRSwitch(request, pk):
     url_name = 'delete_rrswitch'
     switch_object = RRSwitchInstallation.objects.get(id=pk)
@@ -1139,8 +1169,8 @@ def deleteRRSwitch(request, pk):
 
 
 # CREATE VIEWS
-
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createNTSwitch(request):
     form = NTSwitchForm(initial={
             'transfer_date': datetime.now().date
@@ -1176,6 +1206,7 @@ def createNTSwitch(request):
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createANSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
@@ -1198,6 +1229,7 @@ def createANSwitch(request, pk):
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createNWSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
@@ -1217,6 +1249,7 @@ def createNWSwitch(request, pk):
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createAWSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
@@ -1236,6 +1269,7 @@ def createAWSwitch(request, pk):
     return render(request, 'switching/form.html', {"form": form})
 
 @login_required
+@allowed_users(allowed_roles=['admin'])
 def createACSwitch(request, pk):
     if pk!='':
         switch_object = SwitchNotifications.objects.get(id=pk)
@@ -1254,8 +1288,8 @@ def createACSwitch(request, pk):
     
     return render(request, 'switching/form.html', {"form": form})
 
-
-class CreateCSSwitchView(LoginRequiredMixin, CreateView):
+@method_decorator(decorators, name='dispatch')
+class CreateCSSwitchView(CreateView):
 
     model = CSSwitchInstallation
     fields = '__all__'
@@ -1282,8 +1316,8 @@ class CreateCSSwitchView(LoginRequiredMixin, CreateView):
             'transfer_date': datetime.now().date
         }
 
-
-class CreateRRSwitchView(LoginRequiredMixin, CreateView):
+@method_decorator(decorators, name='dispatch')
+class CreateRRSwitchView(CreateView):
 
     model = RRSwitchInstallation
     fields = '__all__'

@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from personal.decorators import allowed_users
 from django.core.mail import EmailMessage, BadHeaderError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.contrib import messages
@@ -71,6 +72,20 @@ def privacy(request):
         }
 
     return render(request, 'personal/privacy.html', context)
+
+@login_required
+@allowed_users(allowed_roles=['customer'])
+def account(request):
+
+    invoices = request.user.customers.halfhourreads_set.all()
+
+    context = {
+        'orders': invoices,
+        'seo_title': 'My Account | 3T POWER NZ',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        }
+
+    return render(request, 'personal/account.html', context)
 
 
 def contact(request):
