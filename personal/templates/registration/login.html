@@ -7,33 +7,48 @@
 
 <div class="container">
 
-    {% if form.errors %}
-      <p>Your username and password didn't match. Please try again.</p>
-    {% endif %}
-    
-    {% if next %}
-      {% if user.is_authenticated %}
-        <p>Your account doesn't have access to this page. To proceed,
-        please login with an account that has access.</p>
-      {% else %}
-        <p>Please login.</p>
-      {% endif %}
-    {% endif %}
-    
+    <div class="row p-3 align-items-md-center justify-content-md-center text-md-center">
+      <div class="col-auto">
+        {% if form.errors %}
+          <p>Your username and password didn't match. Please try again.</p>
+        {% endif %}
+        
+        {% if next %}
+          {% if user.is_authenticated %}
+            <p>Your account doesn't have access to this page. To proceed, please login with an account that has access.</p>
+          {% else %}
+            <p>Please login.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
   <div class="container">
-    <div class="row">
-      <form method="POST">
-        {% csrf_token %}
-        <div class="p-3">
-            {{ form | crispy}}
+    <div class="row align-items-md-center justify-content-md-center text-md-left">
+      <div class="col-auto">
+          <form method="POST">
+            {% csrf_token %}
+            <div class="p-md-3">
+                {{ form | crispy}}
+            </div>
+
+            <div class="p-md-3 py-3">
+              <input type="submit" class="btn btn-outline-secondary btn-block" value="Login" />
+            </div>
+          </form>
+          <div class="row p-md-3 align-items-md-left justify-content-md-left text-md-left">
+            <div class="col-auto">
+                <p><a href="{% url 'password_reset' %}">Forgotten your password?</a></p>
+            </div>
+          </div>  
+
+
         </div>
 
-        <div class="p-3">
-          <input type="submit" class="btn btn-outline-secondary btn-block" value="Login" />
-        </div>
-      </form>
     </div>
+
   </div>
+
 
 </div>
 

@@ -39,6 +39,18 @@
 </div>
 
 
+<div class="container py-3 tag">
+    {% if user.is_authenticated %}
+    <div class="row text-md-center justify-content-center">
+      <div>
+        <p><a href="{% url 'password_change' %}">Change password</a></p>
+      </div>
+    </div>
+    {% endif %}
+
+</div>
+
+
 
 
 
