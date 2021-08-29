@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'crispy_forms',
     'ckeditor',
     'captcha',
+    'rest_framework',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
