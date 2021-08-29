@@ -76,9 +76,11 @@ def privacy(request):
 @login_required
 @allowed_users(allowed_roles=['customer'])
 def account(request):
-
+    # Customer dashboard for viewing consumption data
+    customer = request.user.customers
 
     context = {
+        'customer': customer,
         'seo_title': 'My Account | 3T POWER NZ',
         'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
         }

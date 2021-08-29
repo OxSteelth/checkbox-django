@@ -13,7 +13,7 @@
           <div class="col-md-6 p-3">
                 <h1 class="py-3">Welcome to your account</h1>
                 <div class="row justify-content-md-start p-3 py-5">
-                    <a href="/join/" class="btn btn-outline-secondary">Check your account information here</a>
+                    <a href="#accountinfo" class="btn btn-outline-secondary">Check your account information here</a>
                 </div>
           </div>
           <div class="col-md-6">
@@ -30,10 +30,17 @@
   </svg>
 </div>
 
-<div class="container py-3 tag">
+<div id="accountinfo" class="container py-3 tag">
     <div class="row text-md-center justify-content-center">
-        <div class="col-md-6 pt-5">
-            <h5>We offer a range of pricing plans that can be tailor fit to best meet your business needs.</h5>
+        <div class="col-md-6 py-5">
+          <h1 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h1>
+          <p>Your customer Number: {{ customer.customer_no }}</p>
+          <p>Your ICP: {{ customer.icp_identifier }}</p>
+          <p>Mobile: {{ customer.mobile }}</p>
+          <p>Email: {{ customer.email }}</p>
+          <p>
+            Your address: {% if customer.address_unit %}{{ customer.address_unit }}/{% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street }}{% if customer.address_suburb %}, {{ customer.address_suburb }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town }}{% else %}{% endif %}
+          </p>
         </div>
     </div>
 </div>
