@@ -4,7 +4,7 @@
 
 <script>
   $(document).ready(function(){
-    var endpoint = '/account/api_get_data/'
+    var endpoint = '/account/api_data/'
     var state ={
       'items':[],
       'values':[],
@@ -13,10 +13,8 @@
     $.ajax({
       method: "GET",
       url: endpoint,
-      success: function(data){
-        
-        // console.log(data)
-        
+      success: function(data){        
+       
         for (var i in data){
 
           var key = Object.values(data[i])[0]
@@ -26,7 +24,7 @@
           state.values.push(value)
 
         }
-
+        // console.log(data)
         // console.log('STATE:', state)
 
         var ctx = document.getElementById('myChart');

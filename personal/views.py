@@ -24,7 +24,7 @@ from utils.inputs.credentials import trader
 
 import requests
 import csv
-import time
+import time, datetime
 from io import StringIO
 from django.db.models import Sum
 
@@ -541,7 +541,7 @@ def account(request):
 @login_required
 @allowed_users(allowed_roles=['customer'])
 @api_view(['GET'])
-def api_get_data(request):
+def api_data(request):
     # authentication_classes = []
     # permission_classes = []
 
@@ -560,6 +560,10 @@ def api_get_data(request):
     qs = qs.annotate(
         from_date=TruncDate('from_datetime'),
     )
+    # retrieve only past fortnight of data
+    fortnight_week = datetime.date.today() + datetime.timedelta(days=-14)
+    qs = qs.filter(from_date__gte=fortnight_week)
+    # group by function
     qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
     qs = qs.values(

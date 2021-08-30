@@ -1,5 +1,8 @@
 from django.urls import path, include
 from . import views
+from rest_framework import routers
+
+router = routers.SimpleRouter()
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -13,6 +16,8 @@ urlpatterns = [
     path('join/select_property/signup/', views.signup, name='signup'),
 
     path('account/', views.account, name='account'),
-    path('account/api_get_data/', views.api_get_data, name='api_get_data'),
+    path('account/api_data/', views.api_data, name='api_data'),
 
 ]
+
+urlpatterns += router.urls
