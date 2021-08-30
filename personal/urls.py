@@ -1,8 +1,5 @@
 from django.urls import path, include
 from . import views
-from rest_framework import routers
-
-router = routers.SimpleRouter()
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -19,5 +16,3 @@ urlpatterns = [
     path('account/api_data/', views.api_data, name='api_data'),
 
 ]
-
-urlpatterns += router.urls

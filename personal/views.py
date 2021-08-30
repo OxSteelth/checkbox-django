@@ -542,9 +542,6 @@ def account(request):
 @allowed_users(allowed_roles=['customer'])
 @api_view(['GET'])
 def api_data(request):
-    # authentication_classes = []
-    # permission_classes = []
-
     # Get the user and icp identifier
     customer = request.user.customers
     customer = customer.icp_identifier
