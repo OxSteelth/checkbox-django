@@ -35,9 +35,53 @@
             datasets: [{
                 label: 'KWH per day',
                 data: state.values,
+                backgroundColor: [
+                  'rgba(255, 99, 132, 0.2)',
+                ],
+                borderColor: [
+                  'rgba(255, 99, 132, 1)'
+                ],
+                borderWidth: 1,
             }]
+          },
+          options: {
+            scales: {
+              x: {
+                ticks: {font: {family: 'Montserrat'} },
+                type: 'time',
+                time: {
+                  unit:'day',
+                  unitStepSize: 1,
+                  displayFormats: {'day': 'dd MMM'}
+                },
+
+              },
+              y: {
+                display: true,
+                beginAtZero: true,
+                suggestedMin: 0,
+                suggestedMax: 15,
+                ticks: {font: {family: 'Montserrat'} },
+                title: {
+                  display: true,
+                  text: 'kWh per day',
+                  font: {
+                    family: 'Montserrat',
+                    size: 15,
+                    lineHeight: 1.5,
+                    },
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                  display: false,
+                }
+            }
+
           }
-        })        
+
+        })
       },
       error: function(error_data){
         console.log("error")
@@ -84,7 +128,7 @@
 <div id="accountinfo" class="container tag">
     <div class="row text-md-center justify-content-center">
         <div class="col-md-6 py-5">
-          <h1 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h1>
+          <h2 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h2>
           <p>Customer number: {{ customer.customer_no }}</p>
           <p>Your ICP: {{ customer.icp_identifier }}</p>
           <p>Your mobile: {{ customer.mobile }}</p>
@@ -96,9 +140,9 @@
     </div>
 </div>
 
-<div class="container py-3 tag">
+<div class="container tag">
     {% if user.is_authenticated %}
-    <div class="row text-md-center justify-content-center">
+    <div class="row p-3 text-md-center justify-content-md-center">
       <div>
         <p><a href="{% url 'password_change' %}">Change password</a></p>
       </div>
@@ -108,7 +152,8 @@
 
 <div class="container tag">
     <div class="row text-md-center justify-content-center">
-      <div class="col-md-6 py-5">
+      <div class="col-md-6 py-md-5">
+        <h4 class="py-md-5 py-3">Your power usage</h4>
         <canvas id="myChart" width="800" height="400"></canvas>
       </div>
     </div>
