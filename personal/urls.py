@@ -7,11 +7,12 @@ urlpatterns = [
     path('outages/', views.outages, name='outages'),
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
-    path('account/', views.account, name='account'),
     path('contact/', views.contact, name='contact'),
     path('join/', views.join, name='join'),
     path('join/select_property/', views.select_property, name='select_property'),
     path('join/select_property/signup/', views.signup, name='signup'),
 
+    path('account/', views.account, name='account'),
+    path('account/api_get_data/', views.api_get_data, name='api_get_data'),
 
 ]

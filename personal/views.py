@@ -1,3 +1,4 @@
+from django.db.models.functions.datetime import TruncDate
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -8,7 +9,7 @@ from django.contrib import messages
 from django.template.loader import render_to_string, get_template
 from django.urls import reverse
 
-from customers.models import EventNotifications
+from customers.models import EventNotifications, HalfHourReads
 from customers.models import MissingHalfHourReads
 from switching.models import RegistryNotifications
 from switching.models import SwitchNotifications
@@ -25,6 +26,11 @@ import requests
 import csv
 import time
 from io import StringIO
+from django.db.models import Sum
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .serializers import HalfHourReadsSerializer
 
 # Create your views here.
 def index(request):
@@ -72,21 +78,6 @@ def privacy(request):
         }
 
     return render(request, 'personal/privacy.html', context)
-
-@login_required
-@allowed_users(allowed_roles=['customer'])
-def account(request):
-    # Customer dashboard for viewing consumption data
-    customer = request.user.customers
-
-    context = {
-        'customer': customer,
-        'seo_title': 'My Account | 3T POWER NZ',
-        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
-        }
-
-    return render(request, 'personal/account.html', context)
-
 
 def contact(request):
     if request.method == 'GET':
@@ -486,8 +477,6 @@ def signup(request):
 
     return render(request, 'personal/signup.html', context)
 
-
-
 def notification_context(request):
     if request.user.is_authenticated:
 
@@ -532,3 +521,53 @@ def seo_attr(request):
         'twitter_title': '3T POWER NZ: Join NZ\'s best independent power company',
         'twitter_description': 'NZ\'s best independent power company. A more affordable and fair power company for your business. We use the latest data and cloud services to bill you against only what you use.',
     }
+
+
+@login_required
+@allowed_users(allowed_roles=['customer'])
+def account(request):
+    # Customer dashboard for viewing consumption data
+    customer = request.user.customers
+    
+    context = {
+        'customer': customer,
+        'seo_title': 'My Account | 3T POWER NZ',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        }
+
+    return render(request, 'personal/account.html', context)
+
+
+@login_required
+@allowed_users(allowed_roles=['customer'])
+@api_view(['GET'])
+def api_get_data(request):
+    # authentication_classes = []
+    # permission_classes = []
+
+    # Get the user and icp identifier
+    customer = request.user.customers
+    customer = customer.icp_identifier
+
+    # run the query to retrieve customer data
+    fields = [
+        'from_date',
+        'meter_serial_number',
+        'energy_flow_direction',
+    ]
+    qs = HalfHourReads.objects.filter(
+        icp_identifier__icp_identifier=customer)    # one user to one customer relationship
+    qs = qs.annotate(
+        from_date=TruncDate('from_datetime'),
+    )
+    qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
+    qs = qs.annotate(total=Sum('consumption_value'))
+    qs = qs.values(
+        'from_date',
+        'meter_serial_number',
+        'energy_flow_direction',
+        'total',
+    ).order_by('from_date')
+    # run the json data serializer
+    serializer = HalfHourReadsSerializer(qs, many=True)
+    return Response(serializer.data)
