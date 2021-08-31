@@ -144,6 +144,7 @@
     {% if user.is_authenticated %}
     <div class="row p-3 text-md-center justify-content-md-center">
       <div>
+        <p>If any of your information above is incorrect, please contact us on <a href="mailto:info@3tcompany.co.nz">info@3tcompany.co.nz</a>.</p>
         <p><a href="{% url 'password_change' %}">Change password</a></p>
       </div>
     </div>
@@ -152,9 +153,13 @@
 
 <div class="container tag">
     <div class="row text-md-center justify-content-center">
-      <div class="col-md-6 py-md-5">
-        <h4 class="py-md-5 py-3">Your power usage</h4>
-        <canvas id="myChart" width="800" height="400"></canvas>
+      <div class="col-md-8 py-md-5">
+        <h4>Your recent power usage</h4>
+        <h5>Your currently using about xx kwh per day</h5>
+        <p>For the current period, you have used about $[x] for the period [y] to [z].</p>
+        <div class="py-md-5 py-3">
+          <canvas id="myChart" width="800" height="400"></canvas>
+        </div>
       </div>
     </div>
 </div>

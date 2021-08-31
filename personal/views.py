@@ -528,6 +528,10 @@ def seo_attr(request):
 def account(request):
     # Customer dashboard for viewing consumption data
     customer = request.user.customers
+    # add variable for average kWh per day  
+    # add invoice data
+    # add current pricing plan name, variable and fixed rate
+
     
     context = {
         'customer': customer,
