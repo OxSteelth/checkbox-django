@@ -35,12 +35,8 @@
             datasets: [{
                 label: 'KWH per day',
                 data: state.values,
-                backgroundColor: [
-                  'rgba(255, 99, 132, 0.2)',
-                ],
-                borderColor: [
-                  'rgba(255, 99, 132, 1)'
-                ],
+                backgroundColor: ['#e3305620',],
+                borderColor: ['#e33056ff'],
                 borderWidth: 1,
             }]
           },
@@ -49,12 +45,7 @@
               x: {
                 ticks: {font: {family: 'Montserrat'} },
                 type: 'time',
-                time: {
-                  unit:'day',
-                  unitStepSize: 1,
-                  displayFormats: {'day': 'dd MMM'}
-                },
-
+                time: {unit:'day', unitStepSize: 1, displayFormats: {'day': 'dd MMM'}},
               },
               y: {
                 display: true,
@@ -66,10 +57,7 @@
                   display: true,
                   text: 'kWh per day',
                   font: {
-                    family: 'Montserrat',
-                    size: 15,
-                    lineHeight: 1.5,
-                    },
+                    family: 'Montserrat', size: 15, lineHeight: 1.5},
                 },
               },
             },

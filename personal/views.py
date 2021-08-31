@@ -26,7 +26,7 @@ import requests
 import csv
 import time, datetime
 from io import StringIO
-from django.db.models import Sum
+from django.db.models import Sum, Avg, F, FloatField
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
