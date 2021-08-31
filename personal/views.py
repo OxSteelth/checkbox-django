@@ -562,7 +562,7 @@ def api_data(request):
         from_date=TruncDate('from_datetime'),
     )
     # retrieve only past fortnight of data
-    fortnight_week = datetime.date.today() + datetime.timedelta(months=-2)
+    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-8)
     qs = qs.filter(from_date__gte=fortnight_week)
     # group by function
     qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
