@@ -9,12 +9,10 @@ from django.contrib import messages
 from django.template.loader import render_to_string, get_template
 from django.urls import reverse
 
-from customers.models import EventNotifications, HalfHourReads
-from customers.models import MissingHalfHourReads
-from switching.models import RegistryNotifications
-from switching.models import SwitchNotifications
-from network.models import NetworkNotifications
-from reconciliation.models import ReconciliationNotifications
+from customers.models import *
+from switching.models import *
+from network.models import *
+from reconciliation.models import *
 
 from utils.models import *
 from utils.inputs.choices import *
@@ -23,7 +21,7 @@ from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustom
 from utils.inputs.credentials import trader
 
 import requests
-import csv
+import csv, re
 import time, datetime
 from io import StringIO
 from django.db.models import Sum, Avg, F, FloatField
@@ -525,15 +523,39 @@ def seo_attr(request):
 
 @login_required
 @allowed_users(allowed_roles=['customer'])
-def account(request):
-    # Customer dashboard for viewing consumption data
+def account(request):       # Customer dashboard for viewing consumption data
     customer = request.user.customers
-    # add variable for average kWh per day  
-    # add invoice data
-    # add current pricing plan name, variable and fixed rate
-
-    
+    account = {}
+    fromDate = datetime.date.today().replace(day=1)        # datetime.date.today().replace(day=1)
+    account['currentMth'] = fromDate.strftime("%B %Y")
+    # Average kWh per day
+    qsAvgKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship
+    qsAvgKWH = qsAvgKWH.annotate(from_date=TruncDate('from_datetime'),)
+    qsAvgKWH = qsAvgKWH.filter(from_date__gte=fromDate)
+    qsAvgKWH = qsAvgKWH.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
+    qsAvgKWH = qsAvgKWH.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))
+    if qsAvgKWH['total']==None:
+        qsAvgKWH['total']=0
+    # Get retail pricing plan information
+    qsCON = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
+    qsKWH = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
+    # Invoice amounts month to date
+    mtdInvoiceKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
+    mtdInvoiceKWH = mtdInvoiceKWH.annotate(from_date=TruncDate('from_datetime'),)
+    mtdInvoiceKWH = mtdInvoiceKWH.filter(from_date__gte=fromDate, from_date__lte=datetime.date.today())
+    mtdInvoiceKWH = mtdInvoiceKWH.values('meter_serial_number', 'energy_flow_direction',)
+    mtdInvoiceKWH = mtdInvoiceKWH.aggregate(total=Sum('consumption_value'))
+    if mtdInvoiceKWH['total']==None:
+        mtdInvoiceKWH['total']=0
+    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + ((datetime.date.today() - fromDate).days * qsCON[0])
+    account['MTD_KWH'] = round(mtdAmount,2)
+    account['CON'] = round(qsCON[0],4)
+    account['KWH'] = round(qsKWH[0],4)
+    account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
+    account['avgdailykwh'] = round(qsAvgKWH['total'],4)
+   
     context = {
+        'account': account,
         'customer': customer,
         'seo_title': 'My Account | 3T POWER NZ',
         'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
@@ -551,28 +573,16 @@ def api_data(request):
     customer = customer.icp_identifier
 
     # run the query to retrieve customer data
-    fields = [
-        'from_date',
-        'meter_serial_number',
-        'energy_flow_direction',
-    ]
-    qs = HalfHourReads.objects.filter(
-        icp_identifier__icp_identifier=customer)    # one user to one customer relationship
-    qs = qs.annotate(
-        from_date=TruncDate('from_datetime'),
-    )
+    qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
+    qs = qs.annotate(from_date=TruncDate('from_datetime'),)
     # retrieve only past fortnight of data
-    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-8)
+    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-365)
     qs = qs.filter(from_date__gte=fortnight_week)
     # group by function
-    qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
+    qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
     qs = qs.annotate(total=Sum('consumption_value'))
-    qs = qs.values(
-        'from_date',
-        'meter_serial_number',
-        'energy_flow_direction',
-        'total',
-    ).order_by('from_date')
+    qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
     # run the json data serializer
     serializer = HalfHourReadsSerializer(qs, many=True)
+
     return Response(serializer.data)

@@ -115,7 +115,7 @@
 
 <div id="accountinfo" class="container tag">
     <div class="row text-md-center justify-content-center">
-        <div class="col-md-6 py-5">
+        <div class="col-md-6 py-3">
           <h2 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h2>
           <p>Customer number: {{ customer.customer_no }}</p>
           <p>Your ICP: {{ customer.icp_identifier }}</p>
@@ -127,6 +127,19 @@
         </div>
     </div>
 </div>
+
+<div class="container tag">
+    <div class="row text-md-center justify-content-center">
+        <div class="col-md-6 py-3">
+
+          <p>Your plan: {{ account.planName }}</p>
+          <p>Your fixed daily rate: {{ account.CON }} per day</p>
+          <p>Your variable rate: {{ account.KWH }} per kWh</p>
+      
+        </div>
+    </div>
+</div>
+
 
 <div class="container tag">
     {% if user.is_authenticated %}
@@ -142,9 +155,9 @@
 <div class="container tag">
     <div class="row text-md-center justify-content-center">
       <div class="col-md-8 py-md-5">
-        <h4>Your recent power usage</h4>
-        <h5>Your currently using about xx kwh per day</h5>
-        <p>For the current period, you have used about $[x] for the period [y] to [z].</p>
+        <h4 class="py-3">Your recent power usage</h4>
+        <h5>You're currently using about {{ account.avgdailykwh }} kwh per day</h5>
+        <p>You have used about ${{ account.MTD_KWH }} in {{ account.currentMth}}.</p>
         <div class="py-md-5 py-3">
           <canvas id="myChart" width="800" height="400"></canvas>
         </div>
