@@ -224,11 +224,6 @@ def join(request):
                 if property_choices:
                     # create list of property choices from specific match
                     request.session['property_choices'] = property_choices
-                    # save customer name and email into session data
-                    request.session['customerfirstname'] = form.cleaned_data['firstname']
-                    request.session['customerlastname'] = form.cleaned_data['lastname']
-                    request.session['customeremail'] = form.cleaned_data['email']
-
                 else:
                     if 'property_choices' in request.session:
                         del request.session['property_choices']
@@ -344,9 +339,6 @@ def select_property(request):
 def signup(request):
     request.session.clear_expired()
 
-    customerfirstname = request.session['customerfirstname']
-    customerlastname = request.session['customerlastname']
-    customeremail = request.session['customeremail']
     propertyname = request.session['propertyname']
     customericp = request.session['customericp']
 
@@ -369,9 +361,6 @@ def signup(request):
 
     if request.method == 'GET':
         form = NewCustomerSignUpForm(initial={
-            'firstname': customerfirstname,
-            'lastname': customerlastname,         
-            'email': customeremail,
             'icp_identifier': customericp,
             })
     else:
@@ -394,7 +383,9 @@ def signup(request):
             ''' if reCAPTCHA returns True '''
             if result['success']:
                 print(str(form.cleaned_data))
-                # name = customerfirstname + ' ' + customerlastname
+                customerfirstname = form.cleaned_data['firstname']
+                customerlastname = form.cleaned_data['lastname']
+                customeremail = form.cleaned_data['email']
                 replyto = 'info@3tcompany.co.nz'
                 propertyname = propertyname
                 icp = customericp
@@ -416,19 +407,6 @@ def signup(request):
                 output = StringIO()
                 data.to_csv(output, header=False, index=True)
                 
-                # body = "Hi, " + "\n" \
-                #     + "\n" \
-                #     + "You have an enquiry from the website." + "\n" \
-                #     + "\n" \
-                #     + "Name : " +  name + "\n"      \
-				# 	+ "Contact : " + replyto + "\n"    \
-				# 	+ "Property : " + propertyname + "\n"    \
-				# 	+ "ICP identifier : " +  icp + "\n"      \
-				# 	+ str("More detailed information is attached.") + "\n"  \
-                #     + "\n"      \
-                #     + "\n"      \
-                #     + "Kind regards," + "\n"        \
-                #     + "3T POWER"
                 try:
                     ctx = {
                         'firstname': customerfirstname,
@@ -462,8 +440,6 @@ def signup(request):
 
     context = {
         'propertyname': propertyname,
-        'customername': customerfirstname + ' ' + customerlastname,
-        'email': customeremail,
         'icp': customericp,
         'fixedcharge': fixd_con,
         'variablecharge': vari_kwh,

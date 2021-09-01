@@ -35,11 +35,11 @@ class ContactForm(forms.Form):
 
 
 class JoinForm(forms.Form):
-    firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
-    lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
-    email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
+    # firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
+    # lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
+    # email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
 
-    address = forms.CharField(required=True, label='Your property address', widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
+    address = forms.CharField(required=True, label=False, widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
     street_number = forms.CharField(required=False, label='Street Number', widget=forms.TextInput(attrs={'id':"street_number",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
     street_name = forms.CharField(required=False, label='Street Name', widget=forms.TextInput(attrs={'id':"route",'placeholder': "Automatic field", 'disabled':"true", 'type':"hidden"}))
@@ -56,12 +56,12 @@ class JoinForm(forms.Form):
 
 
         self.helper.layout = Layout(
-            Div(
-                Div('firstname',css_class='col-md-6',),
-                Div('lastname',css_class='col-md-6',),
-                css_class='row',
-            ),
-            'email',
+            # Div(
+            #     Div('firstname',css_class='col-md-6',),
+            #     Div('lastname',css_class='col-md-6',),
+            #     css_class='row',
+            # ),
+            # 'email',
             'address',
             'street_number',
             'street_name',
@@ -84,14 +84,17 @@ class NewCustomerSignUpForm(forms.ModelForm):
         self.helper.disable_csrf = True
 
         self.helper.layout = Layout(
-                Div('firstname', css_class="hiddenformfield"),
-                Div('lastname', css_class="hiddenformfield"),
-                Div('email', css_class="hiddenformfield"),
+                Div(
+                    Div('firstname',css_class='col-md-6',),
+                    Div('lastname',css_class='col-md-6',),
+                    css_class='row',
+                ),
+                'email',
+                'phone',
+                'mobilephone',
                 Div('icp_identifier', css_class="hiddenformfield"),
                 'company',
                 'industry',
-                'phone',
-                'mobilephone',
                 'new_connection',
                 'medically_dependent',
                 'vulnerable_customer',
@@ -118,12 +121,12 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'firstname',
             'lastname',
             'email',
+            'phone',
+            'mobilephone',
             'icp_identifier',
             # second stage form - new information
             'company',
             'industry',
-            'phone',
-            'mobilephone',
             'new_connection',
             'medically_dependent',
             'vulnerable_customer',
@@ -136,13 +139,13 @@ class NewCustomerSignUpForm(forms.ModelForm):
             # pre populated
             'firstname': 'Your first name',
             'lastname': 'Your last name',
+            'phone' : 'Your landline',
+            'mobilephone' : 'Your mobile number',
             'email': 'Your email',
             'icp_identifier': 'ICP identifier',
             # second stage form - new information
             'company': 'Your business name',
             'industry': 'What is your premises being used for?',
-            'phone' : 'Your landline',
-            'mobilephone' : 'Your mobile number',
             'new_connection': 'Are you a new connection?',
             'medically_dependent': 'Does anyone in your premises require power for critical medical equipment?',
             'vulnerable_customer': "Is anyone on your premises vulnerable?",
