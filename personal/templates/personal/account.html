@@ -33,7 +33,6 @@
         data: {
             labels: state.items,
             datasets: [{
-                label: 'KWH per day',
                 data: state.values,
                 backgroundColor: ['#e3305620',],
                 borderColor: ['#e33056ff'],
@@ -45,7 +44,7 @@
               x: {
                 ticks: {font: {family: 'Montserrat'} },
                 type: 'time',
-                time: {unit:'day', unitStepSize: 1, displayFormats: {'day': 'dd MMM'}},
+                time: {unit:'day', unitStepSize: 1, tooltipFormat: 'd/M/Y', displayFormats: {'day': 'd MMM'}},
               },
               y: {
                 display: true,
