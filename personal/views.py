@@ -549,12 +549,12 @@ def account(request):       # Customer dashboard for viewing consumption data
     mtdInvoiceKWH = mtdInvoiceKWH.aggregate(total=Sum('consumption_value'))
     if mtdInvoiceKWH['total']==None:
         mtdInvoiceKWH['total']=0
-    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + ((latest_date - fromDate).days * qsCON[0])
+    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + (max((latest_date - fromDate).days,0) * qsCON[0])
     account['MTD_KWH'] = round(mtdAmount,2)
     account['CON'] = round(qsCON[0],4)
     account['KWH'] = round(qsKWH[0],4)
     account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
-    account['avgdailykwh'] = round(qsAvgKWH['total'],4)
+    account['avgdailykwh'] = round(qsAvgKWH['total'],2)
    
     context = {
         'account': account,
