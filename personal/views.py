@@ -576,7 +576,7 @@ def api_data(request):
     qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
     qs = qs.annotate(from_date=TruncDate('from_datetime'),)
     # retrieve only past fortnight of data
-    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-365)
+    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
     qs = qs.filter(from_date__gte=fortnight_week)
     # group by function
     qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
