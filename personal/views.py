@@ -526,12 +526,14 @@ def seo_attr(request):
 def account(request):       # Customer dashboard for viewing consumption data
     customer = request.user.customers
     account = {}
-    fromDate = datetime.date.today().replace(day=1)        # datetime.date.today().replace(day=1)
+    fromDate = datetime.date.today().replace(day=1)       # datetime.date.today().replace(day=1)
+    latest_date = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer).values('from_datetime').order_by('-from_datetime')[0]
+    latest_date = latest_date['from_datetime'].date()
     account['currentMth'] = fromDate.strftime("%B %Y")
     # Average kWh per day
     qsAvgKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship
     qsAvgKWH = qsAvgKWH.annotate(from_date=TruncDate('from_datetime'),)
-    qsAvgKWH = qsAvgKWH.filter(from_date__gte=fromDate)
+    qsAvgKWH = qsAvgKWH.filter(from_date__gte=datetime.date.today() + datetime.timedelta(weeks=-4))     # average calculated over prev 4 weeks
     qsAvgKWH = qsAvgKWH.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
     qsAvgKWH = qsAvgKWH.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))
     if qsAvgKWH['total']==None:
@@ -542,12 +544,12 @@ def account(request):       # Customer dashboard for viewing consumption data
     # Invoice amounts month to date
     mtdInvoiceKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
     mtdInvoiceKWH = mtdInvoiceKWH.annotate(from_date=TruncDate('from_datetime'),)
-    mtdInvoiceKWH = mtdInvoiceKWH.filter(from_date__gte=fromDate, from_date__lte=datetime.date.today())
+    mtdInvoiceKWH = mtdInvoiceKWH.filter(from_date__gte=fromDate, from_date__lte=latest_date)
     mtdInvoiceKWH = mtdInvoiceKWH.values('meter_serial_number', 'energy_flow_direction',)
     mtdInvoiceKWH = mtdInvoiceKWH.aggregate(total=Sum('consumption_value'))
     if mtdInvoiceKWH['total']==None:
         mtdInvoiceKWH['total']=0
-    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + ((datetime.date.today() - fromDate).days * qsCON[0])
+    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + ((latest_date - fromDate).days * qsCON[0])
     account['MTD_KWH'] = round(mtdAmount,2)
     account['CON'] = round(qsCON[0],4)
     account['KWH'] = round(qsKWH[0],4)
