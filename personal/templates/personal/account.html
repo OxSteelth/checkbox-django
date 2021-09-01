@@ -40,6 +40,9 @@
             }]
           },
           options: {
+            maintainAspectRatio: false,
+            responsive: true,
+            aspectRatio: 1.5,
             scales: {
               x: {
                 ticks: {font: {family: 'Montserrat'} },
@@ -153,12 +156,16 @@
 
 <div class="container tag">
     <div class="row text-md-center justify-content-center">
-      <div class="col-md-8 py-md-5">
+      <div class="col-md-8 py-md-3">
         <h4 class="py-3">Your recent power usage</h4>
         <h5>You're currently using about {{ account.avgdailykwh }} kwh per day</h5>
         <p>You have used about ${{ account.MTD_KWH }} in {{ account.currentMth}}.</p>
-        <div class="py-md-5 py-3">
-          <canvas id="myChart" width="800" height="400"></canvas>
+      </div>
+    </div>
+    <div class="row text-md-center justify-content-md-center justify-content-left">
+      <div class="col-md-8">
+        <div class="chart-container" style="position: relative; margin:0; padding:0; height:40vh; width:auto;">
+          <canvas id="myChart"></canvas>
         </div>
       </div>
     </div>
