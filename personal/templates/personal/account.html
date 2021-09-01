@@ -131,6 +131,24 @@
 </div>
 
 <div class="container tag">
+    {% if user.is_authenticated %}
+    <div class="row p-3 text-md-center justify-content-md-center">
+      <div>
+        <p>If any of your information above is incorrect, please contact us on <a href="mailto:info@3tcompany.co.nz">info@3tcompany.co.nz</a>.</p>
+        <p><a href="{% url 'password_change' %}">Change password</a></p>
+      </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="container py-5 tag">
+    <div class="row p-3 justify-content-center justify-content-md-center">
+        <div class="col-1" style="border-top: 3px solid #e33056ff; margin-bottom:10px;">
+        </div>
+    </div>
+</div>
+
+<div class="container tag">
     <div class="row text-md-center justify-content-center">
         <div class="col-md-6 py-3">
 
@@ -142,16 +160,11 @@
     </div>
 </div>
 
-
-<div class="container tag">
-    {% if user.is_authenticated %}
-    <div class="row p-3 text-md-center justify-content-md-center">
-      <div>
-        <p>If any of your information above is incorrect, please contact us on <a href="mailto:info@3tcompany.co.nz">info@3tcompany.co.nz</a>.</p>
-        <p><a href="{% url 'password_change' %}">Change password</a></p>
-      </div>
+<div class="container py-5 tag">
+    <div class="row p-3 justify-content-center justify-content-md-center">
+        <div class="col-1" style="border-top: 3px solid #e33056ff; margin-bottom:10px;">
+        </div>
     </div>
-    {% endif %}
 </div>
 
 <div class="container tag">
