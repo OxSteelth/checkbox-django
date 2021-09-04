@@ -46,7 +46,7 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
             flo = BytesIO()
             sftp.getfo(remotepath, flo)
             # All files are zipped by default with only one file
-            if zipfile.is_zipfile(flo):
+            if zipfile.is_zipfile(flo) and os.path.splitext(remotepath)[1]!='.xlsx' and os.path.splitext(remotepath)[1]!='.xls':
                 z = zipfile.ZipFile(flo)
                 for file in z.namelist():
                     filename = z.getinfo(file).filename
