@@ -432,7 +432,7 @@ def signup(request):
                         [customeremail],
                         [replyto],
                         reply_to=[replyto],
-                        headers={'Message-ID': 'CheckBox', 'cc': ','.join(cc_addresses)},
+                        headers={'Message-ID': 'CheckBox'},
                         )
                     # msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
                     msg.content_subtype = "html"  # Main content is now text/html
