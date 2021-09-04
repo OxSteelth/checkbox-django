@@ -12,15 +12,45 @@
 
   </head>
   <body>
-    <p>Hi {{firstname}},</p>
-    <p></p>
-    <p>Thanks for signing up to 3T POWER.</p>
-    <p>We're currently managing your switch over to us, so just hold tight while we work through this with your other retailer.</p>
-    <p>While you're waiting, if you have time and you need a bit of bed time reading, have another look at our <a href="https://3tcompany.co.nz{{ urlterms }}" target="_blank">terms and conditions</a> so you're fully across our business when you switch you over to us.</p>
-    <p>If you have any questions in the meantime, you can either contact us by replying directly to this email, using our online chat on our <a href="https://3tcompany.co.nz{{ urlhome }}" target="_blank">website</a>, or sending an email to us at <a href="mailto:{{replyto}}">{{replyto}}</a>.</p>
-    <p>Otherwise, sit back, relax, and we'll get back to you as soon as your switch is done.</p>
-    <p></p>
-    <p>Kind regards,</p>
-    <p>3T POWER</p>
+  
+    <div style="margin-bottom:20px;">
+      <p>Hi {{firstname}},</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <p>Thanks for signing up to 3T POWER.</p>
+      <p>We are currently managing your switch over to us for your property at {{ property_name }}. You have confirmed your ICP is {{ icp }}. Just sit tight and relax while we work this through with your other retailer.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>What you'll pay</h3>
+      {% if var_price != None or fixed_price != None %}
+      <p>You'll pay ${{ var_price |floatformat:"-4" }} per kWh for what you use</p>
+      <p>Plus a fixed cost of ${{ fixed_price |floatformat:"-4" }} per day</p>
+      <p>All prices are exclusive of GST</p>
+      {% else %}
+      <p>We'll send through confirmation of what you'll be paying before we progress with your application.</p>
+      {% endif %}
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>The important stuff</h3>
+      <p>While you're waiting, if you have time and you need a bit of bed time reading, have another look at our <a href="https://3tcompany.co.nz{{ urlterms }}" target="_blank">terms and conditions</a> so you're fully across our business when you switch you over to us. Outages info for your network ({{ network }}) can be found <a href="https://3tcompany.co.nz{{ urloutages }}" target="_blank">here</a>, and our privacy policy can be found <a href="https://3tcompany.co.nz{{ urlprivacy }}">here</a>.</p>
+    </div>
+    
+    <div style="margin:20px 0px;">
+      <p>If you have any questions in the meantime, you can either contact us by replying directly to this email, using our online chat on our <a href="https://3tcompany.co.nz{{ urlhome }}" target="_blank">website</a>, or sending an email to us at <a href="mailto:{{replyto}}">{{replyto}}</a>.</p>
+      <p>Otherwise, sit back, relax, and we'll get in touch with you as soon as your switch is done.</p>
+    </div>
+
+    <div style="margin-top:30px;">
+      <p>Kind regards,</p>
+      <p>3T POWER</p>
+    </div>
+
+    <div style="margin: 40px 0px;">
+      <a href="https://3tcompany.co.nz" target="_blank"><img src="https://checkbox-files.s3.ap-southeast-2.amazonaws.com/public/logo.png" width="auto" height="60" alt="Logo" title="Logo" style="display:block;"></a>
+    </div>
+
   </body>
 </html>

@@ -80,7 +80,11 @@ def validateICPAsCustomer(id):
         propertynameRegion = data[0]['Address']['PhysicalAddressRegion']            
 
         propertyname = ('UNIT ' + propertynameUnit + ', ') if propertynameUnit != '' else ''
-        propertyname = propertyname + propertynameNumber + ' ' +  propertynameStreet + ' ' + propertynameSuburb + ' ' + propertynameRegion
+        propertyname = propertyname + ((propertynameNumber + ' ') if propertynameNumber != '' else '')
+        propertyname = propertyname + ((propertynameStreet + ', ') if propertynameStreet != '' else '')
+        propertyname = propertyname + ((propertynameSuburb + ', ') if propertynameSuburb != '' else '')
+        propertyname = propertyname + ((propertynameRegion) if propertynameRegion != '' else '')
+        propertyname = propertyname.title()
 
         id_status = [
             data[0]['ICPStatus'],           # Needs to be 2

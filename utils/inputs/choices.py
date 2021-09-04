@@ -143,9 +143,9 @@ VECT = "VECT"   # Vector Auckland Network
 COUP = "COUP"   # Counties Power Network
 
 NETWORK_CODES = [
-    (UNET, "UNET"),
-    (VECT, "VECT"),
-    (COUP, "COUP"),
+    (UNET, "Vector Networks Northern"),
+    (VECT, "Vector Networks Auckland"),
+    (COUP, "Counties Energy"),
 ]
 
 VECA1 = "VECA1"

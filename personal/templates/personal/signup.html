@@ -131,7 +131,7 @@ $("#popup").submit(function(event){
             <div class="col-md pb-3">
 
                 <h5 class="pb-3">Your property details</h5>
-                <p>{{ propertyname }}</p>
+                <p>{{ property_name }}</p>
                 <p>Your ICP is {{ icp }}</p>
 
             </div>
@@ -146,7 +146,6 @@ $("#popup").submit(function(event){
                 <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
                 <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
                 <p>All prices are exclusive of GST</p>
-
             </div>
         </div>
         {% else %}

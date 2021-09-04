@@ -21,6 +21,7 @@ class NewCustomerSignUp(models.Model):
     lastname = models.CharField(max_length=100, verbose_name="Customer last name")
     email = models.EmailField(max_length=254, verbose_name="Customer email")
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
+    address = models.CharField(max_length=75, verbose_name='Address or property name')
 
     # user enters
     company = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")

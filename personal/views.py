@@ -298,7 +298,7 @@ def select_property(request):
 
                 t_end = time.time() + 60 * 1
                 while True and (time.time() < t_end):
-                    result, customerCategory, propertyName, data = validateICPAsCustomer(id=customericp)
+                    result, customerCategory, property_name, data = validateICPAsCustomer(id=customericp)
                     if 'Code' in data:
                         if data['Code']==500:
                             continue
@@ -310,10 +310,10 @@ def select_property(request):
                 request.session['customericp'] = customericp
                 
                 # _,a = properties[[a for a,b in properties].index(customericp)]
-                request.session['propertyname'] = propertyName
+                request.session['property_name'] = property_name
                 request.session['customercategory'] = customerCategory
 
-                messages.success(request, "We're able to supply you with power. Fill in the form below and we'll get in touch.")
+                messages.success(request, "We're able to supply you with power. Please fill in the form below and we'll get in touch.")
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
@@ -339,12 +339,11 @@ def select_property(request):
 def signup(request):
     request.session.clear_expired()
 
-    propertyname = request.session['propertyname']
+    property_name = request.session['property_name']
     customericp = request.session['customericp']
+    planCategory = request.session['customercategory']
 
     try:
-        planCategory = request.session['customercategory']
-
         planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
             mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
@@ -355,13 +354,13 @@ def signup(request):
         ))
 
         fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
-    
     except (IndexError, RetailPricePlan.DoesNotExist):
         fixd_con, vari_kwh = None, None
 
     if request.method == 'GET':
         form = NewCustomerSignUpForm(initial={
             'icp_identifier': customericp,
+            'address': property_name,
             })
     else:
         form = NewCustomerSignUpForm(request.POST)
@@ -382,36 +381,47 @@ def signup(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
-                print(str(form.cleaned_data))
+
                 customerfirstname = form.cleaned_data['firstname']
                 customerlastname = form.cleaned_data['lastname']
                 customeremail = form.cleaned_data['email']
                 replyto = 'info@3tcompany.co.nz'
-                propertyname = propertyname
+                property_name = property_name
                 icp = customericp
+                cc_addresses = ['info@3tcompany.co.nz']
 
-                customerdata = {
-                    "firstname": customerfirstname,
-                    "lastname": customerlastname,
-                    "email": 'info@3tcompany.co.nz',
-                    "propertyname": propertyname,
-                    "icp": icp,
-                    "fixedprice": fixd_con,
-                    "variableprice": vari_kwh,
-                    }
+                network_qs = NetworkPricingCategory.objects.get(price_category_code=planCategory['DistributorPriceCategoryCode']).network
+                network = dict(NETWORK_CODES)[network_qs]
 
-                customerdata.update(form.cleaned_data)
+                # customerdata = {
+                #     "firstname": customerfirstname,
+                #     "lastname": customerlastname,
+                #     "email": 'info@3tcompany.co.nz',
+                #     "property_name": property_name,
+                #     "icp": icp,
+                #     "fixedprice": fixd_con,
+                #     "variableprice": vari_kwh,
+                #     }
 
-                data = pd.DataFrame.from_dict(customerdata, orient='index')
+                # customerdata.update(form.cleaned_data)
 
-                output = StringIO()
-                data.to_csv(output, header=False, index=True)
+                # data = pd.DataFrame.from_dict(customerdata, orient='index')
+
+                # output = StringIO()
+                # data.to_csv(output, header=False, index=True)
                 
                 try:
                     ctx = {
                         'firstname': customerfirstname,
+                        'property_name': property_name,
+                        'icp': icp,
+                        'network': network,
+                        'fixed_price': fixd_con,
+                        'var_price': vari_kwh,
                         'urlhome': reverse('index'),
                         'urlterms': reverse('terms'),
+                        'urlprivacy': reverse('privacy'),
+                        'urloutages': reverse('outages'),
                         'replyto': replyto,
                     }
                     message = get_template('personal/mail.html').render(ctx)
@@ -420,9 +430,9 @@ def signup(request):
                         message,
                         [],
                         [customeremail],
-                        [],
+                        [replyto],
                         reply_to=[replyto],
-                        headers={'Message-ID': 'CheckBox'},
+                        headers={'Message-ID': 'CheckBox', 'cc': ','.join(cc_addresses)},
                         )
                     # msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
                     msg.content_subtype = "html"  # Main content is now text/html
@@ -439,7 +449,7 @@ def signup(request):
             return redirect('/')
 
     context = {
-        'propertyname': propertyname,
+        'property_name': property_name,
         'icp': customericp,
         'fixedcharge': fixd_con,
         'variablecharge': vari_kwh,

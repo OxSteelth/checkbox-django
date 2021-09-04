@@ -35,9 +35,6 @@ class ContactForm(forms.Form):
 
 
 class JoinForm(forms.Form):
-    # firstname = forms.CharField(required=True, label='Your first name', widget=forms.TextInput(attrs={'placeholder': "Joe"}))
-    # lastname = forms.CharField(required=True, label='Your last name', widget=forms.TextInput(attrs={'placeholder': "Bloggs"}))
-    # email = forms.EmailField(required=True, label='Your email', widget=forms.EmailInput(attrs={'placeholder': "joe@company.co.nz"}))
 
     address = forms.CharField(required=True, label=False, widget=forms.TextInput(attrs={'id':"autocomplete",'placeholder': "Starting by typing your address...",'onFocus':"geolocate()", 'type':"text"}))
 
@@ -56,21 +53,12 @@ class JoinForm(forms.Form):
 
 
         self.helper.layout = Layout(
-            # Div(
-            #     Div('firstname',css_class='col-md-6',),
-            #     Div('lastname',css_class='col-md-6',),
-            #     css_class='row',
-            # ),
-            # 'email',
             'address',
             'street_number',
             'street_name',
             'suburb',
             'city',
             'region',
-            # ButtonHolder(
-            #     Submit('submit', 'Submit', css_class="btn btn-outline-secondary btn-block"),
-            # ),
         )
 
 
@@ -93,6 +81,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
                 'phone',
                 'mobilephone',
                 Div('icp_identifier', css_class="hiddenformfield"),
+                Div('address', css_class="hiddenformfield"),
                 'company',
                 'industry',
                 'new_connection',
@@ -124,6 +113,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'phone',
             'mobilephone',
             'icp_identifier',
+            'address',
             # second stage form - new information
             'company',
             'industry',
@@ -143,6 +133,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'mobilephone' : 'Your mobile number',
             'email': 'Your email',
             'icp_identifier': 'ICP identifier',
+            'address': 'Your Physical Address',
             # second stage form - new information
             'company': 'Your business name',
             'industry': 'What is your premises being used for?',
