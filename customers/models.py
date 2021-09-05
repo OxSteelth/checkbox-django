@@ -137,7 +137,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
                 'icp': instance.icp_identifier,
                 'customer_no': instance.customer_no,
                 'user': user,
-                'network': instance.network,
+                'network': dict(NETWORK_CODES)[instance.network],
                 'password': password,    # set temporary password as icp_identifier + account_no
                 'start_date': instance.start_date,
                 'urlhome': reverse('index'),
