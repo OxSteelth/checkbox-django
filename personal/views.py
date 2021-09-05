@@ -99,35 +99,35 @@ def contact(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
+
                 firstname = form.cleaned_data['firstname']
                 lastname = form.cleaned_data['lastname']
                 replyto = form.cleaned_data['email']
                 address = form.cleaned_data['address']
-                message = form.cleaned_data['message']
-                body = "Hi, " + "\n" \
-                    + "\n" \
-                    + "You have a message from the website." + "\n" \
-                    + "\n" \
-                    + "Name: " +  firstname + ' ' + lastname + "\n"      \
-					+ "Contact: " + replyto + "\n"    \
-					+ "Address: " +  address + "\n"      \
-					+ "\n"  \
-                    + str(message) + "\n"     \
-                    + "\n"      \
-                    + "\n"      \
-                    + "Kind regards," + "\n"        \
-                    + firstname + ' ' + lastname
+                msg = form.cleaned_data['message']
+
                 try:
+                    ctx = {
+                        'firstname':firstname,
+                        'lastname':lastname,
+                        'message':msg,
+                        'replyto':replyto,
+                        'address':address,
+                    }
+                    message = get_template('personal/contactmail.html').render(ctx)
                     msg = EmailMessage(
-                        'Website contact',
-                        body,
+                        'A new enquiry has come through',
+                        message,
                         [],
                         ['info@3tcompany.co.nz'],
                         [],
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
                         )
+                    msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
+
+                    # form.save()
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')

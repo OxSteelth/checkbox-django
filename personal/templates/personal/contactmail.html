@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome to 3T POWER</title>
+
+    <meta property="og:title" content="Welcome to 3T POWER">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  </head>
+  <body>
+  
+    <div style="margin-bottom:20px;">
+      <p>Hi,</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <p>A new enquiry has come through on your website.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3 style="color:#333333;">Sender</h3>
+      <p>From: {{ firstname }} {{ lastname }} </p>
+      <p>Email: {{ replyto }}</p>
+      {% if address %}
+      <p>Address: {{ address }}</p>
+      {% endif %}
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3 style="color:#333333;">Message</h3>
+      <p>{{ message|linebreaks }}</p>
+    </div>
+
+    <div style="margin-top:30px;">
+      <div style="margin-bottom:15px;">
+        <p>Kind regards,</p>
+        <h3 style="color:#333333;margin:0;">3T POWER</h3>
+        <a style="color:#e33056ff; margin:0;" href="https://www.3tcompany.co.nz" target="_blank">www.3tcompany.co.nz</a>
+      </div>
+      <div style="color:#aaa;">
+        <table cellpadding="0" cellspacing="0" width="100%">
+          <tr style="line-height:0px;">
+            <td style="border-bottom:1px solid #aaa; margin:0px; padding:0px;">&nbsp;</td>
+          </tr>
+          <tr style="line-height:0px;">
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+        <p style="margin-top:4px;">The sender of this message, 3T POWER, is owned and operated by Tensor NZ Limited. 3T POWER can be contacted at info@3tcompany.co.nz or via our website at www.3tcompany.co.nz.</p>
+        <p>This message and any attachment(s) is confidential and intended for the named recipient's use only. If you are not the intended recipient (i) do not copy, disclose or use the contents in any way, (ii) please notify us immediately by return email and destroy the message, any copies and any attachments.  The sender of this message is not responsible for any changes made to this message and/or any attachments and/or connection linkages to the Internet referred to in this message after it has been sent.</p>
+      </div>
+    </div>
+
+  </body>
+</html>
