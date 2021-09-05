@@ -407,7 +407,7 @@ def signup(request):
                         'urloutages': reverse('outages'),
                         'replyto': replyto,
                     }
-                    message = get_template('personal/mail.html').render(ctx)
+                    message = get_template('personal/signupmail.html').render(ctx)
                     msg = EmailMessage(
                         'Welcome to 3T POWER',
                         message,
