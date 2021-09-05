@@ -25,42 +25,6 @@ class EventNotificationsForm(forms.ModelForm):
         }
 
 
-class CustomersForm(forms.ModelForm):
-
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-
-        poc = self.cleaned_data.get('poc')
-        price_category_code = self.cleaned_data.get('price_category_code')
-
-        qs = NetworkPricingCategory.objects.all()
-        qs = qs.values(*['price_category_code','network'])
-        df = pd.DataFrame(list(qs), dtype=str)
-        df = df.values.tolist()
-        PRICE_CATEGORY_CODE_MAPPER = dict(df)
-
-        qs = NetworkSupplyPoints.objects.filter(distributor__in=[i[1] for i in NETWORK_CODES]).values(*['rgst_poc','distributor']).distinct()
-        POC_MAPPER = dict(pd.DataFrame(list(qs), dtype=str).values.tolist())
-
-        if POC_MAPPER[str(poc)]!=PRICE_CATEGORY_CODE_MAPPER[str(price_category_code)]:
-            raise ValidationError('Inconsistent POC and Network Price Category Code')
-        else:
-            if commit:
-                instance.network = POC_MAPPER[str(poc)]
-                instance.save()
-
-        return instance
-
-    class Meta:
-        model = Customers
-        exclude = ['customer_no', 'network']
-        widgets = {
-        'start_date': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
-        'finalled_date': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
-        'last_validated_at': forms.DateInput(format=('%Y-%m-%d'), attrs={'class':'form-control', 'placeholder':'Select a date', 'type':'date'}),
-        }
-
-
 class YearMonthForm(forms.Form):
 
     month = forms.ChoiceField(choices=MONTH_CHOICES)

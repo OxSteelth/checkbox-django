@@ -1,6 +1,12 @@
 from django.db import models
 from django.core.validators import MinValueValidator
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
+from django.urls import reverse
+from django.db.models.signals import post_save
+from django.core.mail import EmailMessage, BadHeaderError
+from django.template.loader import get_template
+from django.http import HttpResponse
+from django.dispatch import receiver
 from utils.inputs.choices import *
 from utils.models import *
 import uuid
@@ -27,7 +33,7 @@ class Customers(models.Model):
 
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
+    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE, editable=False)
     customer_no = models.CharField(max_length=8, unique=True, editable=False)
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
@@ -95,10 +101,69 @@ class Customers(models.Model):
     def save(self, *args, **kwargs):
         if self._state.adding:
             self.customer_no = uuid.uuid4().hex[:8].upper()
+            new_user = User.objects.create_user(username=self.email,
+                                    email=self.email,
+                                    first_name=self.customer_firstname,
+                                    last_name=self.customer_lastname,
+                                    password=str(self.icp_identifier) + str(self.customer_no))   # set temporary password as icp_identifier + account_no
+            customer_group = Group.objects.get(name='customer')
+            customer_group.user_set.add(new_user)
+            new_user.is_active=True
+            new_user.is_staff=False
+            new_user.is_superuser=False
+            new_user.save()
+
+            self.user = new_user
+
             super(Customers, self).save(*args, **kwargs)
+
         else:
             self.customer_no = self.customer_no
             super(Customers, self).save(*args, **kwargs)
+        
+
+@receiver(post_save, sender=Customers)
+def send_customer_induction_email(sender, instance, created, **kwargs):
+    if created:
+        email = instance.email
+        user = instance.user
+        password = str(instance.icp_identifier) + str(instance.customer_no)
+        replyto = 'info@3tcompany.co.nz'
+
+        try:
+            ctx = {
+                'firstname': instance.customer_firstname,
+                'lastname': instance.customer_lastname,
+                'icp': instance.icp_identifier,
+                'customer_no': instance.customer_no,
+                'user': user,
+                'network': instance.network,
+                'password': password,    # set temporary password as icp_identifier + account_no
+                'start_date': instance.start_date,
+                'urlhome': reverse('index'),
+                'urlterms': reverse('terms'),
+                'urlprivacy': reverse('privacy'),
+                'urloutages': reverse('outages'),
+                'replyto': replyto,
+                'customer': instance,
+            }
+            message = get_template('customers/mail.html').render(ctx)
+            msg = EmailMessage(
+                'Welcome to 3T POWER',
+                message,
+                [],
+                [email],
+                [replyto],
+                reply_to=[replyto],
+                headers={'Message-ID': 'CheckBox'},
+                )
+            msg.content_subtype = "html"  # Main content is now text/html
+            msg.send()
+
+        except BadHeaderError:
+            return HttpResponse('Invalid header found.')
+    
+
 
 
 class CustomerInvoices(models.Model):

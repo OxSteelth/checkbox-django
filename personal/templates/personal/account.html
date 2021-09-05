@@ -121,10 +121,10 @@
           <h2 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h2>
           <p>Customer number: {{ customer.customer_no }}</p>
           <p>Your ICP: {{ customer.icp_identifier }}</p>
-          <p>Your mobile: {{ customer.mobile }}</p>
+          <p>Your phone: {% if customer.mobile %}{{customer.mobile}}{% else %}{{ customer.phone }}{% endif %}</p>
           <p>Your email: {{ customer.email }}</p>
           <p>
-            Your physical address: {% if customer.address_unit %}{{ customer.address_unit }}/{% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street }}{% if customer.address_suburb %}, {{ customer.address_suburb }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town }}{% else %}{% endif %}
+            Your physical address: {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street }}{% if customer.address_suburb %}, {{ customer.address_suburb }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town }}{% else %}{% endif %}
           </p>
         </div>
     </div>
@@ -168,6 +168,7 @@
     </div>
 </div>
 
+{% if account.MTD_KWH or account.avgdailykwh %}
 <div class="container tag">
     <div class="row text-md-center justify-content-center">
       <div class="col-md-8 py-md-3">
@@ -184,7 +185,15 @@
       </div>
     </div>
 </div>
-
+{% else %}
+<div class="container tag">
+    <div class="row text-md-center justify-content-center">
+      <div class="col-md-8 py-md-3">
+        <h5>Unfortunately your current power usage is not available.</h5>
+      </div>
+    </div>
+</div>
+{% endif %}
 
 
 

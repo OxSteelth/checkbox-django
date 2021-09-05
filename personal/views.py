@@ -392,24 +392,7 @@ def signup(request):
 
                 network_qs = NetworkPricingCategory.objects.get(price_category_code=planCategory['DistributorPriceCategoryCode']).network
                 network = dict(NETWORK_CODES)[network_qs]
-
-                # customerdata = {
-                #     "firstname": customerfirstname,
-                #     "lastname": customerlastname,
-                #     "email": 'info@3tcompany.co.nz',
-                #     "property_name": property_name,
-                #     "icp": icp,
-                #     "fixedprice": fixd_con,
-                #     "variableprice": vari_kwh,
-                #     }
-
-                # customerdata.update(form.cleaned_data)
-
-                # data = pd.DataFrame.from_dict(customerdata, orient='index')
-
-                # output = StringIO()
-                # data.to_csv(output, header=False, index=True)
-                
+               
                 try:
                     ctx = {
                         'firstname': customerfirstname,
@@ -437,6 +420,8 @@ def signup(request):
                     # msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
                     msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
+
+                    form.save()
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
@@ -513,34 +498,41 @@ def account(request):       # Customer dashboard for viewing consumption data
     customer = request.user.customers
     account = {}
     fromDate = datetime.date.today().replace(day=1)       # datetime.date.today().replace(day=1)
-    latest_date = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer).values('from_datetime').order_by('-from_datetime')[0]
-    latest_date = latest_date['from_datetime'].date()
     account['currentMth'] = fromDate.strftime("%B %Y")
-    # Average kWh per day
-    qsAvgKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship
-    qsAvgKWH = qsAvgKWH.annotate(from_date=TruncDate('from_datetime'),)
-    qsAvgKWH = qsAvgKWH.filter(from_date__gte=datetime.date.today() + datetime.timedelta(weeks=-4))     # average calculated over prev 4 weeks
-    qsAvgKWH = qsAvgKWH.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
-    qsAvgKWH = qsAvgKWH.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))
-    if qsAvgKWH['total']==None:
-        qsAvgKWH['total']=0
+
     # Get retail pricing plan information
     qsCON = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
     qsKWH = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
-    # Invoice amounts month to date
-    mtdInvoiceKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
-    mtdInvoiceKWH = mtdInvoiceKWH.annotate(from_date=TruncDate('from_datetime'),)
-    mtdInvoiceKWH = mtdInvoiceKWH.filter(from_date__gte=fromDate, from_date__lte=latest_date)
-    mtdInvoiceKWH = mtdInvoiceKWH.values('meter_serial_number', 'energy_flow_direction',)
-    mtdInvoiceKWH = mtdInvoiceKWH.aggregate(total=Sum('consumption_value'))
-    if mtdInvoiceKWH['total']==None:
-        mtdInvoiceKWH['total']=0
-    mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + (max((latest_date - fromDate).days + 1,0) * qsCON[0])
-    account['MTD_KWH'] = round(mtdAmount,2)
+    
     account['CON'] = round(qsCON[0],4)
     account['KWH'] = round(qsKWH[0],4)
     account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
-    account['avgdailykwh'] = round(qsAvgKWH['total'],2)
+
+    try:
+        latest_date = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer).values('from_datetime').order_by('-from_datetime')[0]
+        latest_date = latest_date['from_datetime'].date()
+        # Average kWh per day
+        qsAvgKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship
+        qsAvgKWH = qsAvgKWH.annotate(from_date=TruncDate('from_datetime'),)
+        qsAvgKWH = qsAvgKWH.filter(from_date__gte=datetime.date.today() + datetime.timedelta(weeks=-4))     # average calculated over prev 4 weeks
+        qsAvgKWH = qsAvgKWH.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
+        qsAvgKWH = qsAvgKWH.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))
+        if qsAvgKWH['total']==None:
+            qsAvgKWH['total']=0
+        # Invoice amounts month to date
+        mtdInvoiceKWH = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
+        mtdInvoiceKWH = mtdInvoiceKWH.annotate(from_date=TruncDate('from_datetime'),)
+        mtdInvoiceKWH = mtdInvoiceKWH.filter(from_date__gte=fromDate, from_date__lte=latest_date)
+        mtdInvoiceKWH = mtdInvoiceKWH.values('meter_serial_number', 'energy_flow_direction',)
+        mtdInvoiceKWH = mtdInvoiceKWH.aggregate(total=Sum('consumption_value'))
+        if mtdInvoiceKWH['total']==None:
+            mtdInvoiceKWH['total']=0
+        mtdAmount = (mtdInvoiceKWH['total'] * qsKWH[0]) + (max((latest_date - fromDate).days + 1,0) * qsCON[0])
+        account['MTD_KWH'] = round(mtdAmount,2)
+        account['avgdailykwh'] = round(qsAvgKWH['total'],2)
+    except:
+        account['MTD_KWH'] = ''
+        account['avgdailykwh'] = ''
    
     context = {
         'account': account,

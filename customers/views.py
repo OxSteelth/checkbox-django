@@ -62,42 +62,6 @@ def updateEventNotification(request, pk):
 
 @login_required
 @allowed_users(allowed_roles=['admin'])
-def deleteCustomer(request, pk):
-    
-    customer = Customers.objects.get(id=pk)
-
-    if request.method == "POST":
-        customer.delete()
-        messages.info(request, 'Customer deleted')
-        return redirect('/customers/')
-    
-    context = {
-        's_rows':customer,
-        }
-
-    return render(request, 'customers/delete.html', context)
-
-@login_required
-@allowed_users(allowed_roles=['admin'])
-def updateCustomer(request, pk):
-
-    customer = Customers.objects.get(id=pk)
-    form = CustomersForm(instance=customer)
-
-    if request.method == 'POST':
-        form = CustomersForm(request.POST, instance=customer)
-
-        if form.is_valid():
-
-            form.save()
-            return redirect('/customers/')
-
-    context = {"form": form}
-
-    return render(request, 'customers/update.html', context)
-
-@login_required
-@allowed_users(allowed_roles=['admin'])
 def index(request):
 
     customers_object = Customers.objects.all().order_by('-start_date')
@@ -111,25 +75,6 @@ def index(request):
         }
 
     return render(request, 'customers/home.html', context)
-
-@login_required
-@allowed_users(allowed_roles=['admin'])
-def createNewCustomer(request):
-
-    form = CustomersForm()
-
-    if request.method == 'POST':
-        form = CustomersForm(request.POST)
-
-        if form.is_valid():
-
-            form.save()
-            messages.success(request, "Customer successfully created!")
-            return redirect('/customers/')
-
-    context = {"form": form}
-
-    return render(request, 'customers/create.html', context)
 
 @login_required
 @allowed_users(allowed_roles=['admin'])
