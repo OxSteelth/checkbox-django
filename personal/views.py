@@ -417,11 +417,10 @@ def signup(request):
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
                         )
-                    # msg.attach('customersignupdata.txt', output.getvalue(), 'text/csv')
                     msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
 
-                    form.save()
+                    # form.save()
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')

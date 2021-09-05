@@ -19,11 +19,11 @@
 
     <div style="margin:20px 0px;">
       <p>Thanks for signing up to 3T POWER.</p>
-      <p>We are currently managing your switch over to us for your property at {{ property_name }}. You have confirmed your ICP is {{ icp }}. Just sit tight and relax while we work this through with your other retailer.</p>
+      <p>We are currently managing your switch over to us for your property at {{ property_name }}. You have confirmed your ICP is {{ icp }}. We are currently working through your switch with your other retailer.</p>
     </div>
 
     <div style="margin:20px 0px;">
-      <h3>What you'll pay</h3>
+      <h3 style="color:#333333;">What you'll pay</h3>
       {% if var_price != None or fixed_price != None %}
       <p>You'll pay ${{ var_price |floatformat:"-4" }} per kWh for what you use</p>
       <p>Plus a fixed cost of ${{ fixed_price |floatformat:"-4" }} per day</p>
@@ -34,7 +34,7 @@
     </div>
 
     <div style="margin:20px 0px;">
-      <h3>Some important info</h3>
+      <h3 style="color:#333333;">Some important info</h3>
       <p>While you're waiting, if you have time and you need a bit of bed time reading, have another look at our <a href="https://3tcompany.co.nz{{ urlterms }}" target="_blank">terms and conditions</a> so you're fully across our business when you switch you over to us. Outages info for your network ({{ network }}) can be found <a href="https://3tcompany.co.nz{{ urloutages }}" target="_blank">here</a>, and our privacy policy can be found <a href="https://3tcompany.co.nz{{ urlprivacy }}">here</a>.</p>
     </div>
     
@@ -44,12 +44,23 @@
     </div>
 
     <div style="margin-top:30px;">
-      <p>Kind regards,</p>
-      <p>3T POWER</p>
-    </div>
-
-    <div style="margin: 40px 0px;">
-      <a href="https://3tcompany.co.nz" target="_blank"><img src="https://checkbox-files.s3.ap-southeast-2.amazonaws.com/public/logo.png" width="auto" height="60" alt="Logo" title="Logo" style="display:block;"></a>
+      <div style="margin-bottom:15px;">
+        <p>Kind regards,</p>
+        <h3 style="color:#333333;margin:0;">3T POWER</h3>
+        <a style="color:#e33056ff; margin:0;" href="https://www.3tcompany.co.nz" target="_blank">www.3tcompany.co.nz</a>
+      </div>
+      <div style="color:#aaa;">
+        <table cellpadding="0" cellspacing="0" width="100%">
+          <tr style="line-height:0px;">
+            <td style="border-bottom:1px solid #aaa; margin:0px; padding:0px;">&nbsp;</td>
+          </tr>
+          <tr style="line-height:0px;">
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+        <p style="margin-top:4px;">The sender of this message, 3T POWER, is owned and operated by Tensor NZ Limited. 3T POWER can be contacted at info@3tcompany.co.nz or via our website at www.3tcompany.co.nz.</p>
+        <p>This message and any attachment(s) is confidential and intended for the named recipient's use only. If you are not the intended recipient (i) do not copy, disclose or use the contents in any way, (ii) please notify us immediately by return email and destroy the message, any copies and any attachments.  The sender of this message is not responsible for any changes made to this message and/or any attachments and/or connection linkages to the Internet referred to in this message after it has been sent.</p>
+      </div>
     </div>
 
   </body>
