@@ -484,8 +484,8 @@ def send_hhrvols(request):
 
             all_fields = [f.name for f in HHRVols._meta.get_fields()]
 
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs_file), dtype=str)
             df.iloc[:,8] = pd.to_datetime(df.iloc[:,8])
             df.iloc[:,8] = df.iloc[:,8].dt.strftime('%d/%m/%Y')
 
@@ -505,7 +505,7 @@ def send_hhrvols(request):
 
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
             if result[s_filename][1].decode("utf-8")=='100%':
-                qs.delete()     # Delete the selected file(s)                  
+                qs.delete()     # Delete the selected file(s)
                 messages.info(request, result)
             else:
                 messages.error(request, result)
