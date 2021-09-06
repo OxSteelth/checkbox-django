@@ -305,9 +305,8 @@ def monthEndBilling():
 		
 		try:
 			recResult = recTasks(month=month, year=year)
-			networkResult = networkTasks(month=month, year=year)
-			
 			result['reconciliation'] = recResult
+			networkResult = networkTasks(month=month, year=year)
 			result['network'] = networkResult
 
 		except Exception as e:
