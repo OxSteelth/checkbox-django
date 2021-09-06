@@ -450,7 +450,7 @@ def send_hhrvols(request):
 
         if form.is_valid():
 
-            # Get data
+            # Get selected rows data as queryset
             s_rows = request.session['s_rows_hhrvols']
 
             dt_range = [[datetime.datetime.strptime(item[0],'%m/%Y'),
@@ -480,6 +480,8 @@ def send_hhrvols(request):
 
             qs = qs.filter(date_query).order_by('date',)
 
+            # Formatting of queryset into df
+
             all_fields = [f.name for f in HHRVols._meta.get_fields()]
 
             qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
@@ -487,22 +489,28 @@ def send_hhrvols(request):
             df.iloc[:,8] = pd.to_datetime(df.iloc[:,8])
             df.iloc[:,8] = df.iloc[:,8].dt.strftime('%d/%m/%Y')
 
-            # removes intervals 49/50 if all NaN
+            # Remove intervals 49/50 if all are NaN; prep for file upload
             cols = ['tp_quantity_49','tp_quantity_50']
             filtered_cols = df.loc[:, cols].dropna(axis=1).columns
             dropped_cols = [col for col in cols if col not in filtered_cols]
             new_cols = [col for col in df if col not in dropped_cols]
             df = df[new_cols]
 
-            # add header and set up filename structure
+            # Add header and set up filename structure
             data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
             s_filename = trader + '_' + 'E' + '_' + \
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-            messages.info(request, result)
+            try:
+                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+                # qs.delete()     # Delete the selected file(s)
+                messages.info(request, result)
+
+            except Exception as e:
+                messages.error(request, e)
+          
             form = HeaderForm()
 
             return redirect('/reconciliation/')
