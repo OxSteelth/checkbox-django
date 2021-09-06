@@ -312,9 +312,9 @@ def monthEndBilling():
 			result['network'] = networkResult
 
 		except Exception as e:
-			result['error_1'] = str(e)
+			result['Error_Rec'] = str(e)
 
 	else:
-		result['error_2'] = str('Failed to raise invoices')
+		result['Error_Billing'] = str('Failed to raise invoices')
 
 	return result
