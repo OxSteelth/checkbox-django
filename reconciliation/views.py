@@ -542,8 +542,8 @@ def send_icpdays(request):
             billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
             # Setting up the df
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
@@ -553,7 +553,13 @@ def send_icpdays(request):
 
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-            messages.info(request, result)
+            
+            if result[s_filename][1].decode("utf-8")=='100%':
+                qs.delete()     # Delete the selected file(s)
+                messages.info(request, result)
+            else:
+                messages.error(request, result)
+
             form = HeaderForm()
 
             return redirect('/reconciliation/')
@@ -586,8 +592,8 @@ def send_billed(request):
             billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
             # Setting up the df
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
@@ -597,7 +603,13 @@ def send_billed(request):
 
             ## SEND CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-            messages.info(request, result)
+            
+            if result[s_filename][1].decode("utf-8")=='100%':
+                qs.delete()
+                messages.info(request, result)
+            else:
+                messages.error(request, result)
+            
             form = HeaderForm()
 
             return redirect('/reconciliation/')
@@ -630,8 +642,8 @@ def send_hhraggr(request):
             billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
             # Setting up the df
-            qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
@@ -641,7 +653,13 @@ def send_hhraggr(request):
 
             ## EXPORT CSV
             result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-            messages.info(request, result)
+            
+            if result[s_filename][1].decode("utf-8")=='100%':
+                qs.delete()     # Delete the selected file(s)
+                messages.info(request, result)
+            else:
+                messages.error(request, result)
+            
             form = HeaderForm()
 
             return redirect('/reconciliation/')
