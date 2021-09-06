@@ -67,7 +67,7 @@ def ihub_events():
                 for ts, file, remotepath in i:
 
                     # record action in notifications
-                    if EventNotifications(date_received=ts,filepath=key + '/',filename=file).exists():
+                    if EventNotifications.objects.filter(date_received=ts,filepath=key + '/',filename=file).count()!=0:
                         print('Entry already in dataset')
                     else:
                         addrow = EventNotifications(

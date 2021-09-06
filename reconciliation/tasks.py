@@ -177,7 +177,7 @@ def networkTasks(month, year):
 
 	resultAll = {}
 
-	for rec_participant in list(dict(NETWORK_CODES).keys()):
+	for rec_participant in list(Customers.objects.all().values_list('network',flat=True).distinct()):
 		
 		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
 
@@ -301,15 +301,15 @@ def monthEndBilling():
 	year = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).year)
 	
 	invoiceResult = raiseInvoices(month=month, year=year)
-	result['billing'] = invoiceResult
+	result['Billing'] = invoiceResult
 
 	if invoiceResult=='Success':
 		
 		try:
 			recResult = recTasks(month=month, year=year)
-			result['reconciliation'] = recResult
+			result['RM'] = recResult
 			networkResult = networkTasks(month=month, year=year)
-			result['network'] = networkResult
+			result['EIEP'] = networkResult
 
 		except Exception as e:
 			result['Error_Rec'] = str(e)
