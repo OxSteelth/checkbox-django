@@ -115,7 +115,6 @@ def home(request):
 
             if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
                 s_rows_hhrvols = request.session['s_rows_hhrvols']
-                messages.info(request, [s for s in s_rows_hhrvols])
                 return redirect('/reconciliation/export_hhrvols/')
 
             elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
@@ -126,7 +125,6 @@ def home(request):
 
             if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
                 s_rows_hhrvols = request.session['s_rows_hhrvols']
-                messages.info(request, [s for s in s_rows_hhrvols])
                 return redirect('/reconciliation/send_hhrvols/')
 
             elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
@@ -137,7 +135,6 @@ def home(request):
 
             if 's_rows_hhrvols' in request.session and request.session['s_rows_hhrvols']!=[]:
                 s_rows_hhrvols = request.session['s_rows_hhrvols']
-                messages.info(request, [s for s in s_rows_hhrvols])
                 return redirect('/reconciliation/delete_hhrvols/')
 
             elif 's_rows_hhrvols' not in request.session or request.session['s_rows_hhrvols']==[]:
@@ -150,7 +147,6 @@ def home(request):
 
             if 's_rows_icpdays' in request.session and request.session['s_rows_icpdays']!=[]:
                 s_rows_icpdays = request.session['s_rows_icpdays']
-                messages.info(request, [s for s in s_rows_icpdays])
                 return redirect('/reconciliation/export_icpdays/')
 
             elif 's_rows_icpdays' not in request.session or request.session['s_rows_icpdays']==[]:
@@ -161,7 +157,6 @@ def home(request):
 
             if 's_rows_icpdays' in request.session and request.session['s_rows_icpdays']!=[]:
                 s_rows_icpdays = request.session['s_rows_icpdays']
-                messages.info(request, [s for s in s_rows_icpdays])
                 return redirect('/reconciliation/send_icpdays/')
 
             elif 's_rows_icpdays' not in request.session or request.session['s_rows_icpdays']==[]:
@@ -172,7 +167,6 @@ def home(request):
 
             if 's_rows_billed' in request.session and request.session['s_rows_billed']!=[]:
                 s_rows_billed = request.session['s_rows_billed']
-                messages.info(request, [s for s in s_rows_billed])
                 return redirect('/reconciliation/export_billed/')
 
             elif 's_rows_billed' not in request.session or request.session['s_rows_billed']==[]:
@@ -183,7 +177,6 @@ def home(request):
 
             if 's_rows_billed' in request.session and request.session['s_rows_billed']!=[]:
                 s_rows_billed = request.session['s_rows_billed']
-                messages.info(request, [s for s in s_rows_billed])
                 return redirect('/reconciliation/send_billed/')
 
             elif 's_rows_billed' not in request.session or request.session['s_rows_billed']==[]:
@@ -194,7 +187,6 @@ def home(request):
 
             if 's_rows_hhraggr' in request.session and request.session['s_rows_hhraggr']!=[]:
                 s_rows_hhraggr = request.session['s_rows_hhraggr']
-                messages.info(request, [s for s in s_rows_hhraggr])
                 return redirect('/reconciliation/export_hhraggr/')
 
             elif 's_rows_hhraggr' not in request.session or request.session['s_rows_hhraggr']==[]:
@@ -205,7 +197,6 @@ def home(request):
 
             if 's_rows_hhraggr' in request.session and request.session['s_rows_hhraggr']!=[]:
                 s_rows_hhraggr = request.session['s_rows_hhraggr']
-                messages.info(request, [s for s in s_rows_hhraggr])
                 return redirect('/reconciliation/send_hhraggr/')
 
             elif 's_rows_hhraggr' not in request.session or request.session['s_rows_hhraggr']==[]:

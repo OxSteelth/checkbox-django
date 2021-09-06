@@ -107,7 +107,6 @@ def home(request):
 
             if 's_rows_eiep1' in request.session and request.session['s_rows_eiep1']!=[]:
                 s_rows_eiep1 = request.session['s_rows_eiep1']
-                messages.info(request, [s for s in s_rows_eiep1])
                 return redirect('/network/delete_eiep1/')
 
             elif 's_rows_eiep1' not in request.session or request.session['s_rows_eiep1']==[]:
@@ -120,7 +119,6 @@ def home(request):
 
             if 's_rows_eiep3' in request.session and request.session['s_rows_eiep3']!=[]:
                 s_rows_eiep3 = request.session['s_rows_eiep3']
-                messages.info(request, [s for s in s_rows_eiep3])
                 return redirect('/network/delete_eiep3/')
 
             elif 's_rows_eiep3' not in request.session or request.session['s_rows_eiep3']==[]:
@@ -133,7 +131,6 @@ def home(request):
 
             if 's_rows_eiep1' in request.session and request.session['s_rows_eiep1']!=[]:
                 s_rows_eiep1 = request.session['s_rows_eiep1']
-                messages.info(request, [s for s in s_rows_eiep1])
                 return redirect('/network/send_eiep1/')
 
             elif 's_rows_eiep1' not in request.session or request.session['s_rows_eiep1']==[]:
@@ -144,7 +141,6 @@ def home(request):
 
             if 's_rows_eiep3' in request.session and request.session['s_rows_eiep3']!=[]:
                 s_rows_eiep3 = request.session['s_rows_eiep3']
-                messages.info(request, [s for s in s_rows_eiep3])
                 return redirect('/network/send_eiep3/')
 
             elif 's_rows_eiep3' not in request.session or request.session['s_rows_eiep3']==[]:
@@ -159,7 +155,6 @@ def home(request):
 
             if 's_rows_eiep1' in request.session and request.session['s_rows_eiep1']!=[]:
                 s_rows_eiep1 = request.session['s_rows_eiep1']
-                messages.info(request, [s for s in s_rows_eiep1])
                 return redirect('/network/export_eiep1/')
 
             elif 's_rows_eiep1' not in request.session or request.session['s_rows_eiep1']==[]:
@@ -170,7 +165,6 @@ def home(request):
 
             if 's_rows_eiep3' in request.session and request.session['s_rows_eiep3']!=[]:
                 s_rows_eiep3 = request.session['s_rows_eiep3']
-                messages.info(request, [s for s in s_rows_eiep3])
                 return redirect('/network/export_eiep3/')
 
             elif 's_rows_eiep3' not in request.session or request.session['s_rows_eiep3']==[]:
@@ -612,8 +606,8 @@ def send_eiep1(request):
             all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
             qs.order_by('-report_month',)
 
-            qs = qs.values_list(*all_fields)
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values_list(*all_fields)
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             # Formatting date and meter_read_status columns 
             for i in range(2,4):
@@ -632,9 +626,9 @@ def send_eiep1(request):
             report_run_date_fn = ts.strftime("%Y%m%d")
             report_run_time = ts.strftime('%H:%M:%S')
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-            detail_records = len(qs.values_list('detail_record_type', flat=True))
-            report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
-            report_period_end = min(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+            detail_records = len(qs_file.values_list('detail_record_type', flat=True))
+            report_period_start = min(qs_file.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+            report_period_end = min(qs_file.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
             report_month = '_'.join(list(set([item[0] for item in s_rows])))
             utility_type = 'E'     # E, electricity
             file_status = instance.file_status
@@ -655,6 +649,7 @@ def send_eiep1(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            qs.delete()     # delete records after sending
             messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
@@ -703,8 +698,8 @@ def send_eiep3(request):
             all_fields += [f.name for f in EIEP3._meta.get_fields()][3:]
             qs.order_by('-date',)
 
-            qs = qs.values_list(*all_fields)        # or .values() which will include headers
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values_list(*all_fields)        # or .values() which will include headers
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             # Formatting date and meter_read_status columns
             df.iloc[:,4] = pd.to_datetime(df.iloc[:,4])
@@ -722,9 +717,9 @@ def send_eiep3(request):
             report_run_date_fn = ts.strftime("%Y%m%d")
             report_run_time = ts.strftime('%H:%M:%S')
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-            detail_records = len(qs.values_list('detail_record_type', flat=True))
-            report_period_start = min(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
-            report_period_end = max(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
+            detail_records = len(qs_file.values_list('detail_record_type', flat=True))
+            report_period_start = min(qs_file.values_list('date', flat=True)).strftime("%d/%m/%Y")
+            report_period_end = max(qs_file.values_list('date', flat=True)).strftime("%d/%m/%Y")
             report_month = list(set([item[0] for item in s_rows]))[0]
             utility_type = 'E'     # E, electricity
             file_status = instance.file_status
@@ -745,6 +740,7 @@ def send_eiep3(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            qs.delete()     # delete records after sending
             messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
@@ -776,8 +772,8 @@ def send_eiep4(request):
             all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
             qs.order_by('-event_date',)
 
-            qs = qs.values_list(*all_fields)        # or .values() which will include headers
-            df = pd.DataFrame(list(qs), dtype=str)
+            qs_file = qs.values_list(*all_fields)        # or .values() which will include headers
+            df = pd.DataFrame(list(qs_file), dtype=str)
 
             # Formatting date and meter_read_status columns 
             for i in [-1,-9]:
@@ -786,7 +782,7 @@ def send_eiep4(request):
 
             # Header record
             ts = datetime.now()
-            billing_cycle = list(qs.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
+            billing_cycle = list(qs_file.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
             billing_month = billing_cycle.month
             billing_year = billing_cycle.year
             _, num_days = calendar.monthrange(billing_year, billing_month)
@@ -795,15 +791,15 @@ def send_eiep4(request):
             eiep_version = instance.eiep_version
             sender = trader
             sent_on_behalf = trader
-            recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
+            recipient_participant = list(qs_file.values_list('icp_identifier__network',flat=True).distinct())[0]
             report_run_date_hdr = ts.strftime("%d/%m/%Y")
             report_run_date_fn = ts.strftime("%Y%m%d")
             report_run_time = ts.strftime('%H:%M:%S')
             unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-            detail_records = len(qs.values_list('detail_record_type', flat=True))
+            detail_records = len(qs_file.values_list('detail_record_type', flat=True))
 
-            report_period_start = min(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
-            report_period_end = max(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
+            report_period_start = min(list(qs_file.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
+            report_period_end = max(list(qs_file.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
             report_month = str(billing_year) + str(billing_month).zfill(2)
 
             utility_type = 'E'     # E, electricity
@@ -823,6 +819,7 @@ def send_eiep4(request):
 
             # Send to SFTP
             upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+            qs.delete()     # delete records after sending
             messages.info(request, 'File sent to EIEP')
 
             return redirect('/network/')
