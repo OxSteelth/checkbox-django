@@ -503,13 +503,12 @@ def send_hhrvols(request):
                 'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                     + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-            try:
-                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                # qs.delete()     # Delete the selected file(s)
+            result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+            if result[s_filename][1].decode("utf-8")=='100%':
+                qs.delete()     # Delete the selected file(s)                  
                 messages.info(request, result)
-
-            except Exception as e:
-                messages.error(request, e)
+            else:
+                messages.error(request, result)
           
             form = HeaderForm()
 
