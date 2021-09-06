@@ -48,6 +48,7 @@
             <p class="mb-0 float-left">
             AV-090 HHR submission information [HHRVOLS]
             </p>
+            {% if hhrvols_object.count > 0 %}<span class="badge badge-dark float-right">{{ hhrvols_object.count }}</span>{% endif %}
         </div>
 
         <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
@@ -109,6 +110,7 @@
             <p class="mb-0 float-left">
                 AV-110 ICP days information [ICPDAYS]
             </p>
+            {% if icpdays_object.count > 0 %}<span class="badge badge-dark float-right">{{ icpdays_object.count }}</span>{% endif %}
         </div>
     
         <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
@@ -162,6 +164,7 @@
             <p class="mb-0 float-left">
                 AV-120 Electricity supplied data [BILLED]
             </p>
+            {% if billed_object.count > 0 %}<span class="badge badge-dark float-right">{{ billed_object.count }}</span>{% endif %}
         </div>
     
         <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">
@@ -216,6 +219,7 @@
             <p class="mb-0 float-left">
                 AV-140 Monthly HHR ICP aggregates [HHRAGGR]
             </p>
+            {% if hhraggr_object.count > 0 %}<span class="badge badge-dark float-right">{{ hhraggr_object.count }}</span>{% endif %}
         </div>
     
         <div id="collapseFour" class="collapse" aria-labelledby="headingFour" data-parent="#accordionExample">

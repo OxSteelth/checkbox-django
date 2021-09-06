@@ -43,6 +43,7 @@
             <p class="mb-0 float-left">
             [EIEP 1] Detailed ICP Billing and Volume Information
             </p>
+            {% if eiep1_obj.count > 0 %}<span class="badge badge-dark float-right">{{ eiep1_obj.count }}</span>{% endif %}
         </div>
 
         <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
@@ -97,6 +98,7 @@
             <p class="mb-0 float-left">
                 [EIEP 3] Half Hour Metering Information
             </p>
+            {% if eiep3_obj.count > 0 %}<span class="badge badge-dark float-right">{{ eiep3_obj.count }}</span>{% endif %}
         </div>
     
         <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
@@ -155,6 +157,7 @@
             <p class="mb-0 float-left">
                 [EIEP 4] Customer Information
             </p>
+            {% if eiep4_obj.count > 0 %}<span class="badge badge-dark float-right">{{ eiep4_obj.count }}</span>{% endif %}
         </div>
     
         <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">

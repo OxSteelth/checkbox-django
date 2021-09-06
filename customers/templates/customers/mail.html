@@ -25,13 +25,13 @@
       <h3>Checking your account</h3>
       <p>Your physical address is {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
       <p>Your ICP for this address is {{ icp }} and your customer number is {{ customer_no }}.</p>
-      <p>We have created an account for you to use on our system to track your usage. This is also where you will see your account details and plan. You can now login to our website using your username {{ user }}, with the temporary password {{ password }}.
+      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan. You can now login to our website using your username {{ user }}, with the temporary password {{ password }}.
       <p>Please change your temporary password to something you can remember at your earliest opportunity.</p>
     </div>
 
     <div style="margin:20px 0px;">
       <h3>What are your responsibilities</h3>
-      <p>When you have some time, read over our terms and conditions (<a href="https://3tcompany.co.nz{{ urlterms }}" target="_blank">terms</a>) if you haven't already done so so you undestand your responsibilities are what to expect from our service.</p>
+      <p>When you have some time, read over our terms and conditions (<a href="https://3tcompany.co.nz{{ urlterms }}" target="_blank">terms</a>) if you haven't already done so. This is so you understand your responsibilities and what to expect from our service.</p>
       <p>Our privacy policy can be found <a href="https://3tcompany.co.nz{{ urlprivacy }}">here</a> which sets out how we collect and manage any personal information that you provide to us.</p>
     </div>
 
