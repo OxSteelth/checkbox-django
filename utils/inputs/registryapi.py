@@ -61,23 +61,25 @@ def validateICPAsCustomer(id):
     # Checks ICP using Registry API whether ICP meets our requirements to be our customer
     # returns either 'CanSupply', 'CannotSupply', or 'ValidationFailed'
     data = getByID(id=id)
-    print(data)
+    # print(data)
 
     try:
         networkPricingCode = data[0]['Pricing']['DistributorPriceCategoryCode']
         lossCode = data[0]['Pricing']['DistributorLossCategoryCode']
         mepCode = data[0]['Metering']['MeteringEquipmentProviderParticipantID']
+        poc = data[0]['Network']['POC']
         customerCategory = {
-            'DistributorPriceCategoryCode': networkPricingCode,
-            'MeteringEquipmentProviderParticipantID': mepCode,
-            'DistributorLossCategoryCode': lossCode
+            'DistributorPriceCategoryCode':networkPricingCode,
+            'MeteringEquipmentProviderParticipantID':mepCode,
+            'DistributorLossCategoryCode':lossCode,
+            'POC':poc,
             }
 
         propertynameUnit = data[0]['Address']['PhysicalAddressUnit']
         propertynameNumber = data[0]['Address']['PhysicalAddressNumber']
         propertynameStreet = data[0]['Address']['PhysicalAddressStreet']
         propertynameSuburb = data[0]['Address']['PhysicalAddressSuburb']
-        propertynameRegion = data[0]['Address']['PhysicalAddressRegion']            
+        propertynameRegion = data[0]['Address']['PhysicalAddressRegion']
 
         propertyname = ('UNIT ' + propertynameUnit + ', ') if propertynameUnit != '' else ''
         propertyname = propertyname + ((propertynameNumber + ' ') if propertynameNumber != '' else '')
@@ -122,7 +124,7 @@ def validateICPAsCustomer(id):
             [True]
             ]
 
-        print([id_status[i] in v for i, v in enumerate(checklist)])
+        # print([id_status[i] in v for i, v in enumerate(checklist)])
 
         if all([id_status[i] in v for i, v in enumerate(checklist)]):
             return 'CanSupply', customerCategory, propertyname, data

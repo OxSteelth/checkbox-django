@@ -8,7 +8,9 @@ from django.template.loader import get_template
 from django.http import HttpResponse
 from django.dispatch import receiver
 from utils.inputs.choices import *
+from utils.inputs.registryapi import *
 from utils.models import *
+import datetime
 import uuid
 
 lcc = list(LossCategoryCodes.objects.filter(network__in=[i for (i,j) in NETWORK_CODES]).distinct().values_list('loss_category_code', flat=True))
@@ -58,19 +60,19 @@ class Customers(models.Model):
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 
     # Physical address
-    address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name')
-    address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
-    address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
-    address_street = models.CharField(max_length=30, verbose_name="Address street")
-    address_suburb = models.CharField(max_length=30, verbose_name="Address suburb")
-    address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town")
-    address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
-    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region")
+    address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name', editable=False)
+    address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit", editable=False)
+    address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number", editable=False)
+    address_street = models.CharField(max_length=30, verbose_name="Address street", editable=False)
+    address_suburb = models.CharField(max_length=30, verbose_name="Address suburb", editable=False)
+    address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town", editable=False)
+    address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode", editable=False)
+    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region", editable=False)
     
     anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000', verbose_name="ANZSIC code")
     
     # Metering fields
-    mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code")
+    mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code", editable=False)
     ami_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='Y', verbose_name="AMI flag")
     unm_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='N', verbose_name="UNM flag")
     submission_type = models.CharField(max_length=3, choices=[('HHR','HHR Half-hour'), ('NHH','NHH Non half-hour')], default='HHR', verbose_name="Submission Type")
@@ -79,18 +81,18 @@ class Customers(models.Model):
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
     # Network information
-    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
-    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
-    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
-    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
+    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT, editable=False)
+    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code", editable=False)
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT, editable=False)
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection", editable=False)        # change to foreign key
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
-    loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code")
+    loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code", editable=False)       # change to foreign key
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     # Registry validation checks
     rgst_check = models.CharField(max_length=5, choices=[('OK','OK'), ('CHECK','CHECK')], default='OK', verbose_name="Registry OK")
-    last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
+    last_validated_at = models.DateField(verbose_name="Last validated against Registry at", editable=False)
 
     class Meta:
         verbose_name_plural = "Customer Database"
@@ -100,7 +102,9 @@ class Customers(models.Model):
 
     def save(self, *args, **kwargs):
         if self._state.adding:
+            # Add customer number
             self.customer_no = uuid.uuid4().hex[:8].upper()
+            # Add new user login
             new_user = User.objects.create_user(username=self.email,
                                     email=self.email,
                                     first_name=self.customer_firstname,
@@ -112,8 +116,38 @@ class Customers(models.Model):
             new_user.is_staff=False
             new_user.is_superuser=False
             new_user.save()
-
             self.user = new_user
+
+            # Use Registry API to populate most fields
+            result, category, propertyname, data = validateICPAsCustomer(id=self.icp_identifier)
+            if result=='CanSupply':
+                # property address
+                self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
+                self.address_unit = data[0]['Address']['PhysicalAddressUnit']
+                self.address_number = data[0]['Address']['PhysicalAddressNumber']
+                self.address_street = data[0]['Address']['PhysicalAddressStreet']
+                self.address_suburb = data[0]['Address']['PhysicalAddressSuburb']
+                self.address_town = data[0]['Address']['PhysicalAddressTown']
+                self.address_region = data[0]['Address']['PhysicalAddressRegion']
+                self.address_postcode = data[0]['Address']['PhysicalAddressPostCode']
+
+                # customer attributes
+                price_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code
+                network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
+                mep = category['MeteringEquipmentProviderParticipantID']
+                loss = category['DistributorLossCategoryCode']
+
+                self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
+                self.network = network
+                self.mep = mep
+                self.loss_category_code = loss
+                self.poc = category['POC']
+
+                qs = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, losscategory=loss)
+                self.customer_category = qs
+                self.last_validated_at = datetime.date.today()
+            else:
+                print('An error has occurred')
 
             super(Customers, self).save(*args, **kwargs)
 

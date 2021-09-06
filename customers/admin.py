@@ -3,7 +3,25 @@ from .models import *
 
 # Register your models here.
 class CustomersAdmin(admin.ModelAdmin):
-    list_display = ('user','customer_no','icp_identifier', 'customer_firstname', 'customer_lastname', 'mep', 'poc', 'start_date', 'rgst_check')
+    list_display = (
+        'user',
+        'customer_no',
+        'icp_identifier',
+        'address_unit',
+        'address_number',
+        'address_street',
+        'address_suburb',
+        'address_town',
+        'address_postcode',
+        'address_region',
+        'customer_firstname',
+        'customer_lastname',
+        'customer_category',
+        'price_category_code',
+        'mep',
+        'loss_category_code',
+        'poc'
+        )
 
 class HalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number', 
