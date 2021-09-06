@@ -1,16 +1,201 @@
 from mysite.celery import app
 from reconciliation.models import *
 from reconciliation.resource import *
+from network.models import *
+from network.resource import *
 from django.conf import settings
 
 import pandas as pd
 from tablib import Dataset
 from django.db import connection
+from utils.inputs import network
 from utils.inputs.reconciliation import *
+from utils.inputs.network import *
 from utils.inputs.credentials import *
+
+from django.db.models import Sum, Min, Max, Case, When
+from django.db.models.functions import TruncDate
+from django.db.models.functions.datetime import ExtractDay
+from django.db.models.fields import DecimalField
 
 import datetime
 import pytz
+
+# Billing and invoicing
+def raiseInvoices(month, year):
+
+    # Make sure all customers are on Xero
+    json_response = XeroRequestsCustomers()
+    print(json_response)
+
+    contactlist = XeroRequestsContactList()
+
+    # Preparing the invoice data
+    fields = [
+        'icp_identifier__customer_firstname',
+        'icp_identifier__customer_lastname',
+        'icp_identifier__icp_identifier',
+        'icp_identifier__customer_category__retailpricecomponent__item_code',
+    ]
+
+    # query dataset for billing month and network
+    qs = HalfHourReads.objects.filter(
+        from_datetime__year=year,
+        from_datetime__month=month,
+        energy_flow_direction='X',          # Gifting generation for now
+        )
+
+    # Construct data frame
+    qs = qs.values(*fields,)
+    qs = qs.annotate(
+        start_date=TruncDate(Min('from_datetime')),
+        end_date=TruncDate(Max('to_datetime')),
+        unit=Sum('consumption_value'),
+        )
+
+    qs = qs.annotate(
+        invoice_amount = Case(
+            When(icp_identifier__customer_category__retailpricecomponent__uom='CON', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
+            When(icp_identifier__customer_category__retailpricecomponent__uom='KWH', then='unit'),
+            output_field=DecimalField(),)
+    )
+
+    qs.order_by(*fields,)
+
+    df = pd.DataFrame(list(qs))
+
+    for i, val in enumerate(df.columns.values):
+        col_name = val[max(0,val.rfind('__')):].replace('__','')
+        df.columns.values[i] = col_name
+
+    # Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
+    appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
+    appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
+    appendDf.reset_index(inplace=True)
+    df.insert(0,'AccountCode','200')
+    df = df.append(appendDf, ignore_index=True)
+    df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
+    df.reset_index(inplace=True)
+    df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
+    df.insert(0,'Type','ACCREC')
+    df.insert(0,'Status','DRAFT')
+    df.insert(0,'Date', (datetime.datetime(year,month,1).date() + pd.offsets.MonthEnd(0) + pd.DateOffset(days=1)).date())
+
+    cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
+    hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
+    df = df[cols]
+    df.columns = hdr
+
+    # Upload to Xero
+    json_response = XeroRequestsDraftInvoices(df)
+    print(json_response)
+
+    if json_response['Status']=='OK':
+        result = 'Success'
+    else:
+        result = str(json_response['Status'])
+
+    return result
+
+def recTasks(month, year):
+
+	result = {}
+
+	# HHR VOLS
+	df = s_hhrvols(billing_month=month, billing_year=year)
+	tp = len(df.columns) + len(df.index.levels)
+	cols = [f.name for f in HHRVols._meta.get_fields()][1:tp]
+	cols.append(HHRVols._meta.get_fields()[-1].name)
+
+	data = Dataset(headers=cols)
+	data.extend(df.to_records(index=True))
+	resource_hhrvols = HHRVolsResource()
+	result = resource_hhrvols.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+	errors = [result.has_validation_errors(), result.has_errors()]
+	if any(errors):
+		result['hhr_vols'] = result.invalid_rows
+
+	else:
+		result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
+		result['hhr_vols'] = result.totals
+
+	# ICP DAYS
+	df = s_icpdays(billing_month=month, billing_year=year)
+	cols = [f.name for f in ICPDays._meta.get_fields()][1:]
+
+	data = Dataset(headers=cols)
+	data.extend(df.to_records(index=True))
+	resource_icpdays = ICPDaysResource()
+	result = resource_icpdays.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+	errors = [result.has_validation_errors(), result.has_errors()]
+	if any(errors):
+		result['icp_days'] = result.invalid_rows
+
+	else:
+		result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
+		result['icp_days'] = result.totals
+
+	# BILLED
+	df = s_billed(billing_month=month, billing_year=year)
+	cols = [f.name for f in Billed._meta.get_fields()][1:]
+
+	data = Dataset(headers=cols)
+	data.extend(df.to_records(index=True))
+	resource_billed = BilledResource()
+	result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+	errors = [result.has_validation_errors(), result.has_errors()]
+	if any(errors):
+		result['billed'] = result.invalid_rows
+
+	else:
+		result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
+		result['billed'] = result.totals
+
+	# HHR AGGR
+	df = s_hhraggr(billing_month=month, billing_year=year)
+	cols = [f.name for f in HHRAggr._meta.get_fields()][1:]
+
+	data = Dataset(headers=cols)
+	data.extend(df.to_records(index=True))
+	resource_hhraggr = HHRAggrResource()
+	result = resource_hhraggr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+	errors = [result.has_validation_errors(), result.has_errors()]
+	if any(errors):
+		result['hhr_aggr'] = result.invalid_rows
+
+	else:
+		result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
+		result['hhr_aggr'] = result.totals
+
+	return result
+
+def networkTasks(month, year):
+
+	for rec_participant in list(dict(NETWORK_CODES).keys()):
+		
+		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
+
+		# Upload to database
+		cols = [f.name for f in EIEP1._meta.get_fields()][1:]
+		data = Dataset(headers=cols)
+		data.extend(df.to_records(index=True))
+		eiepResource = EIEP1Resource()
+		result = eiepResource.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+		errors = [result.has_validation_errors(), result.has_errors()]
+		
+		if any(errors):
+			result[rec_participant] = result.invalid_rows
+
+		else:
+			result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
+			result[rec_participant] = result.totals
+	
+	return result
 
 # GET MEP EVENT FILES
 @app.task
@@ -101,5 +286,34 @@ def getFromRM():
 		
 		files = len(ls)
 		result['TaskResult'] = [str(files) + ' file(s) added']
+
+	return result
+
+@app.task
+def monthEndBilling():
+
+	result = {}
+
+	# Prepare invoice for previous month
+	month = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).month)
+	year = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).year)
+	
+	invoiceResult = raiseInvoices(month=month, year=year)
+	result['billing'] = invoiceResult
+
+	if invoiceResult=='Success':
+		
+		try:
+			recResult = recTasks(month=month, year=year)
+			networkResult = networkTasks(month=month, year=year)
+			
+			result['reconciliation'] = recResult
+			result['network'] = networkResult
+
+		except Exception as e:
+			result['error_1'] = str(e)
+
+	else:
+		result['error_2'] = str('Failed to raise invoices')
 
 	return result
