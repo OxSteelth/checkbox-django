@@ -175,6 +175,8 @@ def recTasks(month, year):
 
 def networkTasks(month, year):
 
+	resultAll = {}
+
 	for rec_participant in list(dict(NETWORK_CODES).keys()):
 		
 		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
@@ -189,13 +191,13 @@ def networkTasks(month, year):
 		errors = [result.has_validation_errors(), result.has_errors()]
 		
 		if any(errors):
-			result[rec_participant] = result.invalid_rows
+			resultAll[rec_participant] = result.invalid_rows
 
 		else:
 			result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
-			result[rec_participant] = result.totals
+			resultAll[rec_participant] = result.totals
 	
-	return result
+	return resultAll
 
 # GET MEP EVENT FILES
 @app.task
