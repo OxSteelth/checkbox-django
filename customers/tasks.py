@@ -67,11 +67,14 @@ def ihub_events():
                 for ts, file, remotepath in i:
 
                     # record action in notifications
-                    addrow = EventNotifications(
-                            date_received=ts,
-                            filepath=key + '/',
-                            filename=file)
-                    addrow.save()
+                    if EventNotifications(date_received=ts,filepath=key + '/',filename=file).exists():
+                        print('Entry already in dataset')
+                    else:
+                        addrow = EventNotifications(
+                                date_received=ts,
+                                filepath=key + '/',
+                                filename=file)
+                        addrow.save()
 
                     # turn back on after checking with IntelliHub
                     # deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)

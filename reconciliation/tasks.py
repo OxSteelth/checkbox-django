@@ -21,7 +21,7 @@ from django.db.models.fields import DecimalField
 import datetime
 import pytz
 
-# Billing and invoicing
+# Billing and invoicing functions
 def raiseInvoices(month, year):
 
     # Make sure all customers are on Xero
@@ -99,7 +99,7 @@ def raiseInvoices(month, year):
 
 def recTasks(month, year):
 
-	result = {}
+	resultAll = {}
 
 	# HHR VOLS
 	df = s_hhrvols(billing_month=month, billing_year=year)
@@ -114,11 +114,11 @@ def recTasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		result['hhr_vols'] = result.invalid_rows
+		resultAll['hhr_vols'] = result.invalid_rows
 
 	else:
 		result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
-		result['hhr_vols'] = result.totals
+		resultAll['hhr_vols'] = result.totals
 
 	# ICP DAYS
 	df = s_icpdays(billing_month=month, billing_year=year)
@@ -131,11 +131,11 @@ def recTasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		result['icp_days'] = result.invalid_rows
+		resultAll['icp_days'] = result.invalid_rows
 
 	else:
 		result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
-		result['icp_days'] = result.totals
+		resultAll['icp_days'] = result.totals
 
 	# BILLED
 	df = s_billed(billing_month=month, billing_year=year)
@@ -148,11 +148,11 @@ def recTasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		result['billed'] = result.invalid_rows
+		resultAll['billed'] = result.invalid_rows
 
 	else:
 		result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
-		result['billed'] = result.totals
+		resultAll['billed'] = result.totals
 
 	# HHR AGGR
 	df = s_hhraggr(billing_month=month, billing_year=year)
@@ -165,13 +165,13 @@ def recTasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		result['hhr_aggr'] = result.invalid_rows
+		resultAll['hhr_aggr'] = result.invalid_rows
 
 	else:
 		result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
-		result['hhr_aggr'] = result.totals
+		resultAll['hhr_aggr'] = result.totals
 
-	return result
+	return resultAll
 
 def networkTasks(month, year):
 
