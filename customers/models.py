@@ -85,9 +85,11 @@ class Customers(models.Model):
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code", editable=False)
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT, editable=False)
     poc = models.CharField(max_length=7, verbose_name="Point of Connection", editable=False)        # change to foreign key
+    poc_fk = models.ForeignKey(NetworkSupplyPoints, blank=True, null=True, on_delete=models.PROTECT)
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
     loss_category_code = models.CharField(max_length=7, choices=LOSS_CATEGORY, verbose_name="Loss Category Code", editable=False)       # change to foreign key
+    loss_category_code_fk = models.ForeignKey(LossCategoryCodes, blank=True, null=True, on_delete=models.PROTECT)
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     # Registry validation checks
