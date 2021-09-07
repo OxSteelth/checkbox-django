@@ -109,7 +109,7 @@ class Customers(models.Model):
                                     email=self.email,
                                     first_name=self.customer_firstname,
                                     last_name=self.customer_lastname,
-                                    password=str(self.icp_identifier) + str(self.customer_no))   # set temporary password as icp_identifier + account_no
+                                    password=str(self.customer_no)[::-1].lower())   # set temporary password as reverse lower case account_no
             customer_group = Group.objects.get(name='customer')
             customer_group.user_set.add(new_user)
             new_user.is_active=True
@@ -165,7 +165,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
     if created:
         email = instance.email
         user = instance.user
-        password = str(instance.icp_identifier) + str(instance.customer_no)
+        password = str(instance.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
         replyto = 'info@3tcompany.co.nz'
 
         try:
@@ -176,7 +176,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
                 'customer_no': instance.customer_no,
                 'user': user,
                 'network': dict(NETWORK_CODES)[instance.network],
-                'password': password,    # set temporary password as icp_identifier + account_no
+                'password': password,
                 'start_date': instance.start_date,
                 'urlhome': reverse('index'),
                 'urlterms': reverse('terms'),
@@ -201,8 +201,6 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
         except BadHeaderError:
             return HttpResponse('Invalid header found.')
     
-
-
 
 class CustomerInvoices(models.Model):
 

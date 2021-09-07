@@ -14,7 +14,6 @@
             <table class="table table-hover table-sm">
                 <tr>
                     <th>Customer ID</th>
-                    <th>Property name</th>
                     <th>Contact name</th>
                     <th>Start Date</th>
                     <th>End Date</th>
@@ -24,7 +23,6 @@
                 {% for c in customers_object %}
                     <tr>
                         <td>{{c.customer_no}}</td>      
-                        <td>{{c.address_property_name}}</td>
                         <td>{{c.customer_firstname}} {{c.customer_lastname}}</td>
                         <td>{{c.start_date}}</td>
                         <td>{{c.finalled_date}}</td>
