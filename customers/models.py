@@ -84,10 +84,10 @@ class Customers(models.Model):
     customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT, editable=False)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code", editable=False)
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT, editable=False)
-    poc = models.ForeignKey(NetworkSupplyPoints, blank=True, null=True, on_delete=models.PROTECT)
+    poc = models.ForeignKey(NetworkSupplyPoints, on_delete=models.PROTECT, editable=False)
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
-    loss_category_code = models.ForeignKey(LossCategoryCodes, blank=True, null=True, on_delete=models.PROTECT)
+    loss_category_code = models.ForeignKey(LossCategoryCodes, on_delete=models.PROTECT, editable=False)
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     # Registry validation checks
@@ -134,17 +134,21 @@ class Customers(models.Model):
                 # customer attributes
                 price_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code
                 network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
-                mep = category['MeteringEquipmentProviderParticipantID']
-                loss = category['DistributorLossCategoryCode']
+                mep = category['MeteringEquipmentProviderParticipantID']               
 
                 self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
                 self.network = network
                 self.mep = mep
-                self.loss_category_code = loss
-                self.poc = category['POC']
 
-                qs = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, losscategory=loss)
-                self.customer_category = qs
+                loss = LossCategoryCodes.objects.filter(network=network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()
+                self.loss_category_code = loss
+                
+                poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=network,nsp_network=network)
+                self.poc = poc
+
+                customer_category = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, losscategory=category['DistributorLossCategoryCode'])
+                self.customer_category = customer_category
+
                 self.last_validated_at = datetime.date.today()
             else:
                 print('An error has occurred')
