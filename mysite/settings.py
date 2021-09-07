@@ -36,12 +36,16 @@ if os.path.exists('secretkeys.json'):
     SECRET_KEY = get_secret('DJANGO_SECRET_KEY', secretkeys)
     GOOGLE_RECAPTCHA_SITE_KEY = get_secret('GOOGLE_RECAPTCHA_SITE_KEY', secretkeys)
     GOOGLE_RECAPTCHA_SECRET_KEY = get_secret('GOOGLE_RECAPTCHA_SECRET_KEY', secretkeys)
+    EMAIL_HOST_USER = get_secret('EMAIL_HOST_USER', secretkeys)
+    EMAIL_HOST_PASSWORD = get_secret('EMAIL_HOST_PASSWORD', secretkeys)
 
 else:
+    # retrieve from server environment variables
     SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
     GOOGLE_RECAPTCHA_SITE_KEY = os.environ['GOOGLE_RECAPTCHA_SITE_KEY']
     GOOGLE_RECAPTCHA_SECRET_KEY = os.environ['GOOGLE_RECAPTCHA_SECRET_KEY']
-
+    EMAIL_HOST_USER = os.environ['EMAIL_HOST_USER']
+    EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -226,8 +230,6 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'email-smtp.ap-southeast-2.amazonaws.com'
 EMAIL_USE_TLS = True
 EMAIL_PORT = 587
-EMAIL_HOST_USER = 'AKIASLGRMK4PKT7HYMM5'
-EMAIL_HOST_PASSWORD = 'BGvSM8gGWCLZQh6Ihumi0W1S38xfSXGJyTykb5sWdzb3'
 
 # AWS SETTINGS FOR USER FILES
 DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
