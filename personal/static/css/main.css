@@ -137,7 +137,7 @@ a.btn:hover{
   font-size:18px;
 }
 
-.bg-red a.btn:hover{
+.bg-red a.btn:hover, .bg-red button.btn:hover{
   color:#e33056ff;
   font-weight:300;
   background-color:#fff;

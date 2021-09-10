@@ -31,11 +31,114 @@ from rest_framework.response import Response
 from .serializers import HalfHourReadsSerializer
 
 # Create your views here.
+def address_lookup(form):
+
+    # if street # could not be found, get street # from 'address' field as first digits
+    if form.cleaned_data['street_number']=='':
+        unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
+        unitNumber = unitNumber.split('/')[-1]
+        unitNumber = unitNumber.split('-')[-1]
+        street_number = [s for s in unitNumber if s.isdigit()][0]
+    elif form.cleaned_data['street_number']!='':
+        street_number = form.cleaned_data['street_number']
+                        
+    # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
+    if form.cleaned_data['suburb']=='':
+        suburb = ''
+        city = 'AUCKLAND'
+        region = ''
+    # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
+    elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
+        suburb = form.cleaned_data['suburb']
+        city = form.cleaned_data['city'] 
+        region = form.cleaned_data['region']
+
+    street_name = form.cleaned_data['street_name']
+
+    t_end = time.time() + 60 * 1        # 60 seconds timeout
+    while True and (time.time() < t_end):
+        property_choices = getIDBySearch(
+            streetNumber=street_number,
+            streetName=street_name,
+            suburbOrTown=suburb,
+            region=city)
+        if not property_choices:
+            # if nothing is returned by Registry, just search for # and street name
+            property_choices = getIDBySearch(
+            streetNumber=street_number,
+            streetName=street_name,
+            suburbOrTown='',
+            region='AUCKLAND')
+        if 'Code' in property_choices:
+            # if 500 error is returned, try again, otherwise break loop
+            if property_choices['Code']==500:
+                print('error')
+                continue
+            else: break
+        else: break
+    
+    return property_choices
+
+
 def index(request):
 
+    request.session.clear_expired()
+
+    if request.method == 'GET':
+        form = JoinForm()
+
+    else:
+        form = JoinForm(request.POST)
+
+        if form.is_valid() and request.method=='POST':
+            
+            print(form.cleaned_data)
+
+            ''' reCAPTCHA validation '''
+            recaptcha_response = request.POST.get('g-recaptcha-response')
+            
+            data = {
+            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+            'response': recaptcha_response
+            }
+            
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
+
+            print(result)
+
+            ''' if reCAPTCHA returns True '''
+            if result['success']:
+
+                property_choices = address_lookup(form)
+
+                if property_choices:
+                    # create list of property choices from specific match
+                    request.session['property_choices'] = property_choices
+                else:
+                    if 'property_choices' in request.session:
+                        del request.session['property_choices']
+                    messages.info(request, "Sorry, we couldn't find your property. Please enter your ICP below or contact us directly.")
+
+                return redirect('/join/select_property/')
+
+            else:
+                ''' if reCAPTCHA returns False '''
+                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                return redirect('/')
+        
+        else:
+            print(form.errors)
+            messages.error(request, "Oops, something's gone wrong. Please try again.")
+            return redirect('/join')
+
+
+
     context = {
+        'form': form,
         'seo_title': '3T POWER NZ | The independent power company for your business',
         'seo_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
     return render(request, 'personal/home.html', context)
@@ -177,49 +280,7 @@ def join(request):
             ''' if reCAPTCHA returns True '''
             if result['success']:
 
-                # if street # could not be found, get street # from 'address' field as first digits
-                if form.cleaned_data['street_number']=='':
-                    unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
-                    unitNumber = unitNumber.split('/')[-1]
-                    unitNumber = unitNumber.split('-')[-1]
-                    street_number = [s for s in unitNumber if s.isdigit()][0]
-                elif form.cleaned_data['street_number']!='':
-                    street_number = form.cleaned_data['street_number']
-                                  
-                # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
-                if form.cleaned_data['suburb']=='':
-                    suburb = ''
-                    city = 'AUCKLAND'
-                    region = ''
-                # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
-                elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
-                    suburb = form.cleaned_data['suburb']
-                    city = form.cleaned_data['city'] 
-                    region = form.cleaned_data['region']
-
-                street_name = form.cleaned_data['street_name']
-
-                t_end = time.time() + 60 * 1        # 60 seconds timeout
-                while True and (time.time() < t_end):
-                    property_choices = getIDBySearch(
-                        streetNumber=street_number,
-                        streetName=street_name,
-                        suburbOrTown=suburb,
-                        region=city)
-                    if not property_choices:
-                        # if nothing is returned by Registry, just search for # and street name
-                        property_choices = getIDBySearch(
-                        streetNumber=street_number,
-                        streetName=street_name,
-                        suburbOrTown='',
-                        region='AUCKLAND')
-                    if 'Code' in property_choices:
-                        # if 500 error is returned, try again, otherwise break loop
-                        if property_choices['Code']==500:
-                            print('error')
-                            continue
-                        else: break
-                    else: break
+                property_choices = address_lookup(form)
 
                 if property_choices:
                     # create list of property choices from specific match
