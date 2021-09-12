@@ -33,49 +33,52 @@ from .serializers import HalfHourReadsSerializer
 # Create your views here.
 def address_lookup(form):
 
-    # if street # could not be found, get street # from 'address' field as first digits
-    if form.cleaned_data['street_number']=='':
-        unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
-        unitNumber = unitNumber.split('/')[-1]
-        unitNumber = unitNumber.split('-')[-1]
-        street_number = [s for s in unitNumber if s.isdigit()][0]
-    elif form.cleaned_data['street_number']!='':
-        street_number = form.cleaned_data['street_number']
-                        
-    # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
-    if form.cleaned_data['suburb']=='':
-        suburb = ''
-        city = 'AUCKLAND'
-        region = ''
-    # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
-    elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
-        suburb = form.cleaned_data['suburb']
-        city = form.cleaned_data['city'] 
-        region = form.cleaned_data['region']
+    try:
+        # if street # could not be found, get street # from 'address' field as first digits
+        if form.cleaned_data['street_number']=='':
+            unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
+            unitNumber = unitNumber.split('/')[-1]
+            unitNumber = unitNumber.split('-')[-1]
+            street_number = [s for s in unitNumber if s.isdigit()][0]
+        elif form.cleaned_data['street_number']!='':
+            street_number = form.cleaned_data['street_number']
+                            
+        # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
+        if form.cleaned_data['suburb']=='':
+            suburb = ''
+            city = 'AUCKLAND'
+            region = ''
+        # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
+        elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
+            suburb = form.cleaned_data['suburb']
+            city = form.cleaned_data['city'] 
+            region = form.cleaned_data['region']
 
-    street_name = form.cleaned_data['street_name']
+        street_name = form.cleaned_data['street_name']
 
-    t_end = time.time() + 60 * 1        # 60 seconds timeout
-    while True and (time.time() < t_end):
-        property_choices = getIDBySearch(
-            streetNumber=street_number,
-            streetName=street_name,
-            suburbOrTown=suburb,
-            region=city)
-        if not property_choices:
-            # if nothing is returned by Registry, just search for # and street name
+        t_end = time.time() + 60 * 1        # 60 seconds timeout
+        while True and (time.time() < t_end):
             property_choices = getIDBySearch(
-            streetNumber=street_number,
-            streetName=street_name,
-            suburbOrTown='',
-            region='AUCKLAND')
-        if 'Code' in property_choices:
-            # if 500 error is returned, try again, otherwise break loop
-            if property_choices['Code']==500:
-                print('error')
-                continue
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown=suburb,
+                region=city)
+            if not property_choices:
+                # if nothing is returned by Registry, just search for # and street name
+                property_choices = getIDBySearch(
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown='',
+                region='AUCKLAND')
+            if 'Code' in property_choices:
+                # if 500 error is returned, try again, otherwise break loop
+                if property_choices['Code']==500:
+                    print('error')
+                    continue
+                else: break
             else: break
-        else: break
+    except:
+        property_choices = None
     
     return property_choices
 
