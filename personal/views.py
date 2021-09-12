@@ -139,7 +139,7 @@ def index(request):
 
     context = {
         'form': form,
-        'seo_title': '3T POWER NZ | The independent power company for your business',
+        'seo_title': '3T POWER NZ | The independent power company for your home or business',
         'seo_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
