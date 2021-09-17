@@ -303,7 +303,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/hero-home.jpg");
+    background-image: url("../img/hero-home.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -352,7 +352,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("/staticfiles/img/hero-home.jpg");
+    background-image: url("../img/hero-home.jpg");
     background-position: 50% 15%;
     background-repeat: no-repeat;
     background-size: cover;
