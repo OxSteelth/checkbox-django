@@ -180,14 +180,7 @@ USE_L10N = True
 
 USE_TZ = False
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/3.0/howto/static-files/
-
 IMPORT_EXPORT_USE_TRANSACTIONS = True
-
-STATIC_ROOT = 'staticfiles'
-STATIC_URL = '/staticfiles/'
 
 LOGIN_REDIRECT_URL = '/'
 
@@ -238,8 +231,21 @@ AWS_S3_REGION_NAME = 'ap-southeast-2'
 AWS_QUERYSTRING_AUTH = False
 AWS_DEFAULT_ACL='public-read'
 
+# Tell django-storages the domain to use to refer to static files.
+AWS_S3_CUSTOM_DOMAIN = '%s.s3.%s.amazonaws.com' % (AWS_STORAGE_BUCKET_NAME,AWS_S3_REGION_NAME)
+AWS_LOCATION = 'static'
+
 STATICFILES_LOCATION = 'static'
 STATICFILES_STORAGE = 'custom_storages.StaticStorage'
 
 MEDIAFILES_LOCATION = 'media'
 DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/3.0/howto/static-files/
+
+
+# STATIC_ROOT = 'staticfiles'
+
+
+STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/' # '/staticfiles/'
