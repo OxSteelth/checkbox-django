@@ -50,6 +50,9 @@ else:
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
+CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_WHITELIST = ('http://localhost:8080','http://127.0.0.1:8000','http://checkbox-frontend.s3-website-ap-southeast-2.amazonaws.com')
+
 SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
@@ -72,6 +75,7 @@ INSTALLED_APPS = [
     'ckeditor',
     'captcha',
     'rest_framework',
+    'corsheaders',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
@@ -87,6 +91,7 @@ INSTALLED_APPS = [
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',

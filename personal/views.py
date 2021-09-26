@@ -30,6 +30,93 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .serializers import HalfHourReadsSerializer
 
+# API views
+@api_view(['GET', 'POST'])
+def propsearch(request):
+
+    if request.method == 'POST':
+
+        try:
+            # if street # could not be found, get street # from 'address' field as first digits
+            if request.data['address']['street_number']=='':
+                unitNumber = [str(s) for s in request.data['place']['formatted_address'].split(' ')][0]
+                unitNumber = unitNumber.split('/')[-1]
+                unitNumber = unitNumber.split('-')[-1]
+                street_number = [s for s in unitNumber if s.isdigit()][0]
+
+            elif request.data['address']['street_number']!='':
+                street_number = request.data['address']['street_number']
+            
+            # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
+            if 'sublocality_level_1' not in request.data['address']:
+                suburb = ''
+                city = 'AUCKLAND'
+                region = ''
+                
+            # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
+            elif all([request.data['address']['sublocality_level_1']!='', request.data['address']['sublocality_level_1'].upper()!='AUCKLAND']):
+                suburb = request.data['address']['sublocality_level_1']
+                city = request.data['address']['administrative_area_level_1'] 
+                region = request.data['address']['locality']
+
+            street_name = request.data['address']['route']
+
+
+            t_end = time.time() + 60 * 1        # 60 seconds timeout
+            while True and (time.time() < t_end):
+                property_choices = getIDBySearch(
+                    streetNumber=street_number,
+                    streetName=street_name,
+                    suburbOrTown=suburb,
+                    region=city)
+                if not property_choices:
+                    # if nothing is returned by Registry, just search for # and street name
+                    property_choices = getIDBySearch(
+                    streetNumber=street_number,
+                    streetName=street_name,
+                    suburbOrTown='',
+                    region='AUCKLAND')
+                if 'Code' in property_choices:
+                    # if 500 error is returned, try again, otherwise break loop
+                    if property_choices['Code']==500:
+                        print('error')
+                        continue
+                    else: break
+                else: break
+        except:
+            property_choices = None
+        
+        res = Response(property_choices)
+
+        return res
+
+
+
+@login_required
+@allowed_users(allowed_roles=['customer'])
+@api_view(['GET'])
+def api_data(request):
+    # Get the user and icp identifier
+    customer = request.user.customers
+    customer = customer.icp_identifier
+
+    # run the query to retrieve customer data
+    qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
+    qs = qs.annotate(from_date=TruncDate('from_datetime'),)
+    # retrieve only past fortnight of data
+    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
+    qs = qs.filter(from_date__gte=fortnight_week)
+    # group by function
+    qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
+    qs = qs.annotate(total=Sum('consumption_value'))
+    qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
+    # run the json data serializer
+    serializer = HalfHourReadsSerializer(qs, many=True)
+
+    return Response(serializer.data)
+
+
+
 # Create your views here.
 def address_lookup(form):
 
@@ -606,26 +693,3 @@ def account(request):       # Customer dashboard for viewing consumption data
 
     return render(request, 'personal/account.html', context)
 
-
-@login_required
-@allowed_users(allowed_roles=['customer'])
-@api_view(['GET'])
-def api_data(request):
-    # Get the user and icp identifier
-    customer = request.user.customers
-    customer = customer.icp_identifier
-
-    # run the query to retrieve customer data
-    qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
-    qs = qs.annotate(from_date=TruncDate('from_datetime'),)
-    # retrieve only past fortnight of data
-    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
-    qs = qs.filter(from_date__gte=fortnight_week)
-    # group by function
-    qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
-    qs = qs.annotate(total=Sum('consumption_value'))
-    qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
-    # run the json data serializer
-    serializer = HalfHourReadsSerializer(qs, many=True)
-
-    return Response(serializer.data)

@@ -13,6 +13,8 @@ urlpatterns = [
     path('join/select_property/signup/', views.signup, name='signup'),
 
     path('account/', views.account, name='account'),
+    # API views
     path('account/api_data/', views.api_data, name='api_data'),
+    path('api/propsearch/', views.propsearch, name='propsearch'),
 
 ]
