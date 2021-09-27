@@ -4,7 +4,8 @@ import pexpect
 # import wexpect
 
 import customers.models
-from datetime import date, datetime
+from datetime import date
+import datetime
 from django.db.models import Sum, Count
 
 import csv
@@ -29,7 +30,7 @@ s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access a
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
     data = data.values.tolist()
-    ts = datetime.now()
+    ts = datetime.datetime.now()
     hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
             ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
     data.insert(0, hdr)
@@ -100,7 +101,7 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 					localfile = '/' + ec2_path + '/' + f
 					# Get timestamp
 					statbuf = os.stat(localfile)
-					ts = datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+					ts = datetime.datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
 					# if a single file is archived in .gz format
 					if f.endswith(".gz"):
 						with open(localfile.strip('.gz'), 'wb+') as fp:
