@@ -36,31 +36,41 @@ def propsearch(request):
 
     if request.method == 'POST':
 
+        print(request.data['place']['address_components'])
+
+        formatted_address = request.data['place']['formatted_address']
+        street_number = request.data['place']['address_components'][0]['long_name']
+        route = request.data['place']['address_components'][1]['long_name']
+        sublocality_level_1 = request.data['place']['address_components'][2]['long_name']
+        locality = request.data['place']['address_components'][3]['long_name']
+        administrative_area_level_1 = request.data['place']['address_components'][4]['long_name']
+        # country = request.data['place']['address_components'][5]['long_name']
+        # postal_code = request.data['place']['address_components'][6]['long_name']
+
         try:
             # if street # could not be found, get street # from 'address' field as first digits
-            if request.data['address']['street_number']=='':
-                unitNumber = [str(s) for s in request.data['place']['formatted_address'].split(' ')][0]
+            if street_number=='':
+                unitNumber = [str(s) for s in formatted_address.split(' ')][0]
                 unitNumber = unitNumber.split('/')[-1]
                 unitNumber = unitNumber.split('-')[-1]
                 street_number = [s for s in unitNumber if s.isdigit()][0]
 
-            elif request.data['address']['street_number']!='':
-                street_number = request.data['address']['street_number']
+            elif street_number!='':
+                street_number = street_number
             
             # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
-            if 'sublocality_level_1' not in request.data['address']:
+            if sublocality_level_1=='':
                 suburb = ''
                 city = 'AUCKLAND'
                 region = ''
                 
-            # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
-            elif all([request.data['address']['sublocality_level_1']!='', request.data['address']['sublocality_level_1'].upper()!='AUCKLAND']):
-                suburb = request.data['address']['sublocality_level_1']
-                city = request.data['address']['administrative_area_level_1'] 
-                region = request.data['address']['locality']
+            # if suburb exists and it isn't incorrectly set to AUCKLAND, do normal search
+            elif all([sublocality_level_1!='', sublocality_level_1.upper()!='AUCKLAND']):
+                suburb = sublocality_level_1
+                city = administrative_area_level_1 
+                region = locality
 
-            street_name = request.data['address']['route']
-
+            street_name = route
 
             t_end = time.time() + 60 * 1        # 60 seconds timeout
             while True and (time.time() < t_end):
@@ -85,6 +95,8 @@ def propsearch(request):
                 else: break
         except:
             property_choices = None
+
+        print(property_choices)
         
         res = Response(property_choices)
 
