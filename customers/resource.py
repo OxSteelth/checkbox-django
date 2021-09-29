@@ -253,9 +253,9 @@ class RsIcpListResource(resources.ModelResource):
             'highest_metering_category',
             'meter_channel_count',
             'network',
-            'poc',
+            'poc__poc',
             'dedicated_nsp',
-            'loss_category_code',
+            'loss_category_code__loss_category_code',
             'price_category_code__price_category_code',           
             'address_unit',
             'address_number',
@@ -320,12 +320,15 @@ class RsIcpListResource(resources.ModelResource):
                     # send email if any values are different
                     replyto = 'commercial@3tcompany.co.nz'
 
-                    body = 'Registry check results: ' + str(registry_check_results) + "\n"      \
+                    body = 'Registry check results:' + "\n"     \
+                            + str(registry_check_results) + "\n"      \
                             + "\n" \
-                            + 'Compliance check results: ' + str(compliance_check)  + "\n"      \
+                            + 'Compliance check results:' + "\n"      \
+                            +  str(compliance_check) + "\n"   \
                             + "\n" \
                             + "\n" \
-                            + str(zip(rgst_values, db_values))
+                            + 'Comparison of values:' + "\n"    \
+                            + str([(x,y) for x,y in zip(rgst_values, db_values)])
 
                     msg = EmailMessage(
                         'Message from CheckBox - RCICPLIST',
