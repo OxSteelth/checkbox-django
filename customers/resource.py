@@ -245,24 +245,18 @@ class RsIcpListResource(resources.ModelResource):
         # Check if Customer database fields are consistent with Registry PR-010 file
 
         our_fields = [
-            # icp_status
-            # trader
             'profiles',
             'mep',
             'unm_flag',
-            # 'submission_type',
-            # submission_type_nhh
             'anzsic',
             'ami_flag',
             'highest_metering_category',
             'meter_channel_count',
-
             'network',
             'poc',
             'dedicated_nsp',
             'loss_category_code',
-            'price_category_code__price_category_code',
-            
+            'price_category_code__price_category_code',           
             'address_unit',
             'address_number',
             'address_street',
@@ -274,27 +268,18 @@ class RsIcpListResource(resources.ModelResource):
             ]
 
         rgst_fields = [
-            # 'icp_status',   # is 000 Ready or 002 Active
-            # 'trader',       # is equal to 'trader' variable
-
-            'profile',      # is consistent with our db
-            'mep',          # is consistent with our db
-            # proposed_mep  need to ensure is not null and consistent with mep
-            'unm_flag',     # is consistent with our db
-            # 'submission_type_hhr',  # is 'Y' for HHR only, and consistent with our database
-            # 'submission_type_nhh',  # is 'N' for HHR only, and consistent with our database
-            
-            'anzsic',         # is consistent with our db
-            'ami_flag',         # is 'Y'
-            'highest_metering_category',    # is 1 or 2 only
+            'profile',
+            'mep',
+            'unm_flag',
+            'anzsic',
+            'ami_flag',
+            'highest_metering_category',
             'meter_channel_count',
-
             'network',
             'poc',
             'dedicated_nsp',
             'distributor_loss_category_code',
             'distributor_price_category_code',
-
             'physical_address_unit',
             'physical_address_number',
             'physical_address_street',
@@ -316,8 +301,8 @@ class RsIcpListResource(resources.ModelResource):
         if eventEndDate >= lastValidatedAt >= eventStartDate:
 
             rgst_values = [dict(row)[x] for x in rgst_fields]
-            db_values = [p_row[x] for x in our_fields]
-            db_values = ['' if s is None else str(s) for s in db_values]
+            # db_values = [p_row[x] for x in our_fields]
+            db_values = ['' if s is None else str(s) for s in p_row]
 
             registry_check_results = [i.lower() == j.lower() for i, j in zip(rgst_values, db_values)]
             # Compare other fields in Registry
@@ -332,6 +317,7 @@ class RsIcpListResource(resources.ModelResource):
                 registry_check_results = dict(zip(rgst_fields, registry_check_results))
 
                 try:
+                    # send email if any values are different
                     replyto = 'commercial@3tcompany.co.nz'
 
                     body = 'Registry check results: ' + str(registry_check_results) + "\n"      \
