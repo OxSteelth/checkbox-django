@@ -332,16 +332,16 @@ class RsIcpListResource(resources.ModelResource):
                 registry_check_results = dict(zip(rgst_fields, registry_check_results))
 
                 try:
-                    replyto = 'info@3tcompany.co.nz'
+                    replyto = 'commercial@3tcompany.co.nz'
 
-                    body = 'Registry check results: ' + registry_check_results + "\n"      \
+                    body = 'Registry check results: ' + str(registry_check_results) + "\n"      \
                             + "\n" \
-                            + 'Compliance check results: ' + compliance_check
+                            + 'Compliance check results: ' + str(compliance_check)
                     msg = EmailMessage(
                         'Message from CheckBox',
                         body,
                         [],
-                        ['info@3tcompany.co.nz'],
+                        ['commercial@3tcompany.co.nz'],
                         [replyto],
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
@@ -355,7 +355,7 @@ class RsIcpListResource(resources.ModelResource):
                     return HttpResponse('Invalid header found.')
 
                 chk = 'CHECK'
-                
+
             else:
                 chk = 'OK'
 
