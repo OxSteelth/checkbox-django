@@ -246,7 +246,7 @@ class RsIcpListResource(resources.ModelResource):
 
         customer_model_fields = [
             'profiles',
-            'mep',
+            'profiles',      # replace with 'mep'
             'unm_flag',
             'anzsic',
             'ami_flag',

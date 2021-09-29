@@ -18,7 +18,6 @@
                     <th>Start Date</th>
                     <th>End Date</th>
                     <th>Plan</th>
-                    <th>Registry</th>
                 </tr>
                 {% for c in customers_object %}
                     <tr>
@@ -27,7 +26,6 @@
                         <td>{{c.start_date}}</td>
                         <td>{{c.finalled_date}}</td>
                         <td>{{c.customer_category}}</td>
-                        <td>{{c.rgst_check}}</td>
                     </tr>
                     </tr>
                 {% endfor %}
