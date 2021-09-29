@@ -351,7 +351,7 @@ class RsIcpListResource(resources.ModelResource):
 
             customerUpdate = Customers.objects.get(icp_identifier=str(row['icp_identifier']))
             customerUpdate.rgst_check = chk
-            customerUpdate.last_validated_at = eventEndDate
+            customerUpdate.last_validated_at = event_end_date
             customerUpdate.save()
                         
         return super(RsIcpListResource, self).before_import_row(row, **kwargs)
