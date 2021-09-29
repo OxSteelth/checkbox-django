@@ -305,7 +305,7 @@ class RsIcpListResource(resources.ModelResource):
             'install_type',
             ]
 
-        p_row = Customers.objects.values(*our_fields).get(
+        p_row = Customers.objects.values_list(*our_fields).get(
             icp_identifier=str(row['icp_identifier']))
 
         lastValidatedAt = Customers.objects.values_list('last_validated_at', flat=True).get(
@@ -319,7 +319,7 @@ class RsIcpListResource(resources.ModelResource):
             db_values = [p_row[x] for x in our_fields]
             db_values = ['' if s is None else str(s) for s in db_values]
 
-            registry_check_results = [(i, j) for i, j in zip(rgst_values, db_values) if i.lower() != j.lower()]
+            registry_check_results = [i.lower() == j.lower() for i, j in zip(rgst_values, db_values)]
             # Compare other fields in Registry
             compliance_check = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
@@ -328,7 +328,7 @@ class RsIcpListResource(resources.ModelResource):
                 'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
             }
 
-            if registry_check_results or False in compliance_check.values():
+            if (False in registry_check_results) or (False in compliance_check.values()):
                 registry_check_results = dict(zip(rgst_fields, registry_check_results))
 
                 try:
@@ -336,9 +336,13 @@ class RsIcpListResource(resources.ModelResource):
 
                     body = 'Registry check results: ' + str(registry_check_results) + "\n"      \
                             + "\n" \
-                            + 'Compliance check results: ' + str(compliance_check)
+                            + 'Compliance check results: ' + str(compliance_check)  + "\n"      \
+                            + "\n" \
+                            + "\n" \
+                            + str(zip(rgst_values, db_values))
+
                     msg = EmailMessage(
-                        'Message from CheckBox',
+                        'Message from CheckBox - RCICPLIST',
                         body,
                         [],
                         ['commercial@3tcompany.co.nz'],
