@@ -198,11 +198,11 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 # RECONCILIATION METHODS
 def s_hhrvols(billing_month, billing_year):
 
-    fields = ['icp_identifier__poc',
+    fields = ['icp_identifier__poc__rgst_poc',
         'icp_identifier__price_category_code__network',
         'icp_identifier__rec_type',
         'icp_identifier__profiles',
-        'icp_identifier__loss_category_code',
+        'icp_identifier__loss_category_code__loss_category_code',
         'energy_flow_direction',
         'icp_identifier__dedicated_nsp',
         'from_datetime',
