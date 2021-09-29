@@ -97,7 +97,7 @@ def raiseInvoices(month, year):
 
     return result
 
-def recTasks(month, year):
+def reconciliation_tasks(month, year):
 
 	resultAll = {}
 
@@ -173,7 +173,7 @@ def recTasks(month, year):
 
 	return resultAll
 
-def networkTasks(month, year):
+def network_tasks(month, year):
 
 	resultAll = {}
 
@@ -306,10 +306,10 @@ def monthEndBilling():
 	if invoiceResult=='Success':
 		
 		try:
-			recResult = recTasks(month=month, year=year)
-			result['RM'] = recResult
-			networkResult = networkTasks(month=month, year=year)
-			result['EIEP'] = networkResult
+			reconciliation_results = reconciliation_tasks(month=month, year=year)
+			result['RM'] = reconciliation_results
+			network_results = network_tasks(month=month, year=year)
+			result['EIEP'] = network_results
 
 		except Exception as e:
 			result['Error_Rec'] = str(e)

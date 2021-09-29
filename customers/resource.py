@@ -246,7 +246,7 @@ class RsIcpListResource(resources.ModelResource):
 
         customer_model_fields = [
             'profiles',
-            'profiles',      # replace with 'mep'
+            'mep',
             'unm_flag',
             'anzsic',
             'ami_flag',
@@ -350,7 +350,6 @@ class RsIcpListResource(resources.ModelResource):
                 chk = 'OK'
 
             customerUpdate = Customers.objects.get(icp_identifier=str(row['icp_identifier']))
-            customerUpdate.rgst_check = chk
             customerUpdate.last_validated_at = event_end_date
             customerUpdate.save()
                         

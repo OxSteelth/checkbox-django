@@ -91,7 +91,6 @@ class Customers(models.Model):
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     # Registry validation checks
-    rgst_check = models.CharField(max_length=5, choices=[('OK','OK'), ('CHECK','CHECK')], default='OK', verbose_name="Registry OK")
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at", editable=False)
 
     class Meta:
