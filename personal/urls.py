@@ -15,6 +15,8 @@ urlpatterns = [
     path('account/', views.account, name='account'),
     # API views
     path('account/api_data/', views.api_data, name='api_data'),
-    path('api/propsearch/', views.propsearch, name='propsearch'),
+    path('api/property_search/', views.property_search, name='property_search'),
+    path('api/check_icp/', views.check_icp, name='check_icp'),
+
 
 ]

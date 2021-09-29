@@ -319,19 +319,43 @@ class RsIcpListResource(resources.ModelResource):
             db_values = [p_row[x] for x in our_fields]
             db_values = ['' if s is None else str(s) for s in db_values]
 
-            compareList = [(i, j) for i, j in zip(rgst_values, db_values) if i.lower() != j.lower()]
+            registry_check_results = [(i, j) for i, j in zip(rgst_values, db_values) if i.lower() != j.lower()]
             # Compare other fields in Registry
-            otherComp = {
+            compliance_check = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
                 'trader': row['trader'] == credentials.trader,      # Assigned as current trader
                 'submission_type_hhr': all([row['submission_type_hhr'] == 'Y', row['submission_type_nhh'] == 'N']),     # Submission type HHR only
                 'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
             }
 
-            if compareList or False in otherComp.values():
-                print(compareList)
-                print(otherComp)
+            if registry_check_results or False in compliance_check.values():
+                registry_check_results = dict(zip(rgst_fields, registry_check_results))
+
+                try:
+                    replyto = 'info@3tcompany.co.nz'
+
+                    body = 'Registry check results: ' + registry_check_results + "\n"      \
+                            + "\n" \
+                            + 'Compliance check results: ' + compliance_check
+                    msg = EmailMessage(
+                        'Message from CheckBox',
+                        body,
+                        [],
+                        ['info@3tcompany.co.nz'],
+                        [replyto],
+                        reply_to=[replyto],
+                        headers={'Message-ID': 'CheckBox'},
+                        )
+                    msg.send()
+                    
+                    # print(registry_check_results)
+                    # print(compliance_check)
+                    
+                except BadHeaderError:
+                    return HttpResponse('Invalid header found.')
+
                 chk = 'CHECK'
+                
             else:
                 chk = 'OK'
 

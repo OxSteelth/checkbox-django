@@ -32,7 +32,7 @@ from .serializers import HalfHourReadsSerializer
 
 # API views
 @api_view(['GET', 'POST'])
-def propsearch(request):
+def property_search(request):
 
     if request.method == 'POST':
 
@@ -102,7 +102,23 @@ def propsearch(request):
 
         return res
 
+@api_view(['GET', 'POST'])
+def check_icp(request):
 
+    requesticp = request.data['confirmed']
+
+    t_end = time.time() + 60 * 1
+    while True and (time.time() < t_end):
+        result, customerCategory, propertyName, data = validateICPAsCustomer(id=str(requesticp))
+        if 'Code' in data:
+            if data['Code']==500:
+                continue
+            else: break
+        else: break
+    
+    res = Response(result)
+
+    return res
 
 @login_required
 @allowed_users(allowed_roles=['customer'])
