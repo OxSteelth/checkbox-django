@@ -244,7 +244,7 @@ class RsIcpListResource(resources.ModelResource):
 
         # Check if Customer database fields are consistent with Registry PR-010 file
 
-        our_fields = [
+        customer_model_fields = [
             'profiles',
             'mep',
             'unm_flag',
@@ -253,7 +253,7 @@ class RsIcpListResource(resources.ModelResource):
             'highest_metering_category',
             'meter_channel_count',
             'network',
-            'poc__poc',
+            'poc__rgst_poc',
             'dedicated_nsp',
             'loss_category_code__loss_category_code',
             'price_category_code__price_category_code',           
@@ -267,7 +267,7 @@ class RsIcpListResource(resources.ModelResource):
             'install_type',
             ]
 
-        rgst_fields = [
+        rsicplist_fields = [
             'profile',
             'mep',
             'unm_flag',
@@ -290,21 +290,21 @@ class RsIcpListResource(resources.ModelResource):
             'install_type',
             ]
 
-        p_row = Customers.objects.values_list(*our_fields).get(
+        customer_object = Customers.objects.values_list(*customer_model_fields).get(
             icp_identifier=str(row['icp_identifier']))
 
-        lastValidatedAt = Customers.objects.values_list('last_validated_at', flat=True).get(
+        last_validated = Customers.objects.values_list('last_validated_at', flat=True).get(
             icp_identifier=str(row['icp_identifier']))
-        eventStartDate = datetime.datetime.strptime(row['event_start'], "%d/%m/%Y").date()
-        eventEndDate = datetime.datetime.strptime(row['event_end'], "%d/%m/%Y").date()
+        event_start_date = datetime.datetime.strptime(row['event_start'], "%d/%m/%Y").date()
+        event_end_date = datetime.datetime.strptime(row['event_end'], "%d/%m/%Y").date()
 
-        if eventEndDate >= lastValidatedAt >= eventStartDate:
+        if event_end_date >= last_validated >= event_start_date:
 
-            rgst_values = [dict(row)[x] for x in rgst_fields]
+            rsicplist_values = [dict(row)[x] for x in rsicplist_fields]
             # db_values = [p_row[x] for x in our_fields]
-            db_values = ['' if s is None else str(s) for s in p_row]
+            customer_model_values = ['' if s is None else str(s) for s in customer_object]
 
-            registry_check_results = [i.lower() == j.lower() for i, j in zip(rgst_values, db_values)]
+            values_result = [i.lower() == j.lower() for i, j in zip(rsicplist_values, customer_model_values)]
             # Compare other fields in Registry
             compliance_check = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
@@ -313,8 +313,8 @@ class RsIcpListResource(resources.ModelResource):
                 'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
             }
 
-            if (False in registry_check_results) or (False in compliance_check.values()):
-                registry_check_results = dict(zip(rgst_fields, registry_check_results))
+            if (False in values_result) or (False in compliance_check.values()):
+                registry_check_results = dict(zip(rsicplist_fields, values_result))
 
                 try:
                     # send email if any values are different
@@ -328,10 +328,10 @@ class RsIcpListResource(resources.ModelResource):
                             + "\n" \
                             + "\n" \
                             + 'Comparison of values:' + "\n"    \
-                            + str([(x,y) for x,y in zip(rgst_values, db_values)])
+                            + str([(x,y) for x,y in zip(rsicplist_values, customer_model_values)])
 
                     msg = EmailMessage(
-                        'Message from CheckBox - RCICPLIST',
+                        'Message from CheckBox - Received from Registry: RCICPLIST',
                         body,
                         [],
                         ['commercial@3tcompany.co.nz'],
@@ -340,10 +340,7 @@ class RsIcpListResource(resources.ModelResource):
                         headers={'Message-ID': 'CheckBox'},
                         )
                     msg.send()
-                    
-                    # print(registry_check_results)
-                    # print(compliance_check)
-                    
+                                       
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
 
