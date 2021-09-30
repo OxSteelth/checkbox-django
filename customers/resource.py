@@ -301,11 +301,17 @@ class RsIcpListResource(resources.ModelResource):
         if event_end_date >= last_validated >= event_start_date:
 
             rsicplist_values = [dict(row)[x] for x in rsicplist_fields]
-            # db_values = [p_row[x] for x in our_fields]
             customer_model_values = ['' if s is None else str(s) for s in customer_object]
 
             values_result = [i.lower() == j.lower() for i, j in zip(rsicplist_values, customer_model_values)]
-            # Compare other fields in Registry
+            registry_check_results = dict(zip(rsicplist_fields, values_result))
+            # if no address details provided in file [or is a EOM run] compare only first 12 fields
+            if all(s == '' for s in rsicplist_values[12:-1]):
+                registry_check_results = {k: registry_check_results[k] for k in list(registry_check_results)[:12]}
+                rsicplist_values = rsicplist_values[:12]
+                customer_model_values = customer_model_values[:12]
+            
+            # Always compare the other fields to Registry
             compliance_check = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
                 'trader': row['trader'] == credentials.trader,      # Assigned as current trader
@@ -313,8 +319,7 @@ class RsIcpListResource(resources.ModelResource):
                 'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
             }
 
-            if (False in values_result) or (False in compliance_check.values()):
-                registry_check_results = dict(zip(rsicplist_fields, values_result))
+            if (False in registry_check_results.values()) or (False in compliance_check.values()):
 
                 try:
                     # send email if any values are different
@@ -331,7 +336,7 @@ class RsIcpListResource(resources.ModelResource):
                             + str([(x,y) for x,y in zip(rsicplist_values, customer_model_values)])
 
                     msg = EmailMessage(
-                        'Message from CheckBox - Received from Registry: RCICPLIST',
+                        'Message from CheckBox - Received from the Registry, RCICPLIST',
                         body,
                         [],
                         ['commercial@3tcompany.co.nz'],
@@ -344,10 +349,8 @@ class RsIcpListResource(resources.ModelResource):
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
 
-                chk = 'CHECK'
-
             else:
-                chk = 'OK'
+                print('No discrepencies')
 
             customerUpdate = Customers.objects.get(icp_identifier=str(row['icp_identifier']))
             customerUpdate.last_validated_at = event_end_date
