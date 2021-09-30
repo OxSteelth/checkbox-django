@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from customers.models import HalfHourReads
+from utils.models import RetailPriceComponent, RetailPricePlan
 
 class HalfHourReadsSerializer(serializers.ModelSerializer):
     from_date = serializers.DateField()
@@ -12,3 +13,15 @@ class HalfHourReadsSerializer(serializers.ModelSerializer):
             'meter_serial_number',
             'energy_flow_direction',
             'total']
+
+class RetailPriceComponentSerializer(serializers.ModelSerializer):  
+    item_code = serializers.CharField(max_length=32)
+    uom = serializers.CharField(max_length=5)
+    rate = serializers.DecimalField(max_digits=12, decimal_places=6)
+
+    class Meta:
+        model = RetailPriceComponent
+        fields = [
+            'item_code',
+            'uom',
+            'rate']

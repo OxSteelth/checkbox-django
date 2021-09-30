@@ -2,6 +2,7 @@ from django.db.models.functions.datetime import TruncDate
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from rest_framework import serializers
 from personal.decorators import allowed_users
 from django.core.mail import EmailMessage, BadHeaderError
 from django.http import HttpResponse, HttpResponseRedirect
@@ -28,7 +29,7 @@ from django.db.models import Sum, Avg, F, FloatField
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .serializers import HalfHourReadsSerializer
+from .serializers import HalfHourReadsSerializer, RetailPriceComponentSerializer
 
 # API views
 @api_view(['GET', 'POST'])
@@ -107,11 +108,10 @@ def check_icp(request):
 
     if request.method == 'POST':
 
-        requesticp = request.data['confirmed']
-
         t_end = time.time() + 60 * 1
         while True and (time.time() < t_end):
-            result, customerCategory, propertyName, data = validateICPAsCustomer(id=str(requesticp))
+            result, customer_category, property_name, data = validateICPAsCustomer(id=str(request.data['confirmed']))
+                       
             if 'Code' in data:
                 if data['Code']==500:
                     continue
@@ -119,8 +119,30 @@ def check_icp(request):
             else: break
         
         if result=='CanSupply':
-            res = Response(data)
-               
+
+            # get customer plan info
+            try:
+                customer_plan = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
+                    networkcategory=customer_category['DistributorPriceCategoryCode'],
+                    mepcode=customer_category['MeteringEquipmentProviderParticipantID'],
+                    losscategory=customer_category['DistributorLossCategoryCode'],
+                )
+                customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
+                    customer_category__customer_category=customer_plan,
+                )
+                serializer = RetailPriceComponentSerializer(customer_price, many=True)
+
+                augmented_data = list(serializer.data)
+                augmented_data.append({
+                    'property_name': property_name,
+                    'registry_data': data,
+                })
+                res = Response(augmented_data)
+
+            except (IndexError, RetailPricePlan.DoesNotExist) as e:
+                
+                res = Response(e)
+
     return res
 
 @login_required
