@@ -184,10 +184,6 @@ class MissingHalfHourReadsResource(resources.ModelResource):
 # BILLING AND INVOICING
 
 class CustomerInvoicesResource(resources.ModelResource):
-    item_code = fields.Field(column_name='item_code',
-                        attribute='item_code',
-                        widget=ForeignkeyRequiredWidget(RetailPriceComponent, 'item_code'),
-                        saves_null_values=False)
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
                         widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
