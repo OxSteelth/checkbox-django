@@ -233,7 +233,7 @@ def s_hhrvols(billing_month, billing_year):
 
 def s_icpdays(billing_month, billing_year):
 
-    fields = ['icp_identifier__poc',
+    fields = ['icp_identifier__poc__rgst_poc',
         'icp_identifier__price_category_code__network',
         'icp_identifier__submission_type',
         'from_datetime__day',
@@ -276,7 +276,7 @@ def s_billed(billing_month, billing_year):
 		result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
 		print("Success", result.totals)
 
-		fields = ['icp_identifier__poc','icp_identifier__price_category_code__network','consumption_period',]
+		fields = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','consumption_period',]
 		qs = customers.models.CustomerInvoices.objects.filter(
 			consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
 			item_code__uom='KWH'
@@ -298,7 +298,7 @@ def s_billed(billing_month, billing_year):
 def s_hhraggr(billing_month, billing_year):
 
     fields = ['icp_identifier__icp_identifier',
-        'icp_identifier__poc',
+        'icp_identifier__poc__rgst_poc',
         'icp_identifier__price_category_code__network',
         'energy_flow_direction',
     ]

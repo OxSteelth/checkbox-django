@@ -58,7 +58,7 @@ def s_eiep1(billing_month, billing_year, network):
         'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
         'reading_type',
         'icp_identifier__customer_no',
-        'icp_identifier__poc',
+        'icp_identifier__poc__rgst_poc',
         'uom',
         'energy_flow_direction',
         'rcc_period',
