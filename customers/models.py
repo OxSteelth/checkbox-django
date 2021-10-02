@@ -81,7 +81,7 @@ class Customers(models.Model):
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
     # Network information
-    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT, editable=False)
+    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT, editable=True)
     network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code", editable=False)
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT, editable=False)
     poc = models.ForeignKey(NetworkSupplyPoints, on_delete=models.PROTECT, editable=False)

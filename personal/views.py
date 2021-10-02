@@ -551,7 +551,7 @@ def signup(request):
         planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
             mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-            poc=planCategory['DistributorLossCategoryCode'],
+            poc=planCategory['POC'],
         )
         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
             customer_category__customer_category=planType,

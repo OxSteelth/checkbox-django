@@ -56,7 +56,8 @@ def updatepriceplancomponents(request):
     if request.method == 'POST':
         myfile = request.FILES['myfile']
 
-        cols = [f.name for f in RetailPriceComponent._meta.get_fields()][2:]
+        cols = [f.name for f in RetailPriceComponent._meta.get_fields()]
+        cols.remove('id')
         data, imported_data = Dataset(headers=cols), Dataset()
         imported_data = imported_data.load(myfile.read().decode(), format='csv')
         data.extend(imported_data)

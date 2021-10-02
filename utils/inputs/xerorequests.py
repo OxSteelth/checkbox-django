@@ -282,11 +282,10 @@ def XeroRequestsUpdateItems(ls):
         item_code__in=ls,
     )
 
-    fields = [f.name for f in RetailPriceComponent._meta.get_fields()][3:]
+    fields = ['item_code','retail_price_category','rate']
     qs = qs.values(*fields,)
     qs.order_by(*fields,)
     df = pd.DataFrame(list(qs))
-    df.drop('uom', axis=1, inplace=True)
     df.columns = ['Code', 'Name', 'UnitPrice']
     df['Description'] = df['Name']                         # Sales Description that shows up on invoice
     df.insert(4, column='AccountCode', value=str(200))    # code all items to '200 - Sales to customers'
