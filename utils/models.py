@@ -33,11 +33,11 @@ class RetailPricePlan(models.Model):
     customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
     networkcategory = models.CharField(max_length=32, verbose_name="Network Pricing Category")
     mepcode = models.CharField(max_length=32, verbose_name="Registered MEP")
-    losscategory = models.CharField(max_length=32, verbose_name="Loss code category")
+    poc = models.CharField(max_length=32, verbose_name="Point of Connection")
 
     class Meta:
         verbose_name_plural = "Price Plans | Retail"
-        unique_together = (("network", "networkcategory", "mepcode", "losscategory"),)
+        unique_together = (("network", "networkcategory", "mepcode", "poc"),)
 
     def __str__(self):
         return self.customer_category

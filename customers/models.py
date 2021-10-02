@@ -145,7 +145,7 @@ class Customers(models.Model):
                 poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=network,nsp_network=network)
                 self.poc = poc
 
-                customer_category = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, losscategory=category['DistributorLossCategoryCode'])
+                customer_category = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, poc=category['POC'])
                 self.customer_category = customer_category
 
                 self.last_validated_at = datetime.date.today()

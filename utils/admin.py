@@ -23,7 +23,7 @@ class RetailPricePlanAdmin(admin.ModelAdmin):
         'customer_category',
         'networkcategory',
         'mepcode',
-        'losscategory',
+        'poc',
         )
     inlines = [RetailPriceComponentAdmin,]
 

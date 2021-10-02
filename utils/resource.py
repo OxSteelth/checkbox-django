@@ -126,7 +126,7 @@ class RetailPricePlanResource(resources.ModelResource):
         import_id_fields = ('network',
             'networkcategory',
             'mepcode',
-            'losscategory',
+            'poc',
             )
         clean_model_instances = True
         skip_unchanged = True

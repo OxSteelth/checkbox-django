@@ -125,7 +125,7 @@ def check_icp(request):
                 customer_plan = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
                     networkcategory=customer_category['DistributorPriceCategoryCode'],
                     mepcode=customer_category['MeteringEquipmentProviderParticipantID'],
-                    losscategory=customer_category['DistributorLossCategoryCode'],
+                    poc=customer_category['POC'],
                 )
                 customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
                     customer_category__customer_category=customer_plan,
@@ -551,7 +551,7 @@ def signup(request):
         planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
             mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-            losscategory=planCategory['DistributorLossCategoryCode'],
+            poc=planCategory['DistributorLossCategoryCode'],
         )
         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
             customer_category__customer_category=planType,
