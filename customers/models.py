@@ -337,7 +337,7 @@ class RsIcpList(models.Model):
     event_end = models.DateField(verbose_name='Event end date')
     nsp_audit_number = models.CharField(max_length=15)
     network = models.CharField(max_length=4, verbose_name="Network Code")
-    poc = poc = models.CharField(max_length=7, verbose_name="Point of Connection")
+    poc = models.CharField(max_length=7, verbose_name="Point of Connection")
     rec_type = models.CharField(max_length=2, default='GN', verbose_name="Reconciliation type")
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")

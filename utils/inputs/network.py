@@ -171,6 +171,7 @@ def s_eiep1(billing_month, billing_year, network):
 
     meter_read_values = {'A':'RD', 'E':'ES'}
     df['reading_type'].replace(meter_read_values, inplace=True)
+    print(df.columns)
     
     cols = ['detail_record_type',
         'icp_identifier',
@@ -180,7 +181,7 @@ def s_eiep1(billing_month, billing_year, network):
         'uom',
         'unit_quantity',
         'reading_type',
-        'poc',
+        'rgst_poc',
         'network',
         'spare',
         'price_component_code',
