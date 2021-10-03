@@ -29,7 +29,7 @@ pw_rm = r'"P-Y(>4,U$ib'
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
-    data = [[y for y in x if (pd.notna(y) or y!='NaN')] for x in data.values.tolist()]
+    data = data.values.tolist()
     ts = datetime.datetime.now()
     hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
             ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
