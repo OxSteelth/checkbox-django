@@ -24,6 +24,7 @@ from utils.inputs.credentials import trader
 import requests
 import csv, re
 import time, datetime
+from collections import OrderedDict
 from io import StringIO
 from django.db.models import Sum, Avg, F, FloatField
 
@@ -96,9 +97,7 @@ def property_search(request):
                 else: break
         except:
             property_choices = None
-
-        print(property_choices)
-        
+      
         res = Response(property_choices)
 
         return res
@@ -110,7 +109,7 @@ def check_icp(request):
 
         t_end = time.time() + 60 * 1
         while True and (time.time() < t_end):
-            result, customer_category, property_name, data = validateICPAsCustomer(id=str(request.data['confirmed']))
+            result, customer_category, property_name, data = validateICPAsCustomer(id=str(request.data['id']))
                        
             if 'Code' in data:
                 if data['Code']==500:
@@ -132,16 +131,31 @@ def check_icp(request):
                 )
                 serializer = RetailPriceComponentSerializer(customer_price, many=True)
 
-                augmented_data = list(serializer.data)
-                augmented_data.append({
+                augmented_data = [{
+                    'result': result,
                     'property_name': property_name,
                     'registry_data': data,
-                })
+                    'retail_data': list(serializer.data),
+                }]
+
                 res = Response(augmented_data)
 
             except (IndexError, RetailPricePlan.DoesNotExist) as e:
                 
                 res = Response(e)
+
+        elif (result == 'CannotSupply') or (result == 'ValidationFailed'):
+
+            augmented_data = list(data)
+
+            augmented_data = [{
+                    'result': result,
+                    'property_name': property_name,
+                    'registry_data': data,
+                    'retail_data': None,
+                }]
+            
+            res = Response(augmented_data)
 
     return res
 
