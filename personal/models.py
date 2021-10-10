@@ -1,5 +1,7 @@
 from django.db import models
 from utils.inputs.choices import *
+from utils.models import *
+import uuid
 
 
 TRUE_FALSE_CHOICES = (
@@ -15,34 +17,38 @@ SWITCH_TYPE_CHOICES = (
 
 # Create your models here.
 
-# class NewCustomerSignUp(models.Model):
+class NewCustomerSignUp(models.Model):
 
-#     firstname = models.CharField(max_length=100, verbose_name="Customer first name")
-#     lastname = models.CharField(max_length=100, verbose_name="Customer last name")
-#     email = models.EmailField(max_length=254, verbose_name="Customer email")
-#     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
-#     address = models.CharField(max_length=75, verbose_name='Address or property name')
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
-#     # user enters
-#     company = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")
-#     industry = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000', verbose_name="ANZSIC code")
+    firstname = models.CharField(max_length=100, verbose_name="Customer first name")
+    lastname = models.CharField(max_length=100, verbose_name="Customer last name")
+    email = models.EmailField(max_length=254, verbose_name="Customer email")
+    icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
+    address = models.CharField(max_length=75, verbose_name='Address')
 
-#     phone = models.CharField(max_length=30, null=True, blank=True, verbose_name="Landline")
-#     mobilephone = models.CharField(max_length=30, null=True, blank=True, verbose_name="Mobile number")
-#     new_connection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
+    # user enters
+    company = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")
+    industry = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000', verbose_name="ANZSIC code")
 
-#     # contract details
-#     # proposed_start_date = models.DateField(verbose_name="Contract start date")
-#     medically_dependent = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Medically dependent customer")
-#     vulnerable_customer = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Vulnerable customer")
+    phone = models.CharField(max_length=30, verbose_name="Phone or mobile")
+    new_connection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
 
-#     # TR standard switch, MI move in switch
-#     switch_type = models.CharField(max_length=2, choices=SWITCH_TYPE_CHOICES, verbose_name="Switch type")
-#     proposed_transfer_date = models.DateField(null=True, blank=True, verbose_name="Proposed transfer date / Move in date")
-#     previous_address = models.CharField(max_length=254, null=True, blank=True, verbose_name="Previous address")
+    # contract details
+    # proposed_start_date = models.DateField(verbose_name="Contract start date")
+    medically_dependent = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Medically dependent customer")
+    vulnerable_customer = models.BooleanField(choices=TRUE_FALSE_CHOICES, verbose_name="Vulnerable customer")
 
-#     class Meta:
-#         verbose_name_plural = "New customer form"
+    # TR standard switch, MI move in switch
+    switch_type = models.CharField(max_length=2, choices=SWITCH_TYPE_CHOICES, verbose_name="Switch type")
+    proposed_transfer_date = models.DateField(null=True, blank=True, verbose_name="Proposed transfer date / Move in date")
+    previous_address = models.CharField(max_length=254, null=True, blank=True, verbose_name="Previous address")
 
-#     def __str__(self):
-#         return "{}".format(self.icp_identifier)
+    # Retail Plan
+    proposed_plan = models.ForeignKey(RetailPricePlan, blank=True, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        verbose_name_plural = "New customer form"
+
+    def __str__(self):
+        return "{}".format(self.icp_identifier)
