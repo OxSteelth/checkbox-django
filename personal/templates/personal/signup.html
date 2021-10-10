@@ -88,16 +88,6 @@ $("#popup").submit(function(event){
 
     pre.appendChild(document.createTextNode($('#la').text()));
 
-    // external link to t&c's
-    var a = document.createElement('a');
-    var linkText = document.createTextNode("Standard Terms and Conditions.");
-    a.appendChild(linkText);
-    a.title = "Standard Terms and Conditions";
-    a.href = "{% url 'terms'%}";
-    a.target = "_blank";
-    pre.appendChild(a);
-    pre.appendChild(document.createTextNode($('#la-2').text()));
-
     alertify.confirm(pre, function (e) {
         if (e) {
             // user clicked "ok"
@@ -180,31 +170,29 @@ $("#popup").submit(function(event){
 
         <div class="row">
             <div class="p-3">
-                {% comment %} <p>Please complete the form below to sign up to our service.</p> {% endcomment %}
+                <p>Please complete the form below to sign up to our service.</p>
             </div>
 
             <form id="popup" method="post">
                 <div class="col">
                     {% csrf_token %}
-                    {% comment %} {% crispy form %} {% endcomment %}
+                    {% crispy form %}
 
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
 
                     <div id="la" style="display:none;">
-                        I understand that this information is collected so 3T POWER NZ can provide me with information on pricing and the contract agreement to supply me with electricity.
+                        I understand that this information is being collected so 3T POWER can provide me with info on pricing and the contracting agreement to supply me with electricity.
                         
-                        By submitting this form, I acknowledge that all the information I have supplied is correct to the best of my knowledge, and I agree to take the supply of electricity from 3T POWER NZ on its
-                    </div>
-                    <div id="la-2" style="display:none;">
+                        By submitting this form, I acknowledge that all the information I have supplied is correct, to the best of my knowledge, and I (pending my intial payment) agree to take the supply of electricity from 3T POWER on its Terms and Conditions.
 
-                        I also acknowledge that the details set out in the quote may be subject to final confirmation, and may form part of the customer contract with 3T POWER NZ.
+                        I also acknowledge that the details set out in the quote may be subject to final confirmation, which will be communicated to me via the phone or email, and will also form part of my contract with 3T POWER.
                     </div>
 
-                    {% comment %} <div class="pt-3 form-actions">
+                    <div class="pt-3 form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
                     </div>
-                </div> {% endcomment %}
+                </div>
             </form>
         </div>
 

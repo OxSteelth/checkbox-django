@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.template.loader import render_to_string, get_template
 from django.urls import reverse
 
+from .models import NewCustomerSignUp
 from customers.models import *
 from switching.models import *
 from network.models import *
@@ -17,8 +18,7 @@ from reconciliation.models import *
 
 from utils.models import *
 from utils.inputs.choices import *
-# from .forms import NewCustomerSignUpForm
-from .forms import ContactForm, JoinForm, SelectPropertyForm
+from .forms import ContactForm, JoinForm, SelectPropertyForm, NewCustomerSignUpForm
 from utils.inputs.registryapi import getIDBySearch, getByID, validateICPAsCustomer
 from utils.inputs.credentials import trader
 
@@ -556,115 +556,159 @@ def select_property(request):
     return render(request, 'personal/select_property.html', context)
 
 
-# def signup(request):
-#     request.session.clear_expired()
+def signup(request):
+    request.session.clear_expired()
 
-#     property_name = request.session['property_name']
-#     customericp = request.session['customericp']
-#     planCategory = request.session['customercategory']
+    property_name = request.session['property_name']
+    customericp = request.session['customericp']
+    planCategory = request.session['customercategory']
 
-#     try:
-#         planType = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
-#             networkcategory=planCategory['DistributorPriceCategoryCode'],
-#             mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-#             poc=planCategory['POC'],
-#         )
-#         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-#             customer_category__customer_category=planType,
-#         ))
+    try:
 
-#         fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
-#     except (IndexError, RetailPricePlan.DoesNotExist):
-#         fixd_con, vari_kwh = None, None
+        proposed_plan = RetailPricePlan.objects.get(
+            networkcategory=planCategory['DistributorPriceCategoryCode'],
+            mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
+            poc=planCategory['POC'],
+        )
+        customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+            customer_category__customer_category=proposed_plan,
+        ))
+        print(proposed_plan)
 
-#     if request.method == 'GET':
-#         form = NewCustomerSignUpForm(initial={
-#             'icp_identifier': customericp,
-#             'address': property_name,
-#             })
-#     else:
-#         form = NewCustomerSignUpForm(request.POST)
-#         if form.is_valid():
+        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+    except (IndexError, RetailPricePlan.DoesNotExist):
+        proposed_plan = None
+        fixd_con, vari_kwh = None, None
+
+    if request.method == 'GET':
+        form = NewCustomerSignUpForm(initial={
+            'icp_identifier': customericp,
+            'address': property_name,
+            'proposed_plan': proposed_plan,
+            })
+    elif request.method == 'POST':
+        form = NewCustomerSignUpForm(request.POST)
+        if form.is_valid():
 			
-#             ''' reCAPTCHA validation '''
-#             recaptcha_response = request.POST.get('g-recaptcha-response')
+            ''' reCAPTCHA validation '''
+            recaptcha_response = request.POST.get('g-recaptcha-response')
             
-#             data = {
-#             'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-#             'response': recaptcha_response
-#             }
+            data = {
+            'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+            'response': recaptcha_response
+            }
             
-#             r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-#             result = r.json()
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
 
-#             print(result)
+            print(result)
 
-#             ''' if reCAPTCHA returns True '''
-#             if result['success']:
+            ''' if reCAPTCHA returns True '''
+            if result['success']:
 
-#                 customerfirstname = form.cleaned_data['firstname']
-#                 customerlastname = form.cleaned_data['lastname']
-#                 customeremail = form.cleaned_data['email']
-#                 replyto = 'info@3tcompany.co.nz'
-#                 property_name = property_name
-#                 icp = customericp
-#                 cc_addresses = ['info@3tcompany.co.nz']
+                try:
+                    customer_obj = form.save()
+                    return redirect('customer_payment', pk=customer_obj.id)
 
-#                 network_qs = NetworkPricingCategory.objects.get(price_category_code=planCategory['DistributorPriceCategoryCode']).network
-#                 network = dict(NETWORK_CODES)[network_qs]
-               
-#                 try:
-#                     ctx = {
-#                         'firstname': customerfirstname,
-#                         'property_name': property_name,
-#                         'icp': icp,
-#                         'network': network,
-#                         'fixed_price': fixd_con,
-#                         'var_price': vari_kwh,
-#                         'urlhome': reverse('index'),
-#                         'urlterms': reverse('terms'),
-#                         'urlprivacy': reverse('privacy'),
-#                         'urloutages': reverse('outages'),
-#                         'replyto': replyto,
-#                     }
-#                     message = get_template('personal/signupmail.html').render(ctx)
-#                     msg = EmailMessage(
-#                         'Welcome to 3T POWER',
-#                         message,
-#                         [],
-#                         [customeremail],
-#                         [replyto],
-#                         reply_to=[replyto],
-#                         headers={'Message-ID': 'CheckBox'},
-#                         )
-#                     msg.content_subtype = "html"  # Main content is now text/html
-#                     msg.send()
+                except Exception as e:
+                    print(e)
+                    messages.error(request, "Oops, something's gone wrong. Please try again.")
 
-#                     # form.save()
-
-#                 except BadHeaderError:
-#                     return HttpResponse('Invalid header found.')
-                
-#                 messages.success(request, 'Unfortunately we are not currently taking on any further customers at this stage. Please try again at a later date.')
-
-#             else:
-#                 ''' if reCAPTCHA returns False '''
-#                 messages.error(request, "Oops, something's gone wrong. Please try again.")
+            else:
+                ''' if reCAPTCHA returns False '''
+                messages.error(request, "Oops, something's gone wrong. Please try again.")
             
-#             return redirect('/')
 
-#     context = {
-#         'property_name': property_name,
-#         'icp': customericp,
-#         'fixedcharge': fixd_con,
-#         'variablecharge': vari_kwh,
-#         'form': form,
-#         'seo_title': 'Sign Up | 3T POWER NZ',
-#         'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
-#         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY,
-#         }
+    context = {
+        'property_name': property_name,
+        'icp': customericp,
+        'proposed_plan': proposed_plan,
+        'fixedcharge': fixd_con,
+        'variablecharge': vari_kwh,
+        'form': form,
+        'seo_title': 'Sign Up | 3T POWER NZ',
+        'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY,
+        }
 
-#     return render(request, 'personal/signup.html', context)
+    return render(request, 'personal/signup.html', context)
+
+
+def customer_payment(request, pk):
+
+    customer_obj = NewCustomerSignUp.objects.get(id=pk)
+
+    network = RetailPricePlan.objects.values_list('network', flat=True).get(
+            customer_category=customer_obj.proposed_plan,
+        )
+    network = dict(NETWORK_CODES)[network]
+
+    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+        customer_category__customer_category=customer_obj.proposed_plan,
+    ))
+
+    if customerquote:
+        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+    else:
+        fixd_con, vari_kwh = None, None
+
+    if request.method == 'POST':
+        
+        try:
+
+            replyto = 'info@3tcompany.co.nz'
+            cc_addresses = ['info@3tcompany.co.nz']
+
+            ctx = {
+                'firstname': customer_obj.firstname,
+                'property_name': customer_obj.address,
+                'icp': customer_obj.icp_identifier,
+                'network': network,
+                'fixed_price': fixd_con,
+                'var_price': vari_kwh,
+                'urlhome': reverse('index'),
+                'urlterms': reverse('terms'),
+                'urlprivacy': reverse('privacy'),
+                'urloutages': reverse('outages'),
+                'replyto': replyto,
+            }
+            message = get_template('personal/signupmail.html').render(ctx)
+            msg = EmailMessage(
+                'Welcome to 3T POWER',
+                message,
+                [],
+                [customer_obj.email],
+                [cc_addresses],
+                reply_to=[replyto],
+                headers={'Message-ID': 'CheckBox'},
+                )
+            msg.content_subtype = "html"  # Main content is now text/html
+            msg.send()
+
+            messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
+
+            return redirect('/')
+
+        except BadHeaderError:
+
+            messages.error(request, "Oops, something's gone wrong. Please try again.")
+
+            return HttpResponse('Invalid header found.')
+
+
+    context = {
+        'property_name': customer_obj.address,
+        'icp': customer_obj.icp_identifier,
+        'variablecharge': vari_kwh,
+        'fixedcharge':  fixd_con,
+
+    }
+    
+    return render(request, 'personal/payment.html', context)
+
+
+
+
 
 def notification_context(request):
     if request.user.is_authenticated:

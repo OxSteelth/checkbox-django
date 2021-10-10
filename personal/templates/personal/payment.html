@@ -1,0 +1,103 @@
+{% extends "personal/header.html" %}
+
+{% block headerjs %}
+
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-170101087-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-170101087-1');
+</script>
+
+<!-- Hotjar Tracking Code for https://www.3tcompany.co.nz -->
+<script>
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:2586922,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+</script>
+
+<!-- Start of HubSpot Embed Code -->
+<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
+<!-- End of HubSpot Embed Code -->
+{% endblock %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<div class="container">
+
+
+    <!-- templates/email.html -->
+    <div class="p-3">
+
+        <div class="row align-items-center">
+            <div class="col pb-5">
+                <h1>Proceed to payment</h1>
+            </div>
+        </div>
+
+
+        <div class="row align-items-center">
+
+            <div class="col-md pb-3">
+
+                <h5 class="pb-3">Your property details</h5>
+                <p>{{ property_name }}</p>
+                <p>Your ICP is {{ icp }}</p>
+
+            </div>
+
+        </div>
+
+        {% if variablecharge != None or fixedcharge != None %}
+        <div class="row align-items-center">
+
+            <div class="col-md">
+                <h5 class="pb-3">What you'll pay under your selected plan</h5>
+                <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
+                <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
+                <p>All prices are exclusive of GST</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="row align-items-center">
+
+            <div class="col-md">
+                <h4 class="pb-3">What you'll pay</h4>
+                <p>We'll send through confirmation of what you'll be paying before we progress with your application.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="container py-5">
+            <div class="row justify-content-center justify-content-md-start">
+                <div class="col-1" style="border-top: 3px solid #e33056ff; margin-bottom:10px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="p-3">
+                <p>To verify your new payment details we take a $4.99 withdrawal. We’ll credit the $4.99 to your next bill.</p>
+                <p>By submitting this application, I have read and acknowledged 3T POWER’s standard Terms and Conditions and Privacy Policy for electricity supply.</p>
+            </div>
+            <div class="p-3">
+                <p>Direct Debit</p>
+                <p>Credit Card/Debit Card</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

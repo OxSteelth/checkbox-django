@@ -8,9 +8,12 @@ urlpatterns = [
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
     path('contact/', views.contact, name='contact'),
+
+    # sign up forms
     path('join/', views.join, name='join'),
     path('join/select_property/', views.select_property, name='select_property'),
-    # path('join/select_property/signup/', views.signup, name='signup'),
+    path('join/select_property/signup/', views.signup, name='signup'),
+    path('join/select_property/signup/customer_payment/<str:pk>/', views.customer_payment, name='customer_payment'),
 
     path('account/', views.account, name='account'),
     # API views
