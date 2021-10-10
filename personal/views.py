@@ -656,6 +656,8 @@ def customer_payment(request, pk):
         
         try:
 
+            # send email to customer once payment is confirmed
+
             replyto = 'info@3tcompany.co.nz'
             cc_addresses = ['info@3tcompany.co.nz']
 
@@ -701,7 +703,6 @@ def customer_payment(request, pk):
         'icp': customer_obj.icp_identifier,
         'variablecharge': vari_kwh,
         'fixedcharge':  fixd_con,
-
     }
     
     return render(request, 'personal/payment.html', context)
