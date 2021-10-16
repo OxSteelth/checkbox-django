@@ -38,6 +38,9 @@ if os.path.exists('secretkeys.json'):
     GOOGLE_RECAPTCHA_SECRET_KEY = get_secret('GOOGLE_RECAPTCHA_SECRET_KEY', secretkeys)
     EMAIL_HOST_USER = get_secret('EMAIL_HOST_USER', secretkeys)
     EMAIL_HOST_PASSWORD = get_secret('EMAIL_HOST_PASSWORD', secretkeys)
+    STRIPE_PUBLISHABLE = get_secret('STRIPE_PUBLISHABLE', secretkeys)
+    STRIPE_SECRET = get_secret('STRIPE_SECRET', secretkeys)
+    GC_ACCESS_TOKEN = get_secret('GC_ACCESS_TOKEN', secretkeys)
 
 else:
     # retrieve from server environment variables
@@ -46,9 +49,12 @@ else:
     GOOGLE_RECAPTCHA_SECRET_KEY = os.environ['GOOGLE_RECAPTCHA_SECRET_KEY']
     EMAIL_HOST_USER = os.environ['EMAIL_HOST_USER']
     EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
+    STRIPE_PUBLISHABLE = os.environ['STRIPE_PUBLISHABLE']
+    STRIPE_SECRET = os.environ['STRIPE_SECRET']
+    GC_ACCESS_TOKEN = os.environ['GC_ACCESS_TOKEN']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = (

@@ -71,6 +71,11 @@ input::placeholder, textarea::placeholder {
   font-family:'Montserrat',sans-serif;
 }
 
+.hidden {
+  display: none;
+}
+
+
 a.btn, button.btn {
   display:inline-block;
   padding:0.35em 1.2em;
