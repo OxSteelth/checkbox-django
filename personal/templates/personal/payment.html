@@ -13,7 +13,7 @@
 </script>
 
 <!-- Hotjar Tracking Code for https://www.3tcompany.co.nz -->
-<script>
+<!-- <script>
     (function(h,o,t,j,a,r){
         h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
         h._hjSettings={hjid:2586922,hjsv:6};
@@ -22,11 +22,164 @@
         r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
         a.appendChild(r);
     })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
-</script>
+</script> -->
 
 <!-- Start of HubSpot Embed Code -->
-<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
+<!-- <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script> -->
 <!-- End of HubSpot Embed Code -->
+
+<script>
+  function showCredit() {
+    var x = document.getElementById("credit");
+    if (x.classList.contains("hidden")) {
+      document.querySelector("#credit").classList.remove("hidden");
+      stripe_payment();
+      event.preventDefault();
+      return false;
+    } else {
+      document.querySelector("#credit").classList.add("hidden");
+      event.preventDefault();
+      return false;
+    }
+  }
+
+</script>
+
+<!-- Stripe Custom Payment Flow-->
+<script>
+
+  function stripe_payment() {
+
+    // A reference to Stripe.js initialized with your real test publishable API key.
+    var stripe = Stripe("{{ stripe_publish }}");
+
+    // The items the customer wants to buy
+    var purchase = {
+    items: [{ id: "deposit" }]
+    };
+
+    // Disable the button until we have Stripe set up on the page
+    document.addEventListener("DOMContentLoaded", function(event) {
+      document.querySelector("button").disabled = true;
+    });
+
+    fetch("{% url 'customer_payment' customer_obj.id %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(purchase)
+    })
+    .then(function(result) {
+        return result.json();
+    })
+    .then(function(data) {
+        var elements = stripe.elements();
+        var style = {
+        base: {
+            color: "#32325d",
+            fontFamily: 'Montserrat, sans-serif',
+            fontSmoothing: "antialiased",
+            fontSize: "14px",
+            "::placeholder": {
+            color: "#32325d"
+            }
+        },
+        invalid: {
+            fontFamily: 'Montserrat, sans-serif',
+            color: "#fa755a",
+            iconColor: "#fa755a"
+        }
+        };
+
+    var card = elements.create("card", { 
+      hidePostalCode: true,
+      style: style
+      });
+
+    // Stripe injects an iframe into the DOM
+    card.mount("#card-element");
+
+    card.on("change", function (event) {
+      // Disable the Pay button if there are no card details in the Element
+      document.querySelector("button").disabled = event.empty;
+      document.querySelector("#card-error").textContent = event.error ? event.error.message : "";
+    });
+
+    var form = document.getElementById("payment-form");
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      // Complete payment when the submit button is clicked
+      payWithCard(stripe, card, data.clientSecret);
+    });
+  });
+
+// Calls stripe.confirmCardPayment
+// If the card requires authentication Stripe shows a pop-up modal to
+// prompt the user to enter authentication details without leaving your page.
+var payWithCard = function(stripe, card, clientSecret) {
+  loading(true);
+  stripe
+    .confirmCardPayment(clientSecret, {
+      payment_method: {
+        card: card
+      }
+    })
+    .then(function(result) {
+      if (result.error) {
+        // Show error to your customer
+        showError(result.error.message);
+      } else {
+        // The payment succeeded!
+        orderComplete(result.paymentIntent.id);
+
+        var paymentIntent = result.paymentIntent;
+        var paymentIntentJson = JSON.stringify(paymentIntent, null, 2);
+
+        // post data and show payment confirmation page
+        var form2 = document.getElementById("payload");
+        var input = document.getElementById("data-payload")
+        input.value = paymentIntentJson;
+        form2.submit();
+        loading(false);
+      }
+    });
+};
+/* ------- UI helpers ------- */
+// Shows a success message when the payment is complete
+var orderComplete = function(paymentIntentId) {
+  loading(false);
+  document.querySelector(".result-message").classList.remove("hidden");
+  document.querySelector("button").disabled = true;
+};
+// Show the customer the error from Stripe if their card fails to charge
+var showError = function(errorMsgText) {
+  loading(false);
+  var errorMsg = document.querySelector("#card-error");
+  errorMsg.textContent = errorMsgText;
+  setTimeout(function() {
+    errorMsg.textContent = "";
+  }, 4000);
+};
+// Show a spinner on payment submission
+var loading = function(isLoading) {
+  if (isLoading) {
+    // Disable the button and show a spinner
+    document.querySelector("button").disabled = true;
+    document.querySelector("#spinner").classList.remove("hidden");
+    document.querySelector("#button-text").classList.add("hidden");
+  } else {
+    document.querySelector("button").disabled = false;
+    document.querySelector("#spinner").classList.add("hidden");
+    document.querySelector("#button-text").classList.remove("hidden");
+  }
+};
+
+  }
+    
+
+</script>
+
 {% endblock %}
 
 {% load crispy_forms_tags %}
@@ -35,8 +188,6 @@
 
 <div class="container">
 
-
-    <!-- templates/email.html -->
     <div class="p-3">
 
         <div class="row align-items-center">
@@ -62,7 +213,7 @@
         <div class="row align-items-center">
 
             <div class="col-md">
-                <h5 class="pb-3">What you'll pay under your selected plan</h5>
+                <h5 class="pb-3">What you'll pay</h5>
                 <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
                 <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
                 <p>All prices are exclusive of GST</p>
@@ -91,13 +242,52 @@
                 <p>By submitting this application, I have read and acknowledged 3T POWER’s standard Terms and Conditions and Privacy Policy for electricity supply.</p>
             </div>
             <div class="p-3">
-                <p>Direct Debit</p>
-                <p>Credit Card/Debit Card</p>
-            </div>
+                <p>Please select your payment method:</p>
+                <div>
+                  <a href="{% url 'direct_debit_payment' customer_obj.id %}">Direct Debit</a>
+                </div>
+                <div>
+                  <a href="" onclick="showCredit()">Credit Card/Debit Card</a>
+                </div>
+              </div>
+        </div>
+
+        <div id="debit" class="hidden">
 
         </div>
 
+        <div id="credit" class="hidden">
+            <!-- Display a payment form -->
+            <form id="payment-form">
+              {% csrf_token %}
+              <div class="row">
+                <div class="col-md-6">
+                  <div id="card-element" class="form-control"></div>
+                </div>
+                <div class="col-md-6">
+                  <button id="submit" class="btn btn-outline-secondary">
+                      <div class="spinner hidden" id="spinner"></div>
+                      <span id="button-text">Pay now</span>
+                  </button>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <p id="card-error" role="alert"></p>
+                  <p class="result-message hidden">
+                      Payment succeeded, please wait while we finish processing your application.
+                  </p>
+                </div>
+              </div>
+            </form>
+            <form id="payload" class="hidden" action="{% url 'complete_credit' customer_obj.id %}" method="post">
+              {% csrf_token %}
+              <input id ="data-payload" type="hidden" name="payload"/>
+            </form>
+          </div>
     </div>
 
 </div>
+
+
 {% endblock %}

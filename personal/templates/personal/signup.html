@@ -169,14 +169,14 @@ $("#popup").submit(function(event){
         </div>
 
         <div class="row">
-            {% comment %} <div class="p-3">
+            <div class="p-3">
                 <p>Please complete the form below to sign up to our service.</p>
-            </div> {% endcomment %}
+            </div>
 
             <form id="popup" method="post">
                 <div class="col">
                     {% csrf_token %}
-                    {% comment %} {% crispy form %} {% endcomment %}
+                    {% crispy form %}
 
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
@@ -189,9 +189,9 @@ $("#popup").submit(function(event){
                         I also acknowledge that the details set out in the quote may be subject to final confirmation, which will be communicated to me via the phone or email, and will also form part of my contract with 3T POWER.
                     </div>
 
-                    {% comment %} <div class="pt-3 form-actions">
+                    <div class="pt-3 form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
-                    </div> {% endcomment %}
+                    </div>
                 </div>
             </form>
         </div>
