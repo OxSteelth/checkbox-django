@@ -717,7 +717,7 @@ def direct_debit_payment(request, pk):
     # Initialise GoCardless
     client = gocardless_pro.Client(
         access_token=settings.GC_ACCESS_TOKEN,
-        environment='sandbox')  # Change this to 'live' when you are ready to go live.
+        environment='live')  # Change this to 'live' when you are ready to go live.
 
     domain = 'http://' + request.get_host() if request.get_host()=='127.0.0.1:8000' else 'https://' + request.get_host()
     reverse_url = reverse('complete_debit', kwargs={'pk': customer_obj.id})
@@ -758,7 +758,7 @@ def complete_debit(request, pk):
     # Initialise GoCardless
     client = gocardless_pro.Client(
         access_token=settings.GC_ACCESS_TOKEN,
-        environment='sandbox')  # Change this to 'live' when you are ready to go live.
+        environment='live')  # Change this to 'live' when you are ready to go live.
 
     # Return user to payment confirmed page once GC API returns successful payment mandate
     try:
