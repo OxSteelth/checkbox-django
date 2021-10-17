@@ -391,7 +391,7 @@ def contact(request):
                     msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
 
-                    # form.save()
+                    form.save()
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
@@ -535,8 +535,8 @@ def select_property(request):
                 request.session['property_name'] = property_name
                 request.session['customercategory'] = customerCategory
 
-                messages.success(request, 'Unfortunately we are not currently taking on any further customers at this stage. Please try again at a later date.')
-                # messages.success(request, "We're able to supply you with power. Please fill in the form below and we'll get in touch.")
+                # messages.success(request, 'Unfortunately we are not currently taking on any further customers at this stage. Please try again at a later date.')
+                messages.success(request, "We're able to supply you with power. Please fill in the form below and we'll get in touch.")
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
