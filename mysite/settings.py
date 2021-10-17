@@ -261,3 +261,6 @@ DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 STATIC_ROOT = 'static'
 STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/'
+
+# STATIC_ROOT = 'static'
+# STATIC_URL = '/static/'

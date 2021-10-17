@@ -3,9 +3,10 @@ from django.http.response import JsonResponse
 from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from gocardless_pro.errors import InvalidStateError
 from rest_framework import serializers
 from personal.decorators import allowed_users
-from django.core.mail import EmailMessage, BadHeaderError
+from django.core.mail import EmailMessage, BadHeaderError, message
 from django.http import HttpResponse
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
@@ -634,68 +635,6 @@ def signup(request):
 
     return render(request, 'personal/signup.html', context)
 
-def direct_payment(request, pk):
-
-    customer_obj = NewCustomerSignUp.objects.get(id=pk)
-    network = RetailPricePlan.objects.values_list('network', flat=True).get(
-            customer_category=customer_obj.proposed_plan,
-        )
-    network = dict(NETWORK_CODES)[network]
-    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-        customer_category__customer_category=customer_obj.proposed_plan,
-    ))
-
-    if customerquote:
-        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
-    else:
-        fixd_con, vari_kwh = None, None
-
-    print('Direct Debit function called')
-    # Initialise GoCardless
-    client = gocardless_pro.Client(
-        # We recommend storing your access token in an
-        # environment variable for security
-        access_token=settings.GC_ACCESS_TOKEN,
-        # Change this to 'live' when you are ready to go live.
-        environment='sandbox')
-
-    redirect_flow = client.redirect_flows.create(params={
-        "description": str(customer_obj.proposed_plan),
-        "session_token": "SESS_" + str(customer_obj.icp_identifier).lower(),
-        "success_redirect_url": "https://example.com/pay/confirm",
-        "prefilled_customer": {
-            "given_name": str(customer_obj.firstname),
-            "family_name": str(customer_obj.lastname),
-            "email": str(customer_obj.email),
-            "phone_number": str(customer_obj.phone)
-        },
-        "metadata": {
-            "icp_identifier": str(customer_obj.icp_identifier),
-            "address": str(customer_obj.address),
-            'signup_request_id': str(customer_obj.id),
-        }
-    })
-
-    link = redirect_flow.redirect_url
-
-
-    customers = client.customers.list().records
-    print(customers)
-    print([customer.email for customer in customers])
-
-
-    context = {
-        'property_name': customer_obj.address,
-        'icp': customer_obj.icp_identifier,
-        'variablecharge': vari_kwh,
-        'fixedcharge':  fixd_con,
-        'customer_obj': customer_obj,
-        'stripe_publish': settings.STRIPE_PUBLISHABLE
-    }
-    
-    return render(request, 'personal/payment.html', context)
-
-
 
 @csrf_exempt
 def customer_payment(request, pk):
@@ -745,7 +684,6 @@ def customer_payment(request, pk):
             receipt_email=customer_obj.email,
             statement_descriptor='3T POWER NZ',
             metadata={
-                'integration_check': 'accept_a_payment',
                 'icp_identifier': customer_obj.icp_identifier,
                 'signup_request_id': customer_obj.id,
                 'proposed_plan': customer_obj.proposed_plan
@@ -773,7 +711,141 @@ def customer_payment(request, pk):
     return render(request, 'personal/payment.html', context)
 
 
-def payment_complete(request, pk):
+def direct_debit_payment(request, pk):
+
+    customer_obj = NewCustomerSignUp.objects.get(id=pk)
+    # Initialise GoCardless
+    client = gocardless_pro.Client(
+        access_token=settings.GC_ACCESS_TOKEN,
+        environment='sandbox')  # Change this to 'live' when you are ready to go live.
+
+    domain = 'http://' + request.get_host() if request.get_host()=='127.0.0.1:8000' else 'https://' + request.get_host()
+    reverse_url = reverse('complete_debit', kwargs={'pk': customer_obj.id})
+    
+    redirect_flow = client.redirect_flows.create(params={
+        "description": str(customer_obj.proposed_plan),
+        "session_token": "SESS_" + str(customer_obj.icp_identifier).lower(),
+        "success_redirect_url": domain + reverse_url,
+        "prefilled_customer": {
+            "given_name": str(customer_obj.firstname),
+            "family_name": str(customer_obj.lastname),
+            "email": str(customer_obj.email),
+        },
+    })
+
+    # Redirects user to GoCardless hosted url
+    redirect_link = redirect_flow.redirect_url
+    
+    return redirect(redirect_link)
+
+def complete_debit(request, pk):
+
+    customer_obj = NewCustomerSignUp.objects.get(id=pk)
+    # Page render info
+    customer_obj = NewCustomerSignUp.objects.get(id=pk)
+    network = RetailPricePlan.objects.values_list('network', flat=True).get(
+            customer_category=customer_obj.proposed_plan,
+        )
+    network = dict(NETWORK_CODES)[network]
+    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+        customer_category__customer_category=customer_obj.proposed_plan,
+    ))
+    if customerquote:
+        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+    else:
+        fixd_con, vari_kwh = None, None
+
+    # Initialise GoCardless
+    client = gocardless_pro.Client(
+        access_token=settings.GC_ACCESS_TOKEN,
+        environment='sandbox')  # Change this to 'live' when you are ready to go live.
+
+    # Return user to payment confirmed page once GC API returns successful payment mandate
+    try:
+        # Complete the redirect flow to finish setting up the customer
+        redirect_id = request.GET.urlencode()
+
+        complete_flow = client.redirect_flows.complete(redirect_id.split('=')[1], params={
+            "session_token": "SESS_" + str(customer_obj.icp_identifier).lower()
+            })
+
+        # Update customer details with required metadata for tracking
+        client.customers.update(
+            complete_flow.links.customer, params={
+                "phone_number": '+64' + customer_obj.phone[1:] if customer_obj.phone[3]!='+64' else customer_obj.phone,
+                "metadata": {
+                    "icp_identifier": str(customer_obj.icp_identifier),
+                    "proposed_address": str(customer_obj.address),
+                    'signup_request_id': str(customer_obj.id),
+                }
+            }
+        )
+
+        # Create a payment using newly created mandate
+        payment_outcome = client.payments.create(params={
+            "amount": 499,
+            "currency": "NZD",
+            "metadata": {
+                "icp_identifier": str(customer_obj.icp_identifier),
+                "address": str(customer_obj.address),
+                'signup_request_id': str(customer_obj.id),
+            },
+            "retry_if_possible": True,
+            "links": {
+                "mandate": complete_flow.links.mandate
+            }
+            })
+
+        # Email confirmation
+        try:
+            # send email to customer once payment is confirmed
+            replyto = 'info@3tcompany.co.nz'
+
+            ctx = {
+                'firstname': customer_obj.firstname,
+                'property_name': customer_obj.address,
+                'icp': customer_obj.icp_identifier,
+                'network': network,
+                'fixed_price': fixd_con,
+                'var_price': vari_kwh,
+                'urlhome': reverse('index'),
+                'urlterms': reverse('terms'),
+                'urlprivacy': reverse('privacy'),
+                'urloutages': reverse('outages'),
+                'replyto': replyto,
+            }
+            message = get_template('personal/signupmail.html').render(ctx)
+            msg = EmailMessage(
+                'Welcome to 3T POWER',
+                message,
+                [],
+                [customer_obj.email],
+                ['info@3tcompany.co.nz'],
+                reply_to=[replyto],
+                headers={'Message-ID': 'CheckBox'},
+                )
+            msg.content_subtype = "html"  # Main content is now text/html
+            msg.send()
+
+            messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
+
+            return redirect('/')
+
+        except BadHeaderError:
+
+            messages.error(request, "Oops, something's gone wrong. Please try again.")
+
+            return HttpResponse('Invalid header found.')
+
+    except InvalidStateError as e:
+        
+        print('An error occurred, ', e)
+        messages.error(request, 'Oops, something\'s gone wrong. Please try again')
+        
+        return redirect('customer_payment', customer_obj.id)
+
+
+def complete_credit(request, pk):
 
     if request.method == 'POST':
 
@@ -794,8 +866,13 @@ def payment_complete(request, pk):
         # Payment payload return
         data = json.loads(request.POST.get("payload"))
 
-        if data['status'] == 'succeeded':
+        if (data['status'] != 'succeeded'):
             
+            messages.info(request, 'Oops, something\'s gone wrong, please try again')
+            
+            return redirect('customer_payment', customer_obj.id)
+
+        else:
             # Email confirmation
             try:
                 # send email to customer once payment is confirmed
@@ -825,7 +902,7 @@ def payment_complete(request, pk):
                     headers={'Message-ID': 'CheckBox'},
                     )
                 msg.content_subtype = "html"  # Main content is now text/html
-                # msg.send()
+                msg.send()
 
                 messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
@@ -836,10 +913,6 @@ def payment_complete(request, pk):
                 messages.error(request, "Oops, something's gone wrong. Please try again.")
 
                 return HttpResponse('Invalid header found.')
-        
-    return redirect('/')
-
-
 
 
 def notification_context(request):

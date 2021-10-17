@@ -14,8 +14,9 @@ urlpatterns = [
     path('join/select_property/', views.select_property, name='select_property'),
     path('join/select_property/signup/', views.signup, name='signup'),
     path('customer_payment/<str:pk>/', views.customer_payment, name='customer_payment'),
-    path('customer_payment/direct_payment/<str:pk>/', views.direct_payment, name='direct_payment'),
-    path('customer_payment/payment_complete/<str:pk>/', views.payment_complete, name='payment_complete'),
+    path('customer_payment/direct_debit_payment/<str:pk>/', views.direct_debit_payment, name='direct_debit_payment'),
+    path('customer_payment/complete_debit/<str:pk>/', views.complete_debit, name='complete_debit'),
+    path('customer_payment/complete_credit/<str:pk>/', views.complete_credit, name='complete_credit'),
 
     path('account/', views.account, name='account'),
     # API views
