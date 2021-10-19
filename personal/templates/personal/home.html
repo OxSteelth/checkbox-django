@@ -55,6 +55,20 @@
     });
   </script>
 
+<script>
+  function showForm() {
+    var x = document.getElementById("searchBar");
+    if (x.classList.contains("hidden")) {
+      document.querySelector('#searchButton').innerText = "Look up";
+      document.querySelector("#searchBar").classList.remove("hidden");
+      return false;
+    } else {
+      return false;
+    }
+  }
+
+</script>
+
 {% endblock %}
 
 {% block content %}
@@ -77,14 +91,14 @@
                 <h5 class="py-3">Let's see what price we can get for you.</h5>
                 <form id="signup-home" method="post">
                     <div class="row">
-                        <div class="col-md-8">
+                        <div id="searchBar" class="col-md-8 hidden">
                             {% csrf_token %}
                             {% crispy form %}
                             <!-- reCAPTCHA input -->
                             <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
                         </div>
-                        <div class="col-md-4 form-actions py-md-0 py-3">
-                            <button type="submit" class="btn btn-outline-secondary" name="send">Search</button>
+                        <div class="col-md form-actions py-md-0 py-3">
+                            <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
                         </div>
                     </div>
                 </form>
