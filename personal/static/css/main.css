@@ -1,5 +1,10 @@
 /* 3T Company CSS */
 
+.grecaptcha-badge { 
+  opacity:0 !important;
+
+}
+
 html {
   scroll-behavior: smooth;
 }

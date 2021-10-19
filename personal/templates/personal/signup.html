@@ -74,7 +74,7 @@
 
 <script>
 
-$("#popup").submit(function(event){
+$("#register").submit(function(event){
     event.preventDefault(); // cancel submit
 
     var pre = document.createElement('pre');
@@ -92,7 +92,7 @@ $("#popup").submit(function(event){
         if (e) {
             // user clicked "ok"
             // alertify.success("Accepted");
-            $("#popup")[0].submit(); // submit form skipping jQuery bound handler
+            $("#register")[0].submit(); // submit form skipping jQuery bound handler
         } else {
             // user clicked "cancel"
             // alertify.error("Declined");
@@ -104,9 +104,15 @@ $("#popup").submit(function(event){
 <script>
     //global grecaptcha
     grecaptcha.ready(function() {
-      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
-        document.getElementById('g-recaptcha-response').value = token;
-      });
+        document.getElementById('register').addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            grecaptcha.execute('{{recaptcha_site_key}}', {action: '/register/'}).then(function(token) {
+                document.getElementById('g-recaptcha-response').value = token;
+                document.getElementById('register').submit();
+            });
+        })
     });
 </script>
 
@@ -173,7 +179,7 @@ $("#popup").submit(function(event){
                 <p>Please complete the form below to sign up to our service.</p>
             </div>
 
-            <form id="popup" method="post">
+            <form id="register" method="post">
                 <div class="col">
                     {% csrf_token %}
                     {% crispy form %}
@@ -192,6 +198,11 @@ $("#popup").submit(function(event){
                     <div class="pt-3 form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
                     </div>
+                    <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
+                    <p class="small text-left">This site is protected by reCAPTCHA and the Google
+                        <a href="https://policies.google.com/privacy">Privacy Policy</a> and
+                        <a href="https://policies.google.com/terms">Terms of Service</a> apply.
+                    </p>
                 </div>
             </form>
         </div>

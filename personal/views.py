@@ -285,7 +285,7 @@ def index(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again.')
                 return redirect('/')
         
         else:
@@ -391,7 +391,6 @@ def contact(request):
                     msg.content_subtype = "html"  # Main content is now text/html
                     msg.send()
 
-                    form.save()
 
                 except BadHeaderError:
                     return HttpResponse('Invalid header found.')
@@ -399,7 +398,7 @@ def contact(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again.')
             
             return redirect('/')
 
@@ -455,7 +454,7 @@ def join(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong.Please try again.')
                 return redirect('/')
         
         else:

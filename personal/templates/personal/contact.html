@@ -41,9 +41,15 @@
   <script>
     //global grecaptcha
     grecaptcha.ready(function() {
-      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
-        document.getElementById('g-recaptcha-response').value = token;
-      });
+        document.getElementById('contact').addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
+                document.getElementById('g-recaptcha-response').value = token;
+                document.getElementById('contact').submit();
+            });
+        })
     });
   </script>
 
@@ -65,16 +71,20 @@
                 <h1>Contact us</h1>
                 <p class="p-md-3">Send us a message using the form below.</p>
 
-                <form id="contactus" method="post">
+                <form id="contact" method="post">
                     {% csrf_token %}
                     {% crispy form %}
-    
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
     
                     <div class="form-actions">
                         <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Send</button>
                     </div>
+                    <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
+                    <p class="small text-left">This site is protected by reCAPTCHA and the Google
+                        <a href="https://policies.google.com/privacy">Privacy Policy</a> and
+                        <a href="https://policies.google.com/terms">Terms of Service</a> apply.
+                    </p>
                 </form>
             </div>
 

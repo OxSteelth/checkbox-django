@@ -43,9 +43,15 @@
   <script>
     //global grecaptcha
     grecaptcha.ready(function() {
-      grecaptcha.execute('{{recaptcha_site_key}}', {action: '/contact/'}).then(function(token) {
-        document.getElementById('g-recaptcha-response').value = token;
-      });
+        document.getElementById('signup-home').addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            grecaptcha.execute('{{recaptcha_site_key}}', {action: '/index/'}).then(function(token) {
+                document.getElementById('g-recaptcha-response').value = token;
+                document.getElementById('signup-home').submit();
+            });
+        })
     });
   </script>
 
@@ -69,7 +75,7 @@
             <div class="col-md-6 col-auto pt-5 text-md-left">
                 <h1>A Simple And Transparent Power Service.</h1>
                 <h5 class="py-3">Let's see what price we can get for you.</h5>
-                <form id="signup" method="post">
+                <form id="signup-home" method="post">
                     <div class="row">
                         <div class="col-md-8">
                             {% csrf_token %}
@@ -78,7 +84,7 @@
                             <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
                         </div>
                         <div class="col-md-4 form-actions py-md-0 py-3">
-                            <button type="submit" class="btn btn-outline-secondary", name="send">Search</button>
+                            <button type="submit" class="btn btn-outline-secondary" name="send">Search</button>
                         </div>
                     </div>
                 </form>
