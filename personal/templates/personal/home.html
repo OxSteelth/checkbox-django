@@ -60,6 +60,7 @@
     var x = document.getElementById("searchBar");
     if (x.classList.contains("hidden")) {
       document.querySelector('#searchButton').innerText = "Look up";
+      document.querySelector("#recaptcha_text").classList.remove("hidden");
       document.querySelector("#searchBar").classList.remove("hidden");
       return false;
     } else {
@@ -95,7 +96,12 @@
                             {% csrf_token %}
                             {% crispy form %}
                             <!-- reCAPTCHA input -->
-                            <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
+                            <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
+                            <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
+                            <p id="recaptcha_text" class="small text-left" style="color:#fff;">This site is protected by reCAPTCHA and the Google
+                                <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
+                                <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
+                            </p>
                         </div>
                         <div class="col-md form-actions py-md-0 py-3">
                             <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
