@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'captcha',
     'rest_framework',
     'corsheaders',
+    'reversion',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
