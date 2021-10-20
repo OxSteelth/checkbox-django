@@ -1,8 +1,10 @@
 from django.contrib import admin
 from .models import *
+from reversion.admin import VersionAdmin
 
 # Register your models here.
-class CustomersAdmin(admin.ModelAdmin):
+@admin.register(Customers)
+class CustomersAdmin(VersionAdmin):
     list_display = (
         'user',
         'customer_no',
@@ -13,7 +15,6 @@ class CustomersAdmin(admin.ModelAdmin):
         'address_suburb',
         'address_town',
         'address_postcode',
-        'address_region',
         'customer_firstname',
         'customer_lastname',
         'customer_category',
@@ -52,8 +53,6 @@ admin.site.register(MidnightReads, MidnightReadsAdmin)
 admin.site.register(RegisterReads, RegisterReadsAdmin)
 admin.site.register(MissingHalfHourReads)
 admin.site.register(CustomerInvoices, CustomerInvoicesAdmin)
-admin.site.register(Customers, CustomersAdmin)
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
 admin.site.register(EventNotifications)
-

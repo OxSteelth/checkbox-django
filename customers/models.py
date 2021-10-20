@@ -40,7 +40,7 @@ class Customers(models.Model):
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
     # profile information
-    customer_title = customer_title = models.CharField(max_length=20, verbose_name="Customer title")
+    customer_title = customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
     customer_lastname = models.CharField(max_length=75, verbose_name="Last name")

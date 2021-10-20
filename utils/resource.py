@@ -4,6 +4,7 @@ from django.forms import ValidationError
 from utils.inputs import credentials
 from utils.models import *
 import datetime
+from utils.inputs.xerorequests import *
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -131,12 +132,30 @@ class RetailPricePlanResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
+        use_bulk = True
 
 class RetailPriceComponentResource(resources.ModelResource):
     customer_category = fields.Field(column_name='customer_category',
                         attribute='customer_category',
                         widget=ForeignkeyRequiredWidget(RetailPricePlan, 'customer_category'),
                         saves_null_values=False)
+
+    def after_import(self, dataset, result, using_transactions, dry_run=False, **kwargs):
+        """  Update item-codes for all new/updated rows in the DB on Xero """
+
+        if not dry_run:
+            try:
+                # only updates item codes that are new or updated 
+                ls = [i.object_id for i in result.rows if (i.import_type=='new' or i.import_type=='update')]
+                ls = [RetailPriceComponent.objects.get(id=x).item_code for x in ls]
+
+                if ls:
+                    json_result = XeroRequestsUpdateItems(ls)
+                    print(ls, json_result)
+
+            except AttributeError as e:
+                print("Error", e)
+
 
     class Meta:
         model = RetailPriceComponent
@@ -147,3 +166,4 @@ class RetailPriceComponentResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
+        use_bulk = True

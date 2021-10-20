@@ -1,23 +1,38 @@
 from django.contrib import admin
 from .models import *
+from .resource import *
+from import_export.admin import ImportExportModelAdmin
 
-# Register your models here.
-class NetworkPricingComponentAdmin(admin.TabularInline):
+# Network pricing plan configurations
+
+class NetworkPricingComponentInlines(admin.TabularInline):
     model = NetworkPricingComponent
     extra = 1
 
-class NetworkPricingCategoryAdmin(admin.ModelAdmin):
+@admin.register(NetworkPricingCategory)
+class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
+    resource_class = NetworkPricingCategoryResource
+    inlines = [NetworkPricingComponentInlines,]
     list_display = (
         'price_category_code',
         'network',
         )
-    inlines = [NetworkPricingComponentAdmin,]
 
-class RetailPriceComponentAdmin(admin.TabularInline):
+@admin.register(NetworkPricingComponent)
+class NetworkPricingComponentAdmin(ImportExportModelAdmin):
+    resource_class = NetworkPricingComponentResource
+    list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable",)
+
+# Retail price plan configurations
+
+class RetailPriceComponentInlines(admin.TabularInline):
     model = RetailPriceComponent
     extra = 1
 
-class RetailPricePlanAdmin(admin.ModelAdmin):
+@admin.register(RetailPricePlan)
+class RetailPricePlanAdmin(ImportExportModelAdmin):
+    resource_class = RetailPricePlanResource
+    inlines = [RetailPriceComponentInlines,]
     list_display = (
         'network',
         'customer_category',
@@ -25,20 +40,28 @@ class RetailPricePlanAdmin(admin.ModelAdmin):
         'mepcode',
         'poc',
         )
-    inlines = [RetailPriceComponentAdmin,]
 
-class NetworkSupplyPointsAdmin(admin.ModelAdmin):
+@admin.register(RetailPriceComponent)
+class RetailPriceComponentAdmin(ImportExportModelAdmin):
+    resource_class = RetailPriceComponentResource
+    list_display = ("customer_category", "item_code", "uom","retail_price_category",
+        "rate",)
+
+# Other static data
+
+@admin.register(NetworkSupplyPoints)
+class NetworkSupplyPointsAdmin(ImportExportModelAdmin):
+    resource_class = NetworkSupplyPointsResource
     list_display = ("distributor", "rgst_poc", "nsp_network","network_type",
         "balancing_area","start_date","start_trading_period",)
 
-class LossCategoryCodesAdmin(admin.ModelAdmin):
+@admin.register(LossCategoryCodes)
+class LossCategoryCodesAdmin(ImportExportModelAdmin):
+    resource_class = LossCategoryCodesResource
     list_display = ('network','loss_category_code','start_date','start_period',)
 
-class RegisterContentCodesAdmin(admin.ModelAdmin):
+@admin.register(RegisterContentCodes)
+class RegisterContentCodesAdmin(ImportExportModelAdmin):
+    resource_class = RegisterContentCodesResource
     list_display = ('code_value','start_date','description',)
 
-admin.site.register(NetworkSupplyPoints, NetworkSupplyPointsAdmin)
-admin.site.register(LossCategoryCodes,LossCategoryCodesAdmin)
-admin.site.register(RegisterContentCodes,RegisterContentCodesAdmin)
-admin.site.register(NetworkPricingCategory,NetworkPricingCategoryAdmin)
-admin.site.register(RetailPricePlan,RetailPricePlanAdmin)
