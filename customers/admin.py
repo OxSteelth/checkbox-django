@@ -1,10 +1,12 @@
 from django.contrib import admin
 from .models import *
+from .resource import *
 from reversion.admin import VersionAdmin
+from import_export.admin import ImportExportActionModelAdmin
 
 # Register your models here.
 @admin.register(Customers)
-class CustomersAdmin(VersionAdmin):
+class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     list_display = (
         'user',
         'customer_no',
@@ -24,22 +26,31 @@ class CustomersAdmin(VersionAdmin):
         'poc'
         )
 
-class HalfHourReadsAdmin(admin.ModelAdmin):
+
+@admin.register(HalfHourReads)
+class HalfHourReadsAdmin(ImportExportActionModelAdmin):
+    resource_class = HalfHourReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
     date_hierarchy = 'from_datetime'
     list_filter = ('icp_identifier',)
 
-class MidnightReadsAdmin(admin.ModelAdmin):
+@admin.register(MidnightReads)
+class MidnightReadsAdmin(ImportExportActionModelAdmin):
+    resource_class = MidnightReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
     date_hierarchy = 'channel_total_at_datetime'
     list_filter = ('icp_identifier',)
 
-class RegisterReadsAdmin(admin.ModelAdmin):
+@admin.register(RegisterReads)
+class RegisterReadsAdmin(ImportExportActionModelAdmin):
+    resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
     date_hierarchy = 'timestamp'
     list_filter = ('icp_identifier',)
 
-class CustomerInvoicesAdmin(admin.ModelAdmin):
+@admin.register(CustomerInvoices)
+class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
+    resource_class = CustomerInvoicesResource
     list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
     list_filter = ('icp_identifier',)
@@ -48,11 +59,6 @@ class RsIcpListAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
     list_filter = ('icp_identifier',)
 
-admin.site.register(HalfHourReads, HalfHourReadsAdmin)
-admin.site.register(MidnightReads, MidnightReadsAdmin)
-admin.site.register(RegisterReads, RegisterReadsAdmin)
-admin.site.register(MissingHalfHourReads)
-admin.site.register(CustomerInvoices, CustomerInvoicesAdmin)
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
 admin.site.register(EventNotifications)
