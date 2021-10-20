@@ -30,7 +30,7 @@ class HalfHourReadsAdmin(admin.ModelAdmin):
 
 class MidnightReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
-    date_hierarchy = 'from_datetime'
+    date_hierarchy = 'channel_total_at_datetime'
     list_filter = ('icp_identifier',)
 
 class RegisterReadsAdmin(admin.ModelAdmin):
