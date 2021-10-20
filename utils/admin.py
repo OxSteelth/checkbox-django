@@ -17,11 +17,13 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
         'price_category_code',
         'network',
         )
+    list_filter = ('network',)
 
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
     list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable",)
+    list_filter = ('price_category_code',)
 
 # Retail price plan configurations
 
@@ -40,12 +42,14 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'mepcode',
         'poc',
         )
+    list_filter = ('network',)
 
 @admin.register(RetailPriceComponent)
 class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("customer_category", "item_code", "uom","retail_price_category",
         "rate",)
+    list_filter = ('customer_category',)
 
 # Other static data
 
