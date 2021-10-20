@@ -132,7 +132,7 @@ class RetailPricePlanResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
-        use_bulk = True
+        use_bulk = False
 
 class RetailPriceComponentResource(resources.ModelResource):
     customer_category = fields.Field(column_name='customer_category',
@@ -140,9 +140,9 @@ class RetailPriceComponentResource(resources.ModelResource):
                         widget=ForeignkeyRequiredWidget(RetailPricePlan, 'customer_category'),
                         saves_null_values=False)
 
-    def after_import(self, dataset, result, using_transactions, dry_run=False, **kwargs):
+    def after_import(self, dataset, result, using_transactions, dry_run, **kwargs):
         """  Update item-codes for all new/updated rows in the DB on Xero """
-
+        
         if not dry_run:
             try:
                 # only updates item codes that are new or updated 
@@ -166,4 +166,4 @@ class RetailPriceComponentResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
-        use_bulk = True
+        use_bulk = False
