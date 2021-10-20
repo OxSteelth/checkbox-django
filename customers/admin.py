@@ -24,20 +24,32 @@ class CustomersAdmin(admin.ModelAdmin):
         )
 
 class HalfHourReadsAdmin(admin.ModelAdmin):
-    list_display = ('icp_identifier', 'meter_serial_number', 
-    'logical_channel', 'channel_number', 'from_datetime', 'to_datetime', 'interval_number')
+    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
+    date_hierarchy = 'from_datetime'
+    list_filter = ('icp_identifier',)
+
+class MidnightReadsAdmin(admin.ModelAdmin):
+    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
+    date_hierarchy = 'from_datetime'
+    list_filter = ('icp_identifier',)
+
+class RegisterReadsAdmin(admin.ModelAdmin):
+    list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
+    date_hierarchy = 'timestamp'
+    list_filter = ('icp_identifier',)
 
 class CustomerInvoicesAdmin(admin.ModelAdmin):
-    list_display = ('icp_identifier', 'invoice_number', 
-    'item_code', 'customer_category', 'quantity', 'unit_amount')
+    list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
+    date_hierarchy = 'invoice_date'
+    list_filter = ('icp_identifier',)
 
 class RsIcpListAdmin(admin.ModelAdmin):
-    list_display = ('icp_identifier', 'mep', 'icp_status',
-    'poc', 'rec_type', 'install_type', 'address_property_name')
+    list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
+    list_filter = ('icp_identifier',)
 
 admin.site.register(HalfHourReads, HalfHourReadsAdmin)
-admin.site.register(MidnightReads)
-admin.site.register(RegisterReads)
+admin.site.register(MidnightReads, MidnightReadsAdmin)
+admin.site.register(RegisterReads, RegisterReadsAdmin)
 admin.site.register(MissingHalfHourReads)
 admin.site.register(CustomerInvoices, CustomerInvoicesAdmin)
 admin.site.register(Customers, CustomersAdmin)
