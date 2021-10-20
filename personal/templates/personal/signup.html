@@ -110,7 +110,6 @@ $("#register").submit(function(event){
 
             grecaptcha.execute('{{recaptcha_site_key}}', {action: '/register/'}).then(function(token) {
                 document.getElementById('g-recaptcha-response').value = token;
-                document.getElementById('register').submit();
             });
         })
     });
