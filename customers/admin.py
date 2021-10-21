@@ -61,4 +61,11 @@ class RsIcpListAdmin(admin.ModelAdmin):
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
+class MissingHalfHourReadsAdmin(admin.ModelAdmin):
+    list_display = ('icp_identifier', 'meter_serial_number', 'channel_number','energy_flow_direction', 'interval_number', 'from_datetime')
+    list_filter = ('icp_identifier',)
+    date_hierarchy = 'from_datetime'
+
+admin.site.register(MissingHalfHourReads, MissingHalfHourReadsAdmin)
+
 admin.site.register(EventNotifications)
