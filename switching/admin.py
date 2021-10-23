@@ -49,6 +49,7 @@ admin.site.register(RegistryNotifications)
 @admin.register(NTSwitch)
 class NTSwitchAdmin(admin.ModelAdmin):
     list_display = ('id', 'icp_identifier', 'property_name', 'transfer_date', 'switch_type', 'proposed_profiles', 'user_reference')
+    list_filter = ('icp_identifier',)
     actions = ['export','send']
 
     def export(self, request, queryset):
@@ -155,6 +156,7 @@ class NTSwitchAdmin(admin.ModelAdmin):
 @admin.register(ANSwitch)
 class ANSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in ANSwitch._meta.get_fields()]
+    list_filter = ('icp_identifier',)
     actions = ['export','send']
 
     def export(self, request, queryset):
@@ -261,6 +263,7 @@ class ANSwitchAdmin(admin.ModelAdmin):
 @admin.register(NWSwitch)
 class NWSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in NWSwitch._meta.get_fields()]
+    list_filter = ('icp_identifier',)
     actions = ['export', 'send']
 
     def export(self, request, queryset):
@@ -367,6 +370,7 @@ class NWSwitchAdmin(admin.ModelAdmin):
 @admin.register(AWSwitch)
 class AWSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in AWSwitch._meta.get_fields()]
+    list_filter = ('icp_identifier',)
     actions = ['export', 'send']
 
     def export(self, request, queryset):
@@ -472,6 +476,7 @@ class AWSwitchAdmin(admin.ModelAdmin):
 @admin.register(ACSwitch)
 class ACSwitchAdmin(admin.ModelAdmin):
     list_display = [f.name for f in ACSwitch._meta.get_fields()]
+    list_filter = ('icp_identifier',)
     actions = ['export', 'send']
 
     def export(self, request, queryset):
@@ -596,6 +601,7 @@ class CSSwitchInstallationAdmin(NestedModelAdmin):
         'meter_channels',
         'meter_config',
         )
+    list_filter = ('icp_identifier',)
     actions = ['export','send']
     
     def meter_serials(self, obj):
@@ -792,6 +798,7 @@ class RRSwitchInstallationAdmin(NestedModelAdmin):
         'meter_channels',
         'meter_config',
         )
+    list_filter = ('icp_identifier',)
     actions = ['export','send',]
 
     def meter_serials(self, obj):
