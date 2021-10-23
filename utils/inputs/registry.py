@@ -153,43 +153,43 @@ def s_switchac(df, trader=trader):
 def s_switchcs(df, trader=trader):
     # compile the data
     data = []
+    # Get preceding premises line(s)
+    df_premises = df.drop_duplicates(subset=['icp_identifier']).iloc[:,:3]
+    df_premises.insert(0, 'record_type', 'P')
+    df_premises.insert(2, 'trader', trader)
+    df_premises['transfer_date'] = pd.to_datetime(df_premises['transfer_date'])
+    df_premises['transfer_date'] = df_premises['transfer_date'].apply(lambda x: x.strftime("%d/%m/%Y"))
 
-    df_1 = df.iloc[:,:3].drop_duplicates()
-    df_1.insert(0, 'record_type', 'P')
-    df_1.insert(2, 'trader', trader)
-    df_1.iloc[:,3] = pd.to_datetime(df_1.iloc[:,3])
-    df_1.iloc[:,3] = df_1.iloc[:,3].apply(lambda x: x.strftime("%d/%m/%Y"))
-
-    for idx, value in enumerate(df_1.iloc[:,1]):                # level 1: premises
-        tmp = df_1.iloc[idx,:].values.tolist()
-        if len(df_1) > 0: data.append(tmp)
-
-        df_2 = df[df.iloc[:,0]==value].iloc[:,3:6].drop_duplicates()
-        df_2.insert(0, 'record_type', 'I')
-        df_2.insert(1, 'icp_identifier', value)
-
-        for idx_2, value_2 in enumerate(df_2.iloc[:,2]):        # level 2: installations
-            tmp = df_2.iloc[idx_2,:].values.tolist()
-            if len(df_2) > 0: data.append(tmp)
-
-            df_3 = df[(df.iloc[:,0]==value) & (df.iloc[:,3]==value_2)].iloc[:,6:10].drop_duplicates()
-            df_3.insert(0, 'record_type', 'M')
-            df_3.insert(1, 'icp_identifier', value)
-            df_3.iloc[:,4] = pd.to_datetime(df_3.iloc[:,4])
-            df_3.iloc[:,4] = df_3.iloc[:,4].apply(lambda x: x.strftime("%d/%m/%Y"))
-
-            for idx_3, value_3 in enumerate(df_3.iloc[:,3]):    # level 3: meters
-                tmp = df_3.iloc[idx_3,:].values.tolist()
-                if len(df_3) > 0: data.append(tmp)
-
-                df_4 = df[(df.iloc[:,0]==value) & (df.iloc[:,3]==value_2) & (df.iloc[:,7]==value_3)].iloc[:,10:].drop_duplicates()
-                df_4.insert(0, 'record_type', 'R')
-                df_4.insert(1, 'icp_identifier', value)
-
-                for idx_4, value_4 in enumerate(df_4.iloc[:,4]):    # level 4: registers
-                    tmp = df_4.iloc[idx_4,:].values.tolist()
-                    if len(df_4) > 0: data.append(tmp)
-                    print('Meter Install:' + df_2.iloc[idx_2, 2] + ', Meter Component:' + df_2.iloc[idx_2, 3] + ', Register:' + value_4)
+    for idx, val in enumerate(df_premises['icp_identifier']):                # For each premises
+        tmp = df_premises.iloc[idx,:].values.tolist()
+        # Add in the preceding premises line
+        if len(df_premises) > 0: data.append(tmp)
+        # Append on installation 'I' line
+        df_installation = df[df['icp_identifier'] == val].iloc[:,3:6].drop_duplicates()   # Gets relevant columns for Installation record
+        df_installation.insert(0, 'record_type', 'I')
+        df_installation.insert(1, 'icp_identifier', val)
+        # For each installation
+        for idx_2, val_2 in enumerate(df_installation['meter_installation_id']):
+            tmp = df_installation.iloc[idx_2,:].values.tolist()
+            if len(df_installation) > 0: data.append(tmp)
+            # Append on component 'M' column values
+            df_component = df[(df['icp_identifier'] == val) & (df['meter_installation_id'] == val_2)].iloc[:,6:10].drop_duplicates()
+            df_component.insert(0, 'record_type', 'M')
+            df_component.insert(1, 'icp_identifier', val)
+            df_component['last_read_date'] = pd.to_datetime(df_component['last_read_date'])
+            df_component['last_read_date'] = df_component['last_read_date'].apply(lambda x: x.strftime("%d/%m/%Y"))
+            # For each register/channel
+            for idx_3, val_3 in enumerate(df_component['meter_serial_id']):
+                tmp = df_component.iloc[idx_3,:].values.tolist()
+                if len(df_component) > 0: data.append(tmp)
+                # Append on channel 'R' column values
+                df_channel = df[(df['icp_identifier'] == val) & (df['meter_installation_id'] == val_2) & (df['meter_serial_id'] == val_3)].iloc[:,10:].drop_duplicates()
+                df_channel.insert(0, 'record_type', 'R')
+                df_channel.insert(1, 'icp_identifier', val)
+                # For each register/channel
+                for idx_4, val_4 in enumerate(df_channel['channel_number']):
+                    tmp = df_channel.iloc[idx_4,:].values.tolist()
+                    if len(df_channel) > 0: data.append(tmp)
 
     return data
 
@@ -197,24 +197,26 @@ def s_switchcs(df, trader=trader):
 def s_switchrr(df, trader=trader):
     # compile the data
     data = []
+    # Set up premises line
+    df_premises = df.drop_duplicates(subset=['icp_identifier']).iloc[:,:3]
+    df_premises.insert(0, 'record_type', 'P')
+    df_premises.insert(2, 'trader', trader)
+    df_premises.iloc[:,3] = pd.to_datetime(df_premises.iloc[:,3])
+    df_premises.iloc[:,3] = df_premises.iloc[:,3].apply(lambda x: x.strftime("%d/%m/%Y"))
 
-    df_1 = df.iloc[:,:3].drop_duplicates()
-    df_1.insert(0, 'record_type', 'P')
-    df_1.insert(2, 'trader', trader)
-    df_1.iloc[:,3] = pd.to_datetime(df_1.iloc[:,3])
-    df_1.iloc[:,3] = df_1.iloc[:,3].apply(lambda x: x.strftime("%d/%m/%Y"))
+    for idx, value in enumerate(df_premises['icp_identifier']):                # For each premises
+        tmp = df_premises.iloc[idx,:].values.tolist()
+        # Add in the preceding premises line
+        if len(df_premises) > 0: data.append(tmp)
+        # Append on register/channel values
+        df_channels = df[(df['icp_identifier'] == value)].iloc[:,3:].drop_duplicates()  # Get only meter installation id onwards
+        df_channels.insert(0, 'record_type', 'R')
+        df_channels.insert(1, 'icp_identifier', value)
 
-    for idx, value in enumerate(df_1.iloc[:,1]):                # level 1: premises
-        tmp = df_1.iloc[idx,:].values.tolist()
-        if len(df_1) > 0: data.append(tmp)
-
-        df_2 = df[(df.iloc[:,0]==value)].iloc[:,3:].drop_duplicates()
-        df_2.insert(0, 'record_type', 'R')
-        df_2.insert(1, 'icp_identifier', value)
-
-        for idx_2, value_2 in enumerate(df_2.iloc[:,4]):    # level 4: registers
-            tmp = df_2.iloc[idx_2,:].values.tolist()
-            if len(df_2) > 0: data.append(tmp)
-            print('Meter Install:' + df_2.iloc[idx_2, 2] + ', Meter Component:' + df_2.iloc[idx_2, 3] + ', Register:' + value_2)
+        # For each register/channel, only from xx onwards
+        for idx, val in enumerate(df_channels['channel_number']):
+            tmp = df_channels.iloc[idx,:].values.tolist()
+            if len(df_channels) > 0: data.append(tmp)
+            # print({'I': df_channels.iloc[idx, 2],'M':df_channels.iloc[idx, 3],'R': val})
 
     return data

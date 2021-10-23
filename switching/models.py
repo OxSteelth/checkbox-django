@@ -91,7 +91,7 @@ class CSSwitchInstallation(models.Model):
         unique_together = (("icp_identifier", "meter_installation_id"),)
 
     def __str__(self):
-        return self.icp_identifier
+        return str(self.icp_identifier)
 
 class CSSwitchComponent(models.Model):
     
@@ -105,7 +105,7 @@ class CSSwitchComponent(models.Model):
         verbose_name_plural = "Complete Switch CS | RS-050 | Meter Components"
 
     def __str__(self):
-        return self.meter_serial_id
+        return str(self.meter_serial_id)
 
 
 class CSSwitchChannels(models.Model):
@@ -120,7 +120,7 @@ class CSSwitchChannels(models.Model):
         verbose_name_plural = "Complete Switch CS | RS-050 | Meter Channels"
 
     def __str__(self):
-        return self.channel_number
+        return str(self.channel_number)
 
 
 class RRSwitchInstallation(models.Model):
@@ -136,7 +136,7 @@ class RRSwitchInstallation(models.Model):
         unique_together = (("icp_identifier", "meter_installation_id"),)
 
     def __str__(self):
-        return self.icp_identifier
+        return str(self.icp_identifier) + ', I-' + str(self.meter_installation_id)
 
 
 class RRSwitchComponent(models.Model):
@@ -149,7 +149,7 @@ class RRSwitchComponent(models.Model):
         verbose_name_plural = "Replace Switch Reading RR | RS-050 | Meter Components"
 
     def __str__(self):
-        return self.meter_serial_id
+        return 'I-' + str(self.meter_installation_id) + ', M-' + str(self.meter_serial_id)
 
 
 class RRSwitchChannels(models.Model):
@@ -164,7 +164,7 @@ class RRSwitchChannels(models.Model):
         verbose_name_plural = "Replace Switch Reading RR | RS-050 | Meter Channels"
 
     def __str__(self):
-        return self.channel_number
+        return 'M-' + str(self.meter_serial_id) + 'R-' + str(self.channel_number)
 
 
 class NWSwitch(models.Model):

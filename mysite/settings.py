@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     'personal',
     'utils',
     'import_export',
+    'nested_admin',
     'crispy_forms',
     'ckeditor',
     'captcha',
@@ -118,7 +119,7 @@ ROOT_URLCONF = 'mysite.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'personal', 'templates')],
+        'DIRS': [os.path.join(BASE_DIR, 'mysite', 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -126,8 +127,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'personal.views.notification_context',
-                'personal.views.seo_attr',
+                'mysite.views.notification_context',
+                'mysite.views.seo_attr',
             ],
         },
     },
