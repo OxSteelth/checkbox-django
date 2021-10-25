@@ -533,12 +533,109 @@ class HHRAggrAdmin(ImportExportModelAdmin):
     send.short_description = "Send via SFTP"
 
 
+@admin.register(ReconciliationNotifications)
+class ReconciliationNotificationsAdmin(ImportExportModelAdmin):
+    list_display = (
+        'date_received',
+        'filepath',
+        'filename',
+        'comment',
+        )
+    date_hierarchy = ('date_received')
+    search_fields = ['comment']
 
-admin.site.register(reconciliation.models.ReconciliationNotifications)
+@admin.register(ICPMiss)
+class ICPMissAdmin(ImportExportModelAdmin):
+    resource_class = ICPMissResource
+    list_display = (
+        'icp_identifier',
+        'consumption_period',
+        'revision_cycle',
+        'balancing_area',
+        'poc',
+        'network',
+        'rec_participant',
+        'discrepancy_type',
+        )
+    list_filter = ('network','consumption_period','balancing_area','poc','consumption_period','rec_participant',)
+    search_fields = ['consumption_period']
 
-admin.site.register(reconciliation.models.ICPMiss)
-admin.site.register(reconciliation.models.ICPMSum)
-admin.site.register(reconciliation.models.ICPComp)
-admin.site.register(reconciliation.models.ICPCSum)
-admin.site.register(reconciliation.models.ESupSub)
-admin.site.register(reconciliation.models.Accy)
+@admin.register(ICPMSum)
+class ICPMSumAdmin(ImportExportModelAdmin):
+    resource_class = ICPMSumResource
+    list_display = (
+        'consumption_period',
+        'revision_cycle',
+        'rec_participant',
+        'discrepancies',
+        )
+    list_filter = ('rec_participant','consumption_period','revision_cycle',)
+    search_fields = ['consumption_period']
+
+@admin.register(ICPComp)
+class ICPCompAdmin(ImportExportModelAdmin):
+    resource_class = ICPCompResource
+    list_display = (
+        'consumption_period',
+        'revision_cycle',
+        'balancing_area',
+        'poc',
+        'network',
+        'rec_participant',
+        'submission_type',
+        'registry_icp_days',
+        'icp_days',
+        'difference',
+        'percentage_difference',
+        )
+    list_filter = ('rec_participant','consumption_period','revision_cycle','network','poc')
+    search_fields = ['consumption_period']
+
+@admin.register(ICPCSum)
+class ICPCSumAdmin(ImportExportModelAdmin):
+    resource_class = ICPCSumResource
+    list_display = (
+        'consumption_period',
+        'revision_cycle',
+        'rec_participant',
+        'submission_type',
+        'difference',
+        )
+    list_filter = ('consumption_period','revision_cycle','rec_participant','submission_type')
+    search_fields = ['consumption_period']
+
+@admin.register(ESupSub)
+class ESupSubAdmin(ImportExportModelAdmin):
+    resource_class = ESupSubResource
+    list_display = (
+        'consumption_period',
+        'revision_cycle',
+        'balancing_area',
+        'rec_participant',
+        'total_consumption',
+        'total_sales',
+        'difference_kwh',
+        'sales_submission_ratio',
+        )
+    list_filter = ('consumption_period','revision_cycle','balancing_area','rec_participant')
+    search_fields = ['consumption_period']
+
+@admin.register(Accy)
+class AccyAdmin(ImportExportModelAdmin):
+    resource_class = AccyResource
+    list_display = (
+        'consumption_period',
+        'revision_cycle',
+        'balancing_area',
+        'poc',
+        'network',
+        'rec_participant',
+        'submission_type',
+        'total_monthly_submission_volume',
+        'total_monthly_historical_estimate_volume',
+        'percentage_historical_estimate',
+        'percentage_variation_initial_revision',
+        'percentage_variation_historical_estimate',
+        )
+    list_filter = ('consumption_period','revision_cycle','rec_participant','balancing_area','poc','network','submission_type',)
+    search_fields = ['consumption_period']

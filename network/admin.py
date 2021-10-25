@@ -576,5 +576,8 @@ class EIEP4Admin(ImportExportModelAdmin):
 
     send.short_description = "Send via SFTP"
 
-
-admin.site.register(NetworkNotifications)
+@admin.register(NetworkNotifications)
+class NetworkNotificationsAdmin(ImportExportModelAdmin):
+    list_display = ['date_received','filepath','filename','comment',]
+    date_hierarchy = 'date_received'
+    search_fields = ['comment']

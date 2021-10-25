@@ -34,7 +34,7 @@ class NetworkNotifications(models.Model):
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Reports / Network Operators"
+        verbose_name_plural = "Reports / Network Operator Notifications"
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
