@@ -205,16 +205,22 @@ def getFromRM():
 	result = {}
 	key = 'reconciliation/from_rm'
 	# Get all files from RM
-	sftpResult = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
-	result = sftpResult
-	ls = [i for i in sftpResult.keys()]
+	sftp_result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
+	result = sftp_result
+	ls = [i for i in sftp_result.keys()]
 	# record action in notifications
 	if ls!=[]:
 		for i,f in enumerate(ls):
 			# For key GS reports from RM
-			gsReports = ['ICPMISS', 'ICPMSUM', 'ICPCOMP', 'ICPCSUM', 'ESUPSUB', 'ACCYHHR', 'ACCYNHH']
-			gsModels = [ICPMiss, ICPMSum, ICPComp, ICPCSum, ESupSub, Accy, Accy]
-			gsResource = [ICPMissResource(), ICPMSumResource(), ICPCompResource(), ICPCSumResource(), ESupSubResource(), AccyResource(), AccyResource()]
+			gs_dict = {
+				'ICPMISS': {'model': ICPMiss, 'resource': ICPMissResource()},
+				'ICPMSUM': {'model': ICPMSum, 'resource': ICPMSumResource()},
+				'ICPCOMP': {'model': ICPComp, 'resource': ICPCompResource()},
+				'ICPCSUM': {'model': ICPCSum, 'resource': ICPCSumResource()},
+				'ESUPSUB': {'model': ESupSub, 'resource': ESupSubResource()},
+				'ACCYHHR': {'model': Accy, 'resource': AccyResource()},
+				'ACCYNHH': {'model': Accy, 'resource': AccyResource()}
+			}
 			# Get content from file
 			csv_obj = s3.get_object(Bucket=bucket, Key=key + '/' + f)
 			body = csv_obj['Body']
@@ -222,72 +228,68 @@ def getFromRM():
 			# File description
 			hdr = StringIO(csv_string).read().split('\n')[0].split(',')
 			# Key values found in header
-			fileType = hdr[1]
-			if fileType=='RMERR' or f.endswith(".err"):
-				fileCreationDateTime = datetime.datetime.strptime(hdr[6], '%d/%m/%Y %H:%M:%S')
+			file_type = hdr[1]
+			if file_type=='RMERR' or f.endswith(".err"):
+				file_creation_dt = datetime.datetime.strptime(hdr[6], '%d/%m/%Y %H:%M:%S')
 				body = StringIO(csv_string).read().split('\n')[1]
 				fileComment = body
 
-			elif fileType=='RMACK' or f.endswith(".ack"):
-				fileCreationDateTime = hdr[6]		# DD/MM/YYYY HH:MM:SS
-				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDateTime), '%d/%m/%Y %H:%M:%S')
+			elif file_type=='RMACK' or f.endswith(".ack"):
+				file_creation_dt = hdr[6]		# DD/MM/YYYY HH:MM:SS
+				file_creation_dt = datetime.datetime.strptime(str(file_creation_dt), '%d/%m/%Y %H:%M:%S')
 
 				timezone = pytz.timezone(settings.TIME_ZONE)
-				fileCreationDateTime = timezone.localize(fileCreationDateTime)
+				file_creation_dt = timezone.localize(file_creation_dt)
 
 				fileComment = hdr[2]	# File name
-
 			else:
-				fileCreationDate = hdr[4]		# DD/MM/YYYY
-				fileCreationTime = hdr[5]		# HH:MM:SS
-
-				fileCreationDateTime = datetime.datetime.strptime(str(fileCreationDate) + ' ' + str(fileCreationTime), '%d/%m/%Y %H:%M:%S')
+				file_creation_dt = datetime.datetime.strptime(str(hdr[4]) + ' ' + str(hdr[5]), '%d/%m/%Y %H:%M:%S')
 				timezone = pytz.timezone(settings.TIME_ZONE)
-				fileCreationDateTime = timezone.localize(fileCreationDateTime)
+				file_creation_dt = timezone.localize(file_creation_dt)
 
 				noRecords = hdr[7]
-				fileComment = fileType
+				fileComment = file_type
 			
 			# If file is in list of types of GS reports
-			if fileType in gsReports:
-				gsModels[gsReports.index(fileType)].objects.all().delete()
+			if file_type in gs_dict.keys():
+				# gs_list[file_type]['model'].objects.all().delete()	# deletes all historical records
 				# Prepare dataset
-				cols = [f.name for f in gsModels[gsReports.index(fileType)]._meta.get_fields()][1:]
+				cols = [f.name for f in gs_dict[file_type]['model']._meta.get_fields()][1:]
 				data, data_import = Dataset(headers=cols), Dataset()
 				data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
 				data.extend(data_import)
 				# Import data on dry run
-				resourceObj = gsResource[gsReports.index(fileType)]
-				importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+				resource_obj = gs_dict[file_type]['resource']
+				import_result = resource_obj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
 
-				errors = [importResult.has_validation_errors(), importResult.has_errors()]
+				errors = [import_result.has_validation_errors(), import_result.has_errors()]
 				if any(errors):
 					result[f] = ['Errors found in dry run import']
 				else:
 					# Import data for real
-					importResult = resourceObj.import_data(data, dry_run=False, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+					import_result = resource_obj.import_data(data, dry_run=False, raise_errors=True, use_transactions=True, collect_failed_rows=True)
 					if f not in result:
 						result[f] = list()
-					result[f].append({'UploadStatus': importResult.totals})
+					result[f].append({'upload_status': import_result.totals})
 					
-			elif fileType=='RMERR':
+			elif file_type=='RMERR':
 				addrow = ReconciliationNotifications(
-								date_received=fileCreationDateTime,
+								date_received=file_creation_dt,
 								filepath=key + '/',
 								filename=f,
 								comment=fileComment)
 				addrow.save()
 
-			elif fileType=='RMACK':
+			elif file_type=='RMACK':
 				addrow = ReconciliationNotifications(
-								date_received=fileCreationDateTime,
+								date_received=file_creation_dt,
 								filepath=key + '/',
 								filename=f,
 								comment=fileComment)
 				addrow.save()
 		
 		files = len(ls)
-		result['TaskResult'] = [str(files) + ' file(s) added']
+		result['task_result'] = [str(files) + ' file(s) added']
 
 	return result
 
