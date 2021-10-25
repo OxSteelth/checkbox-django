@@ -48,7 +48,7 @@ class NewCustomerSignUp(models.Model):
     proposed_plan = models.ForeignKey(RetailPricePlan, blank=True, null=True, on_delete=models.SET_NULL)
 
     class Meta:
-        verbose_name_plural = "New customer form"
+        verbose_name_plural = "New customers"
 
     def __str__(self):
         return "{}".format(self.icp_identifier)

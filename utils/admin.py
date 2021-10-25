@@ -18,12 +18,15 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
         'network',
         )
     list_filter = ('network',)
+    search_fields = ['price_category_code']
 
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
     list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable",)
-    list_filter = ('price_category_code',)
+    list_filter = ('price_category_code','fixed_variable')
+    autocomplete_fields = ['price_category_code']
+    search_fields = ['price_component_code']
 
 # Retail price plan configurations
 
@@ -36,20 +39,23 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     resource_class = RetailPricePlanResource
     inlines = [RetailPriceComponentInlines,]
     list_display = (
-        'network',
         'customer_category',
+        'network',
         'networkcategory',
         'mepcode',
         'poc',
         )
     list_filter = ('network',)
+    search_fields = ['customer_category']
 
 @admin.register(RetailPriceComponent)
 class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
-    list_display = ("customer_category", "item_code", "uom","retail_price_category",
+    list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate",)
-    list_filter = ('customer_category',)
+    list_filter = ('uom','customer_category')
+    autocomplete_fields = ['customer_category']
+    search_fields = ['item_code']
 
 # Other static data
 

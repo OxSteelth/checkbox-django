@@ -25,7 +25,7 @@ class EventNotifications(models.Model):
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
-        verbose_name_plural = "Notifications | Events"
+        verbose_name_plural = "Reports / Events"
         unique_together = (("date_received", "filepath", "filename"),)
 
     def __str__(self):
@@ -94,7 +94,7 @@ class Customers(models.Model):
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at", editable=False)
 
     class Meta:
-        verbose_name_plural = "Customer Database"
+        verbose_name_plural = "Customer / Customer Database"
 
     def __str__(self):
         return "{}".format(self.icp_identifier)
@@ -216,7 +216,7 @@ class CustomerInvoices(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption Period")
 
     class Meta:
-        verbose_name_plural = "Customer Invoices"
+        verbose_name_plural = "Customer / Final Invoices"
 
     def __str__(self):
         return "{}".format(self.invoice_number)
@@ -238,7 +238,7 @@ class HalfHourReads(models.Model):
     hhr_flag = models.CharField(max_length=1)
     
     class Meta:
-        verbose_name_plural = "Half Hour Reads / Interval Data | Data"
+        verbose_name_plural = "Data / HHR"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
         "from_datetime","to_datetime","uom"),)
@@ -264,7 +264,7 @@ class MidnightReads(models.Model):
     checksum = models.CharField(max_length=1)
 
     class Meta:
-        verbose_name_plural = "Midnight Reads | Data"
+        verbose_name_plural = "Data / Midnight Reads"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
         "channel_number","rcc_period","energy_flow_direction","interval_number",
         "from_datetime","channel_total_at_datetime","uom"),)
@@ -288,7 +288,7 @@ class RegisterReads(models.Model):
     value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
 
     class Meta:
-        verbose_name_plural = "Register Reads | Data"
+        verbose_name_plural = "Data / Register Reads"
         unique_together = (("icp_identifier", "meter_serial_number","timestamp",
         "stoptime","uom","logical_channel","energy_flow_direction",
         "rcc_period","register_number"),)
@@ -314,7 +314,7 @@ class MissingHalfHourReads(models.Model):
     hhr_flag = models.CharField(max_length=1, blank=True, null=True)
     
     class Meta:
-        verbose_name_plural = "Missing Half Hour Reads | Data"
+        verbose_name_plural = "Data / Missing HHR"
         unique_together = (
             ("icp_identifier",
             "meter_serial_number",
@@ -396,7 +396,7 @@ class RsIcpList(models.Model):
 
 
     class Meta:
-        verbose_name_plural = "ICP List | PR-010 | Reports"
+        verbose_name_plural = "Reports / ICP List, PR-010"
 
     def __str__(self):
         return "{}".format(self.icp_identifier)

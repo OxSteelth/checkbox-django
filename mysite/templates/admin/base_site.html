@@ -1,11 +1,25 @@
-{% extends "admin/base.html" %}
+{% extends "admin/base_site.html" %}
 
 {% load static %}
 
+
+{% block title %}{{ title }} | {{ site_title|default:_('Tensor NZ Ltd') }}{% endblock %}
 {% block branding %}
+    <h1 id="site-name"><a style="color:#fff;" href="{% url 'admin:index' %}">{{ site_header|default:_('Tensor NZ Ltd') }}</a></h1>
+{% endblock %}
 
-    {% block title %}Tensor NZ Ltd{% endblock %}
+{% block usertools %}
+<div>        
+    <div>
+        <a href="{% url 'create_invoice' %}">CREATE INVOICES</a>
+        <span> | </span>
+        {{ block.super }}
+    </div>
+</div>
+{% endblock %}
 
+{% block nav-global %}
+{{ block.super }}
 {% endblock %}
 
 
@@ -71,5 +85,3 @@ div.breadcrumbs a:hover {
 
 {% endblock %}
 
-
-{% block nav-global %}{% endblock %}

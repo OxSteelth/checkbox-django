@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
-
+from .views import create_invoice
 from django.contrib.sitemaps.views import sitemap
 from .sitemaps import StaticViewSitemap, PostSitemap
 
@@ -11,6 +11,7 @@ sitemaps = {
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('admin/customers/create_invoice/', create_invoice, name='create_invoice'),
     path('', include('personal.urls')),
     path('customers/', include('customers.urls')),
     path('switching/', include('switching.urls')),

@@ -21,8 +21,8 @@ from django.db.models.fields import DecimalField
 import datetime
 import pytz
 
-# Billing and invoicing functions
-def raiseInvoices(month, year):
+# GENERIC FUNCTIONS
+def raise_invoices(month, year):
 
     # Make sure all customers are on Xero
     json_response = XeroRequestsCustomers()
@@ -91,15 +91,15 @@ def raiseInvoices(month, year):
     print(json_response)
 
     if json_response['Status']=='OK':
-        result = 'Success'
+        result = 'OK'
     else:
         result = str(json_response['Status'])
 
-    return result
+    return json_response
 
-def reconciliation_tasks(month, year):
+def create_submission_files(month, year):
 
-	resultAll = {}
+	submission_result = {}
 
 	# HHR VOLS
 	df = s_hhrvols(billing_month=month, billing_year=year)
@@ -114,11 +114,11 @@ def reconciliation_tasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		resultAll['hhr_vols'] = result.invalid_rows
+		submission_result['hhr_vols'] = result.invalid_rows
 
 	else:
 		result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
-		resultAll['hhr_vols'] = result.totals
+		submission_result['hhr_vols'] = result.totals
 
 	# ICP DAYS
 	df = s_icpdays(billing_month=month, billing_year=year)
@@ -131,11 +131,11 @@ def reconciliation_tasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		resultAll['icp_days'] = result.invalid_rows
+		submission_result['icp_days'] = result.invalid_rows
 
 	else:
 		result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
-		resultAll['icp_days'] = result.totals
+		submission_result['icp_days'] = result.totals
 
 	# BILLED
 	df = s_billed(billing_month=month, billing_year=year)
@@ -148,11 +148,11 @@ def reconciliation_tasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		resultAll['billed'] = result.invalid_rows
+		submission_result['billed'] = result.invalid_rows
 
 	else:
 		result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
-		resultAll['billed'] = result.totals
+		submission_result['billed'] = result.totals
 
 	# HHR AGGR
 	df = s_hhraggr(billing_month=month, billing_year=year)
@@ -165,17 +165,17 @@ def reconciliation_tasks(month, year):
 
 	errors = [result.has_validation_errors(), result.has_errors()]
 	if any(errors):
-		resultAll['hhr_aggr'] = result.invalid_rows
+		submission_result['hhr_aggr'] = result.invalid_rows
 
 	else:
 		result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
-		resultAll['hhr_aggr'] = result.totals
+		submission_result['hhr_aggr'] = result.totals
 
-	return resultAll
+	return submission_result
 
-def network_tasks(month, year):
+def create_eiep_files(month, year):
 
-	resultAll = {}
+	network_result = {}
 
 	for rec_participant in list(Customers.objects.all().values_list('network',flat=True).distinct()):
 		
@@ -191,15 +191,15 @@ def network_tasks(month, year):
 		errors = [result.has_validation_errors(), result.has_errors()]
 		
 		if any(errors):
-			resultAll[rec_participant] = result.invalid_rows
+			network_result[rec_participant] = result.invalid_rows
 
 		else:
 			result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
-			resultAll[rec_participant] = result.totals
+			network_result[rec_participant] = result.totals
 	
-	return resultAll
+	return network_result
 
-# GET MEP EVENT FILES
+# PERIODIC TASKS
 @app.task
 def getFromRM():
 	result = {}
@@ -293,28 +293,29 @@ def getFromRM():
 
 @app.task
 def monthEndBilling():
-
+	# runs (1) draft invoicing, (2) creation of submission files to RM, (3) creation of EIEP files for Network Operators 
 	result = {}
 
 	# Prepare invoice for previous month
 	month = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).month)
 	year = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).year)
 	
-	invoiceResult = raiseInvoices(month=month, year=year)
-	result['Billing'] = invoiceResult
+	json_response = raise_invoices(month=month, year=year)
+	result['BILLING'] = str(json_response['Status'])
 
-	if invoiceResult=='Success':
+	if result['BILLING']=='OK':
 		
 		try:
-			reconciliation_results = reconciliation_tasks(month=month, year=year)
-			result['RM'] = reconciliation_results
-			network_results = network_tasks(month=month, year=year)
-			result['EIEP'] = network_results
+			submission_result = create_submission_files(month=month, year=year)
+			result['RM'] = submission_result
+
+			network_result = create_eiep_files(month=month, year=year)
+			result['EIEP'] = network_result
 
 		except Exception as e:
-			result['Error_Rec'] = str(e)
+			result['ERROR_RM'] = str(e)
 
 	else:
-		result['Error_Billing'] = str('Failed to raise invoices')
+		result['ERROR_BILL'] = str('Failed to create draft invoices')
 
 	return result
