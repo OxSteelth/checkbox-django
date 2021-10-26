@@ -35,7 +35,7 @@ class Customers(models.Model):
 
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     customer_no = models.CharField(max_length=8, unique=True)
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
