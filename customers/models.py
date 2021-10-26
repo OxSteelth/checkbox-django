@@ -53,7 +53,7 @@ class Customers(models.Model):
     # Registry required information 
     start_date = models.DateField(verbose_name="Contract start date")
     finalled_date = models.DateField(blank=True, null=True, verbose_name="Contract end date")
-    active = models.BooleanField(default=False, blank=True, null=True, verbose_name="Customer account is active")
+    active = models.BooleanField(default=False, blank=True, verbose_name="Customer account is active")
     medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
     medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
 
