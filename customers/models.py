@@ -34,9 +34,9 @@ class EventNotifications(models.Model):
 class Customers(models.Model):
 
     # key information
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE, editable=False)
-    customer_no = models.CharField(max_length=8, unique=True, editable=False)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    user = models.OneToOneField(User, null=True, on_delete=models.CASCADE)
+    customer_no = models.CharField(max_length=8, unique=True)
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
 
     # profile information
@@ -61,19 +61,19 @@ class Customers(models.Model):
     install_type = models.CharField(max_length=1, choices=[('L','Load'), ('G','Generation'), ('B','Both')], default='L', verbose_name="Installation type")
 
     # Physical address
-    address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name', editable=False)
-    address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit", editable=False)
-    address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number", editable=False)
-    address_street = models.CharField(max_length=30, verbose_name="Address street", editable=False)
-    address_suburb = models.CharField(max_length=30, verbose_name="Address suburb", editable=False)
-    address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town", editable=False)
-    address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode", editable=False)
-    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region", editable=False)
+    address_property_name = models.CharField(max_length=75, blank=True, null=True, verbose_name='Address property name')
+    address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
+    address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
+    address_street = models.CharField(max_length=30, verbose_name="Address street")
+    address_suburb = models.CharField(max_length=30, verbose_name="Address suburb")
+    address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town")
+    address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
+    address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region")
     
     anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000', verbose_name="ANZSIC code")
     
     # Metering fields
-    mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code", editable=False)
+    mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code")
     ami_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='Y', verbose_name="AMI flag")
     unm_flag = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], default='N', verbose_name="UNM flag")
     submission_type = models.CharField(max_length=3, choices=[('HHR','HHR Half-hour'), ('NHH','NHH Non half-hour')], default='HHR', verbose_name="Submission Type")
@@ -82,17 +82,17 @@ class Customers(models.Model):
     meter_channel_count = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Meter Channel Count")
 
     # Network information
-    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT, editable=True)
-    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code", editable=False)
-    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT, editable=False)
-    poc = models.ForeignKey(NetworkSupplyPoints, on_delete=models.PROTECT, editable=False)
+    customer_category = models.ForeignKey(RetailPricePlan, on_delete=models.PROTECT)
+    network = models.CharField(max_length=4, choices=NETWORK_CODES, verbose_name="Network Code")
+    price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
+    poc = models.ForeignKey(NetworkSupplyPoints, on_delete=models.PROTECT)
     rec_type = models.CharField(max_length=2, choices=RECONCILIATION_TYPE, default='GN', verbose_name="Reconciliation type")
     profiles = models.CharField(max_length=25, default="HHR", verbose_name="Profile")
-    loss_category_code = models.ForeignKey(LossCategoryCodes, on_delete=models.PROTECT, editable=False)
+    loss_category_code = models.ForeignKey(LossCategoryCodes, on_delete=models.PROTECT)
     dedicated_nsp = models.CharField(max_length=1, choices=[('Y','Dedicated'), ('N','Not dedicated')], default='N', verbose_name="Dedicated NSP")
 
     # Registry validation checks
-    last_validated_at = models.DateField(verbose_name="Last validated against Registry at", editable=False)
+    last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
 
     class Meta:
         verbose_name_plural = "Customer / Customer Database"
@@ -101,6 +101,14 @@ class Customers(models.Model):
         return "{}".format(self.icp_identifier)
 
     def save(self, *args, **kwargs):
+
+        if self.active:
+            self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
+            self.finalled_date = None
+        elif not self.active:
+            self.start_date = self.start_date       # Keep start date
+            self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
+    
         if self._state.adding:
             # Add customer number
             self.customer_no = uuid.uuid4().hex[:8].upper()
@@ -149,7 +157,9 @@ class Customers(models.Model):
                 customer_category = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, poc=category['POC'])
                 self.customer_category = customer_category
 
+                # Log validation checks on customer account
                 self.last_validated_at = datetime.date.today()
+
             else:
                 print('An error has occurred')
 

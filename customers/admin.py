@@ -7,6 +7,50 @@ from import_export.admin import ImportExportActionModelAdmin
 # Register your models here.
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
+    readonly_fields=(
+        # 'customer_no',
+        # 'user',
+        # 'icp_identifier',
+        # 'address_property_name',
+        # 'mep',
+        # 'network',
+        # 'price_category',
+        # 'poc',
+        # 'loss_category_code',
+        # 'last_validated_at',
+        'start_date',
+        'finalled_date',)
+    fieldsets = (
+        ('Customer Details',{
+            'fields': (('customer_firstname',
+            'customer_middlename',
+            'customer_lastname'),
+            'phone',
+            'mobile',
+            'email',
+            'anzsic',
+            'medically_dependent_customer',
+            'medical_restriction_type',
+            'vulnerable_customer')}),
+        ('Site Details', {
+            'fields': (
+                'install_type',
+                'ami_flag',
+                'unm_flag',
+                'submission_type',
+                'rec_type',
+                'highest_metering_category',
+                'meter_channel_count',
+                'customer_category',
+                'profiles',
+                'dedicated_nsp',
+                'active',
+                'start_date',
+                'finalled_date',
+            )
+        })
+    )
+
     list_display = (
         'user',
         'customer_no',
