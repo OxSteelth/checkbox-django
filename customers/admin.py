@@ -8,31 +8,57 @@ from import_export.admin import ImportExportActionModelAdmin
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     readonly_fields=(
-        # 'customer_no',
-        # 'user',
-        # 'icp_identifier',
-        # 'address_property_name',
-        # 'mep',
-        # 'network',
-        # 'price_category',
-        # 'poc',
-        # 'loss_category_code',
-        # 'last_validated_at',
+        'customer_no',
+        'user',
+        'icp_identifier',
+        'address_unit',
+        'address_number',
+        'address_street',
+        'address_suburb',
+        'address_region',
+        'address_postcode',
+        'mep',
+        'network',
+        'price_category_code',
+        'poc',
+        'loss_category_code',
+        'last_validated_at',
         'start_date',
         'finalled_date',)
     fieldsets = (
         ('Customer Details',{
-            'fields': (('customer_firstname',
-            'customer_middlename',
-            'customer_lastname'),
-            'phone',
-            'mobile',
-            'email',
-            'anzsic',
-            'medically_dependent_customer',
-            'medical_restriction_type',
-            'vulnerable_customer')}),
-        ('Site Details', {
+            'fields': ((
+                'customer_no',
+                'user',
+                'customer_firstname',
+                'customer_middlename',
+                'customer_lastname'),
+                'phone',
+                'mobile',
+                'email',
+                'anzsic',
+                'medically_dependent_customer',
+                'medical_restriction_type',
+                'vulnerable_customer')}),
+        ('Site Information', {
+            'fields': (
+                'icp_identifier',
+                'address_unit',
+                'address_number',
+                'address_street',
+                'address_suburb',
+                ('address_region',
+                'address_postcode'),
+                'mep',
+                'network',
+                'price_category_code',
+                'poc',
+                'loss_category_code',
+                'last_validated_at',
+            ),
+            'classes': ('collapse',),
+        }),
+        ('Site Details - Editable', {
             'fields': (
                 'install_type',
                 'ami_flag',
@@ -47,7 +73,8 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 'active',
                 'start_date',
                 'finalled_date',
-            )
+            ),
+            'classes': ('collapse',),
         })
     )
 
