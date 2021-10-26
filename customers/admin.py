@@ -77,10 +77,11 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
             'classes': ('collapse',),
         })
     )
-
     list_display = (
         'user',
         'customer_no',
+        'customer_firstname',
+        'customer_lastname',
         'icp_identifier',
         'address_unit',
         'address_number',
@@ -88,14 +89,10 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'address_suburb',
         'address_town',
         'address_postcode',
-        'customer_firstname',
-        'customer_lastname',
         'customer_category',
-        'price_category_code',
-        'mep',
-        'loss_category_code',
-        'poc'
         )
+    list_filter = ('user','customer_no','icp_identifier','address_suburb',)
+    search_fields = ['customer_no']
 
 
 @admin.register(HalfHourReads)
