@@ -27,10 +27,10 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'finalled_date',)
     fieldsets = (
         ('Customer Details',{
-            'fields': ((
+            'fields': (
                 'customer_no',
                 'user',
-                'customer_firstname',
+                ('customer_firstname',
                 'customer_middlename',
                 'customer_lastname'),
                 'phone',
@@ -58,7 +58,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
             ),
             'classes': ('collapse',),
         }),
-        ('Site Details - Editable', {
+        ('Site Details', {
             'fields': (
                 'install_type',
                 'ami_flag',
