@@ -571,40 +571,38 @@ def raiseMissing():
     MissingHalfHourReads.objects.all().delete()
 
     df = custom_sql("   \
-        WITH md AS (SELECT MIN(u.start_date) start_date, MAX(o.from_datetime) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)) \
-        SELECT  \
-            t1.icp_identifier_id,       \
-	        t1.meter_serial_number,     \
-	        t1.logical_channel,         \
-	        t1.channel_number,          \
-	        t1.rcc_period,              \
-	        t1.energy_flow_direction,   \
-	        t2.interval_number,         \
-	        cal.timestamptz from_datetime,      \
-	        t2.to_datetime,             \
+        WITH md AS (SELECT MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), MAX(u.finalled_date)) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id))  \
+        SELECT      \
+            t1.icp_identifier_id,   \
+	        t2.meter_serial_number, \
+	        t2.logical_channel, \
+	        t2.channel_number,  \
+	        t2.rcc_period,  \
+	        t2.energy_flow_direction,   \
+	        t2.interval_number, \
+	        cal.timestamptz from_datetime,  \
+	        t2.to_datetime,     \
 	        t2.consumption_value,       \
-	        t2.reading_type,            \
-	        t2.uom,                     \
-	        t2.hhr_flag                 \
-        FROM generate_series( (SELECT start_date from md)::timestamptz,     \
-					        (SELECT end_date from md)::timestamptz,         \
-					            '30 minutes'::interval) cal                 \
-        CROSS JOIN (SELECT o.icp_identifier_id, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, MIN(u.start_date) start_date, MAX(o.from_datetime) end_date    \
-			        FROM customers_halfhourreads o    \
-                    LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)         \
-		   	        GROUP BY o.icp_identifier_id, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction) t1      \
-        LEFT JOIN customers_halfhourreads t2    \
+	        t2.reading_type,    \
+	        t2.uom, \
+	        t2.hhr_flag \
+        FROM generate_series( (SELECT start_date from md)::timestamptz, \
+					        (SELECT end_date from md)::timestamptz, \
+					            '30 minutes'::interval) cal \
+        CROSS JOIN (SELECT o.icp_identifier_id, o.meter_serial_number, o.channel_number, o.energy_flow_direction, MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), MAX(u.finalled_date)) end_date   \
+			        FROM customers_halfhourreads o  \
+                    LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)     \
+		   	        GROUP BY o.icp_identifier_id, o.meter_serial_number, o.channel_number, o.energy_flow_direction) t1      \
+        LEFT JOIN customers_halfhourreads t2        \
 	        ON (t2.meter_serial_number=t1.meter_serial_number)      \
 		        AND (t2.icp_identifier_id=t1.icp_identifier_id)     \
-		        AND (t2.from_datetime=cal.timestamptz)              \
-                AND (t2.logical_channel=t1.logical_channel)         \
-		        AND (t2.channel_number=t1.channel_number)           \
-                AND (t2.rcc_period=t1.rcc_period)                   \
+		        AND (t2.from_datetime=cal.timestamptz)      \
+		        AND (t2.channel_number=t1.channel_number)       \
 		        AND (t2.energy_flow_direction=t1.energy_flow_direction)     \
         WHERE t2.consumption_value IS NULL      \
-	            AND t1.start_date <= cal.timestamptz     \
-	            AND t1.end_date >= cal.timestamptz       \
-        ORDER BY t1.icp_identifier_id, t1.meter_serial_number, t1.logical_channel, t1.channel_number, t1.rcc_period, t1.energy_flow_direction, cal.date;"
+	            AND t1.start_date <= cal.timestamptz        \
+	            AND t1.end_date >= cal.timestamptz      \
+        ORDER BY t1.icp_identifier_id, t2.meter_serial_number, t2.channel_number, t2.energy_flow_direction, cal.date;"   
         )
 
     if len(df)!=0:

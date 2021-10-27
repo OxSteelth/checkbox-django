@@ -308,11 +308,11 @@ class RegisterReads(models.Model):
 class MissingHalfHourReads(models.Model):
 
     icp_identifier = models.ForeignKey(Customers, on_delete=models.PROTECT)
-    meter_serial_number = models.CharField(max_length=25)
+    meter_serial_number = models.CharField(max_length=25, blank=True, null=True)
     logical_channel = models.CharField(max_length=16, blank=True, null=True)
-    channel_number = models.DecimalField(max_digits=3, decimal_places=0)     # must contain leading zeros
+    channel_number = models.DecimalField(max_digits=3, decimal_places=0, blank=True, null=True)     # must contain leading zeros
     rcc_period = models.CharField(max_length=20, blank=True, null=True)
-    energy_flow_direction = models.CharField(max_length=1)
+    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True)
     interval_number = models.IntegerField(blank=True, null=True)        # Changed to IntegerField
     from_datetime = models.DateTimeField()
     to_datetime = models.DateTimeField(blank=True, null=True)
