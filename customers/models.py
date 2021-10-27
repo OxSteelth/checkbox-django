@@ -148,27 +148,15 @@ class Customers(models.Model):
                 self.address_region = data[0]['Address']['PhysicalAddressRegion']
                 self.address_postcode = data[0]['Address']['PhysicalAddressPostCode']
 
-                # customer attributes
+                # Auto fill premises details
                 price_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code
-                network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
-                mep = category['MeteringEquipmentProviderParticipantID']               
-
+                self.network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
+                self.mep = category['MeteringEquipmentProviderParticipantID']
                 self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
-                self.network = network
-                self.mep = mep
-
-                loss = LossCategoryCodes.objects.filter(network=network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()
-                self.loss_category_code = loss
-                
-                poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=network,nsp_network=network)
-                self.poc = poc
-
-                customer_category = RetailPricePlan.objects.get(network=network, networkcategory=price_code, mepcode=mep, poc=category['POC'])
-                self.customer_category = customer_category
-
-                # Log validation checks on customer account
-                self.last_validated_at = datetime.date.today()
-
+                self.loss_category_code = LossCategoryCodes.objects.filter(network=self.network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()                
+                self.poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=self.network,nsp_network=self.network)
+                self.customer_category = RetailPricePlan.objects.get(network=self.network, networkcategory=price_code, mepcode=self.mep, poc=category['POC'])
+                self.last_validated_at = datetime.date.today()  # Log validation checks on customer account
             else:
                 raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
