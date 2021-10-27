@@ -378,7 +378,7 @@ def contact(request):
                         'replyto':replyto,
                         'address':address,
                     }
-                    message = get_template('personal/contactmail.html').render(ctx)
+                    message = get_template('personal/mail_template_contact.html').render(ctx)
                     msg = EmailMessage(
                         'A new enquiry has come through',
                         message,
@@ -813,7 +813,7 @@ def complete_debit(request, pk):
                 'urloutages': reverse('outages'),
                 'replyto': replyto,
             }
-            message = get_template('personal/signupmail.html').render(ctx)
+            message = get_template('personal/mail_template_signup.html').render(ctx)
             msg = EmailMessage(
                 'Welcome to 3T POWER',
                 message,
@@ -890,7 +890,7 @@ def complete_credit(request, pk):
                     'urloutages': reverse('outages'),
                     'replyto': replyto,
                 }
-                message = get_template('personal/signupmail.html').render(ctx)
+                message = get_template('personal/mail_template_signup.html').render(ctx)
                 msg = EmailMessage(
                     'Welcome to 3T POWER',
                     message,
