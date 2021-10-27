@@ -142,7 +142,7 @@ admin.site.register(RsIcpList, RsIcpListAdmin)
 
 class MissingHalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
-    list_filter = ('icp_identifier')
+    list_filter = ('icp_identifier',)
     date_hierarchy = 'from_datetime'
     actions = ['estimate','update']
 
