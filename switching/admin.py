@@ -34,6 +34,8 @@ switch_breach = {
 class SwitchNotificationsAdmin(ImportExportModelAdmin):
     resource_class = SwitchNotificationsResource
     list_display = ('due_date','days_due','icp_identifier','switch_type','breach_type','defaulting_participant','show_url')
+    list_filter = ('defaulting_participant','other_participant','switch_type','breach_type','due_date')
+    date_hierarchy = 'due_date'
 
     def show_url(self, obj):
         url = reverse('admin:%s_%s_add' % ('switching', switch_breach[obj.breach_type]['view']))
