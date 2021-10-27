@@ -917,7 +917,7 @@ def complete_credit(request, pk):
 @login_required
 @allowed_users(allowed_roles=['customer'])
 def account(request):       # Customer dashboard for viewing consumption data
-    customer = request.user.customers
+    customer = request.user.customers_set.all().first()
     account = {}
     fromDate = datetime.date.today().replace(day=1)       # datetime.date.today().replace(day=1)
     account['currentMth'] = fromDate.strftime("%B %Y")
