@@ -90,9 +90,10 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'address_postcode',
         'customer_category',
         )
-    list_filter = ('user','customer_no','icp_identifier','address_suburb',)
+    list_filter = ('active','user','customer_no','icp_identifier','address_suburb')
     search_fields = ['customer_no']
     autocomplete_fields = ['customer_category']
+    date_hierarchy = 'start_date'
 
 
 @admin.register(HalfHourReads)
