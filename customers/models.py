@@ -52,7 +52,7 @@ class Customers(models.Model):
     email = models.CharField(max_length=30, verbose_name="Email")
 
     # Registry required information 
-    start_date = models.DateField(verbose_name="Contract start date")
+    start_date = models.DateField(blank=True, null=True, verbose_name="Contract start date")
     finalled_date = models.DateField(blank=True, null=True, verbose_name="Contract end date")
     active = models.BooleanField(default=False, blank=True, verbose_name="Customer account is active")
     medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
