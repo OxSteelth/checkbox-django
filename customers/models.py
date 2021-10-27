@@ -108,7 +108,7 @@ class Customers(models.Model):
 
     def save(self, *args, **kwargs):
 
-        if self.active:
+        if (self.active) and (self.start_date==None):
             self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
             self.finalled_date = None
         elif not self.active:
