@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User, Group
 from django.urls import reverse
 from django.db.models.signals import post_save
@@ -100,6 +101,11 @@ class Customers(models.Model):
     def __str__(self):
         return "{}".format(self.icp_identifier)
 
+    def clean(self):
+        result, category, propertyname, data = validateICPAsCustomer(id=self.icp_identifier)
+        if result!='CanSupply':
+            raise ValidationError('Failed Registry validation. Please check the ICP details.')
+
     def save(self, *args, **kwargs):
 
         if self.active:
@@ -112,21 +118,24 @@ class Customers(models.Model):
         if self._state.adding:
             # Add customer number
             self.customer_no = uuid.uuid4().hex[:8].upper()
-            # Add new user login
-            new_user = User.objects.create_user(username=self.email,
-                                    email=self.email,
-                                    first_name=self.customer_firstname,
-                                    last_name=self.customer_lastname,
-                                    password=str(self.customer_no)[::-1].lower())   # set temporary password as reverse lower case account_no
-            customer_group = Group.objects.get(name='customer')
-            customer_group.user_set.add(new_user)
-            new_user.is_active=True
-            new_user.is_staff=False
-            new_user.is_superuser=False
-            new_user.save()
-            self.user = new_user
-
-            # Use Registry API to populate most fields
+            if self.email in [i.username for i in User.objects.all()]:
+                existing_user = User.objects.get(username=self.email)
+                self.user = existing_user   # if user exists, assign customer/premises to existing user
+            else:
+                # Add new user login
+                new_user = User.objects.create_user(username=self.email,
+                                        email=self.email,
+                                        first_name=self.customer_firstname,
+                                        last_name=self.customer_lastname,
+                                        password=str(self.customer_no)[::-1].lower())   # set temporary password as reverse lower case account_no
+                customer_group = Group.objects.get(name='customer')
+                customer_group.user_set.add(new_user)
+                new_user.is_active=True
+                new_user.is_staff=False
+                new_user.is_superuser=False
+                new_user.save()
+                self.user = new_user
+            # Use Registry API to validate and populate fields
             result, category, propertyname, data = validateICPAsCustomer(id=self.icp_identifier)
             if result=='CanSupply':
                 # property address
@@ -161,7 +170,7 @@ class Customers(models.Model):
                 self.last_validated_at = datetime.date.today()
 
             else:
-                print('An error has occurred')
+                raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
             super(Customers, self).save(*args, **kwargs)
 

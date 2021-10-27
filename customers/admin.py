@@ -8,9 +8,8 @@ from import_export.admin import ImportExportActionModelAdmin
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     readonly_fields=(
-        'customer_no',
         'user',
-        'icp_identifier',
+        'customer_no',
         'address_unit',
         'address_number',
         'address_street',
@@ -93,6 +92,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         )
     list_filter = ('user','customer_no','icp_identifier','address_suburb',)
     search_fields = ['customer_no']
+    autocomplete_fields = ['customer_category']
 
 
 @admin.register(HalfHourReads)
