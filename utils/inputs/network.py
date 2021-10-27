@@ -1,8 +1,8 @@
 from network.models import *
-from django.db.models.fields import DecimalField
+from django.db.models.fields import DecimalField, CharField
 
 from customers.models import *
-from django.db.models import Sum, Min, Max, F, Q, Case, When
+from django.db.models import Sum, Min, Max, F, Q, Case, When, Count, Value
 from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
@@ -55,7 +55,6 @@ def s_eiep1(billing_month, billing_year, network):
         'icp_identifier__price_category_code__networkpricingcomponent__price_component_code',
         'icp_identifier__price_category_code__networkpricingcomponent__delivery_price',
         'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
-        'reading_type',
         'icp_identifier__customer_no',
         'icp_identifier__poc__rgst_poc',
         'uom',
@@ -110,6 +109,10 @@ def s_eiep1(billing_month, billing_year, network):
 
     # Total $ billing amount for each Price Category Code 
     qs = qs.annotate(
+        reading_type_c = Count('reading_type', filter=Q(reading_type='E')),
+        reading_type = Case(
+            When(reading_type_c__gt = 0, then=Value('E')), default=Value('A'), output_field=CharField()
+        ),
         unit_quantity = Case(
             When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PEAK', then='peak'),
             When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='OFPK', then='ofpk'),

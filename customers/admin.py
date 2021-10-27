@@ -100,21 +100,21 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
     date_hierarchy = 'from_datetime'
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier','reading_type',)
 
 @admin.register(MidnightReads)
 class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
     date_hierarchy = 'channel_total_at_datetime'
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier','channel_total_reading_type',)
 
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
     date_hierarchy = 'timestamp'
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier','reading_type',)
 
 @admin.register(CustomerInvoices)
 class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
@@ -131,7 +131,7 @@ admin.site.register(RsIcpList, RsIcpListAdmin)
 
 class MissingHalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number', 'channel_number','energy_flow_direction', 'interval_number', 'from_datetime')
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier','reading_type',)
     date_hierarchy = 'from_datetime'
 
 admin.site.register(MissingHalfHourReads, MissingHalfHourReadsAdmin)
