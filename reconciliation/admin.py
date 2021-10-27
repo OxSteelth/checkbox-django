@@ -101,7 +101,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
             "title":"Export as CSV in RM format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -165,7 +165,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                 "title":"Send to Registry",
                 }
 
-            return render(request, 'admin/export.html', context)
+            return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -232,7 +232,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
             "title":"Export as CSV in RM format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -286,7 +286,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
                 "title":"Send to Registry",
                 }
 
-            return render(request, 'admin/export.html', context)
+            return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -352,7 +352,7 @@ class BilledAdmin(ImportExportModelAdmin):
             "title":"Export as CSV in RM format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -407,7 +407,7 @@ class BilledAdmin(ImportExportModelAdmin):
                 "title":"Send to Registry",
                 }
 
-            return render(request, 'admin/export.html', context)
+            return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -473,7 +473,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
             "title":"Export as CSV in RM format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -528,7 +528,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                 "title":"Send to Registry",
                 }
 
-            return render(request, 'admin/export.html', context)
+            return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 

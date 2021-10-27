@@ -135,7 +135,7 @@ class EIEP1Admin(ImportExportModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -218,7 +218,7 @@ class EIEP1Admin(ImportExportModelAdmin):
             "title":"Send to Registry",
                 }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -310,7 +310,7 @@ class EIEP3Admin(ImportExportModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -391,7 +391,7 @@ class EIEP3Admin(ImportExportModelAdmin):
             "title":"Send to Registry",
                 }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -488,7 +488,7 @@ class EIEP4Admin(ImportExportModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -572,7 +572,7 @@ class EIEP4Admin(ImportExportModelAdmin):
             "title":"Send to Registry",
                 }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 

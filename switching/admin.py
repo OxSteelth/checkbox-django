@@ -100,7 +100,7 @@ class NTSwitchAdmin(admin.ModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -151,7 +151,7 @@ class NTSwitchAdmin(admin.ModelAdmin):
                 "title":"Send to Registry",
                 }
 
-            return render(request, 'admin/export.html', context)
+            return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -206,7 +206,7 @@ class ANSwitchAdmin(admin.ModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -257,7 +257,7 @@ class ANSwitchAdmin(admin.ModelAdmin):
             "title":"Send to Registry",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -313,7 +313,7 @@ class NWSwitchAdmin(admin.ModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -364,7 +364,7 @@ class NWSwitchAdmin(admin.ModelAdmin):
             "title":"Send to Registry",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -420,7 +420,7 @@ class AWSwitchAdmin(admin.ModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -471,7 +471,7 @@ class AWSwitchAdmin(admin.ModelAdmin):
             "title":"Send to Registry",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -526,7 +526,7 @@ class ACSwitchAdmin(admin.ModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -577,7 +577,7 @@ class ACSwitchAdmin(admin.ModelAdmin):
             "title":"Send to Registry",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -693,7 +693,7 @@ class CSSwitchInstallationAdmin(NestedModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -775,7 +775,7 @@ class CSSwitchInstallationAdmin(NestedModelAdmin):
             "title":"Send via SFTP in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 
@@ -887,7 +887,7 @@ class RRSwitchInstallationAdmin(NestedModelAdmin):
             "title":"Export as CSV in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     export.short_description = "Export in Registry format"
 
@@ -965,7 +965,7 @@ class RRSwitchInstallationAdmin(NestedModelAdmin):
             "title":"Send via SFTP in Registry format",
             }
 
-        return render(request, 'admin/export.html', context)
+        return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
 

@@ -52,7 +52,7 @@ def create_invoice(request):
             "title":"Create New Invoices",
     }
 
-    return render(request, 'admin/export.html', context)
+    return render(request, 'admin/confirm.html', context)
 
 def notification_context(request):
     if request.user.is_authenticated:
