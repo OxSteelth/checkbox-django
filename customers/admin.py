@@ -104,7 +104,6 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'address_street',
         'address_suburb',
         'address_town',
-        'address_postcode',
         'customer_category',
         'daily_export',
         )
