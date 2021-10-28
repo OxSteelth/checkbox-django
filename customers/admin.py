@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.contrib.messages.constants import ERROR
+from django.db.models import Sum, Q
+from django.db.models.functions import TruncDate
 from .models import *
 from .resource import *
 from reversion.admin import VersionAdmin
@@ -105,11 +106,19 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'address_town',
         'address_postcode',
         'customer_category',
+        'daily_export',
         )
     list_filter = ('active','user','customer_no','icp_identifier','address_suburb')
     search_fields = ['customer_no']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
+
+    def daily_export(self,obj):
+        fields = ['from_datetime__date','energy_flow_direction']
+        qs = HalfHourReads.objects.filter(icp_identifier=obj.id).values(*fields,)
+        qs = qs.annotate(daily_value=Sum('consumption_value', filter=Q(energy_flow_direction='X',)))
+        qs.latest('from_datetime__date')
+        return qs.latest('from_datetime__date')['daily_value']
 
 
 @admin.register(HalfHourReads)
@@ -378,7 +387,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                         interval = int(((td.total_seconds() / 60) / 30) + 1)
                         i.interval_number = interval
                         i.save()
-                        result = 'Estimate using constant'
+                        result = 'Estimate using default value'
                         return result
 
                     funcs = [firstFunc, secondFunc, thirdFunc, fourthFunc]
