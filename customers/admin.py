@@ -11,8 +11,14 @@ import pytz
 from django import forms
 
 class InputField(forms.Form):
-    default_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False,
-        label='')
+    meter_serial_number = forms.CharField(max_length=25, required=False)
+    logical_channel = forms.CharField(max_length=16, required=False)
+    channel_number = forms.DecimalField(max_digits=3, decimal_places=0, required=False)     # must contain leading zeros
+    rcc_period = forms.CharField(max_length=20, required=False)
+    energy_flow_direction = forms.ChoiceField(choices=[('E', 'Export'),('I', 'Import')], initial='E', required=False)
+    consumption_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False, label='Consumption Value', help_text='Default consumption to use')
+    uom = forms.ChoiceField(choices=UOM_CHOICES, initial='KWH', required=False)
+    
 
 # Register your models here.
 @admin.register(Customers)

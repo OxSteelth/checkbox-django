@@ -500,7 +500,7 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
         if 'Contents' in result:
             for item in result['Contents']:
                 files = item['Key'].split(from_key + "/")[1]	# uses '/' as separator for items in list
-                if files!='': result.append(files)
+                if files!='': filenames.append(files)
         else:
             task_result['Result'] = ['No files found']
     
