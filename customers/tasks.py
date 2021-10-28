@@ -571,7 +571,7 @@ def raiseMissing():
     MissingHalfHourReads.objects.all().delete()
 
     df = custom_sql("   \
-        WITH md AS (SELECT MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), MAX(u.finalled_date)) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id))  \
+        WITH md AS (SELECT MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), CASE WHEN MAX(u.finalled_date) IS NULL AND MAX(o.from_datetime) IS NULL THEN NOW() - INTERVAL '2 DAYS' ELSE MAX(u.finalled_date) END) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id))  \
 		SELECT      \
 			t1.id,  \
 	        t1.meter_serial_number,     \
@@ -589,7 +589,7 @@ def raiseMissing():
 		FROM generate_series( (SELECT start_date from md)::timestamptz,     \
 					        (SELECT end_date from md)::timestamptz,     \
 					            '30 minutes'::interval) cal     \
-        CROSS JOIN (SELECT u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), MAX(u.finalled_date))::date end_date      \
+        CROSS JOIN (SELECT u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), CASE WHEN MAX(u.finalled_date) IS NULL AND MAX(o.from_datetime) IS NULL THEN NOW() - INTERVAL '2 DAYS' ELSE MAX(u.finalled_date) END)::date end_date      \
 			        FROM customers_halfhourreads o      \
                     RIGHT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)        \
 		   	        GROUP BY u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction) t1       \
