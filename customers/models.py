@@ -140,6 +140,7 @@ class Customers(models.Model):
             if result=='CanSupply':
                 # property address
                 self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
+                self.address_property_name = self.address_property_name if self.address_property_name != '' else None
                 self.address_unit = data[0]['Address']['PhysicalAddressUnit']
                 self.address_number = data[0]['Address']['PhysicalAddressNumber']
                 self.address_street = data[0]['Address']['PhysicalAddressStreet']

@@ -573,7 +573,7 @@ def raiseMissing():
     df = custom_sql("   \
         WITH md AS (SELECT MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), CASE WHEN MAX(u.finalled_date) IS NULL AND MAX(o.from_datetime) IS NULL THEN NOW() - INTERVAL '2 DAYS' ELSE MAX(u.finalled_date) END) end_date FROM customers_halfhourreads o LEFT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id))  \
 		SELECT      \
-			t1.id,  \
+			t1.id icp_identifier_id,  \
 	        t1.meter_serial_number,     \
 			t1.logical_channel,     \
 	        t1.channel_number,      \
