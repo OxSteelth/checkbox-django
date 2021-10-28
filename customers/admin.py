@@ -117,38 +117,38 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
     date_hierarchy = 'from_datetime'
-    list_filter = ('icp_identifier','reading_type',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active','reading_type',)
 
 @admin.register(MidnightReads)
 class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
     date_hierarchy = 'channel_total_at_datetime'
-    list_filter = ('icp_identifier','channel_total_reading_type',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active','channel_total_reading_type',)
 
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
     date_hierarchy = 'timestamp'
-    list_filter = ('icp_identifier','reading_type',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active','reading_type',)
 
 @admin.register(CustomerInvoices)
 class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     resource_class = CustomerInvoicesResource
     list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active')
 
 class RsIcpListAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active',)
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
 class MissingHalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
-    list_filter = ('icp_identifier',)
+    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active')
     date_hierarchy = 'from_datetime'
     actions = ['estimate','update']
 
