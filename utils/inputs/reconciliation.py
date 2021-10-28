@@ -67,12 +67,16 @@ def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', save
 		p.expect('sftp> ')
 		ls = [os.path.basename(a).decode('utf-8') for a in p.before.split()[2:]]
 		# Get list of old RM files
-		s3_objects = s3.list_objects_v2(Bucket=bucket, Prefix=savepath)
+		s3 = boto3.client('s3')
+		paginator = s3.get_paginator('list_objects_v2')
+		pages = paginator.paginate(Bucket=bucket, Prefix=savepath)
+
 		ls_old = []
-		if 'Contents' in s3_objects:
-			for item in s3_objects['Contents']:
-				files = item['Key'].split(savepath + "/")[1]     # uses '/' as separator for items in list
-				if files!='' : ls_old.append(files)
+		for page in pages:
+			if 'Contents' in page:
+				for item in page['Contents']:
+					files = item['Key'].split(savepath + "/")[1]	# uses '/' as separator for items in list
+					if files!='': ls_old.append(files)
 
 		ls = [i for i in ls if i.strip('.gz') not in ls_old]
 

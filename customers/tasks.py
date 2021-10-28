@@ -200,15 +200,19 @@ def vect_reads():
 def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
     
     task_result = {}
-    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
+    
+    s3 = boto3.client('s3')
+    paginator = s3.get_paginator('list_objects_v2')
+    pages = paginator.paginate(Bucket=bucket, Prefix=from_key)
 
     filenames = []
-    if 'Contents' in result:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
-            if files!='' : filenames.append(files)
-    else:
-        task_result['Result'] = ['No files found']
+    for result in pages:
+        if 'Contents' in result:
+            for item in result['Contents']:
+                files = item['Key'].split(from_key + "/")[1]	# uses '/' as separator for items in list
+                if files!='': filenames.append(files)
+        else:
+            task_result['Result'] = ['No files found']
 
     if filenames!=[]:
             
@@ -249,15 +253,18 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
 def ihub_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
     
     task_result = {}
-    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
+    s3 = boto3.client('s3')
+    paginator = s3.get_paginator('list_objects_v2')
+    pages = paginator.paginate(Bucket=bucket, Prefix=from_key)
 
-    filenames = []    
-    if 'Contents' in result:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]
-            if files!='' : filenames.append(files)
-    else:
-        task_result['Result'] = ['No files found']
+    filenames = []
+    for result in pages:
+        if 'Contents' in result:
+            for item in result['Contents']:
+                files = item['Key'].split(from_key + "/")[1]	# uses '/' as separator for items in list
+                if files!='': filenames.append(files)
+        else:
+            task_result['Result'] = ['No files found']
     
     if filenames!=[]:
         for f in filenames:
@@ -293,15 +300,18 @@ def ihub_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
 def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
     
     task_result = {}
-    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
+    s3 = boto3.client('s3')
+    paginator = s3.get_paginator('list_objects_v2')
+    pages = paginator.paginate(Bucket=bucket, Prefix=from_key)
 
     filenames = []
-    if 'Contents' in result:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]     # uses '/' as separator for items in list
-            if files!='': filenames.append(files)
-    else:
-        task_result['Result'] = ['No files found']
+    for result in pages:
+        if 'Contents' in result:
+            for item in result['Contents']:
+                files = item['Key'].split(from_key + "/")[1]	# uses '/' as separator for items in list
+                if files!='': filenames.append(files)
+        else:
+            task_result['Result'] = ['No files found']
 
     if filenames!=[]:
         filenames = [f for f in filenames if f.endswith('.new')]
@@ -481,15 +491,18 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
     
     task_result = {}
-    result = s3.list_objects_v2(Bucket=bucket, Prefix=from_key)
+    s3 = boto3.client('s3')
+    paginator = s3.get_paginator('list_objects_v2')
+    pages = paginator.paginate(Bucket=bucket, Prefix=from_key)
 
-    filenames = []    
-    if 'Contents' in result:
-        for item in result['Contents']:
-            files = item['Key'].split(from_key + "/")[1]
-            if files!='' : filenames.append(files)
-    else:
-        task_result['Result'] = ['No files found']
+    filenames = []
+    for result in pages:
+        if 'Contents' in result:
+            for item in result['Contents']:
+                files = item['Key'].split(from_key + "/")[1]	# uses '/' as separator for items in list
+                if files!='': result.append(files)
+        else:
+            task_result['Result'] = ['No files found']
     
     if filenames!=[]:
         for f in filenames:
