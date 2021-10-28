@@ -15,6 +15,3 @@ urlpatterns = [
 
 ]
 
-admin.site.site_header = 'Tensor NZ Ltd'
-admin.site.site_title = 'CheckBox'
-admin.site.site_url = '/'

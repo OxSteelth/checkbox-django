@@ -26,3 +26,8 @@ urlpatterns += [
     path('accounts/', include('django.contrib.auth.urls')),
 ]
 
+admin.site.site_header = 'Tensor NZ Ltd'
+admin.site.site_title = 'Tensor NZ Ltd'
+admin.site.index_title = 'CheckBox Dashboard'
+admin.site.enable_nav_sidebar = True
+admin.site.site_url = '/'
