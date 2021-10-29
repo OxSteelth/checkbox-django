@@ -19,7 +19,7 @@ class HeaderRecord(models.Model):
     report_period_end_date = models.DateField(verbose_name="Report period end date")
     report_month = models.CharField(max_length=6, verbose_name="Report month")
     utility_type = models.CharField(max_length=1, choices=[("G", "Gas"),("E","Electricity")], verbose_name="Utility type")
-    file_status = models.CharField(max_length=1, choices=FILE_STATUS, default='I', verbose_name="File status")
+    file_status = models.CharField(max_length=1, choices=FILE_STATUS, default='X', verbose_name="File status")
 
     class Meta:
         verbose_name_plural = "Header Record HDR"

@@ -7,7 +7,8 @@ from django.db.models.functions import TruncDate
 from django.db.models.functions.datetime import ExtractDay
 
 from utils.inputs.credentials import *
-from datetime import datetime
+from datetime import date, datetime
+import calendar
 import pandas as pd
 import re
 import csv
@@ -218,8 +219,6 @@ def s_eiep1(billing_month, billing_year, network):
 
     return df
 
-
-
 def s_eiep3(billing_month, billing_year, network):
 
     fields = [
@@ -276,9 +275,7 @@ def s_eiep3(billing_month, billing_year, network):
 
     return df
 
-
-
-def s_eiep4(billing_month, billing_year, network):
+def s_eiep4(billing_month, billing_year, network, file_status='I'):
 
     fields = [
                 'icp_identifier',
@@ -306,17 +303,6 @@ def s_eiep4(billing_month, billing_year, network):
                 'medical_restriction_type',
                 
             ]
-
-    qs = Customers.objects.filter(
-        Q(start_date__year=billing_year, start_date__month=billing_month, network=network) |
-        Q(finalled_date__year=billing_year, finalled_date__month=billing_month, network=network)
-        )
-
-    # Construct data frame
-    qs = qs.values(*fields,)
-    qs.order_by(*fields,)
-    df = pd.DataFrame(list(qs))
-
     cols = [
         'detail_record_type',
         'icp_identifier',
@@ -343,22 +329,61 @@ def s_eiep4(billing_month, billing_year, network):
         'customer_title',
         'customer_lastname',
         'customer_firstname',
-        'finalled_date',
-        ]
+        'finalled_date',]
 
-    if len(df) > 0:
-        df['customer_name'] = (df['customer_firstname'] + ' ' + df['customer_lastname']).str.strip()
+    if file_status=='X':
+        # All customer changes (new, finalled) during billing month
+        qs_inc = Customers.objects.filter(
+            Q(network = network),
+            Q(start_date__year=billing_year,start_date__month=billing_month) | Q(finalled_date__year = billing_year, finalled_date__month = billing_month),
+        )
+        # Construct data frame for incremental records
+        qs_inc = qs_inc.values(*fields,)
+        qs_inc.order_by(*fields,)
+        inc = pd.DataFrame(list(qs_inc))
 
-        df.insert(0, 'detail_record_type', value='DET')
-        df.insert(0, 'phone_number_work', value='')
-        df.insert(0, 'phone_number_fax', value='')
-        df.insert(0, 'postal_free_form', value='')
-        df.insert(0, 'postal_box', value='')
-        df.insert(0, 'postal_address_country', value='New Zealand')
-        df.insert(0, 'consumer_no', value='')
+        if len(inc) > 0:
+            inc['customer_name'] = (inc['customer_firstname'] + ' ' + inc['customer_lastname']).str.strip()
 
-        df = df[cols]
-    else:
-        df = pd.DataFrame(columns=cols)
+            inc.insert(0, 'detail_record_type', value='DET')
+            inc.insert(0, 'phone_number_work', value='')
+            inc.insert(0, 'phone_number_fax', value='')
+            inc.insert(0, 'postal_free_form', value='')
+            inc.insert(0, 'postal_box', value='')
+            inc.insert(0, 'postal_address_country', value='New Zealand')
+            inc.insert(0, 'consumer_no', value='')
+
+            df = inc[cols]
+        else:
+            df = pd.DataFrame(columns=cols)
+
+    elif (file_status=='I') or (file_status=='R'):
+        # All active customers during billing month
+        som_date = datetime(billing_year, billing_month, 1).date()
+        eom_date = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date()
+        qs_replace = Customers.objects.filter(
+            Q(start_date__lte = eom_date,
+            network = network),
+            Q(finalled_date = None) | Q(finalled_date__gte = som_date),
+        )
+        # Construct dataframe for replacement records
+        qs_replace = qs_replace.values(*fields,)
+        qs_replace.order_by(*fields,)
+        replace = pd.DataFrame(list(qs_replace))
+
+        if len(replace) > 0:
+            replace['customer_name'] = (replace['customer_firstname'] + ' ' + replace['customer_lastname']).str.strip()
+
+            replace.insert(0, 'detail_record_type', value='DET')
+            replace.insert(0, 'phone_number_work', value='')
+            replace.insert(0, 'phone_number_fax', value='')
+            replace.insert(0, 'postal_free_form', value='')
+            replace.insert(0, 'postal_box', value='')
+            replace.insert(0, 'postal_address_country', value='New Zealand')
+            replace.insert(0, 'consumer_no', value='')
+
+            df = replace[cols]
+        else:
+            df = pd.DataFrame(columns=cols)
 
     return df

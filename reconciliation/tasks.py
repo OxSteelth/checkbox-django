@@ -175,13 +175,13 @@ def create_submission_files(month, year):
 
 def create_eiep_files(month, year):
 
-	network_result = {}
+	task_result = {}
 
 	for rec_participant in list(Customers.objects.all().values_list('network',flat=True).distinct()):
-		
-		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
 
-		# Upload to database
+		# (1) Prepare EIEP1 file
+		task_result['EIEP1'] = {}
+		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
 		cols = [f.name for f in EIEP1._meta.get_fields()][1:]
 		data = Dataset(headers=cols)
 		data.extend(df.to_records(index=True))
@@ -191,13 +191,29 @@ def create_eiep_files(month, year):
 		errors = [result.has_validation_errors(), result.has_errors()]
 		
 		if any(errors):
-			network_result[rec_participant] = result.invalid_rows
-
+			task_result['EIEP1'][rec_participant] = result.invalid_rows
 		else:
 			result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
-			network_result[rec_participant] = result.totals
-	
-	return network_result
+			task_result['EIEP1'][rec_participant] = result.totals
+
+		# (2) Prepare EIEP4 file
+		task_result['EIEP4'] = {}
+		df = s_eiep4(billing_month=month, billing_year=year, network=rec_participant, file_status='X')		# default to 'X' replace new/changed ICPs
+		cols = [f.name for f in EIEP4._meta.get_fields()][1:]
+		data = Dataset(headers=cols)
+		data.extend(df.to_records(index=False))
+		eiepResource = EIEP4Resource()
+		result = eiepResource.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+		errors = [result.has_validation_errors(), result.has_errors()]
+
+		if any(errors):
+			task_result['EIEP4'][rec_participant] = result.invalid_rows
+		else:
+			result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
+			task_result['EIEP4'][rec_participant] = result.totals
+
+	return task_result
 
 # PERIODIC TASKS
 @app.task

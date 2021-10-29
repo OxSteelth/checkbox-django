@@ -42,3 +42,4 @@ class BillingForm(forms.Form):
     recipient_participant = forms.ChoiceField(choices=NETWORK_CODES)
     billing_month = forms.ChoiceField(choices=MONTH_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).month)
     billing_year = forms.ChoiceField(choices=YEAR_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).year)
+    file_status = forms.ChoiceField(choices=FILE_STATUS, initial='R')

@@ -285,8 +285,8 @@ def create_eiep4(request):
             billing_month = int(cd.get('billing_month'))
             billing_year = int(cd.get('billing_year'))
             recipient_participant = cd.get('recipient_participant')
-           
-            df = s_eiep4(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
+            file_status = cd.get('file_status')
+            df = s_eiep4(billing_month=billing_month, billing_year=billing_year, network=recipient_participant, file_status=file_status)
             # Upload to database
             cols = [f.name for f in EIEP4._meta.get_fields()][1:]
             data = Dataset(headers=cols)
@@ -571,7 +571,7 @@ def export_eiep4(request):
             
             return response
 
-    form = HeaderRecordForm(initial={'file_type': 'CUSIN', 'eiep_version': 11})
+    form = HeaderRecordForm(initial={'file_type': 'CUSIN', 'eiep_version': 11, 'file_status': 'X'})
 
     context = {
         "form":form
@@ -824,7 +824,7 @@ def send_eiep4(request):
 
             return redirect('/network/')
 
-    form = HeaderRecordForm(initial={'file_type': 'CUSIN', 'eiep_version': 11})
+    form = HeaderRecordForm(initial={'file_type': 'CUSIN', 'eiep_version': 11, 'file_status': 'X'})
 
     context = {
         "form":form
