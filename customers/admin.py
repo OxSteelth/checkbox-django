@@ -17,7 +17,7 @@ class InputField(forms.Form):
     channel_number = forms.DecimalField(max_digits=3, decimal_places=0, required=False)     # must contain leading zeros
     rcc_period = forms.CharField(max_length=20, required=False)
     energy_flow_direction = forms.ChoiceField(choices=[('E', 'Export'),('I', 'Import')], initial='E', required=False)
-    consumption_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False, label='Consumption Value', help_text='Default consumption to use')
+    consumption_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False, label='Consumption Value KWH', help_text='Default value to use for consumption')
     uom = forms.ChoiceField(choices=UOM_CHOICES, initial='KWH', required=False)
     
 
@@ -119,6 +119,8 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         qs.latest('from_datetime__date')
         return qs.latest('from_datetime__date')['daily_value']
 
+    daily_export.short_description = 'Daily Export KWH'
+
 
 @admin.register(HalfHourReads)
 class HalfHourReadsAdmin(ImportExportActionModelAdmin):
@@ -158,9 +160,282 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
     list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active')
     date_hierarchy = 'from_datetime'
-    actions = ['estimate','update']
+    actions = ['estimate_mr','estimate_rr','estimate_hhr','estimate_default','update']
 
-    def estimate(self, request, queryset):
+    def estimate_mr(self, request, queryset):
+            
+        # Initial setup of data
+        if 'apply' in request.POST:
+            result = {}
+            for i in queryset:
+
+                def firstFunc():
+                    # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
+                    exante_obj = MidnightReads.objects.get(
+                        channel_total_at_datetime__year=(i.from_datetime - pd.DateOffset(days=1)).year,
+                        channel_total_at_datetime__month=(i.from_datetime - pd.DateOffset(days=1)).month,
+                        channel_total_at_datetime__day=(i.from_datetime - pd.DateOffset(days=1)).day,
+
+                        icp_identifier__icp_identifier=i.icp_identifier,
+                        meter_serial_number=i.meter_serial_number,
+                        channel_number=i.channel_number,
+                        logical_channel=i.logical_channel,
+                        rcc_period=i.rcc_period,
+                        energy_flow_direction=i.energy_flow_direction,
+                        )
+
+                    expost_obj = MidnightReads.objects.get(
+                        channel_total_at_datetime__year=(i.from_datetime + pd.DateOffset(days=1)).year,
+                        channel_total_at_datetime__month=(i.from_datetime + pd.DateOffset(days=1)).month,
+                        channel_total_at_datetime__day=(i.from_datetime + pd.DateOffset(days=1)).day,
+
+                        icp_identifier__icp_identifier=i.icp_identifier,
+                        meter_serial_number=i.meter_serial_number,
+                        channel_number=i.channel_number,
+                        logical_channel=i.logical_channel,
+                        rcc_period=i.rcc_period,
+                        energy_flow_direction=i.energy_flow_direction,
+                        )
+
+                    daily_change = (float(expost_obj.channel_total_read) - float(exante_obj.channel_total_read)) / 2
+
+                    start_time = datetime.datetime(
+                        year=i.from_datetime.year,
+                        month=i.from_datetime.month,
+                        day=i.from_datetime.day,
+                        hour=23,
+                        minute=59,
+                        )
+                    
+                    end_time = datetime.datetime(
+                        year=i.from_datetime.year,
+                        month=i.from_datetime.month,
+                        day=i.from_datetime.day,
+                        hour=0,
+                        minute=0,
+                        )
+
+                    timezone = pytz.timezone(settings.TIME_ZONE)
+                    start_time = timezone.localize(start_time)
+                    end_time = timezone.localize(end_time)
+                    obj_datetime = timezone.localize(i.from_datetime)
+
+                    total_time = start_time - end_time
+                    total_intervals = int(round(total_time.seconds / 60 / 60)) * 2
+                    
+                    value = round(daily_change / total_intervals, 4)
+                    i.consumption_value = value
+                    i.uom = exante_obj.uom
+                    
+                    i.hhr_flag = 'Y'
+                    i.reading_type = 'E'
+                    i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
+                    
+                    td = obj_datetime - end_time
+                    int_datetime = int(((td.seconds / 60) / 30) + 1)
+                    i.interval_number = int_datetime
+                    
+                    i.save()
+                    
+                    result = 'SUCCESS'
+
+                    return result
+               
+                try:
+                    result[i] = firstFunc()
+                except Exception as e:
+                    result[i] = e
+                    print('Error: ', e)
+                    self.message_user(request, result[i], level=messages.ERROR)
+                    break
+        
+            self.message_user(request, 'SUCCESS', level=messages.INFO) if all(x=='SUCCESS' for x in result.values()) else None
+            return redirect('/admin/customers/missinghalfhourreads/')
+
+        context = {
+            "action_name": "estimate_mr",
+            "button_text": "Estimate rows",
+            "objects": queryset,
+            "title":"Estimate missing data using Midnight Reads",
+            }
+
+        return render(request, 'admin/confirm.html', context)
+
+    estimate_mr.short_description = "Estimate data - MR Method"
+
+    def estimate_rr(self, request, queryset):
+            
+        # Initial setup of data
+        if 'apply' in request.POST:
+            result = {}
+            for i in queryset:
+
+                def secondFunc():
+                    # If no midnight read available, use Register Reads
+                    exante_obj = RegisterReads.objects.get(
+                        timestamp__year=(i.from_datetime - pd.DateOffset(days=1)).year,
+                        timestamp__month=(i.from_datetime - pd.DateOffset(days=1)).month,
+                        timestamp__day=(i.from_datetime - pd.DateOffset(days=1)).day,
+
+                        icp_identifier__icp_identifier=i.icp_identifier,
+                        meter_serial_number=i.meter_serial_number,
+                        register_number=i.channel_number,
+                        logical_channel=i.logical_channel,
+                        rcc_period=i.rcc_period,
+                        energy_flow_direction=i.energy_flow_direction,
+                        )
+
+                    expost_obj = RegisterReads.objects.get(
+                        timestamp__year=(i.from_datetime + pd.DateOffset(days=1)).year,
+                        timestamp__month=(i.from_datetime + pd.DateOffset(days=1)).month,
+                        timestamp__day=(i.from_datetime + pd.DateOffset(days=1)).day,
+
+                        icp_identifier__icp_identifier=i.icp_identifier,
+                        meter_serial_number=i.meter_serial_number,
+                        register_number=i.channel_number,
+                        logical_channel=i.logical_channel,
+                        rcc_period=i.rcc_period,
+                        energy_flow_direction=i.energy_flow_direction,
+                        )
+
+                    daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
+
+                    start_time = datetime.datetime(
+                        year=i.from_datetime.year,
+                        month=i.from_datetime.month,
+                        day=i.from_datetime.day,
+                        hour=23,
+                        minute=59,
+                        )
+                    
+                    end_time = datetime.datetime(
+                        year=i.from_datetime.year,
+                        month=i.from_datetime.month,
+                        day=i.from_datetime.day,
+                        hour=0,
+                        minute=0,
+                        )
+
+                    timezone = pytz.timezone(settings.TIME_ZONE)
+                    start_time = timezone.localize(start_time)
+                    end_time = timezone.localize(end_time)
+                    obj_datetime = timezone.localize(i.from_datetime)
+
+                    total_time = start_time - end_time
+                    total_intervals = int(round(total_time.seconds / 60 / 60)) * 2
+                    
+                    value = round(daily_change / total_intervals, 4)
+                    i.consumption_value = value
+                    i.uom = exante_obj.uom
+                    
+                    i.hhr_flag = 'Y'
+                    i.reading_type = 'E'
+                    i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
+                    
+                    td = obj_datetime - end_time
+                    int_datetime = int(((td.seconds / 60) / 30) + 1)
+                    i.interval_number = int_datetime
+                    
+                    i.save()
+                    result = 'SUCCESS'
+                    return result
+               
+                try:
+                    result[i] = secondFunc()
+                except Exception as e:
+                    result[i] = e
+                    print('Error: ', e)
+                    self.message_user(request, result[i], level=messages.ERROR)
+                    break
+            self.message_user(request, 'SUCCESS', level=messages.INFO) if all(x=='SUCCESS' for x in result.values()) else None
+            return redirect('/admin/customers/missinghalfhourreads/')
+
+        context = {
+            "action_name": "estimate_rr",
+            "button_text": "Estimate rows",
+            "objects": queryset,
+            "title":"Estimate missing data based on Register Reads",
+            }
+
+        return render(request, 'admin/confirm.html', context)
+
+    estimate_rr.short_description = "Estimate data - RR Method"
+
+    def estimate_hhr(self, request, queryset):
+            
+        # Initial setup of data
+        if 'apply' in request.POST:
+            result = {}
+            for i in queryset:
+
+                def thirdFunc():
+                    # If no Midnight or Register Reads available, use most recent weekday with actual data:
+                    PrevWeekValue = HalfHourReads.objects.filter(
+                                # from_datetime__year=(i.from_datetime).year,
+                                # from_datetime__month=(i.from_datetime).month,
+
+                                from_datetime__hour=(i.from_datetime).hour,
+                                from_datetime__minute=(i.from_datetime).minute,
+                                from_datetime__second=(i.from_datetime).second,
+
+                                from_datetime__week_day=[1,2,3,4,5,6,7,1][i.from_datetime.isoweekday()],
+
+                                icp_identifier__icp_identifier=i.icp_identifier,
+                                meter_serial_number=i.meter_serial_number,
+                                channel_number=i.channel_number,
+                                logical_channel=i.logical_channel,
+                                rcc_period=i.rcc_period,
+                                energy_flow_direction=i.energy_flow_direction,
+                        ).order_by('-from_datetime').first()
+
+                    i.consumption_value = PrevWeekValue.consumption_value
+                    i.uom = PrevWeekValue.uom
+                    
+                    i.hhr_flag = PrevWeekValue.hhr_flag
+                    i.reading_type = 'E'
+                    i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
+
+                    start_time = datetime.datetime(
+                        year=i.from_datetime.year,
+                        month=i.from_datetime.month,
+                        day=i.from_datetime.day,
+                        hour=0,
+                        minute=0,
+                        )
+
+                    timezone = pytz.timezone(settings.TIME_ZONE)
+                    start_time = timezone.localize(start_time)
+                    from_time = timezone.localize(i.from_datetime)
+                    td = from_time - start_time
+                    interval = int(((td.total_seconds() / 60) / 30) + 1)
+                    i.interval_number = interval
+                    i.save()
+                    result = 'SUCCESS'
+                    return result
+               
+                try:
+                    result[i] = thirdFunc()
+                except Exception as e:
+                    result[i] = e
+                    print('Error: ', e)
+                    self.message_user(request, result[i], level=messages.ERROR)
+                    break
+
+            self.message_user(request, 'SUCCESS', level=messages.INFO) if all(x=='SUCCESS' for x in result.values()) else None
+            return redirect('/admin/customers/missinghalfhourreads/')
+
+        context = {
+            "action_name": "estimate_hhr",
+            "button_text": "Estimate rows",
+            "objects": queryset,
+            "title":"Estimate missing data using HHRs",
+            }
+
+        return render(request, 'admin/confirm.html', context)
+
+    estimate_hhr.short_description = "Estimate data - HHR Method"
+
+    def estimate_default(self, request, queryset):
             
         # Initial setup of data
         form = InputField()
@@ -171,200 +446,18 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
 
             if form.is_valid():
                 cd = form.cleaned_data
-                default_value = cd.get('default_value')
-
+                result = {}
                 for i in queryset:
 
-                    def firstFunc():
-                        # If midnight read available for either side of present day, apportion based on daily consumption, evenly spread across missing intervals
-                        exante_obj = MidnightReads.objects.get(
-                            channel_total_at_datetime__year=(i.from_datetime - pd.DateOffset(days=1)).year,
-                            channel_total_at_datetime__month=(i.from_datetime - pd.DateOffset(days=1)).month,
-                            channel_total_at_datetime__day=(i.from_datetime - pd.DateOffset(days=1)).day,
+                    def fourthFunc(cd):
 
-                            icp_identifier__icp_identifier=i.icp_identifier,
-                            meter_serial_number=i.meter_serial_number,
-                            channel_number=i.channel_number,
-                            logical_channel=i.logical_channel,
-                            rcc_period=i.rcc_period,
-                            energy_flow_direction=i.energy_flow_direction,
-                            )
+                        i.consumption_value = cd.get('consumption_value')
+                        i.energy_flow_direction = cd.get('energy_flow_direction')
+                        i.meter_serial_number = cd.get('meter_serial_number')
+                        i.logical_channel = cd.get('logical_channel')
+                        i.channel_number = cd.get('channel_number')
+                        i.rcc_period = cd.get('rcc_period')
 
-                        expost_obj = MidnightReads.objects.get(
-                            channel_total_at_datetime__year=(i.from_datetime + pd.DateOffset(days=1)).year,
-                            channel_total_at_datetime__month=(i.from_datetime + pd.DateOffset(days=1)).month,
-                            channel_total_at_datetime__day=(i.from_datetime + pd.DateOffset(days=1)).day,
-
-                            icp_identifier__icp_identifier=i.icp_identifier,
-                            meter_serial_number=i.meter_serial_number,
-                            channel_number=i.channel_number,
-                            logical_channel=i.logical_channel,
-                            rcc_period=i.rcc_period,
-                            energy_flow_direction=i.energy_flow_direction,
-                            )
-
-                        daily_change = (float(expost_obj.channel_total_read) - float(exante_obj.channel_total_read)) / 2
-
-                        start_time = datetime.datetime(
-                            year=i.from_datetime.year,
-                            month=i.from_datetime.month,
-                            day=i.from_datetime.day,
-                            hour=23,
-                            minute=59,
-                            )
-                        
-                        end_time = datetime.datetime(
-                            year=i.from_datetime.year,
-                            month=i.from_datetime.month,
-                            day=i.from_datetime.day,
-                            hour=0,
-                            minute=0,
-                            )
-
-                        timezone = pytz.timezone(settings.TIME_ZONE)
-                        start_time = timezone.localize(start_time)
-                        end_time = timezone.localize(end_time)
-                        obj_datetime = timezone.localize(i.from_datetime)
-
-                        total_time = start_time - end_time
-                        total_intervals = int(round(total_time.seconds / 60 / 60)) * 2
-                        
-                        value = round(daily_change / total_intervals, 4)
-                        i.consumption_value = value
-                        i.uom = exante_obj.uom
-                        
-                        i.hhr_flag = 'Y'
-                        i.reading_type = 'E'
-                        i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
-                        
-                        td = obj_datetime - end_time
-                        int_datetime = int(((td.seconds / 60) / 30) + 1)
-                        i.interval_number = int_datetime
-                        
-                        i.save()
-                        
-                        result = 'Estimate used midnight read'
-
-                        return result
-
-                    def secondFunc():
-                        # If no midnight read available, use Register Reads
-                        exante_obj = RegisterReads.objects.get(
-                            timestamp__year=(i.from_datetime - pd.DateOffset(days=1)).year,
-                            timestamp__month=(i.from_datetime - pd.DateOffset(days=1)).month,
-                            timestamp__day=(i.from_datetime - pd.DateOffset(days=1)).day,
-
-                            icp_identifier__icp_identifier=i.icp_identifier,
-                            meter_serial_number=i.meter_serial_number,
-                            register_number=i.channel_number,
-                            logical_channel=i.logical_channel,
-                            rcc_period=i.rcc_period,
-                            energy_flow_direction=i.energy_flow_direction,
-                            )
-
-                        expost_obj = RegisterReads.objects.get(
-                            timestamp__year=(i.from_datetime + pd.DateOffset(days=1)).year,
-                            timestamp__month=(i.from_datetime + pd.DateOffset(days=1)).month,
-                            timestamp__day=(i.from_datetime + pd.DateOffset(days=1)).day,
-
-                            icp_identifier__icp_identifier=i.icp_identifier,
-                            meter_serial_number=i.meter_serial_number,
-                            register_number=i.channel_number,
-                            logical_channel=i.logical_channel,
-                            rcc_period=i.rcc_period,
-                            energy_flow_direction=i.energy_flow_direction,
-                            )
-
-                        daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
-
-                        start_time = datetime.datetime(
-                            year=i.from_datetime.year,
-                            month=i.from_datetime.month,
-                            day=i.from_datetime.day,
-                            hour=23,
-                            minute=59,
-                            )
-                        
-                        end_time = datetime.datetime(
-                            year=i.from_datetime.year,
-                            month=i.from_datetime.month,
-                            day=i.from_datetime.day,
-                            hour=0,
-                            minute=0,
-                            )
-
-                        timezone = pytz.timezone(settings.TIME_ZONE)
-                        start_time = timezone.localize(start_time)
-                        end_time = timezone.localize(end_time)
-                        obj_datetime = timezone.localize(i.from_datetime)
-
-                        total_time = start_time - end_time
-                        total_intervals = int(round(total_time.seconds / 60 / 60)) * 2
-                        
-                        value = round(daily_change / total_intervals, 4)
-                        i.consumption_value = value
-                        i.uom = exante_obj.uom
-                        
-                        i.hhr_flag = 'Y'
-                        i.reading_type = 'E'
-                        i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
-                        
-                        td = obj_datetime - end_time
-                        int_datetime = int(((td.seconds / 60) / 30) + 1)
-                        i.interval_number = int_datetime
-                        
-                        i.save()
-                        result = 'Estimate using register reads'
-                        return result
-
-                    def thirdFunc():
-                        # If no Midnight or Register Reads available, use most recent weekday with actual data:
-                        PrevWeekValue = HalfHourReads.objects.filter(
-                                    # from_datetime__year=(i.from_datetime).year,
-                                    # from_datetime__month=(i.from_datetime).month,
-
-                                    from_datetime__hour=(i.from_datetime).hour,
-                                    from_datetime__minute=(i.from_datetime).minute,
-                                    from_datetime__second=(i.from_datetime).second,
-
-                                    from_datetime__week_day=[1,2,3,4,5,6,7,1][i.from_datetime.isoweekday()],
-
-                                    icp_identifier__icp_identifier=i.icp_identifier,
-                                    meter_serial_number=i.meter_serial_number,
-                                    channel_number=i.channel_number,
-                                    logical_channel=i.logical_channel,
-                                    rcc_period=i.rcc_period,
-                                    energy_flow_direction=i.energy_flow_direction,
-                            ).order_by('-from_datetime').first()
-
-                        i.consumption_value = PrevWeekValue.consumption_value
-                        i.uom = PrevWeekValue.uom
-                        
-                        i.hhr_flag = PrevWeekValue.hhr_flag
-                        i.reading_type = 'E'
-                        i.to_datetime = i.from_datetime + pd.DateOffset(minutes=29, seconds=59)
-
-                        start_time = datetime.datetime(
-                            year=i.from_datetime.year,
-                            month=i.from_datetime.month,
-                            day=i.from_datetime.day,
-                            hour=0,
-                            minute=0,
-                            )
-
-                        timezone = pytz.timezone(settings.TIME_ZONE)
-                        start_time = timezone.localize(start_time)
-                        from_time = timezone.localize(i.from_datetime)
-                        td = from_time - start_time
-                        interval = int(((td.total_seconds() / 60) / 30) + 1)
-                        i.interval_number = interval
-                        i.save()
-                        result = 'Estimate used latest half hour read'
-                        return result
-
-                    def fourthFunc(default=default_value):
-
-                        i.consumption_value = default
                         i.uom = 'KWH'
                         
                         i.hhr_flag = 'Y'
@@ -386,36 +479,32 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                         interval = int(((td.total_seconds() / 60) / 30) + 1)
                         i.interval_number = interval
                         i.save()
-                        result = 'Estimate using default value'
+                        result = 'SUCCESS'
                         return result
 
-                    funcs = [firstFunc, secondFunc, thirdFunc, fourthFunc]
-                    
-                    for f in funcs:
-                        try:
-                            result = f()
-                    
-                        except Exception as e:
-                            print('Error: ', e)
+                    try:
+                        result[i] = fourthFunc(cd)
+                    except Exception as e:
+                        result[i] = e
+                        print('Error: ', e)
+                        self.message_user(request, result[i], level=messages.ERROR)
+                        break
 
-                        else:
-                            break
-                
-                self.message_user(request, result)
+                self.message_user(request, 'SUCCESS', level=messages.INFO) if all(x=='SUCCESS' for x in result.values()) else None
 
                 return redirect('/admin/customers/missinghalfhourreads/')
 
         context = {
             "form":form,
-            "action_name": "estimate",
+            "action_name": "estimate_default",
             "button_text": "Estimate rows",
             "objects": queryset,
-            "title":"Estimate missing data",
+            "title":"Estimate missing data using a default value",
             }
 
         return render(request, 'admin/confirm.html', context)
 
-    estimate.short_description = "Estimate missing data rows"
+    estimate_default.short_description = "Estimate data - Default Value Method"
 
     def update(self, request, queryset):
 
@@ -455,7 +544,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    update.short_description = "Update estimated missing data"
+    update.short_description = "Update values in DB"
 
 
 admin.site.register(MissingHalfHourReads, MissingHalfHourReadsAdmin)
