@@ -15,7 +15,7 @@ from utils.inputs.registry import *
 from utils.inputs.credentials import *
 
 @app.task
-def getRgstFiles():
+def get_rgst_files():
     # GET REGISTRY NOTIFICATIONS    
     task_result = {}
     ls_1, ls_2, ls_3 = [], [], []

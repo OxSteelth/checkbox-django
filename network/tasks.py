@@ -8,7 +8,7 @@ from utils.inputs.registry import *
 from utils.inputs.credentials import *
 
 @app.task
-def getEiepFiles():
+def get_eiep():
     # GET EIEP FILE NOTIFICATIONS    
     task_result = {}
     ls = []
