@@ -529,7 +529,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                 )
 
                 row_entry.save()
-                # new_obj.delete()
+                new_obj.delete()
 
             self.message_user(request, 'Missing rows estimates updated to main DB')
 

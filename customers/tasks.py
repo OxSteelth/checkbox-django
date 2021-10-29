@@ -578,7 +578,7 @@ def custom_sql(query_statement):
     return df
 
 @app.task
-def raiseMissing():
+def raise_missing():
 
     taskresult = {}
     MissingHalfHourReads.objects.all().delete()
@@ -645,7 +645,7 @@ def raiseMissing():
 
 
 @app.task
-def updateBillingCustomers():
+def update_billing_customers():
 
     json_response = XeroRequestsCustomers()
     print(json_response)

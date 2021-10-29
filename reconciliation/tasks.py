@@ -201,7 +201,7 @@ def create_eiep_files(month, year):
 
 # PERIODIC TASKS
 @app.task
-def getFromRM():
+def get_from_rm():
 	result = {}
 	key = 'reconciliation/from_rm'
 	# Get all files from RM
@@ -294,7 +294,7 @@ def getFromRM():
 	return result
 
 @app.task
-def monthEndBilling():
+def month_end():
 	# runs (1) draft invoicing, (2) creation of submission files to RM, (3) creation of EIEP files for Network Operators 
 	result = {}
 
