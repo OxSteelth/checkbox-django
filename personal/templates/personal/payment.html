@@ -24,9 +24,7 @@ alertify.genericDialog || alertify.dialog('genericDialog',function(){
             return {
                 focus:{
                     element:function(){
-                        return this.elements.body.querySelector(this.get('selector'));
                     },
-                    select:true
                 },
                 options:{
                     basic:false,
@@ -40,7 +38,6 @@ alertify.genericDialog || alertify.dialog('genericDialog',function(){
             };
         },
         settings:{
-            selector:undefined,
         }
     };
 });
@@ -55,28 +52,24 @@ alertify.genericDialog || alertify.dialog('genericDialog',function(){
 </script>
 
 <script>
-//get the closable setting value.
-var closable = alertify.alert().setting('closable');
 //grab the dialog instance using its parameter-less constructor then set multiple settings at once.
-alertify.confirm().setting('basic', true);
-
 
   function showDebit() {
-    var x = document.getElementById("debit");
+    var x = document.getElementById("debit-text");
     event.preventDefault();
-    alertify.confirm('To verify your new payment details we take a $4.99 withdrawal. We\'ll credit the $4.99 to your next bill. When you click the button below, you will be taken to a secure external website to complete payment.', function(){
+    alertify.confirm(x, function(){
       window.location = "{% url 'direct_debit_payment' customer_obj.id %}";
-    }, function(){
-      })
-      .setting({
-        'basic': false,
-        'maximizable':false,
-        'resizable':false,
-        'padding':true,
-        'title':'Pay by Direct Debit',
-        'overflow':false,
-        'movable':false,
-    });
+      }, function(){
+        })
+        .setting({
+          'basic': false,
+          'maximizable':false,
+          'resizable':false,
+          'padding':true,
+          'title':'Pay by Direct Debit',
+          'overflow':false,
+          'movable':false,
+      });
 
   }
 </script>
@@ -213,7 +206,6 @@ var loading = function(isLoading) {
 
   }
     
-
 </script>
 
 {% endblock %}
@@ -288,14 +280,22 @@ var loading = function(isLoading) {
               </div>
         </div>
 
-        <div id="credit" class="hidden">
-            <!-- Display a payment form -->
+        <div class="hidden">
+            <!-- Display a payment form as modal -->
+            <div id="debit-text" class="text-left text-md-center">
+              <p class="py-1 px-0 px-md-0">
+                To verify your new payment details we take a $4.99 withdrawal.
+              </p>
+              <p class="py-1 px-0 px-md-0">
+                We'll credit the $4.99 to your next bill. When you click the button below, you will be taken to a secure external website to complete payment.
+              </p>
+            </div>
             <form id="payment-form">
               {% csrf_token %}
               <div class="container">
                 <div class="row py-3">
                     <p class="py-3 px-3 px-md-0 text-left text-md-center">To verify your new payment details we take a $4.99 withdrawal. We’ll credit the $4.99 to your next bill.</p>
-                    <p class="py-3 px-3 px-md-0 text-left text-md-center">Please enter your credit card details to complete your payment.</p>
+                    <p class="py-3 px-3 px-md-3 text-left text-md-center">Please enter your credit card details to complete payment.</p>
                     <div id="card-element" class="form-control"></div>
                 </div>
                   <div class="row px-3 px-md-0 align-items-md-center justify-content-md-center text-md-center">
@@ -306,11 +306,11 @@ var loading = function(isLoading) {
                   </div>
                 </div>
               <div class="row">
-                <div class="col">
-                  <p id="card-error" role="alert"></p>
-                  <p class="result-message hidden">
-                      Payment succeeded, please wait while we finish processing your application.
-                  </p>
+                <div class="col text-center">
+                  <small id="card-error" role="alert"></small>
+                  <small class="result-message hidden text-center">
+                      Payment succeeded. Please wait while we finish processing your application.
+                  </small>
                 </div>
               </div>
             </form>

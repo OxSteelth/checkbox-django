@@ -73,25 +73,23 @@
 $("#register").submit(function(event){
     event.preventDefault(); // cancel submit
 
-    var pre = document.createElement('pre');
+    var pre = document.getElementById('pre');
     // custom style.
-    pre.style.maxHeight = "400px";
-    pre.style.margin = "0";
-    pre.style.padding = "12px 24px 30px 24px";
-    pre.style.whiteSpace = "pre-line";
-    pre.style.textAlign = "justify";
-    pre.style.fontFamily = "Montserrat, sans-serif";
+    // pre.style.maxHeight = "400px";
+    // pre.style.margin = "0";
+    // pre.style.padding = "12px 24px 30px 24px";
+    // pre.style.whiteSpace = "pre-line";
+    // pre.style.textAlign = "justify";
+    // pre.style.fontFamily = "Montserrat, sans-serif";
 
-    pre.appendChild(document.createTextNode($('#la').text()));
+    // pre.appendChild(document.createTextNode($('#la').text()));
 
     alertify.confirm(pre, function (e) {
         if (e) {
             // user clicked "ok"
-            // alertify.success("Accepted");
             $("#register")[0].submit(); // submit form skipping jQuery bound handler
         } else {
-            // user clicked "cancel"
-            // alertify.error("Declined");
+            // user clicked "cancel" Do Nothing
         }
     }).set({title:"Disclaimer"}).set({labels:{ok:'Accept', cancel: 'Decline'}, padding: false});
 });
@@ -182,12 +180,18 @@ $("#register").submit(function(event){
                     <!-- reCAPTCHA input -->
                     <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
 
-                    <div id="la" style="display:none;">
-                        I understand that this information is being collected so 3T POWER can provide me with info on pricing and the contracting agreement to supply me with electricity.
-                        
-                        By submitting this form, I acknowledge that all the information I have supplied is correct, to the best of my knowledge, and I (pending my intial payment) agree to take the supply of electricity from 3T POWER on its Terms and Conditions.
-
-                        I also acknowledge that the details set out in the quote may be subject to final confirmation, which will be communicated to me via the phone or email, and will also form part of my contract with 3T POWER.
+                    <div class="hidden">
+                        <div id="pre" class="container px-3 py-3 text-left text-md-center">
+                            <p class="py-1">
+                            By submitting this form, I understand that this information is being collected in accordance with 3T POWER's <a target="_blank" href="{% url 'privacy'%}">Privacy Policy</a>.
+                            </p>
+                            <p class="py-1">
+                            I acknowledge that all the information I have supplied is correct, to the best of my knowledge. I agree to take the supply of electricity from 3T POWER on its <a target="_blank" href="{% url 'terms'%}">Standard Terms and Conditions</a>.
+                            </p>
+                            <p class="py-1">
+                            I acknowledge that the details set out in the quote above may be subject to final confirmation, which will be communicated to me either via phone or email. I understand that any further communications about my plan will also form part of my contract with 3T POWER.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="pt-3 form-actions">
