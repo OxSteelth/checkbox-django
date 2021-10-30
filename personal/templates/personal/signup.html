@@ -42,9 +42,6 @@
     // function that hides/shows field_four based upon field_three value
     function check_field_value(new_val) {
         if(new_val != 'MI') {
-            // #id_field_four should be actually the id of the HTML element
-            // that surrounds everything you want to hide.  Since you did
-            // not post your HTML I can't finish this part for you.
             $('#id_proposed_transfer_date').addClass('d-none');
             $('#id_previous_address').addClass('d-none');
         } else {
@@ -52,7 +49,6 @@
             $('#id_previous_address').removeClass('d-none');
         }
     }
-
 
 
     // this is executed once when the page loads

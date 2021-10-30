@@ -14,20 +14,71 @@
 
 <!-- Script to manage Credit Card button !-->
 <script>
+alertify.genericDialog || alertify.dialog('genericDialog',function(){
+    return {
+        main:function(content){
+            this.setContent(content);
+            this.resizeTo('60%','50%');
+        },
+        setup:function(){
+            return {
+                focus:{
+                    element:function(){
+                        return this.elements.body.querySelector(this.get('selector'));
+                    },
+                    select:true
+                },
+                options:{
+                    basic:false,
+                    maximizable:false,
+                    resizable:false,
+                    padding:false,
+                    title:'Pay by Credit Card or Debit Card',
+                    overflow:false,
+                    movable:false,
+                }
+            };
+        },
+        settings:{
+            selector:undefined,
+        }
+    };
+});
+
   function showCredit() {
     var x = document.getElementById("credit");
-    if (x.classList.contains("hidden")) {
-      document.querySelector("#credit").classList.remove("hidden");
-      stripe_payment();
-      event.preventDefault();
-      return false;
-    } else {
-      document.querySelector("#credit").classList.add("hidden");
-      event.preventDefault();
-      return false;
-    }
+    event.preventDefault();
+    alertify.genericDialog ($('#payment-form')[0]).set('selector', 'input[type="text"]');
+    stripe_payment();
   }
 
+</script>
+
+<script>
+//get the closable setting value.
+var closable = alertify.alert().setting('closable');
+//grab the dialog instance using its parameter-less constructor then set multiple settings at once.
+alertify.confirm().setting('basic', true);
+
+
+  function showDebit() {
+    var x = document.getElementById("debit");
+    event.preventDefault();
+    alertify.confirm('To verify your new payment details we take a $4.99 withdrawal. We\'ll credit the $4.99 to your next bill. When you click the button below, you will be taken to a secure external website to complete payment.', function(){
+      window.location = "{% url 'direct_debit_payment' customer_obj.id %}";
+    }, function(){
+      })
+      .setting({
+        'basic': false,
+        'maximizable':false,
+        'resizable':false,
+        'padding':true,
+        'title':'Pay by Direct Debit',
+        'overflow':false,
+        'movable':false,
+    });
+
+  }
 </script>
 
 <!-- Stripe Custom Payment Flow-->
@@ -65,7 +116,7 @@
             color: "#32325d",
             fontFamily: 'Montserrat, sans-serif',
             fontSmoothing: "antialiased",
-            fontSize: "14px",
+            fontSize: "12px",
             "::placeholder": {
             color: "#32325d"
             }
@@ -227,35 +278,34 @@ var loading = function(isLoading) {
                 <p>By submitting this application, I have read and acknowledged 3T POWER’s standard Terms and Conditions and Privacy Policy for electricity supply.</p>
             </div>
             <div class="p-3">
-                <p>Please select your payment method:</p>
+                <p>Please select your preferred payment method below:</p>
+                {% comment %} href="{% url 'direct_debit_payment' customer_obj.id %}" {% endcomment %}
                 <div>
-                  <a href="{% url 'direct_debit_payment' customer_obj.id %}">Direct Debit</a>
+                  <a href="" onclick="showDebit()">Pay by Direct Debit</a>
                 </div>
                 <div>
-                  <a href="" onclick="showCredit()">Credit Card/Debit Card</a>
+                  <a href="" onclick="showCredit()">Pay by Credit Card or Debit Card</a>
                 </div>
               </div>
-        </div>
-
-        <div id="debit" class="hidden">
-
         </div>
 
         <div id="credit" class="hidden">
             <!-- Display a payment form -->
             <form id="payment-form">
               {% csrf_token %}
-              <div class="row">
-                <div class="col-md-6">
-                  <div id="card-element" class="form-control"></div>
+              <div class="container">
+                <div class="row py-3">
+                    <p class="py-3 px-3 px-md-0 text-left text-md-center">To verify your new payment details we take a $4.99 withdrawal. We’ll credit the $4.99 to your next bill.</p>
+                    <p class="py-3 px-3 px-md-0 text-left text-md-center">Please enter your credit card details to complete your payment.</p>
+                    <div id="card-element" class="form-control"></div>
                 </div>
-                <div class="col-md-6">
-                  <button id="submit" class="btn btn-outline-secondary">
-                      <div class="spinner hidden" id="spinner"></div>
-                      <span id="button-text">Pay now</span>
-                  </button>
+                  <div class="row px-3 px-md-0 align-items-md-center justify-content-md-center text-md-center">
+                    <button id="submit" class="btn btn-outline-secondary">
+                        <div class="spinner hidden" id="spinner"></div>
+                        <span id="button-text">Pay now</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
               <div class="row">
                 <div class="col">
                   <p id="card-error" role="alert"></p>

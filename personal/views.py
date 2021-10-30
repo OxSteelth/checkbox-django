@@ -655,7 +655,6 @@ def customer_payment(request, pk):
         fixd_con, vari_kwh = None, None
 
     if request.method == 'POST':
-
         print('Stripe function called')
 
         # Initialise Stripe
@@ -714,9 +713,10 @@ def direct_debit_payment(request, pk):
 
     customer_obj = NewCustomerSignUp.objects.get(id=pk)
     # Initialise GoCardless
+    gc_env = 'sandbox' if 'sandbox' in settings.GC_ACCESS_TOKEN else ('live' if 'live' in settings.GC_ACCESS_TOKEN else None)
     client = gocardless_pro.Client(
         access_token=settings.GC_ACCESS_TOKEN,
-        environment='live')  # Change this to 'live' when you are ready to go live.
+        environment=gc_env)  # Change this to 'live' when you are ready to go live.
 
     domain = 'http://' + request.get_host() if request.get_host()=='127.0.0.1:8000' else 'https://' + request.get_host()
     reverse_url = reverse('complete_debit', kwargs={'pk': customer_obj.id})
@@ -755,9 +755,10 @@ def complete_debit(request, pk):
         fixd_con, vari_kwh = None, None
 
     # Initialise GoCardless
+    gc_env = 'sandbox' if 'sandbox' in settings.GC_ACCESS_TOKEN else ('live' if 'live' in settings.GC_ACCESS_TOKEN else None)
     client = gocardless_pro.Client(
         access_token=settings.GC_ACCESS_TOKEN,
-        environment='live')  # Change this to 'live' when you are ready to go live.
+        environment=gc_env)  # Change this to 'live' when you are ready to go live.
 
     # Return user to payment confirmed page once GC API returns successful payment mandate
     try:
@@ -842,7 +843,6 @@ def complete_debit(request, pk):
         messages.error(request, 'Oops, something\'s gone wrong. Please try again')
         
         return redirect('customer_payment', customer_obj.id)
-
 
 def complete_credit(request, pk):
 
