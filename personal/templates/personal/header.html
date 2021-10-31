@@ -143,19 +143,6 @@
 				<a class="nav-link" href='/account/'>ACCOUNT</a>
 			</li>
 			{% endif %}
-			{% if user|has_group:"admin" %}
-			<li class="nav-item dropdown">
-				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				CHECKBOX
-				</a>
-				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-				<a class="dropdown-item px-lg-3" href='/customers/'>CUSTOMERS {% if event_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ event_notifications.count }}</span>{% endif %} {% if missing_data.count > 0 %}<span class="badge badge-dark align-middle">{{ missing_data.count }}</span>{% endif %}</a>
-				<a class="dropdown-item px-lg-3" href='/switching/'>SWITCHING {% if registry_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ registry_notifications.count }}</span>{% endif %} {% if switch_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ switch_notifications.count }}</span>{% endif %}</a>
-				<a class="dropdown-item px-lg-3" href='/reconciliation/'>RECONCILIATION {% if reconciliation_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ reconciliation_notifications.count }}</span>{% endif %}</a>
-				<a class="dropdown-item px-lg-3" href='/network/'>NETWORK {% if network_notifications.count > 0 %}<span class="badge badge-dark align-middle">{{ network_notifications.count }}</span>{% endif %}</a>
-				</div>
-			</li>
-			{% endif %}
 			<li class="nav-item dropdown">
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 				CONTACT

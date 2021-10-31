@@ -8,23 +8,6 @@ from utils.inputs import choices
 YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
 MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
 
-class EventNotificationsForm(forms.ModelForm):
-
-    class Meta:
-        model = EventNotifications
-        fields = (
-            'date_received',
-            'filepath',
-            'filename',
-            'comment')
-        labels = {
-            'date_received': 'Date received',
-            'filepath': 'File path',
-            'filename' : 'Filename',
-            'comment' : 'Comment',
-        }
-
-
 class YearMonthForm(forms.Form):
 
     month = forms.ChoiceField(choices=MONTH_CHOICES)

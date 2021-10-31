@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from customers.views import create_invoice
 from reconciliation.views import create_billed, create_hhraggr, create_hhrvols, create_icpdays
+from network.views import create_eiep1, create_eiep3, create_eiep4
 from django.contrib.sitemaps.views import sitemap
 from .sitemaps import StaticViewSitemap, PostSitemap
 
@@ -19,6 +20,9 @@ urlpatterns = [
     path('admin/reconciliation/create_billed/', create_billed, name='create_billed'),
     path('admin/reconciliation/create_hhraggr/', create_hhraggr, name='create_hhraggr'),
 
+    path('admin/network/create_eiep1/', create_eiep1, name='create_eiep1'),
+    path('admin/network/create_eiep3/', create_eiep3, name='create_eiep3'),
+    path('admin/network/create_eiep4/', create_eiep4, name='create_eiep4'),
 
     path('', include('personal.urls')),
     path('customers/', include('customers.urls')),
