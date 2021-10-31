@@ -1,24 +1,15 @@
 from django.contrib import admin
-import reconciliation.models
+from django.contrib import messages
+from .forms import *
 from reconciliation.resource import *
 from import_export.admin import ImportExportModelAdmin
 from django.shortcuts import render, redirect
-
+from django.urls import path
 import datetime
 import calendar
 from django import forms
 
 from utils.inputs.reconciliation import *
-
-# Generic Classes
-
-YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
-MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
-
-class HeaderForm(forms.Form):
-    comment = forms.CharField(max_length=32, strip=True, required=False, 
-        widget=forms.TextInput(attrs={'placeholder': 'Enter any comments.'}),
-        label='')
 
 # Register your models here.
 
@@ -169,6 +160,58 @@ class HHRVolsAdmin(ImportExportModelAdmin):
 
     send.short_description = "Send via SFTP"
 
+    def get_urls(self):
+            urls = super().get_urls()
+            my_urls = [
+                path('create_hhrvols/', self.admin_site.admin_view(self.create_hhrvols), name='create_hhrvols')
+            ]
+            return my_urls + urls
+    
+    def create_hhrvols(self, request):
+        request.current_app = self.admin_site.name
+
+        form = BillingForm(request.POST)
+
+        if 'apply' in request.POST:
+
+            if form.is_valid():
+
+                cd = form.cleaned_data
+                billing_month = int(cd.get('month'))
+                billing_year = int(cd.get('year'))
+
+                df = s_hhrvols(billing_month=billing_month, billing_year=billing_year)
+                tp = len(df.columns) + len(df.index.levels)
+                cols = [f.name for f in HHRVols._meta.get_fields()][1:tp]
+                cols.append(HHRVols._meta.get_fields()[-1].name)
+
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                resource_hhrvols = HHRVolsResource()
+                result = resource_hhrvols.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.error("Error", result.invalid_rows)
+
+                else:
+                    result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                form = BillingForm()
+
+                return redirect('/admin/reconciliation/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create HHRVOLS submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
 
 @admin.register(ICPDays)
 class ICPDaysAdmin(ImportExportModelAdmin):
@@ -289,6 +332,54 @@ class ICPDaysAdmin(ImportExportModelAdmin):
             return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_icpdays/', self.admin_site.admin_view(self.create_icpdays), name='create_icpdays')
+        ]
+        return my_urls + urls
+
+    def create_icpdays(self, request):
+        request.current_app = self.admin_site.name
+
+        form = BillingForm(request.POST)
+
+        if request.method=='POST':
+            if form.is_valid():
+                cd = form.cleaned_data
+                billing_month = int(cd.get('month'))
+                billing_year = int(cd.get('year'))
+
+                df = s_icpdays(billing_month=billing_month, billing_year=billing_year)
+                cols = [f.name for f in ICPDays._meta.get_fields()][1:]
+
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                resource_icpdays = ICPDaysResource()
+                result = resource_icpdays.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.error("Error", result.invalid_rows)
+
+                else:
+                    result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                form = BillingForm()
+
+                return redirect('/admin/reconciliation/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create ICPDAYS submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
 
 
 @admin.register(Billed)
@@ -411,6 +502,56 @@ class BilledAdmin(ImportExportModelAdmin):
 
     send.short_description = "Send via SFTP"
 
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_billed/', self.admin_site.admin_view(self.create_billed), name='create_billed')
+        ]
+        return my_urls + urls
+
+    def create_billed(self, request):
+        request.current_app = self.admin_site.name
+        form = BillingForm(request.POST)
+
+        if request.method=='POST':
+            if form.is_valid():
+
+                cd = form.cleaned_data
+                billing_month = int(cd.get('month'))
+                billing_year = int(cd.get('year'))
+
+                df = s_billed(billing_month=billing_month, billing_year=billing_year)
+
+                cols = [f.name for f in Billed._meta.get_fields()][1:]
+
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                resource_billed = BilledResource()
+                result = resource_billed.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.error("Error", result.invalid_rows)
+
+                else:
+                    result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                form = BillingForm()
+
+                return redirect('/admin/reconciliation/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create BILLED submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
+
 @admin.register(HHRAggr)
 class HHRAggrAdmin(ImportExportModelAdmin):
     resource_class = HHRAggrResource
@@ -531,6 +672,54 @@ class HHRAggrAdmin(ImportExportModelAdmin):
             return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_hhraggr/', self.admin_site.admin_view(self.create_hhraggr), name='create_hhraggr')
+        ]
+        return my_urls + urls
+
+    def create_hhraggr(self, request):
+        request.current_app = self.admin_site.name
+
+        form = BillingForm(request.POST)
+
+        if request.method=='POST':
+            if form.is_valid():
+                cd = form.cleaned_data
+                billing_month = int(cd.get('month'))
+                billing_year = int(cd.get('year'))
+
+                df = s_hhraggr(billing_month=billing_month, billing_year=billing_year)
+                cols = [f.name for f in HHRAggr._meta.get_fields()][1:]
+
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                resource_hhraggr = HHRAggrResource()
+                result = resource_hhraggr.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.error("Error", result.invalid_rows)
+
+                else:
+                    result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                form = BillingForm()
+
+                return redirect('/admin/reconciliation/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create HHRAGGR submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
 
 
 @admin.register(ReconciliationNotifications)

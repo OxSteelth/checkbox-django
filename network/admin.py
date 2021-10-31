@@ -1,35 +1,18 @@
 from django.contrib import admin
 from .models import *
 from .resource import *
+from .forms import *
 from import_export.admin import ImportExportModelAdmin
 from utils.inputs.network import *
-import datetime, calendar
+import calendar
 from django import forms
 from django.db.models.functions import TruncMonth
 from datetime import datetime
 from django.shortcuts import render, redirect
+from django.urls import path
 
-# Generic classes
-
-YEAR_CHOICES = [(r, r) for r in range(2020, date.today().year+1)]
-MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
-
-
-class HeaderRecordForm(forms.ModelForm):
-
-    class Meta:
-        model = HeaderRecord
-        fields = (
-            'file_type',
-            'eiep_version',
-            'file_status',
-            )
-        labels = {
-            'file_type': 'File type',
-            'eiep_version': 'EIEP version',
-            'file_status': 'File status',
-        }
-
+from django.contrib import messages
+from tablib import Dataset
 
 # Register your models here.
 @admin.register(EIEP1)
@@ -222,6 +205,61 @@ class EIEP1Admin(ImportExportModelAdmin):
 
     send.short_description = "Send via SFTP"
 
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_eiep1/', self.admin_site.admin_view(self.create_eiep1), name='create_eiep1')
+        ]
+        return my_urls + urls
+
+    def create_eiep1(self, request):
+        request.current_app = self.admin_site.name
+
+        if request.method == 'POST':
+            form = BillingForm(request.POST)
+
+            if form.is_valid():
+                cd = form.cleaned_data
+                billing_month = int(cd.get('billing_month'))
+                billing_year = int(cd.get('billing_year'))
+                recipient_participant = cd.get('recipient_participant')
+            
+                df = s_eiep1(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
+
+                # Upload to database
+                cols = [f.name for f in EIEP1._meta.get_fields()][1:]
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                eiepResource = EIEP1Resource()
+                result = eiepResource.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.warning(request, result.invalid_rows)
+
+                else:
+                    result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+
+                return redirect('/admin/network/')
+
+            else:
+                print("Check input")
+
+
+        form = BillingForm()
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create EIEP1 Detailed Billing & Volume Information submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
 
 @admin.register(EIEP3)
 class EIEP3Admin(ImportExportModelAdmin):
@@ -394,6 +432,60 @@ class EIEP3Admin(ImportExportModelAdmin):
         return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_eiep3/', self.admin_site.admin_view(self.create_eiep3), name='create_eiep3')
+        ]
+        return my_urls + urls
+
+    def create_eiep3(self, request):
+        request.current_app = self.admin_site.name
+
+        if request.method == 'POST':
+            form = BillingForm(request.POST)
+
+            if form.is_valid():
+                cd = form.cleaned_data
+                billing_month = int(cd.get('billing_month'))
+                billing_year = int(cd.get('billing_year'))
+                recipient_participant = cd.get('recipient_participant')
+            
+                df = s_eiep3(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
+            
+                # Upload to database
+                cols = [f.name for f in EIEP3._meta.get_fields()][1:]
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=True))
+                eiepResource = EIEP3Resource()
+                result = eiepResource.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.warning(request, result.invalid_rows)
+
+                else:
+                    result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                return redirect('/admin/network/')
+
+            else:
+                print("Check input")
+
+
+        form = BillingForm()
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create EIEP3 HH Metering Information submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
 
 
 @admin.register(EIEP4)
@@ -575,6 +667,60 @@ class EIEP4Admin(ImportExportModelAdmin):
         return render(request, 'admin/confirm.html', context)
 
     send.short_description = "Send via SFTP"
+
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_eiep4/', self.admin_site.admin_view(self.create_eiep4), name='create_eiep4')
+        ]
+        return my_urls + urls
+
+    def create_eiep4(self, request):
+        request.current_app = self.admin_site.name
+
+        if request.method == 'POST':
+            form = BillingForm(request.POST)
+
+            if form.is_valid():
+                cd = form.cleaned_data
+                billing_month = int(cd.get('billing_month'))
+                billing_year = int(cd.get('billing_year'))
+                recipient_participant = cd.get('recipient_participant')
+                file_status = cd.get('file_status')
+                df = s_eiep4(billing_month=billing_month, billing_year=billing_year, network=recipient_participant, file_status=file_status)
+                # Upload to database
+                cols = [f.name for f in EIEP4._meta.get_fields()][1:]
+                data = Dataset(headers=cols)
+                data.extend(df.to_records(index=False))
+                eiepResource = EIEP4Resource()
+                result = eiepResource.import_data(data, dry_run=True, raise_errors=True, use_transactions=True)
+
+                errors = [result.has_validation_errors(), result.has_errors()]
+                if any(errors):
+                    messages.warning(request, result.invalid_rows)
+
+                else:
+                    result = eiepResource.import_data(data, dry_run=False, use_transactions=True)
+                    messages.success(request, result.totals)
+
+                return redirect('/admin/network/')
+
+            else:
+                print("Check input")
+
+
+        form = BillingForm()
+
+        context = self.admin_site.each_context(request)
+        context.update({
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create EIEP4 Customer Information submission file",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
 
 @admin.register(NetworkNotifications)
 class NetworkNotificationsAdmin(ImportExportModelAdmin):

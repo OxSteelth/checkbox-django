@@ -3,6 +3,8 @@ from django.db.models import Sum, Q
 from django.db.models.functions import TruncDate
 from .models import *
 from .resource import *
+from .forms import *
+from reconciliation.tasks import raise_invoices
 from reversion.admin import VersionAdmin
 from import_export.admin import ImportExportActionModelAdmin
 from django.shortcuts import render, redirect
@@ -10,6 +12,8 @@ from django.conf import settings
 from django.contrib import messages
 import pytz
 from django import forms
+from django.urls import path
+
 
 class InputField(forms.Form):
     meter_serial_number = forms.CharField(max_length=25, required=False)
@@ -149,6 +153,50 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
     list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__active')
+
+    def get_urls(self):
+        urls = super().get_urls()
+        my_urls = [
+            path('create_invoice/', self.admin_site.admin_view(self.create_invoice), name='create_invoice')
+        ]
+        return my_urls + urls
+
+    def create_invoice(self, request):
+        request.current_app = self.admin_site.name
+
+        form = YearMonthForm()
+
+        if 'apply' in request.POST:
+
+            form = YearMonthForm(request.POST)
+
+            if form.is_valid():
+
+                cd = form.cleaned_data
+
+                # Prepare invoice import file
+                cd = form.cleaned_data
+                b_month = int(cd.get('month'))
+                b_year = int(cd.get('year'))
+
+                json_response = raise_invoices(month=b_month,year=b_year)
+
+                if json_response['Status']=='OK':
+                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                else:
+                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                    return redirect('/admin/customers/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+                "form": form,
+                "action_name": "create",
+                "button_text": "Create Now",
+                "title":"Create New Invoices",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
 
 class RsIcpListAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
