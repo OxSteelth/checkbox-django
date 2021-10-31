@@ -3,11 +3,13 @@ import json
 from utils.models import *
 from utils.inputs.choices import *
 from unidecode import unidecode
+import re
+import time
 
 PRIMARY_KEY = 'e5caed19b44744b482961f47fe0d0d12'
 SECONDARY_KEY = 'fc5ebb9ae2b14c18a8af0d74db6e143f'
 
-def getIDBySearch(streetNumber, streetName, suburbOrTown, region, PRIMARY_KEY = PRIMARY_KEY):
+def get_id_by_search(streetNumber, streetName, suburbOrTown, region, PRIMARY_KEY = PRIMARY_KEY):
     headers = {
         # Request headers
         'Ocp-Apim-Subscription-Key': PRIMARY_KEY,
@@ -33,8 +35,7 @@ def getIDBySearch(streetNumber, streetName, suburbOrTown, region, PRIMARY_KEY = 
 
     return data
 
-
-def getByID(id, PRIMARY_KEY = PRIMARY_KEY):
+def get_by_id(id, PRIMARY_KEY = PRIMARY_KEY):
 
     headers = {
         # Request headers
@@ -56,47 +57,129 @@ def getByID(id, PRIMARY_KEY = PRIMARY_KEY):
 
     return data
 
+def address_lookup(address, street_number, street_name, suburb, city, region):
+    try:
+        # if street # could not be found, get # from the 'address' field as the first digits
+        if street_number=='':
+            if ('/' in address) or ('-' in address):
+                location = [a for a in address.split(' ') if ('/' in a or '-' in a)][0]
+                location = location.split('/')[-1]
+                location = location.split('-')[-1]
+            elif ('/' not in address) and ('-' not in address):
+                location = [a for a in re.sub("[^0-9]", "", address).split(' ') if a.isdigit()][0]
+        elif street_number!='':
+            if street_number.isdigit():
+                street_number = street_number
+            elif ('/' not in street_number) and ('-' not in street_number):
+                street_number = re.sub("[^0-9]", "", street_number)
+            else:
+                street_number = street_number.split('/')[-1]
+                street_number = street_number.split('-')[-1]
+                street_number = re.sub("[^0-9]", "", street_number)
+        # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
+        if suburb=='':
+            suburb = ''
+            city = 'AUCKLAND'
+            region = ''
+        # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
+        elif suburb.upper()!='AUCKLAND':
+            suburb = ''
+            city = city
+            region = region
 
-def validateICPAsCustomer(id):
+        t_end = time.time() + 60 * 1        # 60 seconds timeout
+        while True and (time.time() < t_end):
+            property_choices = get_id_by_search(
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown=suburb,
+                region=city)
+            if not property_choices:
+                # if nothing is returned by Registry, just search for # and street name
+                property_choices = get_id_by_search(
+                streetNumber=street_number,
+                streetName=street_name,
+                suburbOrTown='',
+                region='AUCKLAND')
+            if 'Code' in property_choices:
+                # if 500 error is returned, try again, otherwise break loop
+                if property_choices['Code']==500:
+                    print('error')
+                    continue
+                else: break
+            else: break
+    except:
+        property_choices = None
+    
+    return property_choices
+
+def property_title(unit, number, street, suburb, region, property_desc):
+
+    if (unit != ''):
+        if (unit.isdigit()):
+            property_name_ = 'UNIT ' +  unit + ', '
+        elif (unit.isalpha() and len(unit)==1):
+            property_name_ = 'UNIT ' +  unit + ', '
+        else:
+            property_name_ =  unit + ', '
+    else:
+        property_name_ = ''
+    
+    if (number != ''):
+        if (number.isdigit()):
+            property_name_ += number + ' '
+        else:
+            property_name_ += number + ', '
+    else:
+        property_name_ = ''
+    
+    property_name_ += ((street + ', ') if street != '' else '')
+    property_name_ += ((suburb + ', ') if suburb != '' else '')
+    property_name_ += ((region) if region != '' else '')
+    property_name_ += ', ' + property_desc if property_desc!='' else ''
+    property_name_ = property_name_.title()
+
+    return property_name_
+
+def validate_customer(id):
     # Checks ICP using Registry API whether ICP meets our requirements to be our customer
     # returns either 'CanSupply', 'CannotSupply', or 'ValidationFailed'
-    data = getByID(id=id)
-    # print(data)
-
+    data = get_by_id(id=id)
     try:
-        networkPricingCode = data[0]['Pricing']['DistributorPriceCategoryCode']
-        lossCode = data[0]['Pricing']['DistributorLossCategoryCode']
-        mepCode = data[0]['Metering']['MeteringEquipmentProviderParticipantID']
+        network_pricing_code = data[0]['Pricing']['DistributorPriceCategoryCode']
+        loss_code = data[0]['Pricing']['DistributorLossCategoryCode']
+        mep_code = data[0]['Metering']['MeteringEquipmentProviderParticipantID']
         poc = data[0]['Network']['POC']
-        customerCategory = {
-            'DistributorPriceCategoryCode':networkPricingCode,
-            'MeteringEquipmentProviderParticipantID':mepCode,
-            'DistributorLossCategoryCode':lossCode,
+        customer_category = {
+            'DistributorPriceCategoryCode':network_pricing_code,
+            'MeteringEquipmentProviderParticipantID':mep_code,
+            'DistributorLossCategoryCode':loss_code,
             'POC':poc,
             }
 
-        propertynameUnit = data[0]['Address']['PhysicalAddressUnit']
-        propertynameNumber = data[0]['Address']['PhysicalAddressNumber']
-        propertynameStreet = data[0]['Address']['PhysicalAddressStreet']
-        propertynameSuburb = data[0]['Address']['PhysicalAddressSuburb']
-        propertynameRegion = data[0]['Address']['PhysicalAddressRegion']
+        property_name_unit = data[0]['Address']['PhysicalAddressUnit']
+        property_name_number = data[0]['Address']['PhysicalAddressNumber']
+        property_name_street = data[0]['Address']['PhysicalAddressStreet']
+        property_name_suburb = data[0]['Address']['PhysicalAddressSuburb']
+        property_name_region = data[0]['Address']['PhysicalAddressRegion']
 
-        propertyname = ('UNIT ' + propertynameUnit + ', ') if propertynameUnit != '' else ''
-        propertyname = propertyname + ((propertynameNumber + ' ') if propertynameNumber != '' else '')
-        propertyname = propertyname + ((propertynameStreet + ', ') if propertynameStreet != '' else '')
-        propertyname = propertyname + ((propertynameSuburb + ', ') if propertynameSuburb != '' else '')
-        propertyname = propertyname + ((propertynameRegion) if propertynameRegion != '' else '')
-        propertyname = propertyname.title()
+        property_name_ = property_title(
+                unit=property_name_unit,
+                number=property_name_number,
+                street=property_name_street,
+                suburb=property_name_suburb,
+                region=property_name_region,
+                property_desc='')
 
         id_status = [
             data[0]['ICPStatus'],           # Needs to be 2
             data[0]['Network']['NetworkParticipantID'],     # Needs to match one of NETWORK_CODES
             data[0]['Network']['ReconciliationType'],       # Does this need to be GN?
-            networkPricingCode,     # Needs to match
+            network_pricing_code,     # Needs to match
             data[0]['Trader']['TraderSwitchInProgress'],        # Needs to be False
             data[0]['Trader']['ProfileCode'],
             data[0]['Trader']['DailyUnmeteredkWh'],             # Needs to be 0 or null
-            mepCode,      # equals one of our listed MEP providers
+            mep_code,      # equals one of our listed MEP providers
             max([i['MeteringInstallationCategory'] for i in data[0]['Metering']['InstallationInformation']]),      # max category 1
             'HHR' in [i['MeteringInstallationType'] for i in data[0]['Metering']['InstallationInformation']],       # a HHR component exists
         ]
@@ -108,13 +191,13 @@ def validateICPAsCustomer(id):
 
         qs = NetworkPricingCategory.objects.all().distinct()
         qs = qs.values_list(*['price_category_code'], flat=True)
-        DistributorPriceCategoryCode = list(qs)
+        distributor_price_category_code = list(qs)
 
         checklist = [
             [2],
             [i for i,j in NETWORK_CODES],
             [i for i,j in RECONCILIATION_TYPE],
-            DistributorPriceCategoryCode,
+            distributor_price_category_code,
             [False],
             ['HHR','PV1','RPS','HHM'],
             [''],
@@ -127,8 +210,8 @@ def validateICPAsCustomer(id):
         # print([id_status[i] in v for i, v in enumerate(checklist)])
 
         if all([id_status[i] in v for i, v in enumerate(checklist)]):
-            return 'CanSupply', customerCategory, propertyname, data
+            return 'CanSupply', customer_category, property_name_, data
         else:
-            return 'CannotSupply', customerCategory, propertyname, data
+            return 'CannotSupply', customer_category, property_name_, data
     except Exception as e:
         return 'ValidationFailed', [str(e)], None, data

@@ -473,7 +473,7 @@ p, li, td, th{
 }
 
 #payment-form .btn:hover{
-  color:#333333;
+  color:#e33056ff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #e33056ff;
@@ -505,11 +505,13 @@ p, li, td, th{
 
 #card-element {
   border-radius: 4px 4px 0 0 ;
-  padding: 12px;
+  padding: auto;
+  margin: auto;
   border: 1px solid rgba(50, 50, 93, 0.1);
   height: 44px;
-  width: 100%;
+  width: 95%;
   background: white;
+  align-items: center;
 }
 
 #payment-request-button {

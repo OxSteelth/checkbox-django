@@ -1185,7 +1185,7 @@ def createNTSwitch(request):
             
             t_end = time.time() + 60 * 1
             while True and (time.time() < t_end):
-                result, customerCategory, propertyname, data = validateICPAsCustomer(id=icp_entry)
+                result, customer_category, property_name, data = validate_customer(id=icp_entry)
                 if 'Code' in data:
                     if data['Code']==500:
                         continue

@@ -22,7 +22,7 @@ from reconciliation.models import *
 from utils.models import *
 from utils.inputs.choices import *
 from .forms import ContactForm, JoinForm, SelectPropertyForm, NewCustomerSignUpForm
-from utils.inputs.registryapi import getIDBySearch, validateICPAsCustomer
+from utils.inputs.registryapi import get_id_by_search, validate_customer, property_title, address_lookup
 from utils.inputs.credentials import trader
 
 import requests
@@ -80,14 +80,14 @@ def property_search(request):
 
             t_end = time.time() + 60 * 1        # 60 seconds timeout
             while True and (time.time() < t_end):
-                property_choices = getIDBySearch(
+                property_choices = get_id_by_search(
                     streetNumber=street_number,
                     streetName=street_name,
                     suburbOrTown=suburb,
                     region=city)
                 if not property_choices:
                     # if nothing is returned by Registry, just search for # and street name
-                    property_choices = getIDBySearch(
+                    property_choices = get_id_by_search(
                     streetNumber=street_number,
                     streetName=street_name,
                     suburbOrTown='',
@@ -113,7 +113,7 @@ def check_icp(request):
 
         t_end = time.time() + 60 * 1
         while True and (time.time() < t_end):
-            result, customer_category, property_name, data = validateICPAsCustomer(id=str(request.data['id']))
+            result, customer_category, property_name, data = validate_customer(id=str(request.data['id']))
                        
             if 'Code' in data:
                 if data['Code']==500:
@@ -186,61 +186,6 @@ def api_data(request):
 
     return Response(serializer.data)
 
-
-
-# Create your views here.
-def address_lookup(form):
-
-    try:
-        # if street # could not be found, get street # from 'address' field as first digits
-        if form.cleaned_data['street_number']=='':
-            unitNumber = [str(s) for s in form.cleaned_data['address'].split(' ')][0]
-            unitNumber = unitNumber.split('/')[-1]
-            unitNumber = unitNumber.split('-')[-1]
-            street_number = [s for s in unitNumber if s.isdigit()][0]
-        elif form.cleaned_data['street_number']!='':
-            street_number = form.cleaned_data['street_number']
-                            
-        # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
-        if form.cleaned_data['suburb']=='':
-            suburb = ''
-            city = 'AUCKLAND'
-            region = ''
-        # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
-        elif all([form.cleaned_data['suburb']!='', form.cleaned_data['suburb'].upper()!='AUCKLAND']):
-            suburb = form.cleaned_data['suburb']
-            city = form.cleaned_data['city'] 
-            region = form.cleaned_data['region']
-
-        street_name = form.cleaned_data['street_name']
-
-        t_end = time.time() + 60 * 1        # 60 seconds timeout
-        while True and (time.time() < t_end):
-            property_choices = getIDBySearch(
-                streetNumber=street_number,
-                streetName=street_name,
-                suburbOrTown=suburb,
-                region=city)
-            if not property_choices:
-                # if nothing is returned by Registry, just search for # and street name
-                property_choices = getIDBySearch(
-                streetNumber=street_number,
-                streetName=street_name,
-                suburbOrTown='',
-                region='AUCKLAND')
-            if 'Code' in property_choices:
-                # if 500 error is returned, try again, otherwise break loop
-                if property_choices['Code']==500:
-                    print('error')
-                    continue
-                else: break
-            else: break
-    except:
-        property_choices = None
-    
-    return property_choices
-
-
 def index(request):
 
     request.session.clear_expired()
@@ -270,8 +215,15 @@ def index(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
-
-                property_choices = address_lookup(form)
+                
+                property_choices = address_lookup(
+                    address = form.cleaned_data['address'],
+                    street_number = form.cleaned_data['street_number'],
+                    street_name = form.cleaned_data['street_name'],
+                    suburb = form.cleaned_data['suburb'],
+                    city = form.cleaned_data['city'],
+                    region = form.cleaned_data['region']
+                )
 
                 if property_choices:
                     # create list of property choices from specific match
@@ -439,8 +391,15 @@ def join(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
-
-                property_choices = address_lookup(form)
+                
+                property_choices = address_lookup(
+                    address = form.cleaned_data['address'],
+                    street_number = form.cleaned_data['street_number'],
+                    street_name = form.cleaned_data['street_name'],
+                    suburb = form.cleaned_data['suburb'],
+                    city = form.cleaned_data['city'],
+                    region = form.cleaned_data['region']
+                )
 
                 if property_choices:
                     # create list of property choices from specific match
@@ -478,18 +437,25 @@ def select_property(request):
     if 'property_choices' in request.session:
         try:
             data = request.session['property_choices']
-            properties = {
-                x['ICPIdentifier']: 
-                (('UNIT ' + x['Address']['PhysicalAddressUnit'] + ', ') if x['Address']['PhysicalAddressUnit'] != '' else '') +
-                x['Address']['PhysicalAddressNumber'] + ' ' + x['Address']['PhysicalAddressStreet'] + ' ' +
-                x['Address']['PhysicalAddressSuburb'] + ' ' + x['Address']['PhysicalAddressRegion'] + ' ' +
-                x['Address']['PropertyNameOrDescription'] + ' ' +
-                x['ICPIdentifier'
-                ] for x in data
-            }
+            
+            properties = {}
+            for x in data:
+                property_name = property_title(
+                        unit=x['Address']['PhysicalAddressUnit'],
+                        number=x['Address']['PhysicalAddressNumber'],
+                        street=x['Address']['PhysicalAddressStreet'],
+                        suburb=x['Address']['PhysicalAddressSuburb'],
+                        region=x['Address']['PhysicalAddressRegion'],
+                        property_desc=x['Address']['PropertyNameOrDescription'])
+
+                property_name += ', ' + x['ICPIdentifier']
+                
+                properties[x['ICPIdentifier']] = property_name
+
             properties = [(i, properties[i]) for i in properties]
             properties.append(('ICP', 'None of the above? Enter your ICP below.'))
-        except TypeError:
+        except TypeError as e:
+            print(e)
             messages.info(request, "Oops, something's gone wrong. Please try again.")
             return redirect('/join/')
     else:
@@ -507,7 +473,7 @@ def select_property(request):
                 
                 t_end = time.time() + 60 * 1
                 while True and (time.time() < t_end):
-                    result, customerCategory, propertyName, data = validateICPAsCustomer(id=customericp)
+                    result, customerCategory, property_name, data = validate_customer(id=customericp)
                     if 'Code' in data:
                         if data['Code']==500:
                             continue
@@ -519,7 +485,7 @@ def select_property(request):
 
                 t_end = time.time() + 60 * 1
                 while True and (time.time() < t_end):
-                    result, customerCategory, property_name, data = validateICPAsCustomer(id=customericp)
+                    result, customerCategory, property_name, data = validate_customer(id=customericp)
                     if 'Code' in data:
                         if data['Code']==500:
                             continue
@@ -720,9 +686,8 @@ def direct_debit_payment(request, pk):
 
     domain = 'http://' + request.get_host() if request.get_host()=='127.0.0.1:8000' else 'https://' + request.get_host()
     reverse_url = reverse('complete_debit', kwargs={'pk': customer_obj.id})
-    
     redirect_flow = client.redirect_flows.create(params={
-        "description": str(customer_obj.proposed_plan),
+        "description": 'Plan ' + str(customer_obj.proposed_plan) + ' - Deposit of $4.99',
         "session_token": "SESS_" + str(customer_obj.icp_identifier).lower(),
         "success_redirect_url": domain + reverse_url,
         "prefilled_customer": {
