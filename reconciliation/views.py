@@ -666,8 +666,10 @@ def send_hhraggr(request):
 def create_hhrvols(request):
     form = BillingForm(request.POST)
 
-    if request.method=='POST':
+    if 'apply' in request.POST:
+
         if form.is_valid():
+
             cd = form.cleaned_data
             billing_month = int(cd.get('month'))
             billing_year = int(cd.get('year'))
@@ -692,9 +694,16 @@ def create_hhrvols(request):
 
             form = BillingForm()
 
-            return redirect('/reconciliation/')
+            return redirect('/admin/reconciliation/')
 
-    return render(request, 'reconciliation/createview.html', {"form": form})
+    context = {
+        "form": form,
+        "action_name": "create",
+        "button_text": "Create Now",
+        "title":"Create HHRVOLS submission file",
+    }
+
+    return render(request, 'admin/confirm.html', context)
 
 @login_required
 @allowed_users(allowed_roles=['admin'])
@@ -725,9 +734,16 @@ def create_icpdays(request):
 
             form = BillingForm()
 
-            return redirect('/reconciliation/')
+            return redirect('/admin/reconciliation/')
 
-    return render(request, 'reconciliation/createview.html', {"form": form})
+    context = {
+        "form": form,
+        "action_name": "create",
+        "button_text": "Create Now",
+        "title":"Create ICPDAYS submission file",
+    }
+
+    return render(request, 'admin/confirm.html', context)
 
 @login_required
 @allowed_users(allowed_roles=['admin'])
@@ -760,10 +776,16 @@ def create_billed(request):
 
             form = BillingForm()
 
-            return redirect('/reconciliation/')
+            return redirect('/admin/reconciliation/')
 
+    context = {
+        "form": form,
+        "action_name": "create",
+        "button_text": "Create Now",
+        "title":"Create BILLED submission file",
+    }
 
-    return render(request, 'reconciliation/createview.html', {"form": form})
+    return render(request, 'admin/confirm.html', context)
 
 @login_required
 @allowed_users(allowed_roles=['admin'])
@@ -795,9 +817,16 @@ def create_hhraggr(request):
 
             form = BillingForm()
 
-            return redirect('/reconciliation/')
+            return redirect('/admin/reconciliation/')
 
-    return render(request, 'reconciliation/createview.html', {"form": form})
+    context = {
+        "form": form,
+        "action_name": "create",
+        "button_text": "Create Now",
+        "title":"Create HHRAGGR submission file",
+    }
+
+    return render(request, 'admin/confirm.html', context)
 
 
 

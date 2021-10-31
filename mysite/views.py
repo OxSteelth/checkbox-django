@@ -2,57 +2,10 @@ from customers.models import *
 from switching.models import *
 from network.models import *
 from reconciliation.models import *
-from django.shortcuts import render, redirect
 from utils.models import *
 from utils.inputs.choices import *
 from utils.inputs.credentials import trader
-import datetime, calendar
-from django import forms
 from utils.inputs.xerorequests import *
-from reconciliation.tasks import raise_invoices
-from django.contrib import messages
-
-YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
-MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
-
-class YearMonthForm(forms.Form):
-
-    month = forms.ChoiceField(choices=MONTH_CHOICES)
-    year = forms.ChoiceField(choices=YEAR_CHOICES)
-
-def create_invoice(request):
-
-    form = YearMonthForm()
-
-    if 'apply' in request.POST:
-
-        form = YearMonthForm(request.POST)
-
-        if form.is_valid():
-
-            cd = form.cleaned_data
-
-            # Prepare invoice import file
-            cd = form.cleaned_data
-            b_month = int(cd.get('month'))
-            b_year = int(cd.get('year'))
-
-            json_response = raise_invoices(month=b_month,year=b_year)
-
-            if json_response['Status']=='OK':
-                messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
-            else:
-                messages.add_message(request, messages.ERROR, str(json_response['Status']))
-                return redirect('/admin/customers/')
-
-    context = {
-            "form": form,
-            "action_name": "create",
-            "button_text": "Create Now",
-            "title":"Create New Invoices",
-    }
-
-    return render(request, 'admin/confirm.html', context)
 
 def notification_context(request):
     if request.user.is_authenticated:

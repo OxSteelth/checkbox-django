@@ -11,7 +11,7 @@ from django.db.models.fields import DecimalField
 from django.contrib.auth.decorators import login_required
 from personal.decorators import allowed_users
 from django.http import HttpResponse
-
+from reconciliation.tasks import raise_invoices
 from customers.models import *
 from customers.resource import *
 from customers.forms import *
@@ -22,6 +22,43 @@ import datetime
 import calendar
 import pytz
 import csv
+
+
+def create_invoice(request):
+
+    form = YearMonthForm()
+
+    if 'apply' in request.POST:
+
+        form = YearMonthForm(request.POST)
+
+        if form.is_valid():
+
+            cd = form.cleaned_data
+
+            # Prepare invoice import file
+            cd = form.cleaned_data
+            b_month = int(cd.get('month'))
+            b_year = int(cd.get('year'))
+
+            json_response = raise_invoices(month=b_month,year=b_year)
+
+            if json_response['Status']=='OK':
+                messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+            else:
+                messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                return redirect('/admin/customers/')
+
+    context = {
+            "form": form,
+            "action_name": "create",
+            "button_text": "Create Now",
+            "title":"Create New Invoices",
+    }
+
+    return render(request, 'admin/confirm.html', context)
+
+
 
 # Create your views here.
 @login_required
@@ -76,107 +113,8 @@ def index(request):
 
     return render(request, 'customers/home.html', context)
 
-@login_required
-@allowed_users(allowed_roles=['admin'])
-def raiseInvoices(request):
 
-    form = YearMonthForm(request.POST)
 
-    if request.method == 'POST':
-
-        if form.is_valid():
-
-            # Make sure all customers are on Xero
-            json_response = XeroRequestsCustomers()
-            print(json_response)
-
-            contactlist = XeroRequestsContactList()
-
-            # Prepare invoice import file
-            cd = form.cleaned_data
-            billing_month = int(cd.get('month'))
-            billing_year = int(cd.get('year'))
-
-            # Preparing the data
-
-            fields = [
-                'icp_identifier__customer_firstname',
-                'icp_identifier__customer_lastname',
-                'icp_identifier__icp_identifier',
-                'icp_identifier__customer_category__retailpricecomponent__item_code',
-            ]
-
-            # query dataset for billing month and network
-            qs = HalfHourReads.objects.filter(
-                from_datetime__year=billing_year,
-                from_datetime__month=billing_month,
-                energy_flow_direction='X',          # Gifting generation for now
-                )
-
-            # Construct data frame
-            qs = qs.values(*fields,)
-            qs = qs.annotate(
-                start_date=TruncDate(Min('from_datetime')),
-                end_date=TruncDate(Max('to_datetime')),
-                unit=Sum('consumption_value'),
-                )
-    
-            qs = qs.annotate(
-                invoice_amount = Case(
-                    When(icp_identifier__customer_category__retailpricecomponent__uom='CON', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
-                    When(icp_identifier__customer_category__retailpricecomponent__uom='KWH', then='unit'),
-                    output_field=DecimalField(),)
-            )
-
-            qs.order_by(*fields,)
-
-            df = pd.DataFrame(list(qs))
-
-            for i, val in enumerate(df.columns.values):
-                col_name = val[max(0,val.rfind('__')):].replace('__','')
-                df.columns.values[i] = col_name
-
-            # Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
-            appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
-            appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
-            appendDf.reset_index(inplace=True)
-            df.insert(0,'AccountCode','200')
-            df = df.append(appendDf, ignore_index=True)
-            df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
-            df.reset_index(inplace=True)
-            df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
-            df.insert(0,'Type','ACCREC')
-            df.insert(0,'Status','DRAFT')
-            df.insert(0,'Date', (datetime.datetime(billing_year,billing_month,1).date() + pd.offsets.MonthEnd(0) + pd.DateOffset(days=1)).date())
-
-            cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
-            hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
-            df = df[cols]
-            df.columns = hdr
-            # Upload to Xero
-            json_response = XeroRequestsDraftInvoices(df)
-            print(json_response)
-            if json_response['Status']=='OK':
-                messages.success(request, 'Successfully added records to billing')
-            else:
-                messages.error(request, str(json_response['Status']))
-            ## EXPORT CSV
-            response = HttpResponse(content_type='text/csv')
-            writer = csv.writer(response)
-
-            writer.writerow(hdr)
-
-            ts = str(billing_month).zfill(2) + str(billing_year)
-
-            for entry in df.values.tolist():
-                writer.writerow(entry)
-            response['Content-Disposition'] = 'attachment; filename='+ 'TaxInvoice_' + ts + '.csv'
-
-            return response
-
-    context = {"form": form}
-
-    return render(request, 'customers/export.html', context)
 
 @login_required
 @allowed_users(allowed_roles=['admin'])

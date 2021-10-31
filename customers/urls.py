@@ -11,7 +11,7 @@ urlpatterns = [
     path('deleteEventNotification/<str:pk>/', views.deleteEventNotification, name='deleteEventNotification'),
     path('updateEventNotification/<str:pk>/', views.updateEventNotification, name='updateEventNotification'),
     # Customer accounts
-    path('raiseInvoices/', views.raiseInvoices, name='raiseInvoices'),
+    path('raise_invoices/', views.raise_invoices, name='raise_invoices'),
 
 ]
 

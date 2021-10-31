@@ -1,0 +1,15 @@
+{% extends "admin/app_index.html" %}
+{% load i18n %}
+
+{% block bodyclass %}{{ block.super }} app-{{ app_label }}{% endblock %}
+
+{% block sidebar %}
+<div>        
+    <div style="margin-left:6px;">
+        <a href="{% url 'create_invoice' %}">Create invoices</a>
+    </div>
+</div>
+
+{{ block.super }}
+
+{% endblock %}
