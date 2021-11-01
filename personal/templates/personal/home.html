@@ -73,50 +73,53 @@
 {% endblock %}
 
 {% block content %}
-<div class="hero-image">
-    <div class="hero-text p-2 text-md-left text-center">
-        <h1>3T POWER for your home or business.</h1>
-        <h3>Power at affordable and fair rates.</h3>
-    </div>
-    <div class="img-overlay bounce">
-        <a href="#scroll"><i class="fas fa-chevron-down fa-2x mx-1" style="color:#fff"></i></a>
-    </div>
-</div>
-
-
-<div id="scroll" class="container-fluid bg-red pt-5">
-    <div class="container pt-5">
-        <div class="row align-items-center justify-content-md-center text-center">
-            <div class="col-md-6 col-auto pt-5 text-md-left">
-                <h1>A Simple And Transparent Power Service.</h1>
-                <h5 class="py-3">Let's see what price we can get for you.</h5>
-                <form id="signup-home" method="post">
-                    <div class="row">
-                        <div id="searchBar" class="col-md-8 hidden">
-                            {% csrf_token %}
-                            {% crispy form %}
-                            <!-- reCAPTCHA input -->
-                            <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-                            <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
-                            <p id="recaptcha_text" class="small text-left" style="color:#fff;">This site is protected by reCAPTCHA and the Google
-                                <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
-                                <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
-                            </p>
-                        </div>
-                        <div class="col-md form-actions py-md-0 py-3">
-                            <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="col-md-4 col-8 mx-auto order-md-last order-first justify-content-center text-center">
-                <img class="img-fluid mb-4 mb-lg-0" src="{% static 'img/gravitas.svg' %}">
-            </div>
+<div class="container-fluid pb-3">
+    <div class="hero-image">
+        <div class="hero-text p-2 text-md-left text-center">
+            <h1>3T POWER for your home or business.</h1>
+            <h3>Power at affordable and fair rates.</h3>
+        </div>
+        <div class="img-overlay bounce">
+            <a href="#scroll"><i class="fas fa-chevron-down fa-2x mx-1" style="color:#fff"></i></a>
         </div>
     </div>
 </div>
 
-<div>
+<div class="container-fluid">
+    <div id="scroll" class="container-fluid bg-red pt-5">
+        <div class="container pt-5">
+            <div class="row align-items-center justify-content-md-center text-center">
+                <div class="col-md-6 col-auto pt-5 text-md-left">
+                    <h1>A Simple And Transparent Power Service.</h1>
+                    <h5 class="py-3">Let's see what price we can get for you.</h5>
+                    <form id="signup-home" method="post">
+                        <div class="row">
+                            <div id="searchBar" class="col-md-8 hidden">
+                                {% csrf_token %}
+                                {% crispy form %}
+                                <!-- reCAPTCHA input -->
+                                <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
+                                <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
+                                <p id="recaptcha_text" class="small text-left" style="color:#fff;">This site is protected by reCAPTCHA and the Google
+                                    <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
+                                    <a style="color:#fff; text-decoration: underline;" target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
+                                </p>
+                            </div>
+                            <div class="col-md form-actions py-md-0 py-3">
+                                <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-4 col-8 mx-auto order-md-last order-first justify-content-center text-center">
+                    <img class="img-fluid mb-4 mb-lg-0" src="{% static 'img/gravitas.svg' %}">
+                </div>
+            </div>
+        </div>
+    </div>
+ </div>
+
+<div class="container-fluid">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
         <path fill="#e33056ff" fill-opacity="1" d="M0,288L60,256C120,224,240,160,360,154.7C480,149,600,203,720,229.3C840,256,960,256,1080,224C1200,192,1320,128,1380,96L1440,64L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"></path>
     </svg>
