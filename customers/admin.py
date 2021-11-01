@@ -42,9 +42,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'price_category_code',
         'poc',
         'loss_category_code',
-        'last_validated_at',
-        'start_date',
-        'finalled_date',)
+        'last_validated_at',)
     fieldsets = (
         ('Customer Details',{
             'fields': (
@@ -115,6 +113,15 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     search_fields = ['customer_no']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
+
+    def get_readonly_fields(self, request, obj=None):
+        self.readonly_fields + ('finalled_date',)
+        if obj: # editing an existing object
+            if obj.active:
+                return self.readonly_fields + ('start_date',)
+            elif not obj.active:
+                return self.readonly_fields + ('finalled_date',)
+        return self.readonly_fields
 
     def daily_export(self,obj):
         fields = ['from_datetime__date','energy_flow_direction']

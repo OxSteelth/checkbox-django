@@ -111,7 +111,7 @@ class Customers(models.Model):
         if (self.active) and (self.start_date==None):
             self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
             self.finalled_date = None
-        elif not self.active:
+        elif not (self.active) and (self.finalled_date==None):
             self.start_date = self.start_date       # Keep start date
             self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
     
