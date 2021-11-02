@@ -335,7 +335,7 @@ def contact(request):
                         'A new enquiry has come through',
                         message,
                         [],
-                        ['info@3tcompany.co.nz'],
+                        ['info@tensor.co.nz'],
                         [],
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},
@@ -764,7 +764,7 @@ def complete_debit(request, pk):
         # Email confirmation
         try:
             # send email to customer once payment is confirmed
-            replyto = 'info@3tcompany.co.nz'
+            replyto = 'info@tensor.co.nz'
 
             ctx = {
                 'firstname': customer_obj.firstname,
@@ -785,7 +785,7 @@ def complete_debit(request, pk):
                 message,
                 [],
                 [customer_obj.email],
-                ['info@3tcompany.co.nz'],
+                ['info@tensor.co.nz'],
                 reply_to=[replyto],
                 headers={'Message-ID': 'CheckBox'},
                 )
@@ -840,7 +840,7 @@ def complete_credit(request, pk):
             # Email confirmation
             try:
                 # send email to customer once payment is confirmed
-                replyto = 'info@3tcompany.co.nz'
+                replyto = 'info@tensor.co.nz'
 
                 ctx = {
                     'firstname': customer_obj.firstname,
@@ -861,7 +861,7 @@ def complete_credit(request, pk):
                     message,
                     [],
                     [customer_obj.email],
-                    ['info@3tcompany.co.nz'],
+                    ['info@tensor.co.nz'],
                     reply_to=[replyto],
                     headers={'Message-ID': 'CheckBox'},
                     )

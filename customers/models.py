@@ -174,7 +174,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
         email = instance.email
         user = instance.user
         password = str(instance.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
-        replyto = 'info@3tcompany.co.nz'
+        replyto = 'info@tensor.co.nz'
 
         try:
             ctx = {
@@ -212,7 +212,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
 
 class CustomerInvoices(models.Model):
 
-    item_code = models.CharField(max_length=32, verbose_name="Item code for billing")
+    item_code = models.ForeignKey(RetailPriceComponent, on_delete=models.PROTECT)
     customer_category = models.CharField(max_length=120, verbose_name="Pricing Component Description")
     unit_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Unit price ($/unit)")
     tax_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Tax amount ($)")

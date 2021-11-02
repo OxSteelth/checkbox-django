@@ -239,7 +239,7 @@ DJANGO_CELERY_BEAT_TZ_AWARE = False
 CELERY_TIMEZONE = 'Pacific/Auckland'
 
 # EMAIL BACKEND
-DEFAULT_FROM_EMAIL = 'info@3tcompany.co.nz'
+DEFAULT_FROM_EMAIL = 'info@tensor.co.nz'
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'email-smtp.ap-southeast-2.amazonaws.com'
 EMAIL_USE_TLS = True

@@ -184,6 +184,10 @@ class MissingHalfHourReadsResource(resources.ModelResource):
 # BILLING AND INVOICING
 
 class CustomerInvoicesResource(resources.ModelResource):
+    item_code = fields.Field(column_name='item_code',
+                        attribute='item_code',
+                        widget=ForeignkeyRequiredWidget(RetailPriceComponent, 'item_code'),
+                        saves_null_values=False)
     icp_identifier = fields.Field(column_name='icp_identifier',
                         attribute='icp_identifier',
                         widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
@@ -319,7 +323,7 @@ class RsIcpListResource(resources.ModelResource):
 
                 try:
                     # send email if any values are different
-                    replyto = 'commercial@3tcompany.co.nz'
+                    replyto = 'commercial@tensor.co.nz'
 
                     body = 'Registry check results:' + "\n"     \
                             + str(registry_check_results) + "\n"      \
@@ -335,7 +339,7 @@ class RsIcpListResource(resources.ModelResource):
                         'Message from CheckBox - Received from the Registry, RCICPLIST',
                         body,
                         [],
-                        ['commercial@3tcompany.co.nz'],
+                        ['commercial@tensor.co.nz'],
                         [replyto],
                         reply_to=[replyto],
                         headers={'Message-ID': 'CheckBox'},

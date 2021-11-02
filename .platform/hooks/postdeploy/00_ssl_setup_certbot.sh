@@ -6,7 +6,7 @@ LOG_PATH=$(find /var/log/ -type f -iname 'eb-hooks.log')
 DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 CERTBOT_NAME='tensor'
-CERTBOT_EMAIL='msin@3tcompany.co.nz'
+CERTBOT_EMAIL='marcus.sin@tensor.co.nz'
 # Multiple domain example: CERTBOT_DOMAINS='bort.com,www.bort.com,bort-env.eba-2kg3gsq2.us-east-2.elasticbeanstalk.com'
 CERTBOT_DOMAINS='tensor.co.nz,www.tensor.co.nz,3tcompany.co.nz,www.3tcompany.co.nz,checkbox-env.ap-southeast-2.elasticbeanstalk.com'
 
