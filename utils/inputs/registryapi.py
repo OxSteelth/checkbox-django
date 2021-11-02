@@ -84,7 +84,11 @@ def address_lookup(address, street_number, street_name, suburb, city, region):
         # if suburb exist and it isn't incorrectly set to AUCKLAND, do normal search
         elif suburb.upper()!='AUCKLAND':
             suburb = ''
-            city = city
+            city = city if city else region
+            region = region
+        else:
+            suburb = ''
+            city = 'AUCKLAND'
             region = region
 
         t_end = time.time() + 60 * 1        # 60 seconds timeout
