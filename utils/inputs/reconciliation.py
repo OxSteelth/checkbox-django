@@ -245,20 +245,21 @@ def s_icpdays(billing_month, billing_year):
 		'icp_identifier__price_category_code__network',
 		'icp_identifier__submission_type',
 		date=TruncDate('from_datetime'),
-		).distinct()
+		)
+	# group by icp identifier and count icp days
 	qs = qs.values(
+		'icp_identifier__icp_identifier',
 		'icp_identifier__poc__rgst_poc',
 		'icp_identifier__price_category_code__network',
 		'icp_identifier__submission_type',
 		).annotate(icp_days=Count('date', distinct=True))
 	
 	df = pd.DataFrame(list(qs), dtype=str)
-
 	df['icp_days'] = pd.to_numeric(df['icp_days'])
-
+	df = df.groupby(by=['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','icp_identifier__submission_type'], axis=0).sum()
+	df.reset_index(inplace=True)
 	df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
 	df.insert(4, 'trader', trader)
-
 	df = df.set_index(list(df.iloc[:,:4].columns))
 
 	return df
