@@ -2,6 +2,7 @@ from customers.resource import CustomerInvoicesResource
 import pandas as pd
 import pexpect
 # import wexpect
+from django.db.models.functions import TruncDate
 
 import customers.models
 from datetime import date
@@ -29,12 +30,12 @@ pw_rm = r'"P-Y(>4,U$ib'
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
-    data = data.values.tolist()
-    ts = datetime.datetime.now()
-    hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
-            ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
-    data.insert(0, hdr)
-    return data, ts
+	data = data.values.tolist()
+	ts = datetime.datetime.now()
+	hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
+			ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
+	data.insert(0, hdr)
+	return data, ts
 
 def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', savepath='reconciliation/from_rm'):
 
@@ -202,64 +203,65 @@ def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliat
 # RECONCILIATION METHODS
 def s_hhrvols(billing_month, billing_year):
 
-    fields = ['icp_identifier__poc__rgst_poc',
-        'icp_identifier__price_category_code__network',
-        'icp_identifier__rec_type',
-        'icp_identifier__profiles',
-        'icp_identifier__loss_category_code__loss_category_code',
-        'energy_flow_direction',
-        'icp_identifier__dedicated_nsp',
-        'from_datetime',
-        'interval_number',
-    ]
+	fields = ['icp_identifier__poc__rgst_poc',
+		'icp_identifier__price_category_code__network',
+		'icp_identifier__rec_type',
+		'icp_identifier__profiles',
+		'icp_identifier__loss_category_code__loss_category_code',
+		'energy_flow_direction',
+		'icp_identifier__dedicated_nsp',
+		'from_datetime',
+		'interval_number',
+	]
 
-    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
-    qs = qs.values(*fields)      # note * unpacks arguements from list, ** unpacks a dict
-    qs = qs.annotate(total=Sum('consumption_value'))
-    df = pd.DataFrame(list(qs), dtype=str)
+	qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+	qs = qs.values(*fields)      # note * unpacks arguements from list, ** unpacks a dict
+	qs = qs.annotate(total=Sum('consumption_value'))
+	df = pd.DataFrame(list(qs), dtype=str)
 
-    df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
-    df.total = df.total.round(2)		# rounds all values in column to 2 decimals, consistent with Reconsiliation Manager Functional Specifications
-    df.iloc[:,-2] = df.iloc[:,-2].astype(int)
-    df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
+	df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+	df.total = df.total.round(2)		# rounds all values in column to 2 decimals, consistent with Reconsiliation Manager Functional Specifications
+	df.iloc[:,-2] = df.iloc[:,-2].astype(int)
+	df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
 
-    df = df.pivot_table(index=fields[:-1],
-        columns=['interval_number'], values='total', fill_value=None)
-    df.reset_index(inplace=True)
-    
-    df.insert(3, 'trader', trader)
-    df['checksum'] = df.iloc[:,9:].sum(axis=1)
+	df = df.pivot_table(index=fields[:-1],
+		columns=['interval_number'], values='total', fill_value=None)
+	df.reset_index(inplace=True)
+	
+	df.insert(3, 'trader', trader)
+	df['checksum'] = df.iloc[:,9:].sum(axis=1)
 
-    df = df.set_index(list(df.iloc[:,:8].columns))
+	df = df.set_index(list(df.iloc[:,:8].columns))
 
-    return df
+	return df
 
 
 def s_icpdays(billing_month, billing_year):
 
-    fields = ['icp_identifier__poc__rgst_poc',
-        'icp_identifier__price_category_code__network',
-        'icp_identifier__submission_type',
-        'from_datetime__day',
-    ]
+	qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+	qs = qs.values(
+		'icp_identifier__icp_identifier',
+		'icp_identifier__poc__rgst_poc',
+		'icp_identifier__price_category_code__network',
+		'icp_identifier__submission_type',
+		date=TruncDate('from_datetime'),
+		).distinct()
+	qs = qs.values(
+		'icp_identifier__poc__rgst_poc',
+		'icp_identifier__price_category_code__network',
+		'icp_identifier__submission_type',
+		).annotate(icp_days=Count('date', distinct=True))
+	
+	df = pd.DataFrame(list(qs), dtype=str)
 
-    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
-    qs = qs.values(*fields).distinct()      # note * unpacks arguements from list, ** unpacks a dict
-    df = pd.DataFrame(list(qs), dtype=str)
-    
-    icp_days = df.groupby(fields[:-1])['from_datetime__day'].nunique()
-    df.drop(['from_datetime__day'], axis= 1, inplace=True)
-    df.drop_duplicates(inplace=True)
-    df['icp_days'] = list(icp_days)
+	df['icp_days'] = pd.to_numeric(df['icp_days'])
 
-    df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+	df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
+	df.insert(4, 'trader', trader)
 
-    df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-    df.insert(4, 'trader', trader)
-    
-    df = df.set_index(list(df.iloc[:,:4].columns))
+	df = df.set_index(list(df.iloc[:,:4].columns))
 
-    return df
+	return df
 
 
 def s_billed(billing_month, billing_year):
@@ -285,7 +287,7 @@ def s_billed(billing_month, billing_year):
 			consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
 			item_code__uom='KWH'
 			)
-    
+	
 		# billing for load/exit only (generation 'gifted')
 		qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
 		qs = qs.annotate(total=Sum('quantity'))
@@ -301,22 +303,22 @@ def s_billed(billing_month, billing_year):
 
 def s_hhraggr(billing_month, billing_year):
 
-    fields = ['icp_identifier__icp_identifier',
-        'icp_identifier__poc__rgst_poc',
-        'icp_identifier__price_category_code__network',
-        'energy_flow_direction',
-    ]
+	fields = ['icp_identifier__icp_identifier',
+		'icp_identifier__poc__rgst_poc',
+		'icp_identifier__price_category_code__network',
+		'energy_flow_direction',
+	]
 
-    qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
-    qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
-    qs = qs.annotate(total=Sum('consumption_value'))
-    df = pd.DataFrame(list(qs), dtype=str)
-    
-    df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+	qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+	qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
+	qs = qs.annotate(total=Sum('consumption_value'))
+	df = pd.DataFrame(list(qs), dtype=str)
+	
+	df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
-    df.insert(0, 'trader', trader)
-    df.insert(1, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-    
-    df = df.set_index(list(df.iloc[:,:5].columns))
+	df.insert(0, 'trader', trader)
+	df.insert(1, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
+	
+	df = df.set_index(list(df.iloc[:,:5].columns))
 
-    return df
+	return df
