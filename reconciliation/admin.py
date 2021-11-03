@@ -138,9 +138,9 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                             + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
                     result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                    if result[s_filename][1].decode("utf-8")=='100%':
-                        qs.delete()     # Delete the selected file(s)
+                    if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
                         self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
+                        qs.delete()     # Delete the selected file(s)
                     else:
                         self.message_user(request,result)
                 
@@ -312,8 +312,8 @@ class ICPDaysAdmin(ImportExportModelAdmin):
 
                     result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                     if result[s_filename][1].decode("utf-8")=='100%':
-                        qs.delete()     # Delete the selected file(s)
                         self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
+                        qs.delete()     # Delete the selected file(s)
                     else:
                         self.message_user(request,result)
                 
@@ -481,8 +481,8 @@ class BilledAdmin(ImportExportModelAdmin):
                     ## SEND CSV
                     result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                     if result[s_filename][1].decode("utf-8")=='100%':
-                        qs.delete()     # Delete the selected file(s)
                         self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
+                        qs.delete()     # Delete the selected file(s)
                     else:
                         self.message_user(request,result)
                 
@@ -652,8 +652,8 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                     ## EXPORT CSV
                     result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                     if result[s_filename][1].decode("utf-8")=='100%':
-                        qs.delete()     # Delete the selected file(s)
                         self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
+                        qs.delete()     # Delete the selected file(s)
                     else:
                         self.message_user(request,result)
                 

@@ -188,7 +188,7 @@ class EIEP1Admin(ImportExportModelAdmin):
 
                 # Send to SFTP
                 upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                # qs.delete()     # delete records after sending
+                qs.delete()     # delete records after sending
                 self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
 
                 return redirect('/admin/network/eiep1/')
@@ -651,7 +651,7 @@ class EIEP4Admin(ImportExportModelAdmin):
 
                 # Send to SFTP
                 upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                # qs.delete()     # delete records after sending
+                qs.delete()     # delete records after sending
                 self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
 
                 return redirect('/admin/network/eiep4/')
