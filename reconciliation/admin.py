@@ -54,8 +54,8 @@ class HHRVolsAdmin(ImportExportModelAdmin):
 
                 all_fields = [f.name for f in HHRVols._meta.get_fields()]
 
-                qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                df = pd.DataFrame(list(qs), dtype=str)
+                qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+                df = pd.DataFrame(list(qs_file), dtype=str)
                 df['date'] = pd.to_datetime(df['date'])
                 billing_month = min(df['date']).month
                 billing_year = min(df['date']).year
@@ -116,8 +116,8 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                     # Formatting of queryset into df
                     all_fields = [f.name for f in HHRVols._meta.get_fields()]
 
-                    qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-                    df = pd.DataFrame(list(qs), dtype=str)
+                    qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+                    df = pd.DataFrame(list(qs_file), dtype=str)
                     df['date'] = pd.to_datetime(df['date'])
                     billing_month = min(df['date']).month
                     billing_year = min(df['date']).year
