@@ -6,8 +6,8 @@ from import_export.admin import ImportExportModelAdmin
 from django.shortcuts import render, redirect
 from django.urls import path
 import datetime
-import calendar
-from django import forms
+from utils.inputs.aws import download_single_from_s3, download_multiple_from_s3
+from django.http import HttpResponse, HttpResponseRedirect
 
 from utils.inputs.reconciliation import *
 
@@ -732,6 +732,29 @@ class ReconciliationNotificationsAdmin(ImportExportModelAdmin):
         )
     date_hierarchy = ('date_received')
     search_fields = ['comment']
+    actions = ['download']
+
+    def download(self, request, queryset):
+        # add download limit of 10 files only - else raise error message
+       
+        if len(queryset)==1:
+            for f in queryset:
+                remote_key = f.filepath + f.filename
+                url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
+                return HttpResponseRedirect(url)
+
+        elif len(queryset)!=1:
+            zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
+            response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
+            response['Content-Disposition'] = 'attachment; filename=%s' % zip_filename
+
+            return response
+
+        return redirect('/admin/reconciliation/reconciliationnotifications/')
+    
+    download.short_description = "Download selected file(s)"
+
+
 
 @admin.register(ICPMiss)
 class ICPMissAdmin(ImportExportModelAdmin):

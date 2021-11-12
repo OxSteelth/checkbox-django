@@ -13,6 +13,9 @@ from django.contrib import messages
 import pytz
 from django import forms
 from django.urls import path
+from utils.inputs.aws import download_single_from_s3, download_multiple_from_s3
+from utils.inputs.credentials import bucket
+from django.http import HttpResponse, HttpResponseRedirect
 
 
 class InputField(forms.Form):
@@ -604,4 +607,30 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
 
 admin.site.register(MissingHalfHourReads, MissingHalfHourReadsAdmin)
 
-admin.site.register(EventNotifications)
+@admin.register(EventNotifications)
+class EventNotificationsAdmin(ImportExportActionModelAdmin):
+    resource_class = EventNotificationsResource
+    list_display = ('date_received','filepath','filename','comment',)
+    date_hierarchy = 'date_received'
+    list_filter = ('filepath',)
+    actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def download(self, request, queryset):
+        # add download limit of 10 files only - else raise error message
+       
+        if len(queryset)==1:
+            for f in queryset:
+                remote_key = f.filepath + f.filename
+                url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
+                return HttpResponseRedirect(url)
+
+        elif len(queryset)!=1:
+            zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
+            response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
+            response['Content-Disposition'] = 'attachment; filename=%s' % zip_filename
+
+            return response
+
+        return redirect('/admin/customers/eventnotifications/')
+    
+    download.short_description = "Download selected file(s)"

@@ -392,7 +392,6 @@ def join(request):
 
             ''' if reCAPTCHA returns True '''
             if result['success']:
-                
                 property_choices = address_lookup(
                     address = form.cleaned_data['address'],
                     street_number = form.cleaned_data['street_number'],

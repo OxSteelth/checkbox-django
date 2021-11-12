@@ -64,9 +64,9 @@ def address_lookup(address, street_number, street_name, suburb, city, region):
             if ('/' in address) or ('-' in address):
                 location = [a for a in address.split(' ') if ('/' in a or '-' in a)][0]
                 location = location.split('/')[-1]
-                location = location.split('-')[-1]
+                street_number = location.split('-')[-1]
             elif ('/' not in address) and ('-' not in address):
-                location = [a for a in re.sub("[^0-9]", "", address).split(' ') if a.isdigit()][0]
+                street_number = [a for a in re.sub("[^0-9]", "", address).split(' ') if a.isdigit()][0]
         elif street_number!='':
             if street_number.isdigit():
                 street_number = street_number

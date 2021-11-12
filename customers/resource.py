@@ -370,3 +370,22 @@ class RsIcpListResource(resources.ModelResource):
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
+
+
+class EventNotificationsResource(resources.ModelResource):
+    date_received = fields.Field(column_name='date_received',
+                attribute='date_received',
+                widget=DateWidget("%d/%m/%Y",),
+                saves_null_values=False)
+
+    class Meta:
+        model = EventNotifications
+        exclude = ('id',)
+        import_id_fields = ('date_received',
+            'filepath',
+            'filename',
+            )
+        fields = [f.name for f in EventNotifications._meta.get_fields()]
+        clean_model_instances = True
+        skip_unchanged = True
+        report_skipped = True
