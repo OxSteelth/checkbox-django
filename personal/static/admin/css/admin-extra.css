@@ -1,0 +1,132 @@
+/*
+    DJANGO Admin styles
+*/
+
+@import url(fonts.css);
+
+/* CUSTOM VIEW */
+
+#custom-admin-view a {
+    color:#000 !important;
+}
+#custom-admin-view p {
+    display: inline !important;
+}
+#custom-admin-view a:hover {
+    border-bottom:1px solid #000 !important;
+}
+
+/* BRANDING */
+
+#branding {
+    font-size:20px;
+    font-weight:400;
+}
+
+#header {
+    padding: 20px !important;
+}
+
+/* OBJECT TOOLS */
+
+.object-tools a:link, .object-tools a:visited {
+    background: #14a850;
+}
+
+.object-tools a:link:hover {
+    background: rgba(20, 168, 79, 0.5);
+}
+
+.object-tools a.addlink {
+    background-image: url(../img/tooltag-add.svg);
+}
+
+.object-tools a.viewsitelink, .object-tools a.golink, .object-tools a.addlink {
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    padding-right: 26px;
+}
+
+.object-tools a.addlink:hover {
+    background-image: url(../img/tooltag-add.svg);
+}
+
+.object-tools a.viewsitelink:hover, .object-tools a.golink:hover, .object-tools a.addlink:hover {
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    padding-right: 26px;
+}
+
+
+/* FORM BUTTONS */
+
+.button.default, input[type=submit].default, .submit-row input.default {
+    background: #000;
+}
+
+.button.default:hover, input[type=submit].default:hover, .submit-row input.default:hover {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: rgb(240, 54, 54);
+    color: #fff;
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover, a.button:hover {
+    background: rgba(240, 54, 54, 0.7);
+}
+
+/* CHANGE LISTS */
+
+.paginator a:link, .paginator a:visited {
+    background: #000 !important;
+    color: #fff;
+}
+
+
+fieldset.collapsed .collapse-toggle {
+    color: #14a850 !important;
+}
+
+
+/* MODULE */
+
+.module h2, .module caption, .inline-group h2,#header
+{   
+    background: #1b3340;
+    color: #fff;
+}
+
+.module a {
+    color: #000;
+    font-weight:400;
+}
+
+.module a:hover {
+    text-decoration: underline;
+}
+
+
+.module caption {
+    padding: 8px;
+}
+
+.module caption a{
+    font-weight: bold;
+}
+
+div.breadcrumbs {
+    color:#000;
+    background:#E5E5E5;
+
+}
+
+div.breadcrumbs a {
+    color:#000;
+}
+
+div.breadcrumbs a:hover {
+    color:#000;
+    text-decoration:underline;
+}

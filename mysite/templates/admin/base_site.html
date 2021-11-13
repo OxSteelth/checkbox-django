@@ -17,77 +17,10 @@
 {% endblock %}
 
 
+
 {% block extrastyle %}
-
-<style>
-
-#custom-admin-view a {
-    color:#000 !important;
-}
-
-#custom-admin-view p {
-    display: inline !important;
-}
-
-#custom-admin-view a:hover {
-    border-bottom:1px solid #000 !important;
-}
-
-#branding {
-    font-size:20px;
-    font-weight:400;
-
-}
-
-.module h2, .module caption, .inline-group h2,#header
-{   
-    margin: 0;
-    padding: 2px 5px 3px 5px;
-    font-size: 11px;
-    text-align: left;
-    font-weight: bold;
-    background: #1b3340;
-    color: #fff;
-}
-
-#header {
-    padding: 20px;
-}
-
-.module a {
-    color: #000;
-    font-weight:400;
-}
-
-.module a:hover {
-    text-decoration: underline;
-}
-
-
-.module caption {
-    padding: 8px;
-}
-
-.module caption a{
-    font-weight: bold;
-}
-
-div.breadcrumbs {
-    color:#000;
-    background:#E5E5E5;
-
-}
-
-div.breadcrumbs a {
-    color:#000;
-}
-
-div.breadcrumbs a:hover {
-    color:#000;
-    text-decoration:underline;
-}
-
-</style>
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static "admin/css/admin-extra.css" %}">
 
 {% endblock %}
 
