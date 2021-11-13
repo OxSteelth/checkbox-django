@@ -84,7 +84,8 @@ def move_file(f, from_bucket, from_key, to_bucket, to_key):
     s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
 
     try:
-        s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
+        # move the corresponding .md5 file
+        # s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
         s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
 
     except Exception as e:

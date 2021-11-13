@@ -50,7 +50,8 @@ def get_rgst_files():
                 csv_string = body.read().decode('utf-8')
                 # header
                 hdr = StringIO(csv_string).read().split('\n')[0].split(',')
-                if len(hdr)>1:
+
+                if len(hdr) > 1:
                     fileType = hdr[1]
                     commentFile = fileType
                     fileCreationDate = hdr[4]		# DD/MM/YYYY
@@ -60,81 +61,90 @@ def get_rgst_files():
                     fileCreationDateTime = timezone.localize(fileCreationDateTime)
                     noRecords = hdr[6]
                     # userReference = hdr[7]
-                else:
-                    # Participant Monthly Usage CSV File 
-                    fileType = 'MONTHLYUSAGE'
-                # if file is a switch receive file move file into s3 bucket for archiving
-                if fileType in switchcodes:
-                    # row data
-                    body = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
-                    switchList = body.iloc[:,1].tolist()         # second entry is the ICP identifier
-                    switchList = list(set(switchList))
 
-                    move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
+                    # if file is a switch receive file move file into s3 bucket for archiving
+                    if fileType in switchcodes:
+                        # row data
+                        body = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
+                        switchList = body.iloc[:,1].tolist()         # second entry is the ICP identifier
+                        switchList = list(set(switchList))
 
-                # If file is automated monthly ICP list from Registry (PR-020)
-                elif fileType=='RSICPLIST':
-                    # Prepare dataset
-                    cols = [f.name for f in RsIcpList._meta.get_fields()][1:]
-                    data, data_import = Dataset(headers=cols), Dataset()
-                    data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
-                    data.extend(data_import)
-                    # Import data on dry run
-                    resourceObj = RsIcpListResource()
-                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+                        move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
 
-                    errors = [importResult.has_validation_errors(), importResult.has_errors()]
-                    if any(errors):
-                        print(f, "Error", importResult.invalid_rows)
-                        if f not in task_result:
-                            task_result[f] = list()
-                        task_result[f].append('Errors found in dry run import')
+                    # If file is automated monthly ICP list from Registry (PR-020)
+                    elif fileType=='RSICPLIST':
+                        # Prepare dataset
+                        cols = [f.name for f in RsIcpList._meta.get_fields()][1:]
+                        data, data_import = Dataset(headers=cols), Dataset()
+                        data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
+                        data.extend(data_import)
+                        # Import data on dry run
+                        resourceObj = RsIcpListResource()
+                        importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+
+                        errors = [importResult.has_validation_errors(), importResult.has_errors()]
+                        if any(errors):
+                            print(f, "Error", importResult.invalid_rows)
+                            if f not in task_result:
+                                task_result[f] = list()
+                            task_result[f].append('Errors found in dry run import')
+                        else:
+                            # Import data for real
+                            importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
+                            print(f, "Successfully uploaded")
+                            if f not in task_result:
+                                task_result[f] = list()
+                            task_result[f].append("Successfully uploaded")
+                            task_result[f].append(importResult.totals)
+
+                    # If file is automated monthly ICP list from Registry (PR-020)
+                    elif fileType=='RSSWBRCURD':
+                        SwitchNotifications.objects.all().delete()      # clear all previous switching notifications
+                        # Prepare dataset
+                        cols = [f.name for f in SwitchNotifications._meta.get_fields()][1:]
+                        data, data_import = Dataset(headers=cols), Dataset()
+                        data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
+                        data.extend(data_import)
+                        # Import data on dry run
+                        resourceObj = SwitchNotificationsResource()
+                        importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
+
+                        errors = [importResult.has_validation_errors(), importResult.has_errors()]
+                        if any(errors):
+                            print(f, "Error", importResult.invalid_rows)
+                            if f not in task_result:
+                                task_result[f] = list()
+                            task_result[f].append('Errors found in dry run import')
+                        else:
+                            # Import data for real
+                            importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
+                            print(f, "Successfully uploaded")
+                            if f not in task_result:
+                                task_result[f] = list()
+                            task_result[f].append("Successfully uploaded")
+                            task_result[f].append(importResult.totals)
+
                     else:
-                        # Import data for real
-                        importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
-                        print(f, "Successfully uploaded")
+                        addrow = RegistryNotifications(
+                            date_received=fileCreationDateTime,
+                            filepath=s3_key[idx] + '/',
+                            filename=f,
+                            comment=commentFile)
+                        addrow.save()
+                        
                         if f not in task_result:
                             task_result[f] = list()
-                        task_result[f].append("Successfully uploaded")
-                        task_result[f].append(importResult.totals)
-
-                # If file is automated monthly ICP list from Registry (PR-020)
-                elif fileType=='RSSWBRCURD':
-                    SwitchNotifications.objects.all().delete()      # clear all previous switching notifications
-                    # Prepare dataset
-                    cols = [f.name for f in SwitchNotifications._meta.get_fields()][1:]
-                    data, data_import = Dataset(headers=cols), Dataset()
-                    data_import = data_import.load(csv_string.split('\n')[1:], format='csv', headers=None)
-                    data.extend(data_import)
-                    # Import data on dry run
-                    resourceObj = SwitchNotificationsResource()
-                    importResult = resourceObj.import_data(data, dry_run=True, raise_errors=True, use_transactions=True, collect_failed_rows=True)
-
-                    errors = [importResult.has_validation_errors(), importResult.has_errors()]
-                    if any(errors):
-                        print(f, "Error", importResult.invalid_rows)
-                        if f not in task_result:
-                            task_result[f] = list()
-                        task_result[f].append('Errors found in dry run import')
-                    else:
-                        # Import data for real
-                        importResult = resourceObj.import_data(data, dry_run=False, use_transactions=True)
-                        print(f, "Successfully uploaded")
-                        if f not in task_result:
-                            task_result[f] = list()
-                        task_result[f].append("Successfully uploaded")
-                        task_result[f].append(importResult.totals)
-
-                elif fileType=='MONTHLYUSAGE':
-                    pass
+                        task_result[f].append('Added to ' + s3_key[idx])
 
                 else:
-                    # Else, just record uploaded file to notifications and task_result
+                    # Else, if no header, record uploaded file to notifications and task_result
+                    timezone = pytz.timezone(settings.TIME_ZONE)
+                    current_time = timezone.localize(datetime.today())
                     addrow = RegistryNotifications(
-                        date_received=fileCreationDateTime,
+                        date_received=current_time,
                         filepath=s3_key[idx] + '/',
                         filename=f,
-                        comment=commentFile)
+                        comment=None)
                     addrow.save()
                     
                     if f not in task_result:
