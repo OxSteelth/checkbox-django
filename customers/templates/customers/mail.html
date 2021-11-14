@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome to Tensor</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+        
+        h1, h2, h3{
+        font-family: "Roboto", Arial, sans-serif;
+        color: #1b3340;
+        }
+
+        p {
+        font-family: "Roboto", Arial, sans-serif;
+        color: #231f20;
+        }
+
+        a {
+        font-family: "Roboto", Arial, sans-serif;
+        color: #14a850;
+        text-decoration: none;
+        }
+
+        a:hover {
+        color: #949599;
+        }
+
+    </style>
+
+
+    <meta property="og:title" content="Welcome to Tensor">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  </head>
+  <body>
+  
+    <div style="margin-bottom:20px;">
+      <p>Hi {{ firstname }},</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <p>We've just completed your switch over to us. Here's some important info to help get you started.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>Checking your account</h3>
+      <p>Your physical address is {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
+      <p>Your ICP for this address is {{ icp }} and your customer number is {{ customer_no }}.</p>
+      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan. You can now login to our website using your username {{ user }}, with the temporary password {{ password }}.
+      <p>Please change your temporary password to something you can remember at your earliest opportunity.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>What are your responsibilities</h3>
+      <p>When you have some time, read over our terms and conditions (<a href="https://www.tensor.co.nz{{ urlterms }}" target="_blank">terms</a>) if you haven't already done so. This is so you understand your responsibilities and what to expect from our service.</p>
+      <p>Our privacy policy can be found <a href="https://www.tensor.co.nz{{ urlprivacy }}">here</a> which sets out how we collect and manage any personal information that you provide to us.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>When is your first payment</h3>
+      <p>We invoice monthly. This is sent to your email on the first week of each month.</p>
+      <p>This will include your consumption for the previous calendar month. For your first invoice, it will be from {{ start_date | date:"l, j F Y" }}, which is the date you switched over to us.</p>
+      <p>Your invoice includes the amount payable, the due date for payment (which is typically the 20th of each month), and a direct debit form to automate payments</p>
+      <p>If anything is unclear on your invoice, please contact us on our website, our online chat, or email.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>What happens when your power goes out</h3>
+      <p>An outage can be caused by many things, such as a planned power outage, a storm, a localised fault in the lines, or a widespread outage.</p>
+      <p>Your local lines company ({{ network }}) will be responsible for fixing electricity outages and faults, and you can find the contact details of your network on our website (<a href="https://www.tensor.co.nz{{ urloutages }}" target="_blank">outages</a>).</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>All done, thanks!</h3>
+      <p>If you have any other questions, let us know so we can help clarify it for you. We're here to help. You can contact us by replying directly to this email, using our online chat on our <a href="https://www.tensor.co.nz{{ urlhome }}" target="_blank">website</a>, or by sending an email to us at <a href="mailto:{{replyto}}">{{replyto}}</a>.</p>
+    </div>
+
+
+    <div style="margin-top:30px;">
+      <div style="margin-bottom:15px;">
+        <p>Kind regards,</p>
+        <h3 style="margin:0;">TENSOR NZ LTD</h3>
+        <a style="margin:0;" href="https://www.tensor.co.nz" target="_blank">www.tensor.co.nz</a>
+      </div>
+    </div>
+
+  </body>
+</html>

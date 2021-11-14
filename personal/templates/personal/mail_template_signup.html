@@ -5,6 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Welcome to TENSOR</title>
 
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+    
+    h1, h2, h3{
+      font-family: "Roboto", Arial, sans-serif;
+      color: #1b3340;
+    }
+
+    p {
+      font-family: "Roboto", Arial, sans-serif;
+      color: #231f20;
+    }
+
+    a {
+      font-family: "Roboto", Arial, sans-serif;
+      color: #14a850;
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: #949599;
+    }
+
+    </style>
+
     <meta property="og:title" content="Welcome to TENSOR">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -18,12 +43,12 @@
     </div>
 
     <div style="margin:20px 0px;">
-      <p>Thanks for signing up to TENSOR.</p>
+      <p>Thanks for signing up to Tensor.</p>
       <p>We are currently managing your switch over to us for your property at {{ property_name }}. You have confirmed your ICP is {{ icp }}. We are currently working through this with your other retailer.</p>
     </div>
 
     <div style="margin:20px 0px;">
-      <h3 style="color:#333333;">What you'll pay</h3>
+      <h3>What you'll pay</h3>
       {% if var_price != None or fixed_price != None %}
       <p>You'll pay ${{ var_price |floatformat:"-4" }} per kWh for what you use</p>
       <p>Plus a fixed cost of ${{ fixed_price |floatformat:"-4" }} per day</p>
@@ -34,7 +59,7 @@
     </div>
 
     <div style="margin:20px 0px;">
-      <h3 style="color:#333333;">Some important info</h3>
+      <h3>Some important info</h3>
       <p>While you're waiting, if you have time and you need a bit of bed time reading, have another look at our <a href="https://www.tensor.co.nz{{ urlterms }}" target="_blank">terms and conditions</a> so you're fully across our business when you switch you over to us. Outages info for your network ({{ network }}) can be found <a href="https://www.tensor.co.nz{{ urloutages }}" target="_blank">here</a>, and our privacy policy can be found <a href="https://www.tensor.co.nz{{ urlprivacy }}">here</a>.</p>
     </div>
     
@@ -46,8 +71,8 @@
     <div style="margin-top:30px;">
       <div style="margin-bottom:15px;">
         <p>Kind regards,</p>
-        <h3 style="color:#333333;margin:0;">TENSOR NZ LTD</h3>
-        <a style="color:#e33056ff; margin:0;" href="https://www.tensor.co.nz" target="_blank">www.tensor.co.nz</a>
+        <h3 style="margin:0;">TENSOR NZ LTD</h3>
+        <a style="margin:0;" href="https://www.tensor.co.nz" target="_blank">www.tensor.co.nz</a>
       </div>
     </div>
 
