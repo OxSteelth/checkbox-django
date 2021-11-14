@@ -250,7 +250,7 @@ def index(request):
 
     context = {
         'form': form,
-        'seo_title': '3T POWER NZ | The independent power company for your home or business',
+        'seo_title': 'Tensor NZ | The independent power company for your home or business',
         'seo_description': 'Join NZ\'s best independent power company for your business. A more affordable and fair power company. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
@@ -261,7 +261,7 @@ def index(request):
 def prices(request):
 
     context = {
-        'seo_title': 'Prices and Rates | 3T POWER NZ',
+        'seo_title': 'Prices and Rates | Tensor NZ',
         'seo_description': 'Switch to a more affordable and fair power company for your business. We offer a range of pricing plans that can best meet our customer\'s needs. Whether you\'re moving to a new site, or running a business, we can always talk through some options to find what\'s right for you.',
         }
 
@@ -270,7 +270,7 @@ def prices(request):
 def outages(request):
 
     context = {
-        'seo_title': 'Outages and Faults | 3T POWER NZ',
+        'seo_title': 'Outages and Faults | Tensor NZ',
         'seo_description': 'Switch your business to a more affordable and fair power company. An outage can be caused by many things such as planned power outage, a storm, a localised fault to the lines, or a widespread outage.',
         }
 
@@ -279,7 +279,7 @@ def outages(request):
 def terms(request):
 
     context = {
-        'seo_title': 'Terms and Conditions | 3T POWER NZ',
+        'seo_title': 'Terms and Conditions | Tensor NZ',
         'seo_description': 'NZ\'s best power company for your business. There\'s a bunch of legal stuff that we need to lay out for you if you\'re to be our customer. This is to protect yourself and us, and to make sure everything runs smoothly. Carefully read the customer contract below to make sure you understand everything. If you have any questions, let us know so we can help clarify it for you.',
         }
 
@@ -288,8 +288,8 @@ def terms(request):
 def privacy(request):
 
     context = {
-        'seo_title': 'Privacy Policy | 3T POWER NZ',
-        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        'seo_title': 'Privacy Policy | Tensor NZ',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how Tensor NZ collects and manages personal information that you provide to us',
         }
 
     return render(request, 'personal/privacy.html', context)
@@ -357,7 +357,7 @@ def contact(request):
 
     context = {
         'form': form,
-        'seo_title': 'Contact Us | 3T POWER NZ',
+        'seo_title': 'Contact Us | Tensor NZ',
         'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
@@ -423,7 +423,7 @@ def join(request):
 
     context = {
         'form': form,
-        'seo_title': 'Join Us | 3T POWER NZ',
+        'seo_title': 'Join Us | Tensor NZ',
         'seo_description': 'NZ\'s best power company for your business. Switch your business now to a more affordable and fair power company. Check your address to see if we can supply your business with power.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
@@ -517,7 +517,7 @@ def select_property(request):
 
     context = {
         'form': form,
-        'seo_title': 'Join Us | Select Property | 3T POWER NZ',
+        'seo_title': 'Join Us | Select Property | Tensor NZ',
         'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
         }
 
@@ -593,7 +593,7 @@ def signup(request):
         'fixedcharge': fixd_con,
         'variablecharge': vari_kwh,
         'form': form,
-        'seo_title': 'Sign Up | 3T POWER NZ',
+        'seo_title': 'Sign Up | Tensor NZ',
         'seo_description': 'Switch to a more affordable and fair power company for your business. A simple transparent power service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY,
         }
@@ -646,7 +646,7 @@ def customer_payment(request, pk):
             customer=customer['id'],
             description='Sign Up Deposit 4.99',
             receipt_email=customer_obj.email,
-            statement_descriptor='3T POWER NZ',
+            statement_descriptor='Tensor NZ',
             metadata={
                 'icp_identifier': customer_obj.icp_identifier,
                 'signup_request_id': customer_obj.id,
@@ -781,7 +781,7 @@ def complete_debit(request, pk):
             }
             message = get_template('personal/mail_template_signup.html').render(ctx)
             msg = EmailMessage(
-                'Welcome to 3T POWER',
+                'Welcome to Tensor NZ',
                 message,
                 [],
                 [customer_obj.email],
@@ -857,7 +857,7 @@ def complete_credit(request, pk):
                 }
                 message = get_template('personal/mail_template_signup.html').render(ctx)
                 msg = EmailMessage(
-                    'Welcome to 3T POWER',
+                    'Welcome to Tensor NZ',
                     message,
                     [],
                     [customer_obj.email],
@@ -924,8 +924,8 @@ def account(request):       # Customer dashboard for viewing consumption data
     context = {
         'account': account,
         'customer': customer,
-        'seo_title': 'My Account | 3T POWER NZ',
-        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how 3T POWER collects and manages personal information that you provide to us',
+        'seo_title': 'My Account | Tensor NZ',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how Tensor NZ collects and manages personal information that you provide to us',
         }
 
     return render(request, 'personal/account.html', context)

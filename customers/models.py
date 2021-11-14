@@ -195,7 +195,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
             }
             message = get_template('customers/mail.html').render(ctx)
             msg = EmailMessage(
-                'Welcome to 3T POWER',
+                'Welcome to Tensor NZ',
                 message,
                 [],
                 [email],
