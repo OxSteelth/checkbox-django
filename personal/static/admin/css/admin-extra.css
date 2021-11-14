@@ -27,6 +27,12 @@
     padding: 20px !important;
 }
 
+
+p, a, h1, td, th {
+    font-family : "Roboto", Arial, sans-serif !important;
+}
+
+
 /* OBJECT TOOLS */
 
 .object-tools a:link, .object-tools a:visited {
