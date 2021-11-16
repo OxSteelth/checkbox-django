@@ -27,6 +27,11 @@
 }
 
 
+#site-name a:hover {
+    color: #447e9b !important;
+    border-bottom: 1px solid #447e9b;
+}
+
 p, a, h1, td, th {
     font-family : "Roboto", Arial, sans-serif !important;
 }
@@ -44,6 +49,13 @@ p, a, h1, td, th {
 
 .object-tools a.addlink {
     background-image: url(../img/tooltag-add.svg);
+}
+
+.object-tools a.viewsitelink, .object-tools a.golink {
+    background-image: url(../img/tooltag-arrowright.svg);
+}
+.object-tools a.viewsitelink:hover, .object-tools a.golink:hover {
+    background-image: url(../img/tooltag-arrowright.svg);
 }
 
 .object-tools a.viewsitelink, .object-tools a.golink, .object-tools a.addlink {
