@@ -737,7 +737,7 @@ def complete_debit(request, pk):
         # Update customer details with required metadata for tracking
         client.customers.update(
             complete_flow.links.customer, params={
-                "phone_number": '+64' + customer_obj.phone[1:] if customer_obj.phone[3]!='+64' else customer_obj.phone,
+                "phone_number": '+64' + customer_obj.phone.lstrip('0') if customer_obj.phone[:3]!='+64' else customer_obj.phone,
                 "metadata": {
                     "icp_identifier": str(customer_obj.icp_identifier),
                     "proposed_address": str(customer_obj.address),
