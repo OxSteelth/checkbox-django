@@ -26,7 +26,6 @@ class InputField(forms.Form):
     energy_flow_direction = forms.ChoiceField(choices=[('E', 'Export'),('I', 'Import')], initial='E', required=False)
     consumption_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False, label='Consumption Value KWH', help_text='Default value to use for consumption')
     uom = forms.ChoiceField(choices=UOM_CHOICES, initial='KWH', required=False)
-    
 
 class CustomerNameFilter(SimpleListFilter):
     title = "Customer name filter"  # a label for our filter
@@ -36,6 +35,7 @@ class CustomerNameFilter(SimpleListFilter):
         # This is where you create filter options; we have two:
         ls_names = list(Customers.objects.all().values_list('customer_firstname','customer_lastname'))
         ls_names = [(i + '_' + j, i + ' ' + j) for i,j in ls_names]
+        ls_names = list(dict.fromkeys(ls_names))
         return ls_names
 
     def queryset(self, request, queryset):
