@@ -1,6 +1,6 @@
 from customers.resource import RsIcpListResource
 from switching.resource import SwitchNotificationsResource
-from customers.models import RsIcpList
+from customers.models import Customers, RegisterReads, RsIcpList
 from mysite.celery import app
 from django.conf import settings
 
@@ -62,13 +62,59 @@ def get_rgst_files():
                     noRecords = hdr[6]
                     # userReference = hdr[7]
 
-                    # if file is a switch receive file move file into s3 bucket for archiving
+                    # if file is a switch receive file, move file into s3 bucket for archiving
                     if fileType in switchcodes:
                         # row data
-                        body = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, index_col=False, engine='python')
-                        switchList = body.iloc[:,1].tolist()         # second entry is the ICP identifier
-                        switchList = list(set(switchList))
+                        addrow = RegistryNotifications(
+                            date_received=fileCreationDateTime,
+                            filepath=s3_key[idx] + '/',
+                            filename=f,
+                            comment=commentFile)
+                        addrow.save()
 
+                        if fileType == 'RSSWITCHCS':        # RS-050 file
+                            # if complete switch file, must use same switch event meter reading as losing trader, or send RR file withing five business days to request change
+                            body = pd.read_csv(StringIO(csv_string), names=['record','icp_identifier','installation','serial','channel','reading','type'], skiprows=1, header=None, index_col=False, engine='python')
+                            # Get metering configuration and last read date(s)
+                            def retro_dictify(frame):
+                                d = {}
+                                for row in frame.values:
+                                    here = d
+                                    for elem in row[:-2]:
+                                        if elem not in here:
+                                            here[elem] = {}
+                                        here = here[elem]
+                                    here[row[-2]] = row[-1]
+                                return d
+
+                            config = retro_dictify(body.loc[body['record']=='M'].iloc[:,[1,2,3,4]])
+
+                            # Sequence of input file: ICP number, Metering Installation Identifier, Metering Component Serial Number, Channel Number
+                            df = body.loc[body['record']=='R'].iloc[:,1:]     # Only look at 'R' record types of 'cumulative' type reads (i.e., Register Reads)
+
+                            for idx_2, row in df.iterrows():
+
+                                ts = datetime.strptime(config[row['icp_identifier']][row['installation']][row['serial']],'%d/%m/%Y')
+                                ts = ts.replace(hour=0, minute=1)
+
+                                timezone = pytz.timezone(settings.TIME_ZONE)
+                                ts = timezone.localize(ts)
+
+                                obj = RegisterReads(
+                                    icp_identifier_id=str(Customers.objects.get(icp_identifier=row['icp_identifier']).id),
+                                    meter_serial_number=row['serial'],
+                                    timestamp=ts,
+                                    stoptime=ts,
+                                    uom='KWH',
+                                    logical_channel=None,
+                                    energy_flow_direction='X',
+                                    rcc_period=None,
+                                    reading_type=row['type'],
+                                    register_number=row['channel'],
+                                    value=row['reading'],
+                                )
+                                obj.save()
+                        
                         move_file(f, from_bucket=bucket, from_key=s3_key[idx], to_bucket=bucket, to_key=key_switchfiles)
 
                     # If file is automated monthly ICP list from Registry (PR-020)
