@@ -67,7 +67,7 @@ def get_rgst_files():
                         # row data
                         addrow = RegistryNotifications(
                             date_received=fileCreationDateTime,
-                            filepath=s3_key[idx] + '/',
+                            filepath=s3_key[idx],
                             filename=f,
                             comment=commentFile)
                         addrow.save()
@@ -112,7 +112,8 @@ def get_rgst_files():
                                     reading_type=row['type'],
                                     register_number=row['channel'],
                                     value=row['reading'],
-                                    file_source=f,
+                                    filepath=key_switchfiles,
+                                    filename=f,
                                 )
                                 obj.save()
                         
@@ -174,7 +175,7 @@ def get_rgst_files():
                     else:
                         addrow = RegistryNotifications(
                             date_received=fileCreationDateTime,
-                            filepath=s3_key[idx] + '/',
+                            filepath=s3_key[idx],
                             filename=f,
                             comment=commentFile)
                         addrow.save()
@@ -189,7 +190,7 @@ def get_rgst_files():
                     current_time = timezone.localize(datetime.today())
                     addrow = RegistryNotifications(
                         date_received=current_time,
-                        filepath=s3_key[idx] + '/',
+                        filepath=s3_key[idx],
                         filename=f,
                         comment=None)
                     addrow.save()

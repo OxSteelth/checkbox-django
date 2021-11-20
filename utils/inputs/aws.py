@@ -27,7 +27,7 @@ def download_multiple_from_s3(queryset, expires_in=600):
 
     for f in queryset:
         filepath, filename =  f.filepath, f.filename
-        s3_template_path = filepath + filename
+        s3_template_path = filepath + '/' + filename
 
         s3 = boto3.client('s3')
         url = s3.generate_presigned_url(

@@ -107,14 +107,15 @@ def s3_deletefile(f, from_bucket, from_key):
     except Exception as e:
         print('No .MD5 file', e)
 
-def hhrreads(data_input, file_source, raise_errors=False):
+def hhrreads(data_input, filepath, filename, raise_errors=False):
     # Set headers
     cols = [f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id']]
 
     data = Dataset(headers=cols)
 
     # Prepare datasets
-    data_input.insert(len(data_input.columns), 'file_source', file_source)
+    data_input.insert(len(data_input.columns), 'filepath', filepath)
+    data_input.insert(len(data_input.columns), 'filename', filename)
 
     data.extend(data_input.to_records(index=False))
 
@@ -134,14 +135,15 @@ def hhrreads(data_input, file_source, raise_errors=False):
 
     return task_result
 
-def midnightreads(data_input, file_source, raise_errors=False):
+def midnightreads(data_input, filepath, filename, raise_errors=False):
     # Set headers
     cols = [f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id']]
 
     data = Dataset(headers=cols)
 
     # Prepare datasets
-    data_input.insert(len(data_input.columns), 'file_source', file_source)
+    data_input.insert(len(data_input.columns), 'filepath', filepath)
+    data_input.insert(len(data_input.columns), 'filename', filename)
 
     data.extend(data_input.to_records(index=False))
 
@@ -187,13 +189,14 @@ def parse_XML(xml_file, df_cols):
 
     return df
 
-def registerreads(data_input, file_source, raise_errors=False):
+def registerreads(data_input, filepath, filename, raise_errors=False):
     # Set headers
     cols = [f.name for f in RegisterReads._meta.get_fields() if f.name not in ['id']]
     data = Dataset(headers=cols)
 
     # Prepare datasets
-    data_input.insert(len(data_input.columns), 'file_source', file_source)
+    data_input.insert(len(data_input.columns), 'filepath', filepath)
+    data_input.insert(len(data_input.columns), 'filename', filename)
     data.extend(data_input.to_records(index=False))
     resource = RegisterReadsResource()
 

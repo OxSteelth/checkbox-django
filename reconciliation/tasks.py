@@ -291,7 +291,7 @@ def get_from_rm():
 			elif file_type=='RMERR':
 				addrow = ReconciliationNotifications(
 								date_received=file_creation_dt,
-								filepath=key + '/',
+								filepath=key,
 								filename=f,
 								comment=fileComment)
 				addrow.save()
@@ -299,7 +299,7 @@ def get_from_rm():
 			elif file_type=='RMACK':
 				addrow = ReconciliationNotifications(
 								date_received=file_creation_dt,
-								filepath=key + '/',
+								filepath=key,
 								filename=f,
 								comment=fileComment)
 				addrow.save()

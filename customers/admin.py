@@ -167,7 +167,28 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     def download(self, request, queryset):
         # add download limit of 10 files only - else raise error message
        
-        return redirect('/admin/customers/halfhourreads/')
+        try:
+            if len(queryset)==1:
+                for f in queryset:
+                    remote_key = f.filepath + '/' + f.filename
+                    url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
+                    return HttpResponseRedirect(url)
+
+            elif len(queryset)!=1:
+                if len(queryset) > 10:
+                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                else:
+                    zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
+                    response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
+                    response['Content-Disposition'] = 'attachment; filename=%s' % zip_filename
+
+                    return response
+
+            return redirect('/admin/customers/halfhourreads/')
+        except:
+            messages.add_message(request, messages.WARNING, "Sorry, something's gone wrong. Please try again.")
+    
+    download.short_description = "Download selected file(s)"
 
 
 @admin.register(MidnightReads)
@@ -177,12 +198,70 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
     date_hierarchy = 'channel_total_at_datetime'
     list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
 
+    actions = ImportExportActionModelAdmin.actions + ['download']
+
+    actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def download(self, request, queryset):
+        # add download limit of 10 files only - else raise error message
+       
+        try:
+            if len(queryset)==1:
+                for f in queryset:
+                    remote_key = f.filepath + '/' + f.filename
+                    url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
+                    return HttpResponseRedirect(url)
+
+            elif len(queryset)!=1:
+                if len(queryset) > 10:
+                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                else:
+                    zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
+                    response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
+                    response['Content-Disposition'] = 'attachment; filename=%s' % zip_filename
+
+                    return response
+
+            return redirect('/admin/customers/midnightreads/')
+        except:
+            messages.add_message(request, messages.WARNING, "Sorry, something's gone wrong. Please try again.")
+    
+    download.short_description = "Download selected file(s)"
+
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'filename')
     date_hierarchy = 'timestamp'
     list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
+
+    actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def download(self, request, queryset):
+        # add download limit of 10 files only - else raise error message
+       
+        try:
+            if len(queryset)==1:
+                for f in queryset:
+                    remote_key = f.filepath + '/' + f.filename
+                    url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
+                    return HttpResponseRedirect(url)
+
+            elif len(queryset)!=1:
+                if len(queryset) > 10:
+                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                else:
+                    zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
+                    response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
+                    response['Content-Disposition'] = 'attachment; filename=%s' % zip_filename
+
+                    return response
+
+            return redirect('/admin/customers/registerreads/')
+        except:
+            messages.add_message(request, messages.WARNING, "Sorry, something's gone wrong. Please try again.")
+    
+    download.short_description = "Download selected file(s)"
 
 @admin.register(CustomerInvoices)
 class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
@@ -611,7 +690,8 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                     reading_type = new_obj.reading_type,
                     uom = new_obj.uom,
                     hhr_flag = new_obj.hhr_flag,
-                    file_source = 'CheckBox',
+                    filename = 'CheckBox',
+                    filepath = 'CheckBox',
                 )
 
                 row_entry.save()
@@ -648,7 +728,7 @@ class EventNotificationsAdmin(ImportExportActionModelAdmin):
        
         if len(queryset)==1:
             for f in queryset:
-                remote_key = f.filepath + f.filename
+                remote_key = f.filepath + '/' + f.filename
                 url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
                 return HttpResponseRedirect(url)
 

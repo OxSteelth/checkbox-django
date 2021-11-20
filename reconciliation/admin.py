@@ -739,7 +739,7 @@ class ReconciliationNotificationsAdmin(ImportExportModelAdmin):
        
         if len(queryset)==1:
             for f in queryset:
-                remote_key = f.filepath + f.filename
+                remote_key = f.filepath + '/' + f.filename
                 url = download_single_from_s3(bucket_name=bucket, remote_key=remote_key, expires_in=600)
                 return HttpResponseRedirect(url)
 
