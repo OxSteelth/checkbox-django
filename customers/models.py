@@ -245,8 +245,9 @@ class HalfHourReads(models.Model):
     reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
-    file_source = models.CharField(max_length=150, null=True, blank=True)
-    
+    filepath = models.CharField(max_length=100, blank=True, null=True)
+    filename = models.CharField(max_length=100, blank=True, null=True)
+
     class Meta:
         verbose_name_plural = "Data / HHR"
         unique_together = (("icp_identifier", "meter_serial_number","logical_channel",
@@ -272,7 +273,8 @@ class MidnightReads(models.Model):
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     checksum = models.CharField(max_length=1)
-    file_source = models.CharField(max_length=150, null=True, blank=True)
+    filepath = models.CharField(max_length=100, blank=True, null=True)
+    filename = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "Data / Midnight Reads"
@@ -297,7 +299,8 @@ class RegisterReads(models.Model):
     reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     register_number = models.DecimalField(max_digits=3, decimal_places=0)   # must contain leading zeros
     value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
-    file_source = models.CharField(max_length=150, null=True, blank=True)
+    filepath = models.CharField(max_length=100, blank=True, null=True)
+    filename = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "Data / Register Reads"
