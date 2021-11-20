@@ -295,6 +295,7 @@ class RegisterReads(models.Model):
     reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     register_number = models.DecimalField(max_digits=3, decimal_places=0)   # must contain leading zeros
     value = models.DecimalField(max_digits=12, decimal_places=4, validators = [MinValueValidator(0.0)])
+    file_source = models.CharField(max_length=150, null=True, blank=True)
 
     class Meta:
         verbose_name_plural = "Data / Register Reads"
