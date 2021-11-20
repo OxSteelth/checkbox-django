@@ -241,7 +241,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             df_mr.columns = [f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]
             df_mr['from_datetime'] = None
 
-            task_result_2 = midnightreads(data_input=df_mr, raise_errors=True)
+            task_result_2 = midnightreads(data_input=df_mr, file_source=f, raise_errors=True)
             
             task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
 
@@ -402,7 +402,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     df = df[[f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
-                    task_result_2 = midnightreads(data_input=df)
+                    task_result_2 = midnightreads(data_input=df, file_source=f, raise_errors=True)
 
                     task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
 
@@ -479,7 +479,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     df = df[[f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
-                    task_result_2 = midnightreads(data_input=df)
+                    task_result_2 = midnightreads(data_input=df, file_source=f, raise_errors=True)
                     
                     task_result[f].append([{'HalfHourReads' : task_result_1}, {'MidnightReads' : task_result_2}])
                     

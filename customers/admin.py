@@ -158,14 +158,14 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
 @admin.register(HalfHourReads)
 class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
+    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','file_source')
     date_hierarchy = 'from_datetime'
     list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
 
 @admin.register(MidnightReads)
 class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
+    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read','file_source')
     date_hierarchy = 'channel_total_at_datetime'
     list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
 
@@ -603,6 +603,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                     reading_type = new_obj.reading_type,
                     uom = new_obj.uom,
                     hhr_flag = new_obj.hhr_flag,
+                    file_source = 'CheckBox',
                 )
 
                 row_entry.save()
