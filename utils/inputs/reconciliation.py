@@ -23,7 +23,7 @@ from utils.inputs.credentials import *
 from utils.inputs.xerorequests import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rm = 'sftpuat.energy.nzx.com'
+host_rm = 'sftp.energy.nzx.com'
 user_rm = 'tttlsftp'
 pw_rm = r'2!d_"tD7,[V&'
 

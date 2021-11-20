@@ -13,7 +13,7 @@ from stat import S_ISDIR, S_ISREG
 from utils.inputs.credentials import *
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rgst = 'sftp.uat.electricityregistry.co.nz'
+host_rgst = 'sftp.electricityregistry.co.nz'
 user_rgst = 'martttl'
 pw_rgst = 'UY8!jCn#45Q@'
 port_rgst = 22
