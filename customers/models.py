@@ -245,6 +245,7 @@ class HalfHourReads(models.Model):
     reading_type = models.CharField(max_length=1, choices=[('A','Actual'), ('E','Estimate'), ('M','Missing')])
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
+    file_source = models.CharField(max_length=150, null=True, blank=True)
     
     class Meta:
         verbose_name_plural = "Data / HHR"
@@ -271,6 +272,7 @@ class MidnightReads(models.Model):
     uom = models.CharField(max_length=5, choices=UOM_CHOICES)
     hhr_flag = models.CharField(max_length=1)
     checksum = models.CharField(max_length=1)
+    file_source = models.CharField(max_length=150, null=True, blank=True)
 
     class Meta:
         verbose_name_plural = "Data / Midnight Reads"
