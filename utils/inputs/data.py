@@ -189,14 +189,13 @@ def parse_XML(xml_file, df_cols):
 
     return df
 
-def registerreads(data_input, raise_errors=False):
+def registerreads(data_input, file_source, raise_errors=False):
     # Set headers
-    cols = [f.name for f in RegisterReads._meta.get_fields()][1:]
-    cols.insert(0,'id')
+    cols = [f.name for f in RegisterReads._meta.get_fields() if f.name not in ['id']]
     data = Dataset(headers=cols)
 
     # Prepare datasets
-    data_input.insert(0, 'id', value='')
+    data_input.insert(len(df.columns), 'file_source', file_source)
     data.extend(data_input.to_records(index=False))
     resource = RegisterReadsResource()
 

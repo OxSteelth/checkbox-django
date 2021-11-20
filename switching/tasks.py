@@ -112,6 +112,7 @@ def get_rgst_files():
                                     reading_type=row['type'],
                                     register_number=row['channel'],
                                     value=row['reading'],
+                                    file_source=f,
                                 )
                                 obj.save()
                         

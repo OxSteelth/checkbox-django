@@ -172,7 +172,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
+    list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'file_source')
     date_hierarchy = 'timestamp'
     list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
 

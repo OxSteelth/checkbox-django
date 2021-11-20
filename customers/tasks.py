@@ -233,12 +233,12 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             df_hhr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[7,8])
             df_hhr = df_hhr[df_hhr[6]!='ED']
             df_hhr.dropna(axis=1, subset=[13,], how='all', inplace=True)
-            df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields()][1:]
+            df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]
             task_result_1 = hhrreads(data_input=df_hhr)
 
             df_mr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[8])
             df_mr = df_mr[df_mr[6]=='ED']
-            df_mr.columns = [f.name for f in MidnightReads._meta.get_fields()][1:]
+            df_mr.columns = [f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]
             df_mr['from_datetime'] = None
 
             task_result_2 = midnightreads(data_input=df_mr, raise_errors=True)
@@ -283,12 +283,12 @@ def ihub_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
             df = df.iloc[:,12:]
 
             # Remove all missing rows 'NR' no reads
-            df.columns = [f.name for f in RegisterReads._meta.get_fields()][1:]
+            df.columns = [f.name for f in RegisterReads._meta.get_fields() if f.name not in ['id','file_source']]
             df['value'] = df.apply(lambda x: None if x['value']=='NR' else x['value'], axis=1)
             df = df[df['value'].notna()]
             df = df.round({'value': 4})
             # Upload to database
-            task_result_append = registerreads(data_input=df, raise_errors=True)
+            task_result_append = registerreads(data_input=df, file_source=f, raise_errors=True)
 
             task_result[f] = {'RegisterReads' : task_result_append}
 
@@ -367,7 +367,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[df['consumption_value'].notna()]    # drop all missing rows
                     df = df.round({'consumption_value': 4})
 
-                    df = df[[f.name for f in HalfHourReads._meta.get_fields()][1:]]
+                    df = df[[f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
                     task_result_1 = hhrreads(data_input=df, raise_errors=True)
 
@@ -400,7 +400,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[df['channel_total_read'].notna()]    # drop all missing rows
                     df = df.round({'channel_total_read': 4})
 
-                    df = df[[f.name for f in MidnightReads._meta.get_fields()][1:]]
+                    df = df[[f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
                     task_result_2 = midnightreads(data_input=df)
 
@@ -443,7 +443,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[df['consumption_value'].notna()]    # drop all missing rows
                     df = df.round({'consumption_value': 4})
 
-                    df = df[[f.name for f in HalfHourReads._meta.get_fields()][1:]]
+                    df = df[[f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]]
                     
                     task_result_1 = hhrreads(data_input=df)
 
@@ -477,7 +477,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
                     df = df[df['channel_total_read'].notna()]    # drop all missing rows
                     df = df.round({'channel_total_read': 4})
 
-                    df = df[[f.name for f in MidnightReads._meta.get_fields()][1:]]
+                    df = df[[f.name for f in MidnightReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
                     task_result_2 = midnightreads(data_input=df)
                     
@@ -547,9 +547,9 @@ def vect_rr(from_key='validate/rr/vect', to_key='archive/rr/vect'):
                     df = df[df['value'].notna()]    # drop all missing rows
                     df = df.round({'value': 4})
 
-                    df = df[[f.name for f in RegisterReads._meta.get_fields()][1:]]
+                    df = df[[f.name for f in RegisterReads._meta.get_fields() if f.name not in ['id','file_source']]]
                     # Upload to database
-                    output = registerreads(data_input=df, raise_errors=True)
+                    output = registerreads(data_input=df, file_source=f, raise_errors=True)
 
                     task_result[f] = {'RegisterReads' : output}
 
