@@ -176,7 +176,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
 
             elif len(queryset)!=1:
                 if len(queryset) > 10:
-                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                    messages.add_message(request, messages.WARNING, "Sorry, only a maximum of 10 files at a time is allowed.")
                 else:
                     zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
                     response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
@@ -214,7 +214,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
 
             elif len(queryset)!=1:
                 if len(queryset) > 10:
-                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                    messages.add_message(request, messages.WARNING, "Sorry, only a maximum of 10 files at a time is allowed.")
                 else:
                     zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
                     response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
@@ -249,7 +249,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
 
             elif len(queryset)!=1:
                 if len(queryset) > 10:
-                    messages.add_message(request, messages.INFO, "Sorry, only a maximum of 10 files at a time is allowed.")
+                    messages.add_message(request, messages.WARNING, "Sorry, only a maximum of 10 files at a time is allowed.")
                 else:
                     zip_filename, zf, byte_stream = download_multiple_from_s3(queryset, expires_in=600)
                     response = HttpResponse(byte_stream.getvalue(), content_type="application/x-zip-compressed")
