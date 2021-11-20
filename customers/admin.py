@@ -16,7 +16,7 @@ from django.urls import path
 from utils.inputs.aws import download_single_from_s3, download_multiple_from_s3
 from utils.inputs.credentials import bucket
 from django.http import HttpResponse, HttpResponseRedirect
-
+from django.contrib.admin import SimpleListFilter
 
 class InputField(forms.Form):
     meter_serial_number = forms.CharField(max_length=25, required=False)
@@ -27,6 +27,25 @@ class InputField(forms.Form):
     consumption_value = forms.DecimalField(max_digits=12, decimal_places=4, required=False, label='Consumption Value KWH', help_text='Default value to use for consumption')
     uom = forms.ChoiceField(choices=UOM_CHOICES, initial='KWH', required=False)
     
+
+class CustomerNameFilter(SimpleListFilter):
+    title = "Customer name filter"  # a label for our filter
+    parameter_name = "customer__email"  # you can put anything here
+
+    def lookups(self, request, model_admin):
+        # This is where you create filter options; we have two:
+        ls_names = list(Customers.objects.all().values_list('customer_firstname','customer_lastname'))
+        ls_names = [(i + '_' + j, i + ' ' + j) for i,j in ls_names]
+        return ls_names
+
+    def queryset(self, request, queryset):
+        # This is where you process parameters selected by use via filter options:
+        if not self.value():
+            return queryset
+        if self.value():
+            print(self.value())
+            # Get customers with first and last name match
+            return queryset.distinct().filter(icp_identifier_id__customer_lastname=self.value().split('_')[1], icp_identifier_id__customer_firstname=self.value().split('_')[0])
 
 # Register your models here.
 @admin.register(Customers)
@@ -141,28 +160,28 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value')
     date_hierarchy = 'from_datetime'
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__customer_lastname','icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
 
 @admin.register(MidnightReads)
 class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read')
     date_hierarchy = 'channel_total_at_datetime'
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__customer_lastname','icp_identifier', 'meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
 
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value')
     date_hierarchy = 'timestamp'
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__customer_lastname','icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
 
 @admin.register(CustomerInvoices)
 class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     resource_class = CustomerInvoicesResource
     list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier_id__customer_lastname','icp_identifier','icp_identifier_id__active')
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier','icp_identifier_id__active')
 
     def get_urls(self):
         urls = super().get_urls()
@@ -210,13 +229,13 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
 
 class RsIcpListAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier','icp_identifier_id__active',)
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier','icp_identifier_id__active',)
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
 class MissingHalfHourReadsAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
-    list_filter = ('icp_identifier_id__customer_no','icp_identifier','icp_identifier_id__active')
+    list_filter = ('icp_identifier_id__customer_no',CustomerNameFilter,'icp_identifier','icp_identifier_id__active')
     date_hierarchy = 'from_datetime'
     actions = ['estimate_mr','estimate_rr','estimate_hhr','estimate_default','update']
 
