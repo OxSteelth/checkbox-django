@@ -234,7 +234,7 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             df_hhr = df_hhr[df_hhr[6]!='ED']
             df_hhr.dropna(axis=1, subset=[13,], how='all', inplace=True)
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]
-            task_result_1 = hhrreads(data_input=df_hhr)
+            task_result_1 = hhrreads(data_input=df_hhr, file_source=f, raise_errors=True)
 
             df_mr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[8])
             df_mr = df_mr[df_mr[6]=='ED']
@@ -369,7 +369,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     df = df[[f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]]
 
-                    task_result_1 = hhrreads(data_input=df, raise_errors=True)
+                    task_result_1 = hhrreads(data_input=df, file_source=f, raise_errors=True)
 
                     # Midnight reads
                     df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
@@ -445,7 +445,7 @@ def vect_hhr(from_key='validate/hhr/vect', to_key='archive/hhr/vect'):
 
                     df = df[[f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','file_source']]]
                     
-                    task_result_1 = hhrreads(data_input=df)
+                    task_result_1 = hhrreads(data_input=df, file_source=f, raise_errors=True)
 
                     # Midnight reads
                     df = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, engine='python')
