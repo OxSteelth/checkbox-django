@@ -29,18 +29,25 @@ class HalfHourReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
-    def before_import(self, dataset, using_transactions, dry_run, **kwargs):
-        # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
-        if not any([int((len(dataset)) % x)==0 for x in [46, 48, 50]]):
-            raise ValidationError('Incomplete dataset')
+    # def before_import(self, dataset, using_transactions, dry_run, **kwargs):
+    #     # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
+    #     if not any([int((len(dataset)) % x)==0 for x in [46, 48, 50]]):
+    #         raise ValidationError('Incomplete dataset')
+
+    # class Meta:
+    #     model = HalfHourReads
+    #     exclude = ('id',)
+    #     import_id_fields = ('icp_identifier','meter_serial_number','logical_channel',
+    #             'channel_number','rcc_period','energy_flow_direction','interval_number',
+    #             'from_datetime','to_datetime','uom','hhr_flag')
+    #     fields = [f.name for f in HalfHourReads._meta.get_fields()]
+    #     clean_model_instances = True
+    #     skip_unchanged = True
+    #     report_skipped = True
 
     class Meta:
         model = HalfHourReads
-        exclude = ('id',)
-        import_id_fields = ('icp_identifier','meter_serial_number','logical_channel',
-                'channel_number','rcc_period','energy_flow_direction','interval_number',
-                'from_datetime','to_datetime','uom','hhr_flag')
-        fields = [f.name for f in HalfHourReads._meta.get_fields()]
+        fields = ['id','filepath','filename']
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
@@ -59,35 +66,42 @@ class MidnightReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=True)
 
-    def before_import_row(self, row, **kwargs):
-        try:
-            # Check if row is monotonically increasing
-            p_row = MidnightReads.objects.get(
-                icp_identifier__icp_identifier=str(row['icp_identifier']),
-                meter_serial_number=str(row['meter_serial_number']),
-                channel_number=int(row['channel_number']),
-                rcc_period=str(row['rcc_period']),
-                energy_flow_direction=str(row['energy_flow_direction']),
-                channel_total_at_datetime=row['channel_total_at_datetime'] + pd.DateOffset(-1),
-                uom=row['uom'])
+    # def before_import_row(self, row, **kwargs):
+    #     try:
+    #         # Check if row is monotonically increasing
+    #         p_row = MidnightReads.objects.get(
+    #             icp_identifier__icp_identifier=str(row['icp_identifier']),
+    #             meter_serial_number=str(row['meter_serial_number']),
+    #             channel_number=int(row['channel_number']),
+    #             rcc_period=str(row['rcc_period']),
+    #             energy_flow_direction=str(row['energy_flow_direction']),
+    #             channel_total_at_datetime=row['channel_total_at_datetime'] + pd.DateOffset(-1),
+    #             uom=row['uom'])
             
-            if float(row['channel_total_read']) < float(p_row.channel_total_read):
-                raise ValidationError('Not monotonic')
-            else:
-                pass
+    #         if float(row['channel_total_read']) < float(p_row.channel_total_read):
+    #             raise ValidationError('Not monotonic')
+    #         else:
+    #             pass
         
-        except MidnightReads.DoesNotExist as e:
-            print(e)
+    #     except MidnightReads.DoesNotExist as e:
+    #         print(e)
 
-        return super(MidnightReadsResource, self).before_import_row(row, **kwargs)
+    #     return super(MidnightReadsResource, self).before_import_row(row, **kwargs)
+
+    # class Meta:
+    #     model = MidnightReads
+    #     exclude = ('id',)
+    #     import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
+    #             'channel_number','rcc_period','energy_flow_direction','interval_number',
+    #             'from_datetime','channel_total_at_datetime','uom','hhr_flag')
+    #     fields = [f.name for f in MidnightReads._meta.get_fields()]
+    #     clean_model_instances = True
+    #     skip_unchanged = True
+    #     report_skipped = True
 
     class Meta:
         model = MidnightReads
-        exclude = ('id',)
-        import_id_fields = ('icp_identifier', 'meter_serial_number','logical_channel',
-                'channel_number','rcc_period','energy_flow_direction','interval_number',
-                'from_datetime','channel_total_at_datetime','uom','hhr_flag')
-        fields = [f.name for f in MidnightReads._meta.get_fields()]
+        fields = ['id','filepath','filename']
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
