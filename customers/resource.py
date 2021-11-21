@@ -16,18 +16,18 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
 
 
 class HalfHourReadsResource(resources.ModelResource):
-    icp_identifier = fields.Field(column_name='icp_identifier',
-                        attribute='icp_identifier',
-                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
-                        saves_null_values=False)
-    from_datetime = fields.Field(column_name='from_datetime',
-                        attribute='from_datetime',
-                        widget=DateTimeWidget(),
-                        saves_null_values=False)
-    to_datetime = fields.Field(column_name='to_datetime',
-                        attribute='to_datetime',
-                        widget=DateTimeWidget(),
-                        saves_null_values=False)
+    # icp_identifier = fields.Field(column_name='icp_identifier',
+    #                     attribute='icp_identifier',
+    #                     widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+    #                     saves_null_values=False)
+    # from_datetime = fields.Field(column_name='from_datetime',
+    #                     attribute='from_datetime',
+    #                     widget=DateTimeWidget(),
+    #                     saves_null_values=False)
+    # to_datetime = fields.Field(column_name='to_datetime',
+    #                     attribute='to_datetime',
+    #                     widget=DateTimeWidget(),
+    #                     saves_null_values=False)
 
     # def before_import(self, dataset, using_transactions, dry_run, **kwargs):
     #     # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
@@ -53,18 +53,18 @@ class HalfHourReadsResource(resources.ModelResource):
         report_skipped = True
 
 class MidnightReadsResource(resources.ModelResource):
-    icp_identifier = fields.Field(column_name='icp_identifier',
-                        attribute='icp_identifier',
-                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
-                        saves_null_values=False)
-    channel_total_at_datetime = fields.Field(column_name='channel_total_at_datetime',
-                        attribute='channel_total_at_datetime',
-                        widget=DateTimeWidget(),
-                        saves_null_values=False)
-    from_datetime = fields.Field(column_name='from_datetime',
-                        attribute='from_datetime',
-                        widget=DateTimeWidget(),
-                        saves_null_values=True)
+    # icp_identifier = fields.Field(column_name='icp_identifier',
+    #                     attribute='icp_identifier',
+    #                     widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+    #                     saves_null_values=False)
+    # channel_total_at_datetime = fields.Field(column_name='channel_total_at_datetime',
+    #                     attribute='channel_total_at_datetime',
+    #                     widget=DateTimeWidget(),
+    #                     saves_null_values=False)
+    # from_datetime = fields.Field(column_name='from_datetime',
+    #                     attribute='from_datetime',
+    #                     widget=DateTimeWidget(),
+    #                     saves_null_values=True)
 
     # def before_import_row(self, row, **kwargs):
     #     try:
