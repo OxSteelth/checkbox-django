@@ -94,53 +94,46 @@ class MidnightReadsResource(resources.ModelResource):
         report_skipped = True
 
 class RegisterReadsResource(resources.ModelResource):
-    # icp_identifier = fields.Field(column_name='icp_identifier',
-    #                     attribute='icp_identifier',
-    #                     widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
-    #                     saves_null_values=False)
-    # timestamp = fields.Field(column_name='timestamp',
-    #                     attribute='timestamp',
-    #                     widget=DateTimeWidget(),
-    #                     saves_null_values=False)
-    # stoptime = fields.Field(column_name='stoptime',
-    #                     attribute='stoptime',
-    #                     widget=DateTimeWidget(),
-    #                     saves_null_values=False)
+    icp_identifier = fields.Field(column_name='icp_identifier',
+                        attribute='icp_identifier',
+                        widget=ForeignkeyRequiredWidget(Customers, 'icp_identifier'),
+                        saves_null_values=False)
+    timestamp = fields.Field(column_name='timestamp',
+                        attribute='timestamp',
+                        widget=DateTimeWidget(),
+                        saves_null_values=False)
+    stoptime = fields.Field(column_name='stoptime',
+                        attribute='stoptime',
+                        widget=DateTimeWidget(),
+                        saves_null_values=False)
 
-    # def before_import_row(self, row, **kwargs):
-    #     try:
-    #         # Check if row is monotonically increasing
-    #         p_row = RegisterReads.objects.get(
-    #             icp_identifier__icp_identifier=str(row['icp_identifier']),
-    #             meter_serial_number=str(row['meter_serial_number']),
-    #             register_number=int(row['register_number']),
-    #             energy_flow_direction=str(row['energy_flow_direction']),
-    #             stoptime=row['stoptime'] + pd.DateOffset(-1))
+    def before_import_row(self, row, **kwargs):
+        try:
+            # Check if row is monotonically increasing
+            p_row = RegisterReads.objects.get(
+                icp_identifier__icp_identifier=str(row['icp_identifier']),
+                meter_serial_number=str(row['meter_serial_number']),
+                register_number=int(row['register_number']),
+                energy_flow_direction=str(row['energy_flow_direction']),
+                stoptime=row['stoptime'] + pd.DateOffset(-1))
 
-    #         if (float(row['value']) < float(p_row.value)):
-    #             raise ValidationError('Not monotonic')
-    #         else:
-    #             pass
+            if (float(row['value']) < float(p_row.value)):
+                raise ValidationError('Not monotonic')
+            else:
+                pass
 
-    #     except RegisterReads.DoesNotExist as e:
-    #         print(e)
+        except RegisterReads.DoesNotExist as e:
+            print(e)
 
-    #     return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
-
-    # class Meta:
-    #     model = RegisterReads
-    #     exclude = ('id',)
-    #     import_id_fields = ('icp_identifier', 'meter_serial_number','timestamp',
-    #         'stoptime','uom','logical_channel','energy_flow_direction',
-    #         'rcc_period','register_number')
-    #     fields = [f.name for f in RegisterReads._meta.get_fields()]
-    #     clean_model_instances = True
-    #     skip_unchanged = True
-    #     report_skipped = True
+        return super(RegisterReadsResource, self).before_import_row(row, **kwargs)
 
     class Meta:
         model = RegisterReads
-        fields = ['id','filepath','filename']
+        exclude = ('id',)
+        import_id_fields = ('icp_identifier', 'meter_serial_number','timestamp',
+            'stoptime','uom','logical_channel','energy_flow_direction',
+            'rcc_period','register_number')
+        fields = [f.name for f in RegisterReads._meta.get_fields()]
         clean_model_instances = True
         skip_unchanged = True
         report_skipped = True
