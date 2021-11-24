@@ -1,7 +1,7 @@
 from mysite.celery import app
 from customers.models import *
 from customers.resource import *
-
+from django.conf import settings
 import pandas as pd
 from tablib import Dataset
 
@@ -234,6 +234,11 @@ def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
             df_hhr = df_hhr[df_hhr[6]!='ED']
             df_hhr.dropna(axis=1, subset=[13,], how='all', inplace=True)
             df_hhr.columns = [f.name for f in HalfHourReads._meta.get_fields() if f.name not in ['id','filepath', 'filename']]
+
+            # Replaces 'from_datetime' and 'to_datetime' with consistent DST datetimes
+            df_hhr['from_datetime'] = df_hhr.apply(lambda x: pd.Timestamp(x['from_datetime'].date(), tz=settings.TIME_ZONE) + pd.to_timedelta((int(x.interval_number) - 1) * 30 * 60, unit='S'), axis=1)
+            df_hhr['to_datetime'] = df_hhr.apply(lambda x: pd.Timestamp(x['from_datetime'].date(), tz=settings.TIME_ZONE) + pd.to_timedelta(int(x.interval_number) * 30 * 60 - 1, unit='S'), axis=1)
+            # End
             task_result_1 = hhrreads(data_input=df_hhr, filepath=to_key, filename=f, raise_errors=True)
 
             df_mr = pd.read_csv(StringIO(csv_string), skiprows=1, header=None, names=cols, engine='python', parse_dates=[8])
