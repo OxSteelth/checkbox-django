@@ -269,7 +269,7 @@ def s_billed(billing_month, billing_year):
 
 	df = XeroRequestsInvoices()
 	
-	cols = [f.name for f in customers.models.CustomerInvoices._meta.get_fields()][1:]
+	cols = [f.name for f in customers.models.CustomerInvoices._meta.get_fields() if f.name not in ['id']]
 	data = Dataset(headers=cols)
 	data.extend(df.to_records(index=False))
 	resource_obj = CustomerInvoicesResource()
@@ -285,8 +285,10 @@ def s_billed(billing_month, billing_year):
 
 		fields = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','consumption_period',]
 		qs = customers.models.CustomerInvoices.objects.filter(
-			consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
-			item_code__uom='KWH'
+			# consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
+			invoice_date__month = int(billing_month),	# AV-120 should be based on invoice date, not consumption period
+			invoice_date__year = int(billing_year),
+			item_code__uom = 'KWH'
 			)
 	
 		# billing for load/exit only (generation 'gifted')

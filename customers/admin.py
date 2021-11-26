@@ -34,7 +34,7 @@ class CustomerNameFilter(SimpleListFilter):
     def lookups(self, request, model_admin):
         # This is where you create filter options; we have two:
         ls_names = list(Customers.objects.all().values_list('customer_firstname','customer_lastname'))
-        ls_names = [(i + '_' + j, i + ' ' + j) for i,j in ls_names]
+        ls_names = [(i + '_' + j, j + ', ' + i) for i,j in ls_names]
         ls_names = list(dict.fromkeys(ls_names))
         return ls_names
 
