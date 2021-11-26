@@ -283,7 +283,7 @@ def s_billed(billing_month, billing_year):
 		result = resource_obj.import_data(data, dry_run=False, use_transactions=True)
 		print("Success", result.totals)
 
-		fields = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','consumption_period',]
+		fields = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','invoice_date',]
 		qs = customers.models.CustomerInvoices.objects.filter(
 			# consumption_period=str(billing_month).zfill(2) + '/' + str(billing_year),
 			invoice_date__month = int(billing_month),	# AV-120 should be based on invoice date, not consumption period
@@ -295,7 +295,9 @@ def s_billed(billing_month, billing_year):
 		qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
 		qs = qs.annotate(total=Sum('quantity'))
 		df = pd.DataFrame(list(qs), dtype=str)
-		df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+		df['total'] = pd.to_numeric(df['total'])		# Set consumption values to numeric
+		df['invoice_date'] =  pd.to_datetime(df['invoice_date'])	# Set invoice_date field to datetime
+		df['invoice_date'] =  df['invoice_date'].dt.strftime('%m/%Y')	# Format invoice_date field as string MM/YYYY
 
 		df.insert(3, 'trader', trader)
 		

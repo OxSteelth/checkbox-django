@@ -94,7 +94,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in RM format"
 
     def send(self, request, queryset):
                 
@@ -277,7 +277,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in RM format"
 
     def send(self, request, queryset):
                 
@@ -445,7 +445,7 @@ class BilledAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in RM format"
 
     def send(self, request, queryset):
                 
@@ -522,7 +522,7 @@ class BilledAdmin(ImportExportModelAdmin):
 
                 df = s_billed(billing_month=billing_month, billing_year=billing_year)
 
-                cols = [f.name for f in Billed._meta.get_fields()][1:]
+                cols = [f.name for f in Billed._meta.get_fields() if f.name not in ['id']]
 
                 data = Dataset(headers=cols)
                 data.extend(df.to_records(index=True))
@@ -616,7 +616,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in RM format"
 
     def send(self, request, queryset):
                 

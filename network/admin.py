@@ -121,7 +121,7 @@ class EIEP1Admin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in EIEP format"
 
     def send(self, request, queryset):
         # Initial setup of data
@@ -351,7 +351,7 @@ class EIEP3Admin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in EIEP format"
 
     def send(self, request, queryset):
         # Initial setup of data
@@ -583,7 +583,7 @@ class EIEP4Admin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    export.short_description = "Export in Registry format"
+    export.short_description = "Export in EIEP format"
 
     def send(self, request, queryset):
         # Initial setup of data
