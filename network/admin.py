@@ -221,8 +221,8 @@ class EIEP1Admin(ImportExportModelAdmin):
 
             if form.is_valid():
                 cd = form.cleaned_data
-                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
-                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
+                billing_month = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
                 recipient_participant = cd.get('recipient_participant')
             
                 df = s_eiep1(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
@@ -449,8 +449,8 @@ class EIEP3Admin(ImportExportModelAdmin):
 
             if form.is_valid():
                 cd = form.cleaned_data
-                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
-                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
+                billing_month = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
                 recipient_participant = cd.get('recipient_participant')
             
                 df = s_eiep3(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
@@ -684,8 +684,8 @@ class EIEP4Admin(ImportExportModelAdmin):
 
             if form.is_valid():
                 cd = form.cleaned_data
-                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
-                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
+                billing_month = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
                 recipient_participant = cd.get('recipient_participant')
                 file_status = cd.get('file_status')
                 df = s_eiep4(billing_month=billing_month, billing_year=billing_year, network=recipient_participant, file_status=file_status)
