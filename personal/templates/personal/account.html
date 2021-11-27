@@ -121,11 +121,11 @@
 <div id="accountinfo" class="container tag">
     <div class="row text-md-center justify-content-center">
         <div class="col-md-6 py-3">
-          <h2 class="py-md-3">Welcome {{ customer.customer_firstname }} {{ customer.customer_lastname }}</h2>
-          <p>Customer number: {{ customer.customer_no }}</p>
+          <h2 class="py-md-3">Welcome {{ customer.customer_profile.customer_firstname }} {{ customer.customer_profile.customer_lastname }}</h2>
+          <p>Customer number: {{ customer.customer_profile.customer_no }}</p>
           <p>Your ICP: {{ customer.icp_identifier }}</p>
-          <p>Your phone: {% if customer.mobile %}{{customer.mobile}}{% else %}{{ customer.phone }}{% endif %}</p>
-          <p>Your email: {{ customer.email }}</p>
+          <p>Your phone: {% if customer.customer_profile.mobile %}{{customer.customer_profile.mobile}}{% else %}{{ customer.customer_profile.phone }}{% endif %}</p>
+          <p>Your email: {{ customer.customer_profile.email }}</p>
           <p>
             Your physical address: {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
           </p>

@@ -33,8 +33,8 @@ class CustomerNameFilter(SimpleListFilter):
 
     def lookups(self, request, model_admin):
         # This is where you create filter options; we have two:
-        ls_names = list(Customers.objects.all().values_list('customer_firstname','customer_lastname'))
-        ls_names = [(i + '_' + j, j + ', ' + i) for i,j in ls_names]
+        ls_names = list(Customers.objects.all().values_list('customer_profile__customer_firstname','customer_profile__customer_lastname', 'customer_profile__customer_no'))
+        ls_names = [(i + '_' + j + '_' + x, j + ', ' + i + ' (' + x + ')') for i,j,x in ls_names]
         ls_names = list(dict.fromkeys(ls_names))
         return ls_names
 
@@ -45,7 +45,10 @@ class CustomerNameFilter(SimpleListFilter):
         if self.value():
             print(self.value())
             # Get customers with first and last name match
-            return queryset.distinct().filter(icp_identifier_id__customer_lastname=self.value().split('_')[1], icp_identifier_id__customer_firstname=self.value().split('_')[0])
+            return queryset.distinct().filter(
+                icp_identifier_id__customer_profile__customer_lastname=self.value().split('_')[1],
+                icp_identifier_id__customer_profile__customer_firstname=self.value().split('_')[0],
+                icp_identifier_id__customer_profile__customer_no=self.value().split('_')[2])
 
 # Register your models here.
 @admin.register(CustomerProfile)
@@ -79,6 +82,12 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     readonly_fields=(
         'user',
         'customer_no',
+        'customer_firstname',
+        'customer_middlename',
+        'customer_lastname',
+        'phone',
+        'mobile',
+        'email',
         'address_unit',
         'address_number',
         'address_street',

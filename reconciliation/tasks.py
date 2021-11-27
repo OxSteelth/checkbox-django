@@ -32,8 +32,8 @@ def raise_invoices(month, year):
 
     # Preparing the invoice data
     fields = [
-        'icp_identifier__customer_firstname',
-        'icp_identifier__customer_lastname',
+        'icp_identifier__customer_profile__customer_firstname',
+        'icp_identifier__customer_profile__customer_lastname',
         'icp_identifier__icp_identifier',
         'icp_identifier__customer_category__retailpricecomponent__item_code',
     ]

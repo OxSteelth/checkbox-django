@@ -159,6 +159,17 @@ class Customers(models.Model):
             raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
     def save(self, *args, **kwargs):
+        # Set customer profile details to same as those for premises
+        customer_profile = self.customer_profile
+        customer_profile = CustomerProfile.objects.get(id=customer_profile.id)
+        self.customer_no = customer_profile.customer_no
+        self.customer_firstname = customer_profile.customer_firstname
+        self.customer_middlename = customer_profile.customer_middlename
+        self.customer_lastname = customer_profile.customer_lastname
+        self.phone = customer_profile.phone
+        self.mobile = customer_profile.mobile
+        self.email = customer_profile.email
+
         # Setting the active/not active state of ICP
         if (self.active) and (self.start_date==None):
             self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
@@ -166,27 +177,8 @@ class Customers(models.Model):
         elif not (self.active) and (self.finalled_date==None):
             self.start_date = self.start_date       # Keep start date
             self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
-        # Create new customer, populate uneditable fields
+
         if self._state.adding:
-            # Add customer number
-            self.customer_no = uuid.uuid4().hex[:8].upper()
-            if self.email in [i.username for i in User.objects.all()]:
-                existing_user = User.objects.get(username=self.email)
-                self.user = existing_user   # if user exists, assign customer/premises to existing user
-            else:
-                # Add new user login
-                new_user = User.objects.create_user(username=self.email,
-                                        email=self.email,
-                                        first_name=self.customer_firstname,
-                                        last_name=self.customer_lastname,
-                                        password=str(self.customer_no)[::-1].lower())   # set temporary password as reverse lower case account_no
-                customer_group = Group.objects.get(name='customer')
-                customer_group.user_set.add(new_user)
-                new_user.is_active=True
-                new_user.is_staff=False
-                new_user.is_superuser=False
-                new_user.save()
-                self.user = new_user
             # Use Registry API to validate and populate fields
             result, category, propertyname, data = validate_customer(id=self.icp_identifier)
             if result=='CanSupply':
@@ -213,27 +205,23 @@ class Customers(models.Model):
             else:
                 raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
-            super(Customers, self).save(*args, **kwargs)
+        super(Customers, self).save(*args, **kwargs)
 
-        else:
-            self.customer_no = self.customer_no
-            super(Customers, self).save(*args, **kwargs)
-        
 
 @receiver(post_save, sender=Customers)
 def send_customer_induction_email(sender, instance, created, **kwargs):
     if (created and instance.active):
-        email = instance.email
-        user = instance.user
-        password = str(instance.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
+        email = instance.customer_profile.email
+        user = instance.customer_profile.user
+        password = str(instance.customer_profile.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
         replyto = 'info@tensor.co.nz'
 
         try:
             ctx = {
-                'firstname': instance.customer_firstname,
-                'lastname': instance.customer_lastname,
+                'firstname': instance.customer_profile.customer_firstname,
+                'lastname': instance.customer_profile.customer_lastname,
                 'icp': instance.icp_identifier,
-                'customer_no': instance.customer_no,
+                'customer_no': instance.customer_profile.customer_no,
                 'user': user,
                 'network': dict(NETWORK_CODES)[instance.network],
                 'password': password,

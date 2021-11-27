@@ -56,7 +56,7 @@ def s_eiep1(billing_month, billing_year, network):
         'icp_identifier__price_category_code__networkpricingcomponent__price_component_code',
         'icp_identifier__price_category_code__networkpricingcomponent__delivery_price',
         'icp_identifier__price_category_code__networkpricingcomponent__fixed_variable',
-        'icp_identifier__customer_no',
+        'icp_identifier__customer_profile__customer_no',
         'icp_identifier__poc__rgst_poc',
         'uom',
         'energy_flow_direction',
@@ -279,13 +279,13 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
 
     fields = [
                 'icp_identifier',
-                'customer_title',
-                'customer_firstname',
-                'customer_lastname',
+                'customer_profile__customer_title',
+                'customer_profile__customer_firstname',
+                'customer_profile__customer_lastname',
                 
-                'phone',
-                'mobile',
-                'email',
+                'customer_profile__phone',
+                'customer_profile__mobile',
+                'customer_profile__email',
 
                 'address_unit',
                 'address_number',
@@ -295,7 +295,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
                 'address_postcode',
                 'address_region',
 
-                'customer_no',
+                'customer_profile__customer_no',
 
                 'start_date',
                 'finalled_date',
@@ -343,7 +343,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
         inc = pd.DataFrame(list(qs_inc))
 
         if len(inc) > 0:
-            inc['customer_name'] = (inc['customer_firstname'] + ' ' + inc['customer_lastname']).str.strip()
+            inc['customer_name'] = (inc['customer_profile__customer_firstname'] + ' ' + inc['customer_profile__customer_lastname']).str.strip()
 
             inc.insert(0, 'detail_record_type', value='DET')
             inc.insert(0, 'phone_number_work', value='')
@@ -372,7 +372,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
         replace = pd.DataFrame(list(qs_replace))
 
         if len(replace) > 0:
-            replace['customer_name'] = (replace['customer_firstname'] + ' ' + replace['customer_lastname']).str.strip()
+            replace['customer_name'] = (replace['customer_profile__customer_firstname'] + ' ' + replace['customer_profile__customer_lastname']).str.strip()
 
             replace.insert(0, 'detail_record_type', value='DET')
             replace.insert(0, 'phone_number_work', value='')
