@@ -2,10 +2,15 @@ from django import forms
 from .models import *
 from utils.inputs.choices import *
 import datetime, calendar
+from dateutil.relativedelta import relativedelta
 
-YEAR_CHOICES = [(r, r) for r in range(2020, datetime.date.today().year+1)]
-MONTH_CHOICES = [(r, calendar.month_name[r]) for r in range(1, 13)]
-
+current_month = datetime.datetime.now().replace(day=1).date()
+r_0 = current_month - relativedelta(months=1)
+# Initial R0; Revision files R1, R3, R7, R14
+CONSUMPTION_MONTH_CHOICES = [(r_0, 'R0, ' + r_0.strftime("%m/%Y"))]     # R0
+for r in [1,3,7,14]:
+    r_month = current_month.replace(day=1) - relativedelta(months = r + 1)
+    CONSUMPTION_MONTH_CHOICES.append((r_month, 'R' + str(r) + ', '+ r_month.strftime("%m/%Y")))
 
 class HeaderRecordForm(forms.ModelForm):
 
@@ -40,6 +45,5 @@ class NetworkNotificationsForm(forms.ModelForm):
 
 class BillingForm(forms.Form):
     recipient_participant = forms.ChoiceField(choices=NETWORK_CODES)
-    billing_month = forms.ChoiceField(choices=MONTH_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).month)
-    billing_year = forms.ChoiceField(choices=YEAR_CHOICES, initial=(datetime.datetime.today() + pd.DateOffset(months=-1)).year)
+    consumption_month = forms.ChoiceField(choices=CONSUMPTION_MONTH_CHOICES)
     file_status = forms.ChoiceField(choices=FILE_STATUS, initial='R')
