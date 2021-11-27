@@ -32,6 +32,62 @@ class EventNotifications(models.Model):
     def __str__(self):
         return self.filename
 
+class CustomerProfile(models.Model):
+    # key information
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
+    customer_no = models.CharField(max_length=8, unique=True)
+    # profile information
+    customer_title = customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
+    customer_firstname = models.CharField(max_length=75, verbose_name="First name")
+    customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
+    customer_lastname = models.CharField(max_length=75, verbose_name="Last name")
+    # contact information
+    phone = models.CharField(max_length=30, verbose_name="Phone number")
+    mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
+    email = models.CharField(max_length=30, verbose_name="Email")
+    # Registry required information 
+    medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
+    medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
+    vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
+
+    class Meta:
+        verbose_name_plural = "Customer / Customer Profiles"
+
+    def __str__(self):
+        return "{}".format(self.customer_no)
+
+    def save(self, *args, **kwargs):
+
+        if self._state.adding:
+            # Add customer number
+            self.customer_no = uuid.uuid4().hex[:8].upper()
+            # If user exists, assign customer/premises to existing user
+            if self.email in [i.username for i in User.objects.all()]:
+                existing_user = User.objects.get(username=self.email)
+                self.user = existing_user
+            else:
+            # Add new user login details
+                new_user = User.objects.create_user(username=self.email,
+                                        email=self.email,
+                                        first_name=self.customer_firstname,
+                                        last_name=self.customer_lastname,
+                                        password=str(self.customer_no)[::-1].lower())   # set temporary password as reverse lower case account_no
+                customer_group = Group.objects.get(name='customer')
+                customer_group.user_set.add(new_user)
+                new_user.is_active=True
+                new_user.is_staff=False
+                new_user.is_superuser=False
+                new_user.save()
+                self.user = new_user
+
+            super(CustomerProfile, self).save(*args, **kwargs)
+
+        else:
+            self.customer_no = self.customer_no
+            super(Customers, self).save(*args, **kwargs)
+
+
 class Customers(models.Model):
 
     # key information
