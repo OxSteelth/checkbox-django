@@ -46,7 +46,7 @@ class CustomerProfile(models.Model):
     phone = models.CharField(max_length=30, verbose_name="Phone number")
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
     email = models.CharField(max_length=30, verbose_name="Email")
-    # Registry required information 
+    # Registry required information / remove as required for individual premises 
     medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
     medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
     vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
@@ -55,7 +55,7 @@ class CustomerProfile(models.Model):
         verbose_name_plural = "Customer / Customer Profiles"
 
     def __str__(self):
-        return "{}".format(self.customer_no)
+        return "{}, {} ({})".format(self.customer_lastname, self.customer_firstname, self.customer_no)
 
     def save(self, *args, **kwargs):
 
@@ -85,11 +85,11 @@ class CustomerProfile(models.Model):
 
         else:
             self.customer_no = self.customer_no
-            super(Customers, self).save(*args, **kwargs)
+            super(CustomerProfile, self).save(*args, **kwargs)
 
 
 class Customers(models.Model):
-
+    customer_profile = models.ForeignKey(CustomerProfile, null=True, on_delete=models.CASCADE)
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)

@@ -48,6 +48,35 @@ class CustomerNameFilter(SimpleListFilter):
             return queryset.distinct().filter(icp_identifier_id__customer_lastname=self.value().split('_')[1], icp_identifier_id__customer_firstname=self.value().split('_')[0])
 
 # Register your models here.
+@admin.register(CustomerProfile)
+class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
+    readonly_fields=(
+        'user',
+        'customer_no',)
+    fieldsets = (
+        ('Customer Details',{
+            'fields': (
+                'customer_no',
+                'user',
+                ('customer_firstname',
+                'customer_middlename',
+                'customer_lastname'),
+                'phone',
+                'mobile',
+                'email',
+                'medically_dependent_customer',
+                'medical_restriction_type',
+                'vulnerable_customer')}),
+    )
+    list_display = (
+        'user',
+        'customer_no',
+        'customer_firstname',
+        'customer_lastname',
+        )
+    list_filter = ('user','customer_no',)
+    search_fields = ['customer_no']
+
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     readonly_fields=(
@@ -68,6 +97,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     fieldsets = (
         ('Customer Details',{
             'fields': (
+                'customer_profile',
                 'customer_no',
                 'user',
                 ('customer_firstname',
