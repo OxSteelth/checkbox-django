@@ -46,10 +46,6 @@ class CustomerProfile(models.Model):
     phone = models.CharField(max_length=30, verbose_name="Phone number")
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
     email = models.CharField(max_length=30, verbose_name="Email")
-    # Registry required information / remove as required for individual premises 
-    medically_dependent_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Medically Dependent Customer")
-    medical_restriction_type = models.CharField(max_length=3, choices=[('MDN', 'Medically dependent customer notified'), ('MDV', 'Medically dependent customer verified')],  blank=True, null=True, verbose_name="Medical restriction type")
-    vulnerable_customer = models.CharField(max_length=1, choices=[('Y','Yes'), ('N','No')], verbose_name="Vulnerable Customer")     # medically dependent vulnerable customer
 
     class Meta:
         verbose_name_plural = "Customer / Customer Profiles"
