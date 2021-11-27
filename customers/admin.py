@@ -63,10 +63,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 'customer_lastname'),
                 'phone',
                 'mobile',
-                'email',
-                'medically_dependent_customer',
-                'medical_restriction_type',
-                'vulnerable_customer')}),
+                'email',)}),
     )
     list_display = (
         'user',

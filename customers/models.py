@@ -159,14 +159,14 @@ class Customers(models.Model):
             raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
     def save(self, *args, **kwargs):
-
+        # Setting the active/not active state of ICP
         if (self.active) and (self.start_date==None):
             self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
             self.finalled_date = None
         elif not (self.active) and (self.finalled_date==None):
             self.start_date = self.start_date       # Keep start date
             self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
-    
+        # Create new customer, populate uneditable fields
         if self._state.adding:
             # Add customer number
             self.customer_no = uuid.uuid4().hex[:8].upper()
