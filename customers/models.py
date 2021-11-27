@@ -89,7 +89,7 @@ class CustomerProfile(models.Model):
 
 
 class Customers(models.Model):
-    customer_profile = models.ForeignKey(CustomerProfile, null=True, on_delete=models.CASCADE)
+    customer_profile = models.ForeignKey(CustomerProfile, null=True, blank=True, on_delete=models.CASCADE)
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
