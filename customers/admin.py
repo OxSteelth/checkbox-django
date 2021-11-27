@@ -149,7 +149,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'daily_export',
         )
     list_filter = ('active','customer_profile','icp_identifier','address_suburb')
-    search_fields = ['customer_profile']
+    search_fields = ['customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
 
