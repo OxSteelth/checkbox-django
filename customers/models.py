@@ -88,20 +88,7 @@ class Customers(models.Model):
     customer_profile = models.ForeignKey(CustomerProfile, null=True, blank=True, on_delete=models.CASCADE)
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
-    customer_no = models.CharField(max_length=8, unique=True)
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
-
-    # profile information
-    customer_title = customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
-    customer_firstname = models.CharField(max_length=75, verbose_name="First name")
-    customer_middlename = models.CharField(max_length=75, blank=True, verbose_name="Middle name")
-    customer_lastname = models.CharField(max_length=75, verbose_name="Last name")
-    
-    # contact information
-    phone = models.CharField(max_length=30, verbose_name="Phone number")
-    mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
-    email = models.CharField(max_length=30, verbose_name="Email")
 
     # Registry required information 
     start_date = models.DateField(blank=True, null=True, verbose_name="Contract start date")

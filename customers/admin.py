@@ -80,14 +80,6 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     readonly_fields=(
-        'user',
-        'customer_no',
-        'customer_firstname',
-        'customer_middlename',
-        'customer_lastname',
-        'phone',
-        'mobile',
-        'email',
         'address_unit',
         'address_number',
         'address_street',
@@ -104,14 +96,6 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         ('Customer Details',{
             'fields': (
                 'customer_profile',
-                'customer_no',
-                'user',
-                ('customer_firstname',
-                'customer_middlename',
-                'customer_lastname'),
-                'phone',
-                'mobile',
-                'email',
                 'anzsic',
                 'medically_dependent_customer',
                 'medical_restriction_type',
@@ -154,10 +138,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         })
     )
     list_display = (
-        'user',
-        'customer_no',
-        'customer_firstname',
-        'customer_lastname',
+        'customer_profile',
         'icp_identifier',
         'address_unit',
         'address_number',
@@ -167,8 +148,8 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'customer_category',
         'daily_export',
         )
-    list_filter = ('active','user','customer_no','icp_identifier','address_suburb')
-    search_fields = ['customer_no']
+    list_filter = ('active','customer_profile','icp_identifier','address_suburb')
+    search_fields = ['customer_profile']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
 
