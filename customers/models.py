@@ -146,17 +146,6 @@ class Customers(models.Model):
             raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
     def save(self, *args, **kwargs):
-        # Set customer profile details to same as those for premises
-        customer_profile = self.customer_profile
-        customer_profile = CustomerProfile.objects.get(id=customer_profile.id)
-        self.customer_no = customer_profile.customer_no
-        self.customer_firstname = customer_profile.customer_firstname
-        self.customer_middlename = customer_profile.customer_middlename
-        self.customer_lastname = customer_profile.customer_lastname
-        self.phone = customer_profile.phone
-        self.mobile = customer_profile.mobile
-        self.email = customer_profile.email
-
         # Setting the active/not active state of ICP
         if (self.active) and (self.start_date==None):
             self.start_date = datetime.datetime.today().date()      # Set active date as at status update date
