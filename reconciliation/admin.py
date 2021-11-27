@@ -177,8 +177,8 @@ class HHRVolsAdmin(ImportExportModelAdmin):
             if form.is_valid():
 
                 cd = form.cleaned_data
-                billing_month = int(cd.get('month'))
-                billing_year = int(cd.get('year'))
+                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
                 df = s_hhrvols(billing_month=billing_month, billing_year=billing_year)
                 tp = len(df.columns) + len(df.index.levels)
@@ -348,8 +348,8 @@ class ICPDaysAdmin(ImportExportModelAdmin):
         if request.method=='POST':
             if form.is_valid():
                 cd = form.cleaned_data
-                billing_month = int(cd.get('month'))
-                billing_year = int(cd.get('year'))
+                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
                 df = s_icpdays(billing_month=billing_month, billing_year=billing_year)
                 cols = [f.name for f in ICPDays._meta.get_fields()][1:]
@@ -517,8 +517,8 @@ class BilledAdmin(ImportExportModelAdmin):
             if form.is_valid():
 
                 cd = form.cleaned_data
-                billing_month = int(cd.get('month'))
-                billing_year = int(cd.get('year'))
+                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
                 df = s_billed(billing_month=billing_month, billing_year=billing_year)
 
@@ -688,8 +688,8 @@ class HHRAggrAdmin(ImportExportModelAdmin):
         if request.method=='POST':
             if form.is_valid():
                 cd = form.cleaned_data
-                billing_month = int(cd.get('month'))
-                billing_year = int(cd.get('year'))
+                billing_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                billing_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
                 df = s_hhraggr(billing_month=billing_month, billing_year=billing_year)
                 cols = [f.name for f in HHRAggr._meta.get_fields()][1:]
