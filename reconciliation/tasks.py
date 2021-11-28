@@ -79,7 +79,7 @@ def raise_invoices(month, year):
     df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
     df.insert(0,'Type','ACCREC')
     df.insert(0,'Status','DRAFT')
-    df.insert(0,'Date', (datetime.datetime(year,month,1).date() + pd.offsets.MonthEnd(0) + pd.DateOffset(days=1)).date())		# sets invoice date as the start of month - should be today
+    df.insert(0,'Date', (datetime.datetime.today().date()))		# sets invoice date as 'today'
 
     cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
     hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
