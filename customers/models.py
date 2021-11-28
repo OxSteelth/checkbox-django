@@ -56,7 +56,7 @@ class CustomerProfile(models.Model):
     billing_address_region = models.CharField(max_length=20, blank=True, null=True, choices=REGION_CHOICES, verbose_name="Address region")
 
     class Meta:
-        verbose_name_plural = "Customer / Profile"
+        verbose_name_plural = "Customer / Billing Profiles"
 
     def __str__(self):
         return "{}, {} ({})".format(self.customer_lastname, self.customer_firstname, self.customer_no)
@@ -249,7 +249,7 @@ class CustomerInvoices(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption Period")
 
     class Meta:
-        verbose_name_plural = "Customer / Final Invoices"
+        verbose_name_plural = "Customer / Invoices"
 
     def __str__(self):
         return "{}".format(self.invoice_number)
