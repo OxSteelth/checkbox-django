@@ -46,6 +46,14 @@ class CustomerProfile(models.Model):
     phone = models.CharField(max_length=30, verbose_name="Phone number")
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
     email = models.CharField(max_length=30, verbose_name="Email")
+    # Billing address details
+    billing_address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
+    billing_address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
+    billing_address_street = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address street")
+    billing_address_suburb = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address suburb")
+    billing_address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town")
+    billing_address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
+    billing_address_region = models.CharField(max_length=20, blank=True, null=True, choices=REGION_CHOICES, verbose_name="Address region")
 
     class Meta:
         verbose_name_plural = "Customer / Profile"
