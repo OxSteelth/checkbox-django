@@ -191,7 +191,16 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','filename')
     date_hierarchy = 'from_datetime'
     list_filter = ('icp_identifier_id__mep',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
-    search_fields = ['filename']
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'meter_serial_number',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        'filepath',
+        'filename',
+        ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
 
@@ -228,7 +237,16 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read','filename')
     date_hierarchy = 'channel_total_at_datetime'
     list_filter = ('icp_identifier_id__mep',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
-    search_fields = ['filename']
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'meter_serial_number',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        'filepath',
+        'filename',
+        ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
 
@@ -266,7 +284,16 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'filename')
     date_hierarchy = 'timestamp'
     list_filter = ('icp_identifier_id__mep',CustomerNameFilter,'icp_identifier', 'meter_serial_number','icp_identifier_id__active','reading_type',)
-    search_fields = ['filename']
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'meter_serial_number',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        'filepath',
+        'filename',
+        ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
 
@@ -302,6 +329,13 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
     list_filter = ('icp_identifier_id__mep',CustomerNameFilter,'icp_identifier','icp_identifier_id__active')
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        ]
 
     def get_urls(self):
         urls = super().get_urls()
@@ -350,6 +384,13 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
 class RsIcpListAdmin(admin.ModelAdmin):
     list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
     list_filter = ('icp_identifier_id__mep',CustomerNameFilter,'icp_identifier','icp_identifier_id__active',)
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        ]
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
