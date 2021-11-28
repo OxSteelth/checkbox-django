@@ -167,16 +167,17 @@ def XeroRequestsCustomers():
     # Construct data frame
     qs = qs.annotate(
         Name=Concat('customer_firstname', Value(' '), 'customer_lastname'),
-        AddressLine1=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street'),
-        # AddressLine1=Case(
-        #     When(billing_address_unit__regex=r'^[0-9]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__regex=r'^[0-9]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__regex=r'^[a-zA-Z]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__regex=r'^[a-zA-Z]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__contains=r'/', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__contains=r'-', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
-        #     When(billing_address_unit__contains=r' ', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
-        # )
+        # AddressLine1=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street'),
+        AddressLine1=Case(
+            When(billing_address_unit__regex=r'^[0-9]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[0-9]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[a-zA-Z]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[a-zA-Z]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r'/', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r'-', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r' ', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
+            When(billing_address_unit__isnull=True, then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
+        )
         )
     qs = qs.values(*fields,)
     qs.order_by(*fields,)
