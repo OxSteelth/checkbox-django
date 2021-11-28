@@ -67,15 +67,28 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 'phone',
                 'mobile',
                 'email',)}),
+        ('Billing Address',{
+            'fields': (
+                'billing_address_unit',
+                'billing_address_number',
+                'billing_address_street',
+                'billing_address_suburb',
+                'billing_address_region',
+                'billing_address_postcode',
+                )}),
     )
     list_display = (
         'user',
         'customer_no',
         'customer_firstname',
         'customer_lastname',
+        'billing_address_unit',
+        'billing_address_number',
+        'billing_address_street',
+        'billing_address_suburb',
         )
     list_filter = ('user','customer_no',)
-    search_fields = ['customer_no']
+    search_fields = ['customer_no','customer_firstname','customer_middlename','customer_lastname',]
 
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
