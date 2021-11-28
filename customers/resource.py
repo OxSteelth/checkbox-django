@@ -197,6 +197,14 @@ class CustomerInvoicesResource(resources.ModelResource):
                         attribute='invoice_date',
                         widget=DateWidget(),
                         saves_null_values=False)
+    start_date = fields.Field(column_name='start_date',
+                        attribute='start_date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+    end_date = fields.Field(column_name='end_date',
+                        attribute='end_date',
+                        widget=DateWidget(),
+                        saves_null_values=False)
 
     class Meta:
         model = CustomerInvoices
@@ -206,7 +214,6 @@ class CustomerInvoicesResource(resources.ModelResource):
             'invoice_date',
             'invoice_number',
             'item_code',
-            'consumption_period'
             )
         fields = [f.name for f in CustomerInvoices._meta.get_fields()]
         clean_model_instances = True

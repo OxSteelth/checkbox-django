@@ -124,19 +124,24 @@ def XeroRequestsInvoices():
     df.drop(['TaxType', 'Tracking', 'LineItemID', 'Item.ItemID', 'Item.Name', 'Item.Code'], axis=1, inplace=True)
     df['DateString'] = pd.to_datetime(df['DateString'])
     df['DateString'] = df['DateString'].dt.date
-    df['ConsumptionPeriod'] = df['DateString'].apply(lambda x: x + pd.DateOffset(months=-1))        # Assumes consumption period is previous month of invoice date
-    df['ConsumptionPeriod'] = df['ConsumptionPeriod'].apply(lambda x: str(x.month).zfill(2) + '/' + str(x.year))
-    df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier','consumption_period']
+    df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier']
 
-    # Replace consumption period values if consumption period description exists in invoice, otherwise use previous month to invoiced date as consumption month  
+    # If consumption period description exists in invoice, extrapolate start and end dates, otherwise None
     date_dict = df[df['item_code'].isna()][['invoice_number','customer_category']]
-    date_dict['customer_category'] = date_dict['customer_category'].apply(lambda x: x[17:28])
-    date_dict['customer_category'] = pd.to_datetime(date_dict['customer_category'], format='%d %b %Y')
+    date_dict['start_date'] = date_dict['customer_category'].apply(lambda x: x[17:28])
+    date_dict['end_date'] = date_dict['customer_category'].apply(lambda x: x[32:43])
+    date_dict['start_date'] = pd.to_datetime(date_dict['start_date'], format='%d %b %Y')
+    date_dict['end_date'] = pd.to_datetime(date_dict['end_date'], format='%d %b %Y')
+    date_dict = date_dict[['invoice_number','start_date','end_date']]
     date_dict = date_dict.to_dict('records')
-    date_dict = {i['invoice_number']:i['customer_category'] for i in date_dict}
+
+    start_dates = {i['invoice_number']:i['start_date'] for i in date_dict}
+    end_dates = {i['invoice_number']:i['end_date'] for i in date_dict}
+
     df.dropna(inplace=True,subset=['item_code'])
 
-    df['consumption_period'] = df.apply(lambda x: date_dict[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in date_dict else x.consumption_period, axis=1)
+    df['start_date'] = df.apply(lambda x: start_dates[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in start_dates else None, axis=1)
+    df['end_date'] = df.apply(lambda x: end_dates[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in end_dates else None, axis=1)
 
     return df
 
