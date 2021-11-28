@@ -56,7 +56,7 @@ class CustomerProfile(models.Model):
     billing_address_region = models.CharField(max_length=20, blank=True, null=True, choices=REGION_CHOICES, verbose_name="Address region")
 
     class Meta:
-        verbose_name_plural = "Customer / Billing Profiles"
+        verbose_name_plural = "Customer / Billing Details"
 
     def __str__(self):
         return "{}, {} ({})".format(self.customer_lastname, self.customer_firstname, self.customer_no)
