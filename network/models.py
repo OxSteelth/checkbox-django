@@ -62,7 +62,7 @@ class EIEP1(models.Model):
     period_of_availability = models.DecimalField(max_digits=2, decimal_places=0, blank=True, null=True, verbose_name="Period of availability")
     report_month = models.CharField(max_length=6, verbose_name="Report month")
     customer_no = models.CharField(max_length=15, blank=True, null=True, verbose_name="Customer no.")     #
-    consumer_no = models.CharField(max_length=15, blank=True, null=True, verbose_name="Invoice date")     #
+    consumer_no = models.CharField(max_length=15, blank=True, null=True, verbose_name="Consumer no.")     #
     invoice_date = models.DateField(blank=True, null=True, verbose_name="Invoice date")
     invoice_reference_no = models.CharField(max_length=20, blank=True, null=True, verbose_name="Invoice or invoice reference no.")
     energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, verbose_name="Energy flow direction")       #

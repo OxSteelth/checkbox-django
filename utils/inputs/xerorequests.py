@@ -149,20 +149,20 @@ def XeroRequestsCustomers():
 
     fields = ['Name',
                     'AddressLine1',
-                    'customer_profile__customer_firstname',
-                    'customer_profile__customer_lastname',
-                    'customer_profile__customer_no',
-                    'customer_profile__email',
-                    'address_suburb',
-                    'address_region',
-                    'address_postcode',
+                    'customer_firstname',
+                    'customer_lastname',
+                    'customer_no',
+                    'email',
+                    'billing_address_suburb',
+                    'billing_address_region',
+                    'billing_address_postcode',
                 ]
 
-    qs = Customers.objects.all()
+    qs = CustomerProfile.objects.all()
     # Construct data frame
     qs = qs.annotate(
-        Name=Concat('customer_profile__customer_firstname', Value(' '), 'customer_profile__customer_lastname'),
-        AddressLine1=Concat('address_unit', Value(' '), 'address_number', Value(' '), 'address_street'),
+        Name=Concat('customer_firstname', Value(' '), 'customer_lastname'),
+        AddressLine1=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street'),
         )
     qs = qs.values(*fields,)
     qs.order_by(*fields,)
