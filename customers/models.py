@@ -48,7 +48,7 @@ class CustomerProfile(models.Model):
     email = models.CharField(max_length=30, verbose_name="Email")
 
     class Meta:
-        verbose_name_plural = "Customer / Customer Profiles"
+        verbose_name_plural = "Customer / Profile"
 
     def __str__(self):
         return "{}, {} ({})".format(self.customer_lastname, self.customer_firstname, self.customer_no)
@@ -135,7 +135,7 @@ class Customers(models.Model):
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
 
     class Meta:
-        verbose_name_plural = "Customer / Customer Database"
+        verbose_name_plural = "Customer / Premises"
 
     def __str__(self):
         return "{}".format(self.icp_identifier)

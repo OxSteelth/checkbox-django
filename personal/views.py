@@ -168,8 +168,8 @@ def check_icp(request):
 @api_view(['GET'])
 def api_data(request):
     # Get the user and icp identifier
-    customer = request.user.customers_set.all()     # if one to one, can call icp identifier using just 'request.user.customers', otherwise, need to use _set.all()
-    customer = customer.first().icp_identifier      # get first icp_identifier you can find
+    customer = request.user.customerprofile_set.all().first()   # if one to one, can call icp identifier using just 'request.user.customers', otherwise, need to use _set.all()
+    customer = customer.customers_set.all().first().icp_identifier  # get first icp_identifier you can find
 
     # run the query to retrieve customer data
     qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
@@ -882,7 +882,8 @@ def complete_credit(request, pk):
 @login_required
 @allowed_users(allowed_roles=['customer'])
 def account(request):       # Customer dashboard for viewing consumption data
-    customer = request.user.customers_set.all().first()
+    customer = request.user.customerprofile_set.all().first()
+    customer = customer.customers_set.all().first()
     account = {}
     from_date = datetime.date.today().replace(day=1)
     account['currentMth'] = from_date.strftime("%B %Y")
