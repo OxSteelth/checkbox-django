@@ -6,7 +6,7 @@ import base64
 import boto3
 from utils.inputs.credentials import *
 from io import BytesIO, StringIO
-
+from django.db.models import Case, When
 from django.db.models.functions import Concat
 from django.db.models import Value
 
@@ -167,8 +167,15 @@ def XeroRequestsCustomers():
     # Construct data frame
     qs = qs.annotate(
         Name=Concat('customer_firstname', Value(' '), 'customer_lastname'),
-        AddressLine1=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street'),
-        )
+        AddressLine1=Case(
+            When(billing_address_unit__regex=r'^[0-9]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[0-9]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[a-zA-Z]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__regex=r'^[a-zA-Z]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r'/', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r'-', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__contains=r' ', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
+        ))
     qs = qs.values(*fields,)
     qs.order_by(*fields,)
     df = pd.DataFrame(list(qs))
