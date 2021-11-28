@@ -140,8 +140,8 @@ def XeroRequestsInvoices():
 
     df.dropna(inplace=True,subset=['item_code'])
 
-    df['start_date'] = df.apply(lambda x: start_dates[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in start_dates else None, axis=1)
-    df['end_date'] = df.apply(lambda x: end_dates[x['invoice_number']].strftime('%m/%Y') if x['invoice_number'] in end_dates else None, axis=1)
+    df['start_date'] = df.apply(lambda x: start_dates[x['invoice_number']].strftime('%Y-%m-%d') if x['invoice_number'] in start_dates else None, axis=1)
+    df['end_date'] = df.apply(lambda x: end_dates[x['invoice_number']].strftime('%Y-%m-%d') if x['invoice_number'] in end_dates else None, axis=1)
 
     return df
 

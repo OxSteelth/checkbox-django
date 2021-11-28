@@ -200,11 +200,11 @@ class CustomerInvoicesResource(resources.ModelResource):
     start_date = fields.Field(column_name='start_date',
                         attribute='start_date',
                         widget=DateWidget(),
-                        saves_null_values=False)
+                        saves_null_values=True)
     end_date = fields.Field(column_name='end_date',
                         attribute='end_date',
                         widget=DateWidget(),
-                        saves_null_values=False)
+                        saves_null_values=True)
 
     class Meta:
         model = CustomerInvoices
