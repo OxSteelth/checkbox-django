@@ -124,7 +124,7 @@ def XeroRequestsInvoices():
     df.drop(['TaxType', 'Tracking', 'LineItemID', 'Item.ItemID', 'Item.Name', 'Item.Code'], axis=1, inplace=True)
     df['DateString'] = pd.to_datetime(df['DateString'])
     df['DateString'] = df['DateString'].dt.date
-    df['ConsumptionPeriod'] = df['DateString'].apply(lambda x: x + pd.DateOffset(months=-1))
+    df['ConsumptionPeriod'] = df['DateString'].apply(lambda x: x + pd.DateOffset(months=-1))        # Assumes consumption period is previous month of invoice date
     df['ConsumptionPeriod'] = df['ConsumptionPeriod'].apply(lambda x: str(x.month).zfill(2) + '/' + str(x.year))
     df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier','consumption_period']
 
