@@ -103,7 +103,10 @@ def create_submission_files(month, year):
 
 	# HHR VOLS
 	df = s_hhrvols(billing_month=month, billing_year=year)
-	tp = len(df.columns) + len(df.index.levels)
+	try:
+		tp = len(df.columns) + len(df.index.levels)
+	except:
+		tp = len(df.columns)
 	cols = [f.name for f in HHRVols._meta.get_fields()][1:tp]
 	cols.append(HHRVols._meta.get_fields()[-1].name)
 
