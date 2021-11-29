@@ -39,7 +39,15 @@ class EIEP1Admin(ImportExportModelAdmin):
     list_filter = (CustomerNameFilter,'network_participant')
     actions = ['export','send']
     date_hierarchy = 'start_date'
-    search_fields = ['icp_identifier','customer_no','network_participant','report_month','price_description',]
+    search_fields = [
+        'icp_identifier_id__icp_identifier',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',
+        'network_participant',
+        'report_month',
+        'price_description',]
 
     def export(self, request, queryset):
         # Initial setup of data
@@ -270,7 +278,11 @@ class EIEP3Admin(ImportExportModelAdmin):
     list_filter = (CustomerNameFilter,'reading_type','energy_flow_direction',)
     date_hierarchy = 'date'
     actions = ['export','send']
-    search_fields = ['icp_identifier']
+    search_fields = ['icp_identifier_id__icp_identifier',
+        'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_firstname',
+        'icp_identifier_id__customer_profile__customer_middlename',
+        'icp_identifier_id__customer_profile__customer_lastname',]
 
     def export(self, request, queryset):
         # Initial setup of data
