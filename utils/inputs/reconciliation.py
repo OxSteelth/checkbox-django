@@ -3,7 +3,7 @@ import pandas as pd
 import pexpect
 # import wexpect
 from django.db.models.functions import TruncDate
-
+from reconciliation.models import *
 import customers.models
 from datetime import date
 import datetime
@@ -219,19 +219,22 @@ def s_hhrvols(billing_month, billing_year):
 	qs = qs.annotate(total=Sum('consumption_value'))
 	df = pd.DataFrame(list(qs), dtype=str)
 
-	df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
-	df.total = df.total.round(2)		# rounds all values in column to 2 decimals, consistent with Reconsiliation Manager Functional Specifications
-	df.iloc[:,-2] = df.iloc[:,-2].astype(int)
-	df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
+	if len(df) > 0:
+		df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+		df.total = df.total.round(2)		# rounds all values in column to 2 decimals, consistent with Reconsiliation Manager Functional Specifications
+		df.iloc[:,-2] = df.iloc[:,-2].astype(int)
+		df.iloc[:,-3] = pd.to_datetime(df.iloc[:,-3]).apply(lambda x: x.date())
 
-	df = df.pivot_table(index=fields[:-1],
-		columns=['interval_number'], values='total', fill_value=None)
-	df.reset_index(inplace=True)
-	
-	df.insert(3, 'trader', trader)
-	df['checksum'] = df.iloc[:,9:].sum(axis=1)
+		df = df.pivot_table(index=fields[:-1],
+			columns=['interval_number'], values='total', fill_value=None)
+		df.reset_index(inplace=True)
+		
+		df.insert(3, 'trader', trader)
+		df['checksum'] = df.iloc[:,9:].sum(axis=1)
 
-	df = df.set_index(list(df.iloc[:,:8].columns))
+		df = df.set_index(list(df.iloc[:,:8].columns))
+	else:
+		df = pd.DataFrame(columns=[f.name for f in HHRVols._meta.get_fields() if f.name not in ['id']])
 
 	return df
 
@@ -255,12 +258,16 @@ def s_icpdays(billing_month, billing_year):
 		).annotate(icp_days=Count('date', distinct=True))
 	
 	df = pd.DataFrame(list(qs), dtype=str)
-	df['icp_days'] = pd.to_numeric(df['icp_days'])
-	df = df.groupby(by=['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','icp_identifier__submission_type'], axis=0).sum()
-	df.reset_index(inplace=True)
-	df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-	df.insert(4, 'trader', trader)
-	df = df.set_index(list(df.iloc[:,:4].columns))
+	
+	if len(df) > 0:
+		df['icp_days'] = pd.to_numeric(df['icp_days'])
+		df = df.groupby(by=['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','icp_identifier__submission_type'], axis=0).sum()
+		df.reset_index(inplace=True)
+		df.insert(2, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
+		df.insert(4, 'trader', trader)
+		df = df.set_index(list(df.iloc[:,:4].columns))
+	else:
+		df = pd.DataFrame(columns=[f.name for f in ICPDays._meta.get_fields()][1:])
 
 	return df
 
@@ -295,14 +302,17 @@ def s_billed(billing_month, billing_year):
 		qs = qs.values(*fields)       # note * unpacks arguements from list, ** unpacks a dict
 		qs = qs.annotate(total=Sum('quantity'))
 		df = pd.DataFrame(list(qs), dtype=str)
-		df['total'] = pd.to_numeric(df['total'])		# Set consumption values to numeric
-		df['invoice_date'] =  pd.to_datetime(df['invoice_date'])	# Set invoice_date field to datetime
-		df['invoice_date'] =  df['invoice_date'].dt.strftime('%m/%Y')	# Format invoice_date field as string MM/YYYY
+		if len(df) > 0:
+			df['total'] = pd.to_numeric(df['total'])		# Set consumption values to numeric
+			df['invoice_date'] =  pd.to_datetime(df['invoice_date'])	# Set invoice_date field to datetime
+			df['invoice_date'] =  df['invoice_date'].dt.strftime('%m/%Y')	# Format invoice_date field as string MM/YYYY
 
-		df.insert(3, 'trader', trader)
-		
-		df = df.set_index(list(df.iloc[:,:3].columns))
-
+			df.insert(3, 'trader', trader)
+			
+			df = df.set_index(list(df.iloc[:,:3].columns))
+		else:
+			df = pd.DataFrame(columns=[f.name for f in Billed._meta.get_fields() if f.name not in ['id']])
+			
 	return df
 
 
@@ -319,11 +329,14 @@ def s_hhraggr(billing_month, billing_year):
 	qs = qs.annotate(total=Sum('consumption_value'))
 	df = pd.DataFrame(list(qs), dtype=str)
 	
-	df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
+	if len(df) > 0:
+		df.iloc[:,-1] = pd.to_numeric(df.iloc[:,-1])
 
-	df.insert(0, 'trader', trader)
-	df.insert(1, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
-	
-	df = df.set_index(list(df.iloc[:,:5].columns))
+		df.insert(0, 'trader', trader)
+		df.insert(1, 'consumption_period', str(billing_month).zfill(2) + '/' + str(billing_year))
+		
+		df = df.set_index(list(df.iloc[:,:5].columns))
+	else:
+		df = pd.DataFrame(columns=[f.name for f in HHRAggr._meta.get_fields()][1:])
 
 	return df

@@ -153,69 +153,73 @@ def s_eiep1(billing_month, billing_year, network):
 
     df = pd.DataFrame(list(qs))
 
-    for i, val in enumerate(df.columns.values):
-        col_name = val[max(0,val.rfind('__')):].replace('__','')
-        df.columns.values[i] = col_name
+    if len(df) > 0:
+        for i, val in enumerate(df.columns.values):
+            col_name = val[max(0,val.rfind('__')):].replace('__','')
+            df.columns.values[i] = col_name
 
-    # Setting up columns
-    qs = RegisterContentCodes.objects.all().distinct()
-    qs = qs.values_list(*['code_value'], flat=True)
-    REGISTER_CONTENT_CODES = list(qs)
-    df['rcc'] = df.apply(lambda x: [ext for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else None, axis=1)
-    df['period'] = df.apply(lambda x: [min(int(x['rcc_period'].strip(ext) or 25), 24) for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else '', axis=1)
-    df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
-    df['consumer_no'] = df['customer_no']
-    df['price_component_code'] = df.apply(lambda x: str(x.price_category_code) + '-' + str(x.price_component_code),axis=1)
-    df.insert(0, 'detail_record_type', value='DET')
-    df.insert(3, 'price_cat_code', value='')
-    df.insert(9, 'spare', value='')
-    df.insert(20, 'invoice_date', value='')
-    df.insert(21, 'invoice_no', value='')
+        # Setting up columns
+        qs = RegisterContentCodes.objects.all().distinct()
+        qs = qs.values_list(*['code_value'], flat=True)
+        REGISTER_CONTENT_CODES = list(qs)
+        df['rcc'] = df.apply(lambda x: [ext for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else None, axis=1)
+        df['period'] = df.apply(lambda x: [min(int(x['rcc_period'].strip(ext) or 25), 24) for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else '', axis=1)
+        df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
+        df['consumer_no'] = df['customer_no']
+        df['price_component_code'] = df.apply(lambda x: str(x.price_category_code) + '-' + str(x.price_component_code),axis=1)
+        df.insert(0, 'detail_record_type', value='DET')
+        df.insert(3, 'price_cat_code', value='')
+        df.insert(9, 'spare', value='')
+        df.insert(20, 'invoice_date', value='')
+        df.insert(21, 'invoice_no', value='')
 
-    meter_read_values = {'A':'RD', 'E':'ES'}
-    df['reading_type'].replace(meter_read_values, inplace=True)
-    print(df.columns)
+        meter_read_values = {'A':'RD', 'E':'ES'}
+        df['reading_type'].replace(meter_read_values, inplace=True)
+        print(df.columns)
+        
+        cols = ['detail_record_type',
+            'icp_identifier',
+            'start_date',
+            'end_date',
+            'price_category_code',
+            'uom',
+            'unit_quantity',
+            'reading_type',
+            'rgst_poc',
+            'network',
+            'spare',
+            'price_component_code',
+            'delivery_price',
+            'fixed_variable',
+            'chargeable_days',
+            'network_charge',
+            'rcc',
+            'period',
+            'report_month',
+            'customer_no',
+            'consumer_no',
+            'invoice_date',
+            'invoice_no',
+            'energy_flow_direction',
+            ]
+
+        df = df[cols]
+        cols_clean = ['uom']
+        for c in cols_clean:
+            df.loc[df.fixed_variable == 'F', c] = 'CON'
+
+        cols_clean = ['reading_type', 'energy_flow_direction']
+        for c in cols_clean:
+            df.loc[df.fixed_variable == 'F', c] = ''
     
-    cols = ['detail_record_type',
-        'icp_identifier',
-        'start_date',
-        'end_date',
-        'price_category_code',
-        'uom',
-        'unit_quantity',
-        'reading_type',
-        'rgst_poc',
-        'network',
-        'spare',
-        'price_component_code',
-        'delivery_price',
-        'fixed_variable',
-        'chargeable_days',
-        'network_charge',
-        'rcc',
-        'period',
-        'report_month',
-        'customer_no',
-        'consumer_no',
-        'invoice_date',
-        'invoice_no',
-        'energy_flow_direction',
-        ]
+        cols_clean = ['chargeable_days']
+        for c in cols_clean:
+            df.loc[df.fixed_variable == 'V', c] = '' 
 
-    df = df[cols]
-    cols_clean = ['uom']
-    for c in cols_clean:
-        df.loc[df.fixed_variable == 'F', c] = 'CON'
-
-    cols_clean = ['reading_type', 'energy_flow_direction']
-    for c in cols_clean:
-        df.loc[df.fixed_variable == 'F', c] = ''
-   
-    cols_clean = ['chargeable_days']
-    for c in cols_clean:
-        df.loc[df.fixed_variable == 'V', c] = '' 
-
-    df = df.set_index(list(df.iloc[:,:3].columns))
+        df = df.set_index(list(df.iloc[:,:3].columns))
+    
+    else:
+        df = pd.DataFrame(columns=[f.name for f in EIEP1._meta.get_fields()][1:])
 
     return df
 
@@ -249,29 +253,32 @@ def s_eiep3(billing_month, billing_year, network):
 
     df = pd.DataFrame(list(qs))
 
-    # Setting up columns
-    meter_read_values = {'A':'F', 'E':'E'}
-    df['reading_type'].replace(meter_read_values, inplace=True)
-    df['from_datetime'] = pd.to_datetime(df['from_datetime']).dt.strftime('%Y-%m-%d')
-    df.insert(0, 'detail_record_type', value='DET')
-    df['data_stream_type'] = None
+    if len(df) > 0:
+        # Setting up columns
+        meter_read_values = {'A':'F', 'E':'E'}
+        df['reading_type'].replace(meter_read_values, inplace=True)
+        df['from_datetime'] = pd.to_datetime(df['from_datetime']).dt.strftime('%Y-%m-%d')
+        df.insert(0, 'detail_record_type', value='DET')
+        df['data_stream_type'] = None
 
-    cols = ['detail_record_type',
-        'icp_identifier',
-        'channel_number',
-        'reading_type',
-        'from_datetime',
-        'interval_number',
-        'active_energy',
-        'reactive_energy',
-        'apparent_energy',
-        'energy_flow_direction',
-        'data_stream_type',
-        ]
+        cols = ['detail_record_type',
+            'icp_identifier',
+            'channel_number',
+            'reading_type',
+            'from_datetime',
+            'interval_number',
+            'active_energy',
+            'reactive_energy',
+            'apparent_energy',
+            'energy_flow_direction',
+            'data_stream_type',
+            ]
 
-    df = df[cols]
-    
-    df = df.set_index(list(df.iloc[:,:5].columns))
+        df = df[cols]
+        
+        df = df.set_index(list(df.iloc[:,:5].columns))
+    else:
+        df = pd.DataFrame(columns=[f.name for f in EIEP3._meta.get_fields()][1:])
 
     return df
 
