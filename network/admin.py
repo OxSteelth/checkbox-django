@@ -36,7 +36,7 @@ class EIEP1Admin(ImportExportModelAdmin):
         'network_charge',
         'report_month',
         'energy_flow_direction',]
-    list_filter = (CustomerNameFilter,'network_participant')
+    list_filter = (CustomerNameFilter,'network_participant','report_month','meter_read_status','fixed_variable','energy_flow_direction',)
     actions = ['export','send']
     date_hierarchy = 'start_date'
     search_fields = [
@@ -46,8 +46,10 @@ class EIEP1Admin(ImportExportModelAdmin):
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
         'network_participant',
-        'report_month',
-        'price_description',]
+        'price_description',
+        'poc',
+        'price_component_code',
+        'report_month',]
 
     def export(self, request, queryset):
         # Initial setup of data
