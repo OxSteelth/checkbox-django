@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import *
+from customers.admin import CustomerNameFilter
 from .resource import *
 from .forms import *
 from import_export.admin import ImportExportModelAdmin
@@ -35,10 +36,10 @@ class EIEP1Admin(ImportExportModelAdmin):
         'network_charge',
         'report_month',
         'energy_flow_direction',]
-    list_filter = ('icp_identifier','customer_no','network_participant','price_description',)
+    list_filter = (CustomerNameFilter,'network_participant')
     actions = ['export','send']
     date_hierarchy = 'start_date'
-    search_fields = ['icp_identifier']
+    search_fields = ['icp_identifier','customer_no','network_participant','report_month','price_description',]
 
     def export(self, request, queryset):
         # Initial setup of data
@@ -266,7 +267,7 @@ class EIEP1Admin(ImportExportModelAdmin):
 class EIEP3Admin(ImportExportModelAdmin):
     resource_class = EIEP3Resource
     list_display = ['icp_identifier','reading_type','date','trading_period','active_energy','reactive_energy','apparent_energy','energy_flow_direction']
-    list_filter = ('icp_identifier','reading_type')
+    list_filter = (CustomerNameFilter,'reading_type','energy_flow_direction',)
     date_hierarchy = 'date'
     actions = ['export','send']
     search_fields = ['icp_identifier']
@@ -493,10 +494,10 @@ class EIEP3Admin(ImportExportModelAdmin):
 class EIEP4Admin(ImportExportModelAdmin):
     resource_class = EIEP4Resource
     list_display = ['icp_identifier','customer_no','customer_name','email','postal_free_form','event_date','disconnection_restriction','medical_restriction_type','finalled_date']
-    list_filter = ('icp_identifier','event_date','finalled_date')
+    list_filter = (CustomerNameFilter,'event_date','finalled_date')
     date_hierarchy = 'event_date'
     actions = ['export','send']
-    search_fields = ['icp_identifier']
+    search_fields = ['icp_identifier','customer_no','customer_name','email',]
 
     def export(self, request, queryset):
         # Initial setup of data

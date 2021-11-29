@@ -27,8 +27,8 @@ class HHRVolsAdmin(ImportExportModelAdmin):
         'dedicated_nsp',
         'checksum',
         )
-    list_filter = ('network','poc','loss_category_code')
-    search_fields = ['price_category_code']
+    list_filter = ('network','poc')
+    search_fields = ['network','poc','loss_category_code',]
     date_hierarchy = 'date'
     actions = ['export','send']
 
@@ -228,7 +228,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
         'active_icp_days',
         )
     list_filter = ('network','poc','consumption_period')
-    search_fields = ['poc']
+    search_fields = ['network','poc','consumption_period',]
     actions = ['export','send']
 
     def export(self, request, queryset):
@@ -396,7 +396,7 @@ class BilledAdmin(ImportExportModelAdmin):
         'actual_sales_kwh',
         )
     list_filter = ('network','poc','consumption_period')
-    search_fields = ['poc']
+    search_fields = ['network','consumption_period','poc']
     actions = ['export','send']
 
     def export(self, request, queryset):
@@ -566,8 +566,8 @@ class HHRAggrAdmin(ImportExportModelAdmin):
         'flow_direction',
         'monthly_qty_kwh',
         )
-    list_filter = ('icp_identifier','network','poc','consumption_period')
-    search_fields = ['icp_identifier']
+    list_filter = ('network','poc','consumption_period','flow_direction')
+    search_fields = ['icp_identifier','poc','network','consumption_period']
     actions = ['export','send']
 
     def export(self, request, queryset):
