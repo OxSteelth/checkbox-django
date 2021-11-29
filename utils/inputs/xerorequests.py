@@ -175,8 +175,8 @@ def XeroRequestsCustomers():
             When(billing_address_unit__regex=r'^[a-zA-Z]{3,}$', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
             When(billing_address_unit__contains=r'/', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
             When(billing_address_unit__contains=r'-', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
-            When(billing_address_unit__contains=r' ', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
-            When(billing_address_unit__isnull=True, then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),      # Words and Digits
+            When(billing_address_unit__contains=r' ', then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
+            When(billing_address_unit__isnull=True, then=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street')),
         )
         )
     qs = qs.values(*fields,)
