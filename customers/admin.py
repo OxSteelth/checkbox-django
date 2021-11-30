@@ -347,11 +347,11 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     def create_invoice(self, request):
         request.current_app = self.admin_site.name
 
-        form = YearMonthForm()
+        form = BillingForm()
 
         if 'apply' in request.POST:
 
-            form = YearMonthForm(request.POST)
+            form = BillingForm(request.POST)
 
             if form.is_valid():
 
@@ -359,8 +359,8 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
 
                 # Prepare invoice import file
                 cd = form.cleaned_data
-                b_month = int(cd.get('month'))
-                b_year = int(cd.get('year'))
+                b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
                 json_response = raise_invoices(month=b_month,year=b_year)
 
