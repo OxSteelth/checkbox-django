@@ -194,7 +194,7 @@ class Customers(models.Model):
 
 @receiver(post_save, sender=Customers)
 def send_customer_induction_email(sender, instance, created, **kwargs):
-    if (created and instance.active):
+    if (created and instance.active and instance.start_date):
         email = instance.customer_profile.email
         user = instance.customer_profile.user
         password = str(instance.customer_profile.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
