@@ -165,6 +165,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     search_fields = ['customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
+    actions = ImportExportActionModelAdmin.actions + ['send_email']
 
     def get_readonly_fields(self, request, obj=None):
         self.readonly_fields + ('finalled_date',)
@@ -183,6 +184,55 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         return qs.latest('from_datetime__date')['daily_value']
 
     daily_export.short_description = 'Daily Export KWH'
+
+    def send_email(self, request, queryset):
+        if None not in ([f.start_date for f in queryset]) and (False not in [f.active for f in queryset]):
+            for f in queryset:
+                if (f.active and f.start_date):
+                    email = f.customer_profile.email
+                    user = f.customer_profile.user
+                    password = str(f.customer_profile.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
+                    replyto = 'info@tensor.co.nz'
+
+                    try:
+                        ctx = {
+                            'firstname': f.customer_profile.customer_firstname,
+                            'lastname': f.customer_profile.customer_lastname,
+                            'icp': f.icp_identifier,
+                            'customer_no': f.customer_profile.customer_no,
+                            'user': user,
+                            'network': dict(NETWORK_CODES)[f.network],
+                            'password': password,
+                            'start_date': f.start_date,
+                            'urlhome': reverse('index'),
+                            'urlterms': reverse('terms'),
+                            'urlprivacy': reverse('privacy'),
+                            'urloutages': reverse('outages'),
+                            'replyto': replyto,
+                            'customer': f,
+                        }
+                        message = get_template('customers/mail.html').render(ctx)
+                        msg = EmailMessage(
+                            'Welcome to Tensor NZ',
+                            message,
+                            [],
+                            [email],
+                            [replyto],
+                            reply_to=[replyto],
+                            headers={'Message-ID': 'CheckBox'},
+                            )
+                        msg.content_subtype = "html"  # Main content is now text/html
+                        msg.send()
+
+                    except BadHeaderError:
+                        return HttpResponse('Invalid header found.')
+            messages.add_message(request, messages.SUCCESS, "{} emails have been sent".format(len(queryset)))
+        else:
+            messages.add_message(request, messages.INFO, "Sorry, no emails could be sent as start dates are missing and/or customers are inactive.")
+
+        return redirect('/admin/customers/customers/')
+
+    send_email.short_description = "Send induction email to customer(s)"
 
 
 @admin.register(HalfHourReads)
