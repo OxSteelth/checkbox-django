@@ -97,6 +97,7 @@ class Customers(models.Model):
     # key information
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     icp_identifier = models.CharField(max_length=15, unique=True, verbose_name="ICP identifier")
+    send_induction = models.BooleanField(default=False, blank=True, verbose_name="Send induction email to Customer")
 
     # Registry required information 
     start_date = models.DateField(blank=True, null=True, verbose_name="Contract start date")
