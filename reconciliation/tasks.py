@@ -201,7 +201,7 @@ def create_eiep_files(month, year):
 
 		# (2) Prepare EIEP4 file
 		task_result['EIEP4'] = {}
-		df = s_eiep4(billing_month=month, billing_year=year, network=rec_participant, file_status='X')		# default to 'X' replace new/changed ICPs
+		df = s_eiep4(billing_month=month, billing_year=year, network=rec_participant, file_status='I')		# default to 'I' to provide all active ICPs as at date
 		cols = [f.name for f in EIEP4._meta.get_fields()][1:]
 		data = Dataset(headers=cols)
 		data.extend(df.to_records(index=False))
