@@ -5,6 +5,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('prices/', views.prices, name='prices'),
     path('outages/', views.outages, name='outages'),
+    path('complaints/', views.complaints, name='complaints'),
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
     path('contact/', views.contact, name='contact'),

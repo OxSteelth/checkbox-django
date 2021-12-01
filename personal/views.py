@@ -276,6 +276,15 @@ def outages(request):
 
     return render(request, 'personal/outages.html', context)
 
+def complaints(request):
+
+    context = {
+        'seo_title': 'Complaints | Tensor NZ',
+        'seo_description': 'Switch your business to a more affordable and fair power company. If you have a complaint or a dispute, let us know and we\'ll do our best to resolve it with you.',
+        }
+
+    return render(request, 'personal/complaints.html', context)
+
 def terms(request):
 
     context = {

@@ -126,16 +126,15 @@
 			<li class="nav-item">
 				<a class="nav-link" href='/blog/'>BLOG</a>
 			</li>
-			<li class="nav-item">
-				<a class="nav-link" href='/outages/'>OUTAGES</a>
-			</li>
 			<li class="nav-item dropdown">
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				LEGALS
+				CONSUMER
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-				<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">TERMS AND CONDITIONS</a>
-				<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">PRIVACY POLICY</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">OUTAGES</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">COMPLAINTS</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">TERMS AND CONDITIONS</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">PRIVACY POLICY</a>
 				</div>
 			</li>
 			{% if user|has_group:"customer" %}
@@ -143,14 +142,11 @@
 				<a class="nav-link" href='/account/'>ACCOUNT</a>
 			</li>
 			{% endif %}
-			<li class="nav-item dropdown">
-				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				CONTACT
-				</a>
-				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-					<a class="dropdown-item px-lg-3" href="{% url 'join'%}">SIGN UP</a>
-					<a class="dropdown-item px-lg-3" href="{% url 'contact'%}">CONTACT US</a>
-				</div>
+			<li class="nav-item">
+				<a class="nav-link" href="{% url 'join'%}">SIGN UP</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="{% url 'contact'%}">CONTACT US</a>
 			</li>
 			</ul>
 			<ul class="navbar-nav ml-auto mt-4 mt-lg-0">
