@@ -30,7 +30,7 @@ pw_rm = r'"P-Y(>4,U$ib'
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
 def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
-	data = data.values.tolist()
+	data = [[y for y in x if pd.notna(y)] for x in data.values.tolist()]	# ignores all None from list
 	ts = datetime.datetime.now()
 	hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
 			ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
@@ -227,6 +227,7 @@ def s_hhrvols(billing_month, billing_year):
 
 		df = df.pivot_table(index=fields[:-1],
 			columns=['interval_number'], values='total', fill_value=None)
+		df = df.where(pd.notnull(df), None)
 		df.reset_index(inplace=True)
 		
 		df.insert(3, 'trader', trader)

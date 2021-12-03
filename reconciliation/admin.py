@@ -61,13 +61,6 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                 billing_year = min(df['date']).year
                 df['date'] = df['date'].dt.strftime('%d/%m/%Y')
 
-                # removes intervals 49/50 if all NaN
-                cols = ['tp_quantity_49','tp_quantity_50']
-                filtered_cols = df.loc[:, cols].dropna(axis=1).columns
-                dropped_cols = [col for col in cols if col not in filtered_cols]
-                new_cols = [col for col in df if col not in dropped_cols]
-                df = df[new_cols]
-
                 # add header and set up filename structure
                 data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
@@ -122,13 +115,6 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                     billing_month = min(df['date']).month
                     billing_year = min(df['date']).year
                     df['date'] = df['date'].dt.strftime('%d/%m/%Y')
-
-                    # Remove intervals 49/50 if all are NaN; prep for file upload
-                    cols = ['tp_quantity_49','tp_quantity_50']
-                    filtered_cols = df.loc[:, cols].dropna(axis=1).columns
-                    dropped_cols = [col for col in cols if col not in filtered_cols]
-                    new_cols = [col for col in df if col not in dropped_cols]
-                    df = df[new_cols]
 
                     # Add header and set up filename structure
                     data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
