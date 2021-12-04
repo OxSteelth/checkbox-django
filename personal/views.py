@@ -4,12 +4,14 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from gocardless_pro.errors import InvalidStateError
-from rest_framework import serializers
+from rest_framework.views import APIView
 from personal.decorators import allowed_users
 from django.core.mail import EmailMessage, BadHeaderError, message
 from django.http import HttpResponse
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
+from rest_framework.authentication import SessionAuthentication, BasicAuthentication
+from rest_framework.permissions import IsAuthenticated
 from django.template.loader import get_template
 from django.urls import reverse
 
@@ -163,29 +165,36 @@ def check_icp(request):
 
     return res
 
-@login_required
-@allowed_users(allowed_roles=['customer'])
-@api_view(['GET'])
-def api_data(request):
-    # Get the user and icp identifier
-    customer = request.user.customerprofile_set.all().first()   # if one to one, can call icp identifier using just 'request.user.customers', otherwise, need to use _set.all()
-    customer = customer.customers_set.all().first().icp_identifier  # get first icp_identifier you can find
+class AccountView(APIView):
+    authentication_classes = [SessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated]
 
-    # run the query to retrieve customer data
-    qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
-    qs = qs.annotate(from_date=TruncDate('from_datetime'),)
-    # retrieve only past fortnight of data
-    fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
-    qs = qs.filter(from_date__gte=fortnight_week)
-    # group by function
-    qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
-    qs = qs.annotate(total=Sum('consumption_value'))
-    qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
-    
-    # run the json data serializer
-    serializer = HalfHourReadsSerializer(qs, many=True)
+    def get(self, request, format=None):
 
-    return Response(serializer.data)
+        # Get the user and icp identifier
+        customer = request.user.customerprofile_set.all().first()   # if one to one, can call icp identifier using just 'request.user.customers', otherwise, need to use _set.all()
+        customer = customer.customers_set.all().first().icp_identifier  # get first icp_identifier you can find
+
+        # run the query to retrieve customer data
+        qs = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship only
+        qs = qs.annotate(from_date=TruncDate('from_datetime'),)
+        # retrieve only past fortnight of data
+        fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
+        qs = qs.filter(from_date__gte=fortnight_week)
+        # group by function
+        qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
+        qs = qs.annotate(total=Sum('consumption_value'))
+        qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
+        
+        # run the json data serializer
+        serializer = HalfHourReadsSerializer(qs, many=True)
+
+        return Response(serializer.data)
+
+
+# _ #
+
+# Views
 
 def index(request):
 
@@ -257,7 +266,6 @@ def index(request):
 
     return render(request, 'personal/home.html', context)
 
-# basic html page for generic content pages
 def prices(request):
 
     context = {

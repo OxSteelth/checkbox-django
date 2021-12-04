@@ -265,3 +265,10 @@ DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 STATIC_ROOT = 'static'
 STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/'
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}
