@@ -89,6 +89,49 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         )
     list_filter = ('user','customer_no',)
     search_fields = ['customer_no','customer_firstname','customer_middlename','customer_lastname',]
+    actions = ImportExportActionModelAdmin.actions + ['invoice']
+
+    def invoice(self, request, queryset):
+
+        form = BillingForm()
+
+        if 'apply' in request.POST:
+
+            form = BillingForm(request.POST)
+
+            if form.is_valid():
+                qs = Customers.objects.filter(customer_profile__customer_no__in=[i.customer_no for i in queryset]).values_list('icp_identifier', flat=True)
+                icp_ls = list(qs)
+
+                cd = form.cleaned_data
+
+                # Prepare invoice import file
+                cd = form.cleaned_data
+                b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
+
+                json_response = raise_invoices(month=b_month, year=b_year, icp=icp_ls)
+
+                if json_response['Status']=='OK':
+                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                    return redirect('/admin/customers/')
+                else:
+                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                    return redirect('/admin/customers/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+                "form": form,
+                "action_name": "invoice",
+                "button_text": "Create Now",
+                "objects": queryset,
+                "title":"Draft Invoices",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+    
+    invoice.short_description = "Raise draft invoices"
+
 
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
@@ -165,7 +208,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     search_fields = ['customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
     autocomplete_fields = ['customer_category']
     date_hierarchy = 'start_date'
-    actions = ImportExportActionModelAdmin.actions + ['send_email']
+    actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
 
     def get_readonly_fields(self, request, obj=None):
         self.readonly_fields + ('finalled_date',)
@@ -233,6 +276,45 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         return redirect('/admin/customers/customers/')
 
     send_email.short_description = "Send induction email to customer(s)"
+
+    def invoice(self, request, queryset):
+
+        form = BillingForm()
+
+        if 'apply' in request.POST:
+
+            form = BillingForm(request.POST)
+
+            if form.is_valid():
+
+                cd = form.cleaned_data
+
+                # Prepare invoice import file
+                cd = form.cleaned_data
+                b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
+                b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
+
+                json_response = raise_invoices(month=b_month, year=b_year, icp=[i.icp_identifier for i in queryset])
+
+                if json_response['Status']=='OK':
+                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                    return redirect('/admin/customers/')
+                else:
+                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                    return redirect('/admin/customers/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+                "form": form,
+                "action_name": "invoice",
+                "button_text": "Create Now",
+                "objects": queryset,
+                "title":"Draft Invoices",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+    
+    invoice.short_description = "Raise draft invoices"
 
 
 @admin.register(HalfHourReads)
@@ -418,14 +500,14 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
                     messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
                 else:
                     messages.add_message(request, messages.ERROR, str(json_response['Status']))
-                    return redirect('/admin/customers/')
+                return redirect('/admin/customers/')
 
         context = self.admin_site.each_context(request)
         context.update({
                 "form": form,
                 "action_name": "create",
                 "button_text": "Create Now",
-                "title":"Create New Invoices",
+                "title":"Draft Invoices",
         })
 
         return render(request, 'admin/confirm.html', context)

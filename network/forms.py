@@ -47,4 +47,4 @@ class NetworkNotificationsForm(forms.ModelForm):
 class BillingForm(forms.Form):
     recipient_participant = forms.ChoiceField(choices=NETWORK_CODES)
     consumption_month = forms.ChoiceField(choices=CONSUMPTION_MONTH_CHOICES)
-    file_status = forms.ChoiceField(choices=FILE_STATUS, initial='R')
+    file_status = forms.ChoiceField(choices=FILE_STATUS, initial='I')

@@ -22,80 +22,83 @@ import datetime
 import pytz
 
 # GENERIC FUNCTIONS
-def raise_invoices(month, year):
+def raise_invoices(month, year, icp=[]):
 
-    # Make sure all customers are on Xero
-    json_response = XeroRequestsCustomers()
-    print(json_response)
+	# Make sure all customers are on Xero
+	json_response = XeroRequestsCustomers()
+	print(json_response)
 
-    contactlist = XeroRequestsContactList()
+	contactlist = XeroRequestsContactList()
 
-    # Preparing the invoice data
-    fields = [
-        'icp_identifier__customer_profile__customer_firstname',
-        'icp_identifier__customer_profile__customer_lastname',
-        'icp_identifier__icp_identifier',
-        'icp_identifier__customer_category__retailpricecomponent__item_code',
-    ]
+	# Preparing the invoice data
+	fields = [
+		'icp_identifier__customer_profile__customer_firstname',
+		'icp_identifier__customer_profile__customer_lastname',
+		'icp_identifier__icp_identifier',
+		'icp_identifier__customer_category__retailpricecomponent__item_code',
+	]
 
-    # query dataset for billing month and network
-    qs = HalfHourReads.objects.filter(
-        from_datetime__year=year,
-        from_datetime__month=month,
-        energy_flow_direction='X',          # Gifting generation for now
-        )
+	# query dataset for billing month and network
+	qs = HalfHourReads.objects.filter(
+		from_datetime__year=year,
+		from_datetime__month=month,
+		energy_flow_direction='X',          # Gifting generation for now
+		)
+	
+	if icp:
+		qs = qs.filter(icp_identifier_id__icp_identifier__in=icp)	# Filter by icp if provided
 
-    # Construct data frame
-    qs = qs.values(*fields,)
-    qs = qs.annotate(
-        start_date=TruncDate(Min('from_datetime')),
-        end_date=TruncDate(Max('to_datetime')),
-        unit=Sum('consumption_value'),
-        )
+	# Construct data frame
+	qs = qs.values(*fields,)
+	qs = qs.annotate(
+		start_date=TruncDate(Min('from_datetime')),
+		end_date=TruncDate(Max('to_datetime')),
+		unit=Sum('consumption_value'),
+		)
 
-    qs = qs.annotate(
-        invoice_amount = Case(
-            When(icp_identifier__customer_category__retailpricecomponent__uom='CON', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
-            When(icp_identifier__customer_category__retailpricecomponent__uom='KWH', then='unit'),
-            output_field=DecimalField(),)
-    )
+	qs = qs.annotate(
+		invoice_amount = Case(
+			When(icp_identifier__customer_category__retailpricecomponent__uom='CON', then=ExtractDay(TruncDate('end_date')) - ExtractDay(TruncDate('start_date')) + 1),
+			When(icp_identifier__customer_category__retailpricecomponent__uom='KWH', then='unit'),
+			output_field=DecimalField(),)
+	)
 
-    qs.order_by(*fields,)
+	qs.order_by(*fields,)
 
-    df = pd.DataFrame(list(qs))
+	df = pd.DataFrame(list(qs))
 
-    for i, val in enumerate(df.columns.values):
-        col_name = val[max(0,val.rfind('__')):].replace('__','')
-        df.columns.values[i] = col_name
+	for i, val in enumerate(df.columns.values):
+		col_name = val[max(0,val.rfind('__')):].replace('__','')
+		df.columns.values[i] = col_name
 
-    # Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
-    appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
-    appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
-    appendDf.reset_index(inplace=True)
-    df.insert(0,'AccountCode','200')
-    df = df.append(appendDf, ignore_index=True)
-    df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
-    df.reset_index(inplace=True)
-    df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
-    df.insert(0,'Type','ACCREC')
-    df.insert(0,'Status','DRAFT')
-    df.insert(0,'Date', (datetime.datetime.today().date()))		# sets invoice date as 'today'
+	# Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
+	appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
+	appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
+	appendDf.reset_index(inplace=True)
+	df.insert(0,'AccountCode','200')
+	df = df.append(appendDf, ignore_index=True)
+	df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
+	df.reset_index(inplace=True)
+	df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
+	df.insert(0,'Type','ACCREC')
+	df.insert(0,'Status','DRAFT')
+	df.insert(0,'Date', (datetime.datetime.today().date()))		# sets invoice date as 'today'
 
-    cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
-    hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
-    df = df[cols]
-    df.columns = hdr
+	cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
+	hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
+	df = df[cols]
+	df.columns = hdr
 
-    # Upload to Xero
-    json_response = XeroRequestsDraftInvoices(df)
-    print(json_response)
+	# Upload to Xero
+	json_response = XeroRequestsDraftInvoices(df)
+	print(json_response)
 
-    if json_response['Status']=='OK':
-        result = 'OK'
-    else:
-        result = str(json_response['Status'])
+	if json_response['Status']=='OK':
+		result = 'OK'
+	else:
+		result = str(json_response['Status'])
 
-    return json_response
+	return json_response
 
 def create_submission_files(month, year):
 
