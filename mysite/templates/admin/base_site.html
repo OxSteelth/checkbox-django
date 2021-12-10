@@ -5,7 +5,12 @@
 
 {% block title %}{{ title }} | {{ site_title|default:_('Tensor NZ Ltd') }}{% endblock %}
 {% block branding %}
-    <h1 id="site-name"><a style="color:#fff;" href="{% url 'admin:index' %}">{{ site_header|default:_('Tensor NZ Ltd') }}</a></h1>
+    <h1 id="site-name">
+        <a style="color:#fff;" href="{% url 'admin:index' %}">
+            <img src = "{% static 'img/tensor_working_logo.svg' %}" height="40px"/>
+        </a>
+    </h1>
+    
 {% endblock %}
 
 {% block usertools %}

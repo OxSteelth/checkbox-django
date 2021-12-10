@@ -29,7 +29,10 @@
 
 #site-name a:hover {
     color: #447e9b !important;
-    border-bottom: 1px solid #447e9b;
+}
+
+#site-name img:hover {
+    opacity: 0.5 !important;
 }
 
 p, a, h1, td, th {
@@ -111,7 +114,7 @@ fieldset.collapsed .collapse-toggle {
 
 .module h2, .module caption, .inline-group h2,#header
 {   
-    background: #1b3340;
+    background: #231f20ff;
     color: #fff;
 }
 
