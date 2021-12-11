@@ -36,9 +36,19 @@ import stripe
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .serializers import HalfHourReadsSerializer, RetailPriceComponentSerializer
+from .serializers import HalfHourReadsSerializer, RetailPriceComponentSerializer, UserSerializer
 
 # API views
+class UserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, format=None):
+
+        serializer = UserSerializer(request.user)
+
+        return Response(serializer.data)
+
+
 @api_view(['GET', 'POST'])
 def property_search(request):
 
