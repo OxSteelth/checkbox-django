@@ -1,5 +1,12 @@
 /* Main Global CSS */
 
+@font-face {
+  font-family: 'Brandon Grotesque';
+  src: url("../fonts/Brandon/Brandon_reg.otf");
+  font-weight: normal;
+  font-style: normal;
+}
+
 .grecaptcha-badge { 
   opacity:0 !important;
 
@@ -9,19 +16,33 @@ html {
   scroll-behavior: smooth;
 }
 
+.wave-default {
+  fill:#275facff;
+  fill-opacity: 1;
+}
+
+.line-default {
+  border-top: 3px solid #275facff;
+  margin-bottom:10px;
+}
+
+.fablack {
+  color: #000;
+}
 
 a {
-    color: #e33056ff;
+    font-family: "Brandon Grotesque", sans-serif;
+    color: #69b342ff;
 }
 
 a:hover, a:hover h2, a:hover h4{
     opacity:0.7;
-    color:#e33056ff;
+    color:#275facff;
     text-decoration: none;
   }
 
 .nav-item a {
-    color: #333333;
+    color: #000;
     text-transform: uppercase;
     text-decoration: none;
     letter-spacing: 0.05em;
@@ -39,7 +60,7 @@ a:hover, a:hover h2, a:hover h4{
     height: 2px;
     left: 10%;
     position: absolute;
-    background: #e33056ff;
+    background: #275facff;
     transition: width 0.3s ease 0s, left 0.3s ease 0s;
     width: 0;
   }
@@ -51,7 +72,7 @@ a:hover, a:hover h2, a:hover h4{
 
 .navbar
 {
-    border-bottom:0px solid #aaa;
+    border-bottom:0px solid #000;
 }
 
 .dropdown-menu a{
@@ -69,24 +90,24 @@ a:hover, a:hover h2, a:hover h4{
 }
 
 .alertify .ajs-footer .ajs-buttons .ajs-button.ajs-ok {
-  color: #e33056ff !important;
+  color: #275facff !important;
 }
 
 input::placeholder, textarea::placeholder {
-  font-family:'Montserrat',sans-serif;
+  font-family:'Brandon Grotesque',sans-serif;
 }
 
 a.btn, button.btn {
   display:inline-block;
   padding:0.35em 1.2em;
-  border:0.1em solid #e33056ff;
+  border:0.1em solid #69b342ff;
   margin:0 0.3em 0.3em 0;
   border-radius:0.12em;
   box-sizing: border-box;
   text-decoration:none;
-  font-family:'Montserrat',sans-serif;
+  font-family:'Brandon Grotesque',sans-serif;
   font-weight:300;
-  color:#e33056ff;
+  color:#69b342ff;
   text-align:center;
   transition: all 0.2s;
   font-size:18px;
@@ -95,12 +116,12 @@ a.btn, button.btn {
 a.btn:hover{
   color:#fff;
   font-weight:300;
-  background-color:#aaa;
-  border:0.1em solid #aaa;
+  background-color:#275facff;
+  border:0.1em solid #275facff;
 }
 
 .txt-highlight {
-  color:#e33056ff;
+  color:#69b342ff;
   font-weight:400;
   font-size:150%;
 }
@@ -118,7 +139,7 @@ a.btn:hover{
 }
 
 .bg-red {
-  background-color:#e33056ff;
+  background-color:#275facff;
 }
 
 .bg-red h1, .bg-red h3, .bg-red h5 {
@@ -134,7 +155,7 @@ a.btn:hover{
   border-radius:0.12em;
   box-sizing: border-box;
   text-decoration:none;
-  font-family:'Montserrat',sans-serif;
+  font-family:'Brandon Grotesque',sans-serif;
   font-weight:300;
   color:#fff;
   text-align:center;
@@ -143,7 +164,7 @@ a.btn:hover{
 }
 
 .bg-red a.btn:hover, .bg-red button.btn:hover{
-  color:#e33056ff;
+  color:#275facff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
@@ -168,7 +189,7 @@ a.btn:hover{
   border-radius:0.12em;
   box-sizing: border-box;
   text-decoration:none;
-  font-family:'Montserrat',sans-serif;
+  font-family:'Brandon Grotesque',sans-serif;
   font-weight:300;
   color:#fff;
   text-align:center;
@@ -186,7 +207,7 @@ a.btn:hover{
 
 
 .myfooter {
-  background-color: #333333;
+  background-color: #000;
   /* border-top:1px solid #aaa; */
   text-align: center;
 
@@ -204,26 +225,26 @@ a.btn:hover{
   font-size: 80%;
 } 
 
-h1, h2, h3, h4, a{
-    font-family: "Montserrat", sans-serif;
-    color: #e33056ff;
+h1, h2, h3, h4 {
+    font-family: "Brandon Grotesque", sans-serif;
+    color: #275facff;
   }
 
 label {
-  font-family: "Montserrat", sans-serif;
+  font-family: "Brandon Grotesque", sans-serif;
   }
 
 h5 {
   
-  font-family: "Montserrat", sans-serif;
-  color: #333333;
+  font-family: "Brandon Grotesque", sans-serif;
+  color: #000;
   font-weight:400;
 
 }
 
 p, li, td, th{
-    font-family: "Montserrat", sans-serif;
-    color: #333333;
+    font-family: "Brandon Grotesque", sans-serif;
+    color: #000;
   }
 
 .table tr {
@@ -404,8 +425,8 @@ p, li, td, th{
   left: 0;
 
   background:
-    radial-gradient(ellipse at top left, #e33056ff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
-    radial-gradient(ellipse at bottom right, #e33056ff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
+    radial-gradient(ellipse at top left, #275facff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
+    radial-gradient(ellipse at bottom right, #275facff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
 
   border-radius: 0% 0% 0% 0%;
 
@@ -466,17 +487,17 @@ p, li, td, th{
 /* Stripe Elements */
 /* Variables */
 #payment-form .btn{
-  color:#e33056ff;
+  color:#275facff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
 }
 
 #payment-form .btn:hover{
-  color:#e33056ff;
+  color:#275facff;
   font-weight:300;
   background-color:#fff;
-  border:0.1em solid #e33056ff;
+  border:0.1em solid #275facff;
 }
 
 .result-message {
@@ -486,7 +507,7 @@ p, li, td, th{
 }
 
 .result-message a {
-  color: #e33056ff;
+  color: #69b342ff;
   font-weight: 600;
   text-decoration: none;
 }
@@ -525,7 +546,7 @@ p, li, td, th{
   border-radius: 50%;
 }
 .spinner {
-  color: #e33056ff;
+  color: #275facff;
   font-size: 22px;
   text-indent: -99999px;
   margin: 0px auto;
