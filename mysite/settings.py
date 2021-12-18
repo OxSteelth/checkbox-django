@@ -54,7 +54,7 @@ else:
     GC_ACCESS_TOKEN = os.environ['GC_ACCESS_TOKEN']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = (
@@ -238,36 +238,33 @@ DJANGO_CELERY_BEAT_TZ_AWARE = False
 # Just in case anything looks at these anyway (probably not necessary):
 CELERY_TIMEZONE = 'Pacific/Auckland'
 
-# # EMAIL BACKEND
-# DEFAULT_FROM_EMAIL = 'info@tensor.co.nz'
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'email-smtp.ap-southeast-2.amazonaws.com'
-# EMAIL_USE_TLS = True
-# EMAIL_PORT = 587
+# EMAIL BACKEND
+DEFAULT_FROM_EMAIL = 'info@tensor.co.nz'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'email-smtp.ap-southeast-2.amazonaws.com'
+EMAIL_USE_TLS = True
+EMAIL_PORT = 587
 
-# # AWS SETTINGS FOR USER FILES
-# AWS_STORAGE_BUCKET_NAME = 'checkbox-files'
-# AWS_S3_REGION_NAME = 'ap-southeast-2'
-# AWS_QUERYSTRING_AUTH = False
-# AWS_DEFAULT_ACL='public-read'
+# AWS SETTINGS FOR USER FILES
+AWS_STORAGE_BUCKET_NAME = 'checkbox-files'
+AWS_S3_REGION_NAME = 'ap-southeast-2'
+AWS_QUERYSTRING_AUTH = False
+AWS_DEFAULT_ACL='public-read'
 
-# # Tell django-storages the domain to use to refer to static files.
-# AWS_S3_CUSTOM_DOMAIN = '%s.s3.%s.amazonaws.com' % (AWS_STORAGE_BUCKET_NAME,AWS_S3_REGION_NAME)
-# AWS_LOCATION = 'static'
+# Tell django-storages the domain to use to refer to static files.
+AWS_S3_CUSTOM_DOMAIN = '%s.s3.%s.amazonaws.com' % (AWS_STORAGE_BUCKET_NAME,AWS_S3_REGION_NAME)
+AWS_LOCATION = 'static'
 
-# STATICFILES_LOCATION = 'static'
-# STATICFILES_STORAGE = 'custom_storages.StaticStorage'
+STATICFILES_LOCATION = 'static'
+STATICFILES_STORAGE = 'custom_storages.StaticStorage'
 
-# MEDIAFILES_LOCATION = 'media'
-# DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
+MEDIAFILES_LOCATION = 'media'
+DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
 
-# # Static files (CSS, JavaScript, Images)
-# # https://docs.djangoproject.com/en/3.0/howto/static-files/
-# STATIC_ROOT = 'static'
-# STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/'
-
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/3.0/howto/static-files/
 STATIC_ROOT = 'static'
-STATIC_URL = '/static/'
+STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/'
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
