@@ -23,12 +23,26 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
   <defs
-     id="defs97" />
+     id="defs97">
+    <filter
+       inkscape:collect="always"
+       style="color-interpolation-filters:sRGB"
+       id="filter871"
+       x="-9.1986016e-07"
+       width="1.0000018"
+       y="-1.7254918e-06"
+       height="1.0000035">
+      <feGaussianBlur
+         inkscape:collect="always"
+         stdDeviation="0.00023113987"
+         id="feGaussianBlur873" />
+    </filter>
+  </defs>
   <sodipodi:namedview
      pagecolor="#ffffff"
      bordercolor="#666666"
@@ -39,12 +53,12 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:window-width="1920"
-     inkscape:window-height="1134"
+     inkscape:window-height="1009"
      id="namedview95"
      showgrid="false"
-     inkscape:zoom="1.7838951"
-     inkscape:cx="253.69641"
-     inkscape:cy="138.00871"
+     inkscape:zoom="1.2614043"
+     inkscape:cx="319.74214"
+     inkscape:cy="101.40643"
      inkscape:window-x="-8"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
@@ -148,13 +162,13 @@
      d="m 716.66473,333.6139 -598.91642,0 c -1.14439,-6e-5 -2.07208,-0.92775 -2.07214,-2.07214 V 14.18725 c 0.006,-2.756783 4.13821,-2.756783 4.14427,0 v 315.28238 l 596.84429,0 c 2.76892,-0.006 2.76892,4.15035 0,4.14427 z"
      fill="#3f3d56"
      id="path40"
-     style="fill:#333333;fill-opacity:1"
+     style="fill:#000000;fill-opacity:1;filter:url(#filter871)"
      sodipodi:nodetypes="cccccccc" />
   <polygon
      points="274.468,179.862 271.983,176.545 383.049,93.355 492.61,175.418 601.484,56.274 601.921,56.097 711.744,11.848 713.293,15.693 603.907,59.765 493.134,180.989 383.049,98.534 "
      fill="#3f3d56"
      id="polygon42"
-     style="fill:#333333;fill-opacity:1"
+     style="fill:#000000;fill-opacity:1"
      transform="translate(-44.122213)" />
   <circle
      cx="229.10344"
@@ -162,14 +176,14 @@
      r="12.43282"
      fill="#6c63ff"
      id="circle44"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <circle
      cx="338.92664"
      cy="97.390388"
      r="12.43282"
      fill="#6c63ff"
      id="circle46"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <circle
      cx="448.74985"
      cy="178.2037"
@@ -182,21 +196,21 @@
      r="12.43282"
      fill="#6c63ff"
      id="circle50"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <circle
      cx="558.57312"
      cy="58.01981"
      r="12.43282"
      fill="#6c63ff"
      id="circle52"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <circle
      cx="668.3963"
      cy="12.43282"
      r="12.43282"
      fill="#6c63ff"
      id="circle54"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <ellipse
      cx="-186.45525"
      cy="186.87207"
@@ -205,14 +219,14 @@
      transform="rotate(-69.08217)"
      fill="#2f2e41"
      id="ellipse56"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <circle
      cx="68.178917"
      cy="273.40747"
      r="43.067348"
      fill="#2f2e41"
      id="circle58"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <rect
      x="48.553307"
      y="307.20706"
@@ -220,7 +234,7 @@
      height="23.44171"
      fill="#2f2e41"
      id="rect60"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <rect
      x="74.720772"
      y="307.20706"
@@ -228,7 +242,7 @@
      height="23.44171"
      fill="#2f2e41"
      id="rect62"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <ellipse
      cx="59.456451"
      cy="330.92136"
@@ -236,7 +250,7 @@
      ry="4.0886798"
      fill="#2f2e41"
      id="ellipse64"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <ellipse
      cx="85.62394"
      cy="330.37619"
@@ -244,7 +258,7 @@
      ry="4.0886798"
      fill="#2f2e41"
      id="ellipse66"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <circle
      cx="69.269257"
      cy="262.50424"
@@ -257,7 +271,7 @@
      r="4.9064298"
      fill="#3f3d56"
      id="circle70"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <path
      d="m 26.402187,233.35595 c -3.47748,-15.57379 7.63867,-31.31042 24.82861,-35.1488 17.18994,-3.83838 33.94422,5.67511 37.4217,21.24884 3.47748,15.57373 -7.91492,21.31763 -25.10486,25.156 -17.18994,3.83837 -33.66797,4.31782 -37.14545,-11.25604 z"
      fill="#e6e6e6"
@@ -270,7 +284,7 @@
      transform="rotate(-132.83164)"
      fill="#2f2e41"
      id="ellipse74"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <path
      d="m 93.256127,288.94433 c 0,4.21515 -10.85328,12.53858 -22.89658,12.53858 -12.0433,0 -23.33514,-11.867 -23.33514,-16.08209 0,-4.21509 11.29193,0.81774 23.33514,0.81774 12.04321,0 22.89658,-1.48938 22.89658,2.72577 z"
      fill="#ffffff"
@@ -281,7 +295,7 @@
      r="43.067329"
      fill="#2f2e41"
      id="circle78"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <rect
      x="373.68274"
      y="300.35345"
@@ -289,7 +303,7 @@
      height="23.44171"
      fill="#2f2e41"
      id="rect80"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <rect
      x="399.85025"
      y="300.35345"
@@ -297,7 +311,7 @@
      height="23.44171"
      fill="#2f2e41"
      id="rect82"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <ellipse
      cx="-139.94009"
      cy="484.28113"
@@ -306,7 +320,7 @@
      transform="rotate(-65.66457)"
      fill="#2f2e41"
      id="ellipse84"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <ellipse
      cx="-114.30167"
      cy="509.88181"
@@ -315,12 +329,12 @@
      transform="rotate(-64.10219)"
      fill="#2f2e41"
      id="ellipse86"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <path
      d="m 351.53163,226.50246 c -3.47748,-15.57379 7.63865,-31.31042 24.82866,-35.1488 17.19001,-3.83838 33.94421,5.67511 37.42169,21.2489 3.47748,15.57379 -7.91492,21.31769 -25.10486,25.156 -17.18994,3.83831 -33.668,4.3177 -37.14549,-11.2561 z"
      fill="#6c63ff"
      id="path88"
-     style="fill:#e33056;fill-opacity:1" />
+     style="fill:#69b342;fill-opacity:1" />
   <ellipse
      cx="135.56538"
      cy="478.65369"
@@ -329,7 +343,7 @@
      transform="rotate(-45.0221)"
      fill="#2f2e41"
      id="ellipse90"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
   <ellipse
      cx="-183.02077"
      cy="411.42041"
@@ -338,5 +352,5 @@
      transform="rotate(-75.1366)"
      fill="#2f2e41"
      id="ellipse92"
-     style="fill:#333333;fill-opacity:1" />
+     style="fill:#000000;fill-opacity:1" />
 </svg>
