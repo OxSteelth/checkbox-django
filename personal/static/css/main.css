@@ -362,7 +362,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("../img/luca-bravo-YoelVcKWmws-unsplash.jpg");
+    background-image: url("../img/running-in-joy-2.jpg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -376,7 +376,7 @@ p, li, td, th{
   .hero-text {
     text-align: left;
     position: absolute;
-    top: 30%;
+    top: 10%;
     left: 5%;
     
   }
@@ -416,7 +416,7 @@ p, li, td, th{
     height: 100%;
     position: absolute;
 
-    background-image: url("../img/luca-bravo-YoelVcKWmws-unsplash.jpg");
+    background-image: url("../img/running-in-joy-2.jpg");
     background-position: 50% 50%;
     background-repeat: no-repeat;
     background-size: cover;
