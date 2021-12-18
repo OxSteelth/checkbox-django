@@ -235,6 +235,7 @@ a.btn:hover, button.btn:hover{
   background-color: #000;
   /* border-top:1px solid #aaa; */
   text-align: center;
+  padding-top:20px;
 
 }
 
