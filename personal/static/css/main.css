@@ -123,6 +123,7 @@ a.btn, button.btn {
 }
 
 a.btn:hover, button.btn:hover{
+  opacity:1;
   color:#fff;
   font-weight:300;
   background-image: linear-gradient(to right, #275facff , #69b342ff);
@@ -251,12 +252,14 @@ a.btn:hover, button.btn:hover{
   font-size: 80%;
 } 
 
-h1, h2, h3, h4 {
+h2, h3, h4 {
     font-family: "Brandon Grotesque", sans-serif;
-    color: #275facff;
+    color: #000;
   }
 
 h1 {
+  font-family: "Brandon Grotesque", sans-serif;
+  color: #275facff;
   font-size:50px;
 }
 
