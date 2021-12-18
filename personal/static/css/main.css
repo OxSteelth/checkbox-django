@@ -22,8 +22,13 @@ html {
 }
 
 .line-default {
-  border-top: 3px solid #275facff;
+  border-top: 3px solid transparent;
   margin-bottom:10px;
+  background-image: linear-gradient(to right, #275facff , #69b342ff);
+  background-origin: border-box;
+  background-size: 100% 2px, 2px 100%, 100% 2px, 2px 100%;
+  background-position: top left, top right, bottom right, bottom left;
+  background-repeat: no-repeat;
 }
 
 .fablack {
@@ -46,10 +51,10 @@ a:hover, a:hover h2, a:hover h4{
     text-transform: uppercase;
     text-decoration: none;
     letter-spacing: 0.05em;
-    font-size:14px;
+    font-size: 14px;
     display: inline-block;
     padding: 10px 0px;
-    margin: 0px 5px;
+    margin: 0px 8px;
     position: relative;
   }
 .nav-item a:after {    
@@ -60,7 +65,11 @@ a:hover, a:hover h2, a:hover h4{
     height: 2px;
     left: 10%;
     position: absolute;
-    background: #275facff;
+    background-image: linear-gradient(to right, #275facff , #69b342ff);
+    background-origin: border-box;
+    background-size: 100% 2px, 2px 100%, 100% 2px, 2px 100%;
+    background-position: top left, top right, bottom right, bottom left;
+    background-repeat: no-repeat;
     transition: width 0.3s ease 0s, left 0.3s ease 0s;
     width: 0;
   }
@@ -109,19 +118,18 @@ a.btn, button.btn {
   font-weight:300;
   color:#69b342ff;
   text-align:center;
-  transition: all 0.2s;
+  transition: all 0.4s;
   font-size:18px;
 }
 
-a.btn:hover{
+a.btn:hover, button.btn:hover{
   color:#fff;
   font-weight:300;
-  background-color:#275facff;
-  border:0.1em solid #275facff;
+  background-image: linear-gradient(to right, #275facff , #69b342ff);
 }
 
 .txt-highlight {
-  color:#69b342ff;
+  color:#000;
   font-weight:400;
   font-size:150%;
 }
@@ -138,16 +146,33 @@ a.btn:hover{
   z-index:-1;
 }
 
+
+.opacity-1 {
+  opacity: 0.2;
+}
+.opacity-2 {
+  opacity: 0.4;
+}
+.opacity-3 {
+  opacity: 0.6;
+}
+.opacity-4 {
+  opacity: 0.8;
+}
+.opacity-5 {
+  opacity: 1;
+}
+
 .bg-red {
-  background-color:#275facff;
+  background-color:#fff;
 }
 
-.bg-red h1, .bg-red h3, .bg-red h5 {
-  color:#fff;
-}
+/* .bg-red h1, .bg-red h3, .bg-red h5 {
+  color:#000;
+} */
 
 
-.bg-red a.btn, .bg-red button.btn {
+/* .bg-red a.btn, .bg-red button.btn {
   display:inline-block;
   padding:0.35em 1.2em;
   border:0.1em solid #fff;
@@ -161,14 +186,14 @@ a.btn:hover{
   text-align:center;
   transition: all 0.2s;
   font-size:18px;
-}
-
+} */
+/* 
 .bg-red a.btn:hover, .bg-red button.btn:hover{
   color:#275facff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
-}
+} */
 
 
 
@@ -229,6 +254,10 @@ h1, h2, h3, h4 {
     font-family: "Brandon Grotesque", sans-serif;
     color: #275facff;
   }
+
+h1 {
+  font-size:50px;
+}
 
 label {
   font-family: "Brandon Grotesque", sans-serif;
@@ -348,8 +377,13 @@ p, li, td, th{
     
   }
 
-  .hero-text h1, .hero-text h3 {
-    color: #fff;
+  .hero-text h1{
+    color: #275facff;
+    /* background-color: #f7e39cff; */
+    /* font-size: 2em; */
+  }
+  .hero-text h3 {
+    color: #000;
     /* background-color: #f7e39cff; */
     /* font-size: 2em; */
   }
@@ -397,8 +431,11 @@ p, li, td, th{
     
   }
 
-  .hero-text h1, .hero-text h3 {
-    color: #fff;
+  .hero-text h1 {
+    color: #275facff;
+  }
+  .hero-text h3 {
+    color: #000;
   }
 
 }
