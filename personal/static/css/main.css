@@ -525,14 +525,14 @@ p, li, td, th{
 /* Stripe Elements */
 /* Variables */
 #payment-form .btn{
-  color:#275facff;
+  color:#69b342ff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
 }
 
 #payment-form .btn:hover{
-  color:#275facff;
+  color:#fff;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #275facff;
