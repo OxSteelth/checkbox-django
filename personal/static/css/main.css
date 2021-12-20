@@ -17,14 +17,14 @@ html {
 }
 
 .wave-default {
-  fill:#275facff;
+  fill:#344C98;
   fill-opacity: 1;
 }
 
 .line-default {
   border-top: 3px solid transparent;
   margin-bottom:10px;
-  background-image: linear-gradient(to right, #275facff , #69b342ff);
+  background-image: linear-gradient(to right, #344C98 , #65A43D);
   background-origin: border-box;
   background-size: 100% 2px, 2px 100%, 100% 2px, 2px 100%;
   background-position: top left, top right, bottom right, bottom left;
@@ -37,12 +37,12 @@ html {
 
 a {
     font-family: "Brandon Grotesque", sans-serif;
-    color: #69b342ff;
+    color: #65A43D;
 }
 
 a:hover, a:hover h2, a:hover h4{
     opacity:0.7;
-    color:#275facff;
+    color:#344C98;
     text-decoration: none;
   }
 
@@ -65,7 +65,7 @@ a:hover, a:hover h2, a:hover h4{
     height: 2px;
     left: 10%;
     position: absolute;
-    background-image: linear-gradient(to right, #275facff , #69b342ff);
+    background-image: linear-gradient(to right, #344C98 , #65A43D);
     background-origin: border-box;
     background-size: 100% 2px, 2px 100%, 100% 2px, 2px 100%;
     background-position: top left, top right, bottom right, bottom left;
@@ -99,7 +99,7 @@ a:hover, a:hover h2, a:hover h4{
 }
 
 .alertify .ajs-footer .ajs-buttons .ajs-button.ajs-ok {
-  color: #275facff !important;
+  color: #344C98 !important;
 }
 
 input::placeholder, textarea::placeholder {
@@ -109,14 +109,14 @@ input::placeholder, textarea::placeholder {
 a.btn, button.btn {
   display:inline-block;
   padding:0.35em 1.2em;
-  border:0.1em solid #69b342ff;
+  border:0.1em solid #65A43D;
   margin:0 0.3em 0.3em 0;
   border-radius:0.12em;
   box-sizing: border-box;
   text-decoration:none;
   font-family:'Brandon Grotesque',sans-serif;
   font-weight:300;
-  color:#69b342ff;
+  color:#65A43D;
   text-align:center;
   transition: all 0.4s;
   font-size:18px;
@@ -126,7 +126,7 @@ a.btn:hover, button.btn:hover{
   opacity:1;
   color:#fff;
   font-weight:300;
-  background-image: linear-gradient(to right, #275facff , #69b342ff);
+  background-image: linear-gradient(to right, #344C98 , #65A43D);
 }
 
 .txt-highlight {
@@ -190,7 +190,7 @@ a.btn:hover, button.btn:hover{
 } */
 /* 
 .bg-red a.btn:hover, .bg-red button.btn:hover{
-  color:#275facff;
+  color:#344C98;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
@@ -259,7 +259,7 @@ h2, h3, h4 {
 
 h1 {
   font-family: "Brandon Grotesque", sans-serif;
-  color: #275facff;
+  color: #344C98;
   font-size:50px;
 }
 
@@ -382,7 +382,7 @@ p, li, td, th{
   }
 
   .hero-text h1{
-    color: #275facff;
+    color: #344C98;
     /* background-color: #f7e39cff; */
     /* font-size: 2em; */
   }
@@ -436,7 +436,7 @@ p, li, td, th{
   }
 
   .hero-text h1 {
-    color: #275facff;
+    color: #344C98;
   }
   .hero-text h3 {
     color: #000;
@@ -466,8 +466,8 @@ p, li, td, th{
   left: 0;
 
   background:
-    radial-gradient(ellipse at top left, #275facff 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
-    radial-gradient(ellipse at bottom right, #275facff 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
+    radial-gradient(ellipse at top left, #344C98 25%, rgba(255,255,255,.0) 75%) 0 0 / 1000% no-repeat,
+    radial-gradient(ellipse at bottom right, #344C98 10%, rgba(255,255,255,.0) 100%) 0 0 / cover no-repeat;
 
   border-radius: 0% 0% 0% 0%;
 
@@ -528,7 +528,7 @@ p, li, td, th{
 /* Stripe Elements */
 /* Variables */
 #payment-form .btn{
-  color:#69b342ff;
+  color:#65A43D;
   font-weight:300;
   background-color:#fff;
   border:0.1em solid #fff;
@@ -538,7 +538,7 @@ p, li, td, th{
   color:#fff;
   font-weight:300;
   background-color:#fff;
-  border:0.1em solid #275facff;
+  border:0.1em solid #344C98;
 }
 
 .result-message {
@@ -548,7 +548,7 @@ p, li, td, th{
 }
 
 .result-message a {
-  color: #69b342ff;
+  color: #65A43D;
   font-weight: 600;
   text-decoration: none;
 }
@@ -587,7 +587,7 @@ p, li, td, th{
   border-radius: 50%;
 }
 .spinner {
-  color: #275facff;
+  color: #344C98;
   font-size: 22px;
   text-indent: -99999px;
   margin: 0px auto;
