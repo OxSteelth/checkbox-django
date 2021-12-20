@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   id="Layer_1"
+   data-name="Layer 1"
+   viewBox="0 0 778.68594 1249.1783"
+   version="1.1"
+   sodipodi:docname="Tensor Icon_CMYK-01-04.svg"
+   width="778.68591"
+   height="1249.1782"
+   inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
+  <metadata
+     id="metadata35">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     id="namedview33"
+     showgrid="false"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="0.3076796"
+     inkscape:cx="-545.96205"
+     inkscape:cy="692.38706"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="Layer_1" />
+  <defs
+     id="defs16">
+    <style
+       id="style2">.cls-1{fill:url(#New_Gradient_Swatch_1);}.cls-2{fill:url(#New_Gradient_Swatch_1-2);}.cls-3{fill:url(#New_Gradient_Swatch_1-3);}.cls-4{fill:url(#New_Gradient_Swatch_1-7);}</style>
+    <linearGradient
+       id="New_Gradient_Swatch_1"
+       x1="-1.77"
+       y1="204.75999"
+       x2="697.31"
+       y2="204.75999"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#275fac"
+         id="stop4" />
+      <stop
+         offset="0.03"
+         stop-color="#275fac"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#69b342"
+         id="stop8" />
+      <stop
+         offset="1"
+         stop-color="#69b342"
+         id="stop10" />
+    </linearGradient>
+    <linearGradient
+       id="New_Gradient_Swatch_1-2"
+       x1="-1.77"
+       y1="232.64999"
+       x2="697.31"
+       y2="232.64999"
+       xlink:href="#New_Gradient_Swatch_1" />
+    <linearGradient
+       id="New_Gradient_Swatch_1-3"
+       x1="-1.77"
+       y1="230.94"
+       x2="697.31"
+       y2="230.94"
+       xlink:href="#New_Gradient_Swatch_1" />
+    <linearGradient
+       id="New_Gradient_Swatch_1-7"
+       x1="695.58002"
+       y1="118.42"
+       x2="839.03998"
+       y2="118.42"
+       xlink:href="#New_Gradient_Swatch_1"
+       gradientTransform="matrix(5.2943019,0,0,5.2943019,-3693.8609,-0.27702965)" />
+  </defs>
+  <path
+     class="cls-4"
+     d="m 397.89328,1249.1782 a 68.243551,68.243551 0 1 1 0,-136.4871 h 65.38464 a 14.877001,14.877001 0 0 0 0,-29.754 c 0,0 -88.20309,-0.2647 -111.18036,-0.2647 a 68.296493,68.296493 0 0 1 0,-136.54007 h 109.11556 a 14.929931,14.929931 0 0 0 0,-29.80692 H 339.17946 c -37.06013,0.7412 -104.7213,-12.86515 -119.65122,-70.83778 -1.853,-7.04141 -3.4413,-13.81812 -5.0296,-20.33011 -9.68855,-40.55435 -15.8829,-67.29058 -60.14325,-106.20369 L 140.90784,707.30636 C 81.45285,656.26935 0.02648,586.27868 0.02648,393.88375 a 389.34295,389.34295 0 1 1 778.63294,0 c 0,179.47683 -59.2432,237.97887 -116.4746,294.52201 l -10.5886,10.58861 c -47.6487,47.64872 -113.7746,44.73685 -162.2174,42.77796 -9.265,-0.42355 -18.1595,-0.79415 -26.4715,-0.79415 A 100.22113,100.22113 0 0 1 362.73911,640.86293 V 496.22261 a 100.27408,100.27408 0 0 1 100.16821,-100.1682 c 1.2177,0 45.531,1.80007 85.5559,1.80007 a 46.80163,46.80163 0 0 0 0,-93.60326 H 230.32861 a 46.80163,46.80163 0 0 0 0,93.60326 h 46.90753 a 26.683282,26.683282 0 0 1 0,53.36656 h -46.90753 a 100.16819,100.16819 0 0 1 0,-200.28344 h 318.02871 a 100.16819,100.16819 0 0 1 0,200.28344 c -41.0838,0 -86.6677,-1.853 -86.6677,-1.853 a 46.695742,46.695742 0 0 0 -45.68984,46.85457 V 640.7041 a 46.907515,46.907515 0 0 0 46.80164,46.80163 c 8.9474,0 18.583,0.3706 28.5892,0.79415 44.8427,1.80006 91.3267,3.70601 122.2984,-27.21271 l 11.0121,-10.90626 c 53.949,-53.31363 100.5918,-99.37405 100.5918,-256.56187 a 335.97641,335.97641 0 1 0 -671.95282,0 c 0,167.88231 67.82002,226.17257 122.29836,272.9742 l 13.97698,12.12395 c 56.80785,50.03115 66.07287,88.67956 76.66147,133.73407 1.48243,6.24727 3.01778,12.70632 4.76487,19.43008 7.83558,30.60108 67.97885,30.60108 67.39648,30.86578 h 122.66896 a 68.24356,68.24356 0 0 1 0,136.48712 H 352.15051 a 14.929931,14.929931 0 0 0 0,29.80696 c 22.97727,0 111.18031,0 111.18031,0 a 68.243551,68.243551 0 0 1 0,136.4871 H 398.0521 a 14.929931,14.929931 0 1 0 0,29.8069 26.656811,26.656811 0 1 1 0,53.3136 z"
+     id="path30"
+     style="fill:url(#New_Gradient_Swatch_1-7);stroke-width:5.2943" />
+</svg>
