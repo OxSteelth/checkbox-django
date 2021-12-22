@@ -99,7 +99,24 @@ a:hover, a:hover h2, a:hover h4{
 }
 
 .alertify .ajs-footer .ajs-buttons .ajs-button.ajs-ok {
-  color: #344C98 !important;
+  color: #65A43D !important;
+  background-color: #fff !important;
+  border:0.1em solid #65A43D;
+  transition: all 0.4s;
+}
+
+.alertify .ajs-footer .ajs-buttons .ajs-button.ajs-ok:hover {
+  color:#fff !important;
+  font-weight:300;
+  background-image: linear-gradient(to right, #344C98 , #65A43D);
+}
+
+.alertify .ajs-dialog {
+  font-family: "Brandon Grotesque", sans-serif;
+}
+.alertify .ajs-footer, .alertify .ajs-header {
+  color:#344C98;
+  background: #fff !important;
 }
 
 input::placeholder, textarea::placeholder {
