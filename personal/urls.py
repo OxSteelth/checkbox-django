@@ -19,6 +19,7 @@ urlpatterns = [
     path('customer_payment/direct_debit_payment/<str:pk>/', views.direct_debit_payment, name='direct_debit_payment'),
     path('customer_payment/complete_debit/<str:pk>/', views.complete_debit, name='complete_debit'),
     path('customer_payment/complete_credit/<str:pk>/', views.complete_credit, name='complete_credit'),
+    path('customer_payment/payment_success/<str:pk>/', views.payment_success, name='payment_success'),
 
     path('account/', views.account, name='account'),
 

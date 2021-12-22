@@ -821,7 +821,7 @@ def complete_debit(request, pk):
 
             messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
-            return redirect('/')
+            return redirect('payment_success', customer_obj.id)
 
         except BadHeaderError:
 
@@ -897,13 +897,22 @@ def complete_credit(request, pk):
 
                 messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
-                return redirect('/')
+                return redirect('payment_success', customer_obj.id)
 
             except BadHeaderError:
 
                 messages.error(request, "Oops, something's gone wrong. Please try again.")
 
                 return HttpResponse('Invalid header found.')
+
+def payment_success(request, pk):
+    
+    context = {
+        'seo_title': 'Payment Successful | Tensor NZ',
+        'seo_description': 'Tensor, get smarter rates now. Whether you\'re moving to a new site, or running a business, we can always talk through some options to find what\'s right for you.',
+        }
+
+    return render(request, 'personal/payment_success.html', context)
 
 
 @login_required
@@ -953,7 +962,7 @@ def account(request):       # Customer dashboard for viewing consumption data
         'account': account,
         'customer': customer,
         'seo_title': 'My Account | Tensor NZ',
-        'seo_description': 'Switch your business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how Tensor NZ collects and manages personal information that you provide to us',
+        'seo_description': 'Switch your business to a more affordable and fair power company now. Power for home and businesses that suits your needs.',
         }
 
     return render(request, 'personal/account.html', context)
