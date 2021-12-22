@@ -368,35 +368,15 @@ p, li, td, th{
     position: relative;
 
   }
-
   .hero-image::before {
     /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
     content: "";
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
     position: absolute;
 
-    background-image: url("../img/luke-thornton-yRo4KoUSBBw-unsplash.jpg");
     background-position: center;
     background-repeat: no-repeat;
-    background-size: cover;
-    
-    filter: grayscale(40%) opacity(100%);
-    
-
+    background-size: cover;   
   }
-
-  /* Place text in the middle of the image */
-  .hero-text {
-    text-align: left;
-    position: absolute;
-    top: 5%;
-    left: 5%;
-    
-  }
-
   .hero-text h1{
     color: #344C98;
     /* background-color: #f7e39cff; */
@@ -406,6 +386,43 @@ p, li, td, th{
     color: #000;
     /* background-color: #f7e39cff; */
     /* font-size: 2em; */
+  }
+  .home.hero-image::before {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("../img/luke-thornton-yRo4KoUSBBw-unsplash.jpg");
+    filter: grayscale(40%) opacity(100%);
+  }
+  /* Place text in the middle of the image */
+  .home.hero-text {
+    text-align: left;
+    position: absolute;
+    top: 8%;
+    left: 5%;
+  }
+  .account.hero-image::before {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("../img/running-in-joy-2.jpg");
+    filter: grayscale(40%) opacity(100%);
+  }
+  /* Place text in the middle of the image */
+  .account.hero-image {
+    height: auto;
+    padding:50px 0px;
+  }
+  .account a.btn {
+    display: none;
+    border:0.1em solid #000;
+    color:#000;
+  }
+  .account a.btn:hover {
+    border:0.1em solid #fff;
+    color:#fff;
   }
   
 }
@@ -417,45 +434,58 @@ p, li, td, th{
     /* Set a specific height */
     width: 100%;
     height: 900px;
-
     /* Position and center the image to scale nicely on all screens */
     position: relative;
-
   }
-
   .hero-image::before {
     /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
     content: "";
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
     position: absolute;
-
-    background-image: url("../img/luke-thornton-yRo4KoUSBBw-unsplash.jpg");
     background-position: 50% 50%;
     background-repeat: no-repeat;
     background-size: cover;
-    
-    filter: grayscale(40%) opacity(100%);
-    
-
   }
-
-  /* Place text in the middle of the image */
-  .hero-text {
-    text-align: left;
-    position: absolute;
-    top: 10%;
-    left: 10%;
-    
-  }
-
   .hero-text h1 {
     color: #344C98;
   }
   .hero-text h3 {
     color: #000;
+  }
+  .home.hero-image::before {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("../img/luke-thornton-yRo4KoUSBBw-unsplash.jpg");
+    filter: grayscale(40%) opacity(100%);
+  }
+  /* Place text in the middle of the image */
+  .home.hero-text {
+    text-align: left;
+    position: absolute;
+    top: 10%;
+    left: 10%;
+  }
+  .account.hero-image {
+    height: auto;
+    padding:200px;
+  }
+  .account.hero-image::before {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("../img/running-in-joy-2.jpg");
+    filter: grayscale(40%) opacity(100%);
+  }
+  /* Place text in the middle of the image */
+  .account a.btn {
+    border:0.1em solid #000;
+    color:#000;
+  }
+  .account a.btn:hover {
+    border:0.1em solid #fff;
+    color:#fff;
   }
 
 }
