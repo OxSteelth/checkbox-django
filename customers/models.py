@@ -149,8 +149,9 @@ class Customers(models.Model):
         return "{}".format(self.icp_identifier)
 
     def clean(self):
-        result, category, propertyname, data = validate_customer(id=self.icp_identifier)
-        if result!='CanSupply':
+        response = validate_customer(id=self.icp_identifier)
+        result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
+        if result!='OK':
             raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
     def save(self, *args, **kwargs):
@@ -164,8 +165,9 @@ class Customers(models.Model):
 
         if self._state.adding:
             # Use Registry API to validate and populate fields
-            result, category, propertyname, data = validate_customer(id=self.icp_identifier)
-            if result=='CanSupply':
+            response = validate_customer(id=self.icp_identifier)
+            result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
+            if result=='OK':
                 # property address
                 self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
                 self.address_property_name = self.address_property_name if self.address_property_name != '' else None

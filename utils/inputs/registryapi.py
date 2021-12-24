@@ -147,11 +147,11 @@ def property_title(unit, number, street, suburb, region, property_desc):
 
 def validate_customer(id):
     # Checks ICP using Registry API whether ICP meets our requirements to be our customer
-    # returns either 'CanSupply', 'CannotSupply', or 'ValidationFailed'
+    # returns either 'OK', 'FAILED', or 'ValidationFailed'
     data = get_by_id(id=id)
     try:
         network_pricing_code = data[0]['Pricing']['DistributorPriceCategoryCode']
-        loss_code = data[0]['Pricing']['DistributorLossCategoryCode']
+        loss_code = data[0]['Pricing']['DistributorLossCategoryCode']       
         mep_code = data[0]['Metering']['MeteringEquipmentProviderParticipantID']
         poc = data[0]['Network']['POC']
         customer_category = {
@@ -197,25 +197,51 @@ def validate_customer(id):
         qs = qs.values_list(*['price_category_code'], flat=True)
         distributor_price_category_code = list(qs)
 
-        checklist = [
-            [2],
-            [i for i,j in NETWORK_CODES],
-            [i for i,j in RECONCILIATION_TYPE],
-            distributor_price_category_code,
-            [False],
-            ['HHR','PV1','RPS','HHM'],
-            [''],
-            [i for i,j in MEP_CODES],
-            [1],
-            [True],
-            [True]
-            ]
+        conditions = {
+            'icp_status': [2],
+            'network_participant': [i for i,j in NETWORK_CODES],
+            'reconciliation_type': [i for i,j in RECONCILIATION_TYPE],
+            'network_pricing_code': distributor_price_category_code,
+            'trader_switch': [False],
+            'profile': ['HHR','PV1','RPS','HHM'],
+            'unmetered_load': [''],
+            'mep': [i for i,j in MEP_CODES],
+            'max_meter_installation': [1],
+            'hhr_meter_exists': [True],
+            'hhr_is_meter_type_m': [True]
+        }
 
-        # print([id_status[i] in v for i, v in enumerate(checklist)])
+        compare_result = [id_status[i] in v for i, v in enumerate(list(conditions.values()))]
+        failed_conditions = [i for i, x in enumerate(compare_result) if not x]
+        
+        # Get failed conditions
+        if failed_conditions:
+            failed_conditions = [list(conditions.keys())[i] for i in failed_conditions]
 
-        if all([id_status[i] in v for i, v in enumerate(checklist)]):
-            return 'CanSupply', customer_category, property_name_, data
+        if all(compare_result):
+            result = {
+                'outcome': 'OK',
+                'failed_conditions': failed_conditions,
+                'customer_category': customer_category,
+                'property_name': property_name_,
+                'data': data,
+            }
+            return result
         else:
-            return 'CannotSupply', customer_category, property_name_, data
+            result = {
+                'outcome': 'FAILED',
+                'failed_conditions': failed_conditions,
+                'customer_category': customer_category,
+                'property_name': property_name_,
+                'data': data,
+            }
+            return result
     except Exception as e:
-        return 'ValidationFailed', [str(e)], None, data
+        result = {
+                'outcome': 'ValidationFailed',
+                'failed_conditions': failed_conditions,
+                'customer_category': [str(e)],
+                'property_name': None,
+                'data': data,
+            }
+        return result

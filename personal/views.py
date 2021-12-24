@@ -125,7 +125,8 @@ def check_icp(request):
 
         t_end = time.time() + 60 * 1
         while True and (time.time() < t_end):
-            result, customer_category, property_name, data = validate_customer(id=str(request.data['id']))
+            response = validate_customer(id=str(request.data['id']))
+            result, failed_conditions, customer_category, property_name, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
                        
             if 'Code' in data:
                 if data['Code']==500:
@@ -133,7 +134,7 @@ def check_icp(request):
                 else: break
             else: break
         
-        if result=='CanSupply':
+        if result=='OK':
 
             # get customer plan info
             try:
@@ -160,7 +161,7 @@ def check_icp(request):
                 
                 res = Response(e)
 
-        elif (result == 'CannotSupply') or (result == 'ValidationFailed'):
+        elif (result == 'FAILED') or (result == 'ValidationFailed'):
 
             augmented_data = list(data)
 
@@ -440,12 +441,12 @@ def join(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Oops, something\'s gone wrong.Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again or email us directly.')
                 return redirect('/')
         
         else:
             print(form.errors)
-            messages.error(request, "Oops, something's gone wrong. Please try again.")
+            messages.error(request, "Oops, something's gone wrong. Please try again or email us directly.")
             return redirect('/join')
 
     context = {
@@ -482,8 +483,7 @@ def select_property(request):
             properties = [(i, properties[i]) for i in properties]
             properties.append(('ICP', 'None of the above? Enter your ICP below.'))
         except TypeError as e:
-            print(e)
-            messages.info(request, "Oops, something's gone wrong. Please try again.")
+            messages.info(request, "Oops, something's gone wrong. Please try again or email us directly.")
             return redirect('/join/')
     else:
         properties = [('ICP', "Use your ICP below")]
@@ -500,7 +500,8 @@ def select_property(request):
                 
                 t_end = time.time() + 60 * 1
                 while True and (time.time() < t_end):
-                    result, customerCategory, property_name, data = validate_customer(id=customericp)
+                    response = validate_customer(id=customericp)
+                    result, failed_conditions, customerCategory, property_name, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
                     if 'Code' in data:
                         if data['Code']==500:
                             continue
@@ -512,7 +513,8 @@ def select_property(request):
 
                 t_end = time.time() + 60 * 1
                 while True and (time.time() < t_end):
-                    result, customerCategory, property_name, data = validate_customer(id=customericp)
+                    response = validate_customer(id=customericp)
+                    result, failed_conditions, customerCategory, property_name, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
                     if 'Code' in data:
                         if data['Code']==500:
                             continue
@@ -520,7 +522,7 @@ def select_property(request):
                     else: break
 
             # successful validation
-            if result=='CanSupply':
+            if result=='OK':
                 request.session['customericp'] = customericp
                 
                 # _,a = properties[[a for a,b in properties].index(customericp)]
@@ -532,14 +534,16 @@ def select_property(request):
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
-            elif result=='CannotSupply':
-
-                messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again later.")
+            elif result=='FAILED':
+                if all(['hhr_' in i for i in failed_conditions]):
+                    messages.info(request, "Unfortunately, we couldn't find a smart meter on your property. We're unable to supply you with power at this time.")
+                else:
+                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again at a later date.")
                 return redirect('/')
 
             elif result=='ValidationFailed':
 
-                messages.info(request, "Oops, something's gone wrong. Please try again.")
+                messages.info(request, "Oops, something's gone wrong. Please try again or email us directly.")
                 return redirect('/join/')
 
     context = {
