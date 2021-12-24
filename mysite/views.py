@@ -40,16 +40,16 @@ def seo_attr(request):
 
     return {
         'seo_title': 'Tensor NZ: NZ\'s best power company for home or business',
-        'seo_keywords': 'best power company, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'NZ\'s best independent power company for your home or business. More affordable and fair pricing. We use the latest data and cloud services to bill you against only what you use.',
+        'seo_keywords': 'best power company, power compare, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
+        'seo_description': 'Power by Tensor. A more affordable and fair power company for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
         'og_title': 'Tensor NZ: Join NZ\'s best independent power company',
-        'og_description': 'NZ\'s best independent power company. More affordable and fair pricing for your home or business. We use the latest data and cloud services to bill you against only what you use.',
+        'og_description': 'NZ\'s best independent power company. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
         'twitter_title': 'Tensor NZ: Join NZ\'s best independent power company',
-        'twitter_description': 'NZ\'s best independent power company. More affordable and fair pricing for your home or business. We use the latest data and cloud services to bill you against only what you use.',
+        'twitter_description': 'NZ\'s best independent power company. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
     }
 
 

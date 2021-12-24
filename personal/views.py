@@ -270,7 +270,7 @@ def index(request):
     context = {
         'form': form,
         'seo_title': 'Tensor NZ | NZ\'s independent power company for your home or business',
-        'seo_description': 'Join NZ\'s best independent power company for your home or business. More affordable and fair pricing. We\'re focused on a simple, transparent power service that prioritises our customers above all else. Whether you\'re moving to a new site or starting a new business, we can talk through some options to find out what\'s right for you.',
+        'seo_description': 'Join NZ\'s best independent power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
@@ -280,7 +280,7 @@ def prices(request):
 
     context = {
         'seo_title': 'Prices and Rates | Tensor NZ',
-        'seo_description': 'Switch to a more affordable and fair power company for your home or business. We offer a range of pricing plans that can best meet our customer\'s needs. Whether you\'re moving to a new site, or running a business, we can always talk through some options to find what\'s right for you.',
+        'seo_description': 'Power by Tensor. Switch to a more affordable and fair power company for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
         }
 
     return render(request, 'personal/prices.html', context)
@@ -316,7 +316,7 @@ def privacy(request):
 
     context = {
         'seo_title': 'Privacy Policy | Tensor NZ',
-        'seo_description': 'Switch your home or business to a more affordable and fair power company now. Business power that fits your needs. This privacy policy outlines how Tensor NZ collects and manages personal information that you provide to us',
+        'seo_description': 'Switch your home or business to a more affordable and fair power company now. This privacy policy outlines how Tensor NZ collects and manages personal information that you provide to us',
         }
 
     return render(request, 'personal/privacy.html', context)
@@ -385,7 +385,7 @@ def contact(request):
     context = {
         'form': form,
         'seo_title': 'Contact Us | Tensor NZ',
-        'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a friendly chat with one of our team.',
+        'seo_description': 'Join NZ\'s best independent power company for your business. More affordable and fair power rates. A simple and transparent service that prioritises our customers above all else. Hit us up for a chat with one of our team.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
@@ -909,7 +909,7 @@ def payment_success(request, pk):
     
     context = {
         'seo_title': 'Payment Successful | Tensor NZ',
-        'seo_description': 'Tensor, get smarter rates now. Whether you\'re moving to a new site, or running a business, we can always talk through some options to find what\'s right for you.',
+        'seo_description': 'Tensor NZ. Get smarter rates now. Whether you\'re moving into a new home, or starting your journey of launching a business, we can always talk through some options to find what\'s right for you.',
         }
 
     return render(request, 'personal/payment_success.html', context)
@@ -962,7 +962,7 @@ def account(request):       # Customer dashboard for viewing consumption data
         'account': account,
         'customer': customer,
         'seo_title': 'My Account | Tensor NZ',
-        'seo_description': 'Switch your business to a more affordable and fair power company now. Power for home and businesses that suits your needs.',
+        'seo_description': 'Power by Tensor. Switch your business to a more affordable and fair power company now. Power for home and businesses that suits your needs.',
         }
 
     return render(request, 'personal/account.html', context)
