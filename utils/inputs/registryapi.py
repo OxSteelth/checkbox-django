@@ -239,7 +239,7 @@ def validate_customer(id):
     except Exception as e:
         result = {
                 'outcome': 'ValidationFailed',
-                'failed_conditions': failed_conditions,
+                'failed_conditions': [],
                 'customer_category': [str(e)],
                 'property_name': None,
                 'data': data,
