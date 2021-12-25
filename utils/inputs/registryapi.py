@@ -237,6 +237,7 @@ def validate_customer(id):
             }
             return result
     except Exception as e:
+        print(e)
         result = {
                 'outcome': 'ValidationFailed',
                 'failed_conditions': [],

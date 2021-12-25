@@ -529,20 +529,23 @@ def select_property(request):
                 request.session['property_name'] = property_name
                 request.session['customercategory'] = customerCategory
 
-                messages.success(request, "We're able to supply you with power. Please fill in the form below and we'll get in touch.")
+                messages.success(request, "We're able to supply your property with power. Please fill in the form below and we'll get in touch.")
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
             elif result=='FAILED':
+                print(failed_conditions)
                 if all(['hhr_' in i for i in failed_conditions]):
-                    messages.info(request, "Unfortunately, we couldn't find a smart meter on your property. We're unable to supply you with power at this time.")
+                    messages.info(request, "Currently we are unable to supply power to your meter. If things change, leave us a message with your contact details and we'll update you when we can supply your property.")
+                elif 'max_meter_installation' in failed_conditions:
+                    messages.info(request, "Unfortunately, we are unable to process your request at this time. We'll need more information about your property and it's metering configuration. Please contact us directly to discuss your application further.")
                 else:
-                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Please try again at a later date.")
+                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time as your property don't fully meet our requirements. Please try again at a later date.")
                 return redirect('/')
 
             elif result=='ValidationFailed':
 
-                messages.info(request, "Oops, something's gone wrong. Please try again or email us directly.")
+                messages.info(request, "Oops, something's gone wrong. Please try again, or email us directly to discuss your application.")
                 return redirect('/join/')
 
     context = {
