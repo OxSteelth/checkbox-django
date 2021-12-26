@@ -28,10 +28,15 @@ class PostDetailView(DetailView):
 
         context['og_title'] = escape(self.object.title + ' | Tensor NZ')
         context['og_description'] = escape(self.object.subtitle)
-        context['og_img'] = self.object.image.url
-
+        
         context['twitter_title'] = escape(self.object.title + ' | Tensor NZ')
         context['twitter_description'] = escape(self.object.subtitle)
-        context['twitter_img'] = self.object.image.url
+
+        if self.object.image:
+            context['og_img'] = self.object.image.url
+            context['twitter_img'] = self.object.image.url
+        else:
+            context['og_img'] = None
+            context['twitter_img'] = None
 
         return context
