@@ -19,7 +19,7 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_modified = models.DateTimeField(auto_now=True)
 
-    slug = models.SlugField(null=True, blank=True)
+    slug = models.SlugField(max_length=255, null=True, blank=True)
     keywords = models.CharField(max_length=140, blank=True, null=True)
 
     def save(self, *args, **kwargs):
