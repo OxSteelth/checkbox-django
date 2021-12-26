@@ -28,7 +28,7 @@
 
 
 #site-name a:hover {
-    color: #447e9b !important;
+    color: #344C98 !important;
 }
 
 #site-name img:hover {
@@ -43,11 +43,11 @@ p, a, h1, td, th {
 /* OBJECT TOOLS */
 
 .object-tools a:link, .object-tools a:visited {
-    background: #14a850;
+    background: #65A43D;
 }
 
 .object-tools a:link:hover {
-    background: rgba(20, 168, 79, 0.5);
+    background: #344C98;
 }
 
 .object-tools a.addlink {
@@ -85,16 +85,16 @@ p, a, h1, td, th {
 }
 
 .button.default:hover, input[type=submit].default:hover, .submit-row input.default:hover {
-    background: rgba(0, 0, 0, 0.7);
+    background: #344C98;
 }
 
 .button, input[type=submit], input[type=button], .submit-row input, a.button {
-    background: rgb(240, 54, 54);
+    background: #65A43D;
     color: #fff;
 }
 
 .button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover, a.button:hover {
-    background: rgba(240, 54, 54, 0.7);
+    background: #344C98;
 }
 
 /* CHANGE LISTS */
@@ -106,7 +106,7 @@ p, a, h1, td, th {
 
 
 fieldset.collapsed .collapse-toggle {
-    color: #14a850 !important;
+    color: #65A43D !important;
 }
 
 
@@ -114,7 +114,7 @@ fieldset.collapsed .collapse-toggle {
 
 .module h2, .module caption, .inline-group h2,#header
 {   
-    background: #231f20ff;
+    background: #000;
     color: #fff;
 }
 
@@ -138,7 +138,7 @@ fieldset.collapsed .collapse-toggle {
 
 div.breadcrumbs {
     color:#000;
-    background:#E5E5E5;
+    background:#fff;
 
 }
 
