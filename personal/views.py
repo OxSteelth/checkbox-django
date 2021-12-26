@@ -536,11 +536,11 @@ def select_property(request):
             elif result=='FAILED':
                 print(failed_conditions)
                 if all(['hhr_' in i for i in failed_conditions]):
-                    messages.info(request, "Currently we are unable to supply power to your meter. If things change, leave us a message with your contact details and we'll update you when we can supply your property.")
+                    messages.info(request, "Currently we're unable to supply power to your meter. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 elif 'max_meter_installation' in failed_conditions:
-                    messages.info(request, "Unfortunately, we are unable to process your request at this time. We'll need more information about your property and it's metering configuration. Please contact us directly to discuss your application further.")
+                    messages.info(request, "We'll need more info about your property's metering configuration in order to complete your request. Please contact us directly to discuss your application.")
                 else:
-                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time as your property don't fully meet our requirements. Please try again at a later date.")
+                    messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Your property doesn't fully meet all of our requirements. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 return redirect('/')
 
             elif result=='ValidationFailed':
