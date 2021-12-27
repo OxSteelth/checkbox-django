@@ -9,7 +9,7 @@ from ckeditor.fields import RichTextField
 # https://docs.djangoproject.com/en/3.1/ref/models/fields/
 
 class Post(models.Model):
-    title = models.CharField(max_length=60)
+    title = models.CharField(max_length=60, unique=True)
     subtitle = models.CharField(max_length=160)
     body = RichTextField()
     image = models.ImageField(blank=True, null=True, upload_to='blog/img')
