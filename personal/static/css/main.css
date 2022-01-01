@@ -279,6 +279,10 @@ h1 {
   font-size:50px;
 }
 
+h1 {
+  text-transform: capitalize;
+}
+
 label {
   font-family: "Brandon Grotesque", sans-serif;
   }
