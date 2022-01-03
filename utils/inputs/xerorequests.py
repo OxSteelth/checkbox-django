@@ -111,7 +111,7 @@ def XeroRequestsInvoices():
     new_tokens = XeroRefreshToken(old_refresh_token)
     xero_tenant_id = XeroTenants(new_tokens[0])
 
-    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=PAID,DRAFT,SUBMITTED,AUTHORISED' + '&where=Type=="ACCREC"' + '&unitdp=4'
+    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=PAID,SUBMITTED,AUTHORISED' + '&where=Type=="ACCREC"' + '&unitdp=4'
     response = requests.get(get_url,
                             headers = {
                                 'Authorization': 'Bearer ' + new_tokens[0],
