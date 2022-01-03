@@ -110,14 +110,17 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
                 b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
-                json_response = raise_invoices(month=b_month, year=b_year, icp=icp_ls)
+                try:
+                    json_response = raise_invoices(month=b_month, year=b_year, icp=icp_ls)
 
-                if json_response['Status']=='OK':
-                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
-                    return redirect('/admin/customers/')
-                else:
-                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
-                    return redirect('/admin/customers/')
+                    if json_response['Status']=='OK':
+                        messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                    else:
+                        messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                except Exception as e:
+                    messages.add_message(request, messages.ERROR, 'ERROR: No data exists, [{}]'.format(e))
+                
+                return redirect('/admin/customers/')
 
         context = self.admin_site.each_context(request)
         context.update({
@@ -294,14 +297,17 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
                 b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
-                json_response = raise_invoices(month=b_month, year=b_year, icp=[i.icp_identifier for i in queryset])
+                try:
+                    json_response = raise_invoices(month=b_month, year=b_year, icp=[i.icp_identifier for i in queryset])
 
-                if json_response['Status']=='OK':
-                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
-                    return redirect('/admin/customers/')
-                else:
-                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
-                    return redirect('/admin/customers/')
+                    if json_response['Status']=='OK':
+                        messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                    else:
+                        messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                except Exception as e:
+                    messages.add_message(request, messages.ERROR, 'ERROR: No data exists, [{}]'.format(e))
+
+                return redirect('/admin/customers/')
 
         context = self.admin_site.each_context(request)
         context.update({
@@ -494,12 +500,16 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
                 b_month = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
                 b_year = int(datetime.datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
 
-                json_response = raise_invoices(month=b_month,year=b_year)
+                try:
+                    json_response = raise_invoices(month=b_month,year=b_year)
 
-                if json_response['Status']=='OK':
-                    messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
-                else:
-                    messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                    if json_response['Status']=='OK':
+                        messages.add_message(request, messages.SUCCESS, "Successfully added {} records to billing".format(len(json_response['Invoices'])))
+                    else:
+                        messages.add_message(request, messages.ERROR, str(json_response['Status']))
+                except Exception as e:
+                    messages.add_message(request, messages.ERROR, 'ERROR: No data exists, [{}]'.format(e))
+                
                 return redirect('/admin/customers/')
 
         context = self.admin_site.each_context(request)

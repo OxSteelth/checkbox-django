@@ -83,9 +83,16 @@ def raise_invoices(month, year, icp=[]):
 	df.insert(0,'Type','ACCREC')
 	df.insert(0,'Status','DRAFT')
 	df.insert(0,'Date', (datetime.datetime.today().date()))		# sets invoice date as 'today'
-
-	cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date']
-	hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date']
+	# optional field but needed in order to bulk approve in Xero
+	intra_due_date = (datetime.datetime.today().date().replace(day=20) - datetime.datetime.today().date()).days
+	if intra_due_date <= 7:
+		due_date = (datetime.datetime.today().date() + pd.DateOffset(months=1)).date().replace(day=20)
+	elif intra_due_date > 7:
+		due_date = datetime.datetime.today().date().replace(day=20)
+	df.insert(0,'DueDate', due_date)		# sets invoice due date as 20th of month of invoice date unless within 7 days of invoice date
+	# End
+	cols = ['Type','ContactID','icp_identifier','Status','item_code','Description','invoice_amount','AccountCode','Date','DueDate']
+	hdr = ['Type', 'ContactID', 'Reference', 'Status', 'ItemCode', 'Description', 'Quantity', 'AccountCode','Date','DueDate']
 	df = df[cols]
 	df.columns = hdr
 

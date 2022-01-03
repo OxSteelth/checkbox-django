@@ -254,14 +254,15 @@ def XeroRequestsDraftInvoices(df):
     new_tokens = XeroRefreshToken(old_refresh_token)
     xero_tenant_id = XeroTenants(new_tokens[0])
     # Creation of nested json file
-    cols = df.columns.difference(['Type','Date','Reference','Status','ContactID'])    # columns to keep as meta
-    data_upload = df.groupby(['Type','Date','Reference','Status','ContactID'])[cols]
+    cols = df.columns.difference(['Type','Date','DueDate','Reference','Status','ContactID'])    # columns to keep as meta
+    data_upload = df.groupby(['Type','Date','DueDate','Reference','Status','ContactID'])[cols]
     data_upload = data_upload.apply(lambda x: x.to_dict('r'))
     data_upload = data_upload.reset_index(name='LineItems')
 
     data_upload['ContactID'] = data_upload.ContactID.apply(lambda x: {'ContactID': x})
     data_upload.rename(columns={'ContactID':'Contact'}, inplace=True)
     data_upload['Date'] = data_upload['Date'].astype(str)
+    data_upload['DueDate'] = data_upload['DueDate'].astype(str)
     data_upload = data_upload.to_json(orient='records')
     data_upload = json.loads(data_upload, object_hook=remove_nulls)     # object_hook added to remove keys with None value
     # Different json structure for Xero if more than one element
