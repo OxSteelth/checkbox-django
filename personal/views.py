@@ -281,7 +281,7 @@ def business(request):
 
     context = {
         'seo_title': 'Power for Business | Tensor NZ',
-        'seo_description': 'Power by Tensor for your business. Switch your business to a more affordable and fair power company now. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        'seo_description': 'Power by Tensor for your business. Start your new business journey with a power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
         }
 
     return render(request, 'personal/business.html', context)
