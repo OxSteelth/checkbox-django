@@ -409,13 +409,13 @@ p, li, td, th{
   /* Place text in the middle of the image */
   .business.hero-image {
     height: auto;
-    padding: 300px 0px;
+    padding: 350px 0px;
   }
   .business.hero-text {
     text-align: left;
     position: absolute;
-    top: 8%;
-    left: 5%;
+    top: 5%;
+    left: 10%;
   }
   .business a.btn {
     display: none;
@@ -511,7 +511,7 @@ p, li, td, th{
     text-align: left;
     position: absolute;
     top: 30%;
-    left: 25%;
+    left: 20%;
   }
   /* Place text in the middle of the image */
   .business a.btn {
