@@ -271,11 +271,20 @@ def index(request):
     context = {
         'form': form,
         'seo_title': 'Tensor NZ | NZ\'s independent power company for your home or business',
-        'seo_description': 'Join NZ\'s best independent power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
+        'seo_description': 'Join NZ\'s best independent power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
     return render(request, 'personal/home.html', context)
+
+def business(request):
+
+    context = {
+        'seo_title': 'Power for Business | Tensor NZ',
+        'seo_description': 'Power by Tensor for your business. Switch your business to a more affordable and fair power company now. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        }
+
+    return render(request, 'personal/business.html', context)
 
 def prices(request):
 

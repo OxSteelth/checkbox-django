@@ -4,6 +4,7 @@ from rest_framework_simplejwt.views import (TokenObtainPairView, TokenRefreshVie
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('business/', views.business, name='business'),
     path('prices/', views.prices, name='prices'),
     path('outages/', views.outages, name='outages'),
     path('complaints/', views.complaints, name='complaints'),

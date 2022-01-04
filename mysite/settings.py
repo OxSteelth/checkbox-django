@@ -54,7 +54,7 @@ else:
     GC_ACCESS_TOKEN = os.environ['GC_ACCESS_TOKEN']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = (
