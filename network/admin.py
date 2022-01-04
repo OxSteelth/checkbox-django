@@ -668,7 +668,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                 # Send to SFTP
                 upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
                 self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                queryset.delete()     # delete records after sending
+                qs.delete()     # delete records after sending
 
                 return redirect('/admin/network/eiep4/')
         
