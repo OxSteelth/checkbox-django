@@ -152,47 +152,47 @@
 			</li> {% endcomment %}
 			<li class="nav-item dropdown">
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				WHY US?
+				Why us?
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-					<a class="dropdown-item px-lg-3" href='/'>HOME</a>
-					<a class="dropdown-item px-lg-3" href="{% url 'business'%}">BUSINESS</a>
+					<a class="dropdown-item px-lg-3" href='/'>Home</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'business'%}">Business</a>
 				</div>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href='/prices/'>PRICES</a>
+				<a class="nav-link" href='/prices/'>Prices</a>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href='/blog/'>BLOG</a>
+				<a class="nav-link" href='/blog/'>Blog</a>
 			</li>
 			<li class="nav-item dropdown">
 				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				CONSUMER
+				Consumer
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">OUTAGES</a>
-					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">COMPLAINTS</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">Outages</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">Complaints</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">T&C's</a>
-					<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">PRIVACY POLICY</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">Privacy policy</a>
 				</div>
 			</li>
 			{% if user|has_group:"customer" %}
 			<li class="nav-item">
-				<a class="nav-link" href='/account/'>ACCOUNT</a>
+				<a class="nav-link" href='/account/'>Account</a>
 			</li>
 			{% endif %}
 			<li class="nav-item">
-				<a class="nav-link" href="{% url 'join'%}">SIGN UP</a>
+				<a class="nav-link" href="{% url 'join'%}">Sign up</a>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link" href="{% url 'contact'%}">CONTACT US</a>
+				<a class="nav-link" href="{% url 'contact'%}">Contact us</a>
 			</li>
 			</ul>
 			<ul class="navbar-nav ml-auto mt-4 mt-lg-0">
 				{% if user.is_authenticated %}
-					<li class="nav-item"><a href="{% url 'logout'%}">LOGOUT</a><span class="mr-2">/</span>{{ user.first_name }}</li>
+					<li class="nav-item"><a href="{% url 'logout'%}">Logout</a><span class="mr-2">/</span>{{ user.first_name }}</li>
 				{% else %}
-					<li class="nav-item"><a href="{% url 'login'%}">LOGIN</a></li>
+					<li class="nav-item"><a href="{% url 'login'%}">Login</a></li>
 				{% endif %}
 			</ul>
 		</div>
