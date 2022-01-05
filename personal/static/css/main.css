@@ -414,7 +414,7 @@ p, li, td, th{
   .business.hero-text {
     text-align: left;
     position: absolute;
-    top: 3%;
+    top: 5%;
     left: 10%;
   }
   .business a.btn {
