@@ -33,28 +33,30 @@
 {% block content %}
 
 
-  <div class="container-fluid py-5">
-      <div class="row justify-content-center align-items-center text-md-left text-center ">
-          <div class="col-md-6 col-auto">
+  <div class="container-fluid back-img">
+      <div class="row justify-content-center align-items-center text-md-left text-center" style="padding-bottom:100px;">
+          <div class="col-md-12 col-auto ">
             <div class="container-fluid border-custom col-md-11 p-md-5 p-3">            
               <i class="fas fa-plug fa-2x icon-position"></i>
 
-              <div class="container-fluid p-md-5 p-0">
-                <div class="py-5">
-                  <h1 class="pt-4 pb-4">Start your journey with Tensor today</h1>
-                  <h3 class="pb-4">Switch now to a more affordable power company</h3>
+              <div class="col-md-4 col-auto">
+                <div class="col-md-12">
+                  <h1 class="py-4">Start your journey with Tensor today</h1>
+                  <h3 class="pb-3">Switch now to a more affordable power company</h3>
+                  <p class="pb-5">We provide you with choice, simplicity and innovation where energy, data and technology meet</p>
                   <div class="row justify-content-md-start justify-content-center p-3 py-3">
                       <a href="/join/" class="btn btn-outline-secondary">Check Our Prices Now</a>
                   </div>
                 </div>
+
               </div>
               
             </div>
           </div>
 
-          <div class="col-md-6 col-auto py-md-0 py-5">
+          {% comment %} <div class="col-md-6 col-auto py-md-0 py-5">
             <img class="img-fluid" style="filter:grayscale(30%);" src="{% static 'img/green-windmill.png' %}">
-          </div>
+          </div> {% endcomment %}
       </div>
   </div>
 
@@ -69,7 +71,7 @@
     <div class="row text-center justify-content-center">
         <div class="col-md-6 pt-md-0 pt-3">
             <i class="fas fa-bolt fa-3x fablack"></i>
-            <h5 class="py-3">We have a range of pricing options available. Experience competitive rates and an easy service that works hard for your home or business.</h5>
+            <h5 class="py-5">We have a range of pricing options available. Experience competitive rates and an easy service that works hard for your home or business.</h5>
         </div>
     </div>
 </div>
