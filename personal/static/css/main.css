@@ -53,7 +53,7 @@ html {
   background-image:
       linear-gradient(to right, #344C98, #344C98),
       linear-gradient(to bottom, #344C98, #344C98),
-      linear-gradient(to bottom, #344C98 35%, #65A43D 75%, transparent 75%, transparent 85%, #65A43D 85%),
+      linear-gradient(to bottom, #344C98 35%, #65A43D 85%, transparent 85%, transparent 95%, #65A43D 95%),
       linear-gradient(to left, #65A43D, #344C98);
   background-size: 100% 2px, 2px 100%, 2px 100%, 100% 2px;
   background-position: top left, top left, top right, bottom right;
@@ -63,7 +63,7 @@ html {
 
 .border-custom .icon-position {
     position: absolute;
-    bottom: 20%;
+    bottom: 5%;
     right: -11.15px;
     color: #65A43D;
     background-color: #fff;
