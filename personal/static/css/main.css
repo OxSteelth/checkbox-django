@@ -69,12 +69,21 @@ html {
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
+    max-height: max-content;
 
+    left:0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/blue-single-bulb-01.png");
-    filter: grayscale(0%) opacity(15%);
+    background-image: url("../img/bulb-1.png");
+    filter: grayscale(20%) opacity(50%);
   }
+
+  .back-img:after {
+    content:'';
+    display:block;
+    padding-bottom:5%;
+  }
+  
 
 }
 
@@ -86,14 +95,22 @@ html {
       background-position: center;
       background-repeat: no-repeat;
       background-size: cover;
+      min-height: 780px;
   
       left: 0;
       width: 100%;
-      height: 100%;
-      background-image: url("../img/coloured-bulb-01.png");
-      filter: grayscale(30%) opacity(60%);
+      height: auto;
+      background-image: url("../img/bulb-1.png");
+      filter: grayscale(20%) opacity(100%);
 
     }
+
+    .back-img:after {
+      content:'';
+      display:block;
+      padding-bottom:5%;
+    }
+    
   
   }
 
@@ -477,8 +494,8 @@ p, li, td, th{
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/hero-business.png");
-    filter: grayscale(40%) opacity(100%);
+    background-image: url("../img/cafe-owner-01.png");
+    filter: grayscale(0%) opacity(100%);
   }
   /* Place text in the middle of the image */
   .business.hero-image {
@@ -488,7 +505,7 @@ p, li, td, th{
   .business.hero-text {
     text-align: left;
     position: absolute;
-    top: 5%;
+    top: 20%;
     left: 10%;
   }
   .business a.btn {
@@ -578,8 +595,8 @@ p, li, td, th{
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/hero-business.png");
-    filter: grayscale(40%) opacity(100%);
+    background-image: url("../img/cafe-owner-01.png");
+    filter: grayscale(0%) opacity(100%);
   }
   .business.hero-text {
     text-align: left;
