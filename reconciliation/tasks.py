@@ -20,6 +20,7 @@ from django.db.models.fields import DecimalField
 
 import datetime
 import pytz
+from reconciliation.forms import CONSUMPTION_MONTH_CHOICES
 
 # GENERIC FUNCTIONS
 def raise_invoices(month, year, icp=[]):
@@ -186,7 +187,7 @@ def create_submission_files(month, year):
 
 	return submission_result
 
-def create_eiep_files(month, year):
+def create_eiep_files(month, year, file_status):
 
 	task_result = {}
 
@@ -194,7 +195,7 @@ def create_eiep_files(month, year):
 
 		# (1) Prepare EIEP1 file
 		task_result['EIEP1'] = {}
-		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant)
+		df = s_eiep1(billing_month=month, billing_year=year, network=rec_participant, file_status=file_status)
 		cols = [f.name for f in EIEP1._meta.get_fields()][1:]
 		data = Dataset(headers=cols)
 		data.extend(df.to_records(index=True))
@@ -211,7 +212,7 @@ def create_eiep_files(month, year):
 
 		# (2) Prepare EIEP4 file
 		task_result['EIEP4'] = {}
-		df = s_eiep4(billing_month=month, billing_year=year, network=rec_participant, file_status='I')		# default to 'I' to provide all active ICPs as at date
+		df = s_eiep4(billing_month=month, billing_year=year, network=rec_participant, file_status=file_status)
 		cols = [f.name for f in EIEP4._meta.get_fields()][1:]
 		data = Dataset(headers=cols)
 		data.extend(df.to_records(index=False))
@@ -332,21 +333,51 @@ def month_end():
 	year = int((datetime.date.today().replace(day=1) + datetime.timedelta(days=-1)).year)
 	
 	json_response = raise_invoices(month=month, year=year)
-	result['BILLING'] = str(json_response['Status'])
+	result['billing'] = str(json_response['Status'])
 
-	if result['BILLING']=='OK':
+	if result['billing']=='OK':
 		
 		try:
 			submission_result = create_submission_files(month=month, year=year)
-			result['RM'] = submission_result
+			result['rec_submissions'] = submission_result
 
-			network_result = create_eiep_files(month=month, year=year)
-			result['EIEP'] = network_result
+			network_result = create_eiep_files(month=month, year=year, file_status='I')
+			result['eiep'] = network_result
 
 		except Exception as e:
-			result['ERROR_RM'] = str(e)
+			result['error'] = {}
+			result['error']['reconciliation'] = str(e)
 
 	else:
-		result['ERROR_BILL'] = str('Failed to create draft invoices')
+		result['error'] = {}
+		result['error']['billing'] = str('Could not run reconciliation. Failed to raise invoices')
+
+	return result
+
+
+@app.task
+def revision_submissions():
+	# (1) Creates revision submission files for RM, (2) creation of EIEP files for Network Operators for corresponding Revision Months
+	# R1, R3, R7, R14 - provided to RM by 4PM on 13th business day each month, to network operators between 13th business day of current month and 5PM on 5th business day of following month
+	result = {}
+
+	# Create appropriate revision months
+	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
+
+		month = int(x.month)
+		year = int(x.year)
+	
+		try:
+			submission_result = create_submission_files(month=month, year=year)
+			result['rec_submissions'] = {}
+			result['rec_submissions'][y] = submission_result
+
+			network_result = create_eiep_files(month=month, year=year, file_status='R')
+			result['eiep'] = {}
+			result['eiep'][y] = network_result
+
+		except Exception as e:
+			result['error'] = {}
+			result['error'][y] = str(e)
 
 	return result

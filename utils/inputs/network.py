@@ -47,7 +47,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
 
 # EIEP PROTOCOLS
 
-def s_eiep1(billing_month, billing_year, network):
+def s_eiep1(billing_month, billing_year, network, file_status):
 
     fields = [
         'icp_identifier',

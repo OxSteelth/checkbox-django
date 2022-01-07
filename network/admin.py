@@ -235,8 +235,9 @@ class EIEP1Admin(ImportExportModelAdmin):
                 billing_month = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').month)
                 billing_year = int(datetime.strptime(cd.get('consumption_month'), '%Y-%m-%d').year)
                 recipient_participant = cd.get('recipient_participant')
+                file_status = cd.get('file_status')
             
-                df = s_eiep1(billing_month=billing_month, billing_year=billing_year, network=recipient_participant)
+                df = s_eiep1(billing_month=billing_month, billing_year=billing_year, network=recipient_participant, file_status=file_status)
 
                 # Upload to database
                 cols = [f.name for f in EIEP1._meta.get_fields()][1:]
