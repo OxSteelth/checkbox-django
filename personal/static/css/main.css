@@ -497,6 +497,9 @@ p, li, td, th{
     background-image: url("../img/cafe-owner-01.png");
     background-position: right top;
     filter: grayscale(0%) opacity(50%);
+    -webkit-transform: scaleX(-1);
+    transform: scaleX(-1);
+  
   }
   /* Place text in the middle of the image */
   .business.hero-image {
