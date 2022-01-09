@@ -274,7 +274,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
                         return HttpResponse('Invalid header found.')
             messages.add_message(request, messages.SUCCESS, "{} emails have been sent".format(len(queryset)))
         else:
-            messages.add_message(request, messages.INFO, "Sorry, no emails could be sent as start dates are missing and/or customers are inactive.")
+            messages.add_message(request, messages.INFO, "Sorry, no emails could be sent. Start dates are missing and/or customers are inactive.")
 
         return redirect('/admin/customers/customers/')
 

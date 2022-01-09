@@ -747,19 +747,6 @@ def direct_debit_payment(request, pk):
 def complete_debit(request, pk):
 
     customer_obj = NewCustomerSignUp.objects.get(id=pk)
-    # Page render info
-    customer_obj = NewCustomerSignUp.objects.get(id=pk)
-    network = RetailPricePlan.objects.values_list('network', flat=True).get(
-            customer_category=customer_obj.proposed_plan,
-        )
-    network = dict(NETWORK_CODES)[network]
-    customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-        customer_category__customer_category=customer_obj.proposed_plan,
-    ))
-    if customerquote:
-        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
-    else:
-        fixd_con, vari_kwh = None, None
 
     # Initialise GoCardless
     gc_env = 'sandbox' if 'sandbox' in settings.GC_ACCESS_TOKEN else ('live' if 'live' in settings.GC_ACCESS_TOKEN else None)
@@ -803,46 +790,9 @@ def complete_debit(request, pk):
             }
             })
 
-        # Email confirmation
-        try:
-            # send email to customer once payment is confirmed
-            replyto = 'info@tensor.co.nz'
+        messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
-            ctx = {
-                'firstname': customer_obj.firstname,
-                'property_name': customer_obj.address,
-                'icp': customer_obj.icp_identifier,
-                'network': network,
-                'fixed_price': fixd_con,
-                'var_price': vari_kwh,
-                'urlhome': reverse('index'),
-                'urlterms': reverse('terms'),
-                'urlprivacy': reverse('privacy'),
-                'urloutages': reverse('outages'),
-                'replyto': replyto,
-            }
-            message = get_template('personal/mail_template_signup.html').render(ctx)
-            msg = EmailMessage(
-                'Welcome to Tensor NZ',
-                message,
-                [],
-                [customer_obj.email],
-                ['info@tensor.co.nz'],
-                reply_to=[replyto],
-                headers={'Message-ID': 'CheckBox'},
-                )
-            msg.content_subtype = "html"  # Main content is now text/html
-            msg.send()
-
-            messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
-
-            return redirect('payment_success', customer_obj.id)
-
-        except BadHeaderError:
-
-            messages.error(request, "Oops, something's gone wrong. Please try again.")
-
-            return HttpResponse('Invalid header found.')
+        return redirect('payment_success', customer_obj.id)
 
     except InvalidStateError as e:
         
@@ -857,17 +807,6 @@ def complete_credit(request, pk):
 
         # Page render info
         customer_obj = NewCustomerSignUp.objects.get(id=pk)
-        network = RetailPricePlan.objects.values_list('network', flat=True).get(
-                customer_category=customer_obj.proposed_plan,
-            )
-        network = dict(NETWORK_CODES)[network]
-        customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-            customer_category__customer_category=customer_obj.proposed_plan,
-        ))
-        if customerquote:
-            fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
-        else:
-            fixd_con, vari_kwh = None, None
 
         # Payment payload return
         data = json.loads(request.POST.get("payload"))
@@ -879,46 +818,11 @@ def complete_credit(request, pk):
             return redirect('customer_payment', customer_obj.id)
 
         else:
-            # Email confirmation
-            try:
-                # send email to customer once payment is confirmed
-                replyto = 'info@tensor.co.nz'
 
-                ctx = {
-                    'firstname': customer_obj.firstname,
-                    'property_name': customer_obj.address,
-                    'icp': customer_obj.icp_identifier,
-                    'network': network,
-                    'fixed_price': fixd_con,
-                    'var_price': vari_kwh,
-                    'urlhome': reverse('index'),
-                    'urlterms': reverse('terms'),
-                    'urlprivacy': reverse('privacy'),
-                    'urloutages': reverse('outages'),
-                    'replyto': replyto,
-                }
-                message = get_template('personal/mail_template_signup.html').render(ctx)
-                msg = EmailMessage(
-                    'Welcome to Tensor NZ',
-                    message,
-                    [],
-                    [customer_obj.email],
-                    ['info@tensor.co.nz'],
-                    reply_to=[replyto],
-                    headers={'Message-ID': 'CheckBox'},
-                    )
-                msg.content_subtype = "html"  # Main content is now text/html
-                msg.send()
+            messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
 
-                messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
+            return redirect('payment_success', customer_obj.id)
 
-                return redirect('payment_success', customer_obj.id)
-
-            except BadHeaderError:
-
-                messages.error(request, "Oops, something's gone wrong. Please try again.")
-
-                return HttpResponse('Invalid header found.')
 
 def payment_success(request, pk):
     
