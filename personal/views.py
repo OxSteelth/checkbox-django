@@ -275,7 +275,17 @@ def index(request):
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
+    return render(request, 'personal/main.html', context)
+
+def home(request):
+
+    context = {
+        'seo_title': 'Power for your home | Tensor NZ',
+        'seo_description': 'Power by Tensor for your home. Start your new journey with a power company that you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        }
+
     return render(request, 'personal/home.html', context)
+
 
 def business(request):
 

@@ -30,91 +30,64 @@
 <!-- Start of HubSpot Embed Code -->
 <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
 <!-- End of HubSpot Embed Code -->
-{% endblock %}
-
-{% block js %}
-
-{% load static %}
-
-<!-- Google Maps Javascript library-->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDvSXG19yOPrS9teVuF1ZxVSO9lOiFV-zw&callback=initAutocomplete&libraries=places&v=weekly" defer></script>
-<script src="{% static 'js/google-api.js' %}"></script>
-
-  <script>
-    //global grecaptcha
-    grecaptcha.ready(function() {
-        document.getElementById('signup-home').addEventListener("submit", function(event) {
-
-            event.preventDefault();
-
-            grecaptcha.execute('{{recaptcha_site_key}}', {action: '/index/'}).then(function(token) {
-                document.getElementById('g-recaptcha-response').value = token;
-                document.getElementById('signup-home').submit();
-            });
-        })
-    });
-  </script>
 
 <script>
-  function showForm() {
-    var x = document.getElementById("searchBar");
-    if (x.classList.contains("hidden")) {
-      document.querySelector('#searchButton').innerText = "Look up";
-      document.querySelector("#recaptcha_text").classList.remove("hidden");
-      document.querySelector("#searchBar").classList.remove("hidden");
-      return false;
-    } else {
-      return false;
-    }
-  }
-
-</script>
-
+    //grab the dialog instance using its parameter-less constructor then set multiple settings at once.
+    
+      function showTerms() {
+        var x = document.getElementById("terms-text");
+        event.preventDefault();
+        alertify.confirm(x, function(){
+          }, function(){
+            })
+            .setting({
+              'basic': false,
+              'maximizable':false,
+              'resizable':false,
+              'padding':true,
+              'title':"T's & C's",
+              'overflow':false,
+              'movable':false,
+          });
+    
+      }
+    </script>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid home hero-image">
-    <div class="home hero-text p-2 text-md-left text-left">
-        <h1>Make connections that matter</h1>
-        <h3>Power by Tensor for your home or business</h3>
-    </div>
-    <div class="img-overlay bounce">
-        <a href="#scroll"><i class="fas fa-chevron-down fa-2x mx-1" style="color:#fff"></i></a>
-    </div>
+
+  <div class="container">
+      <div class="home hero-text">
+          <div class="col-md-8 col-auto">
+            <h1>A smarter energy future with Tensor</h1>
+            <h3>Get smarter and more affordable power for your home and family today</h3>
+          </div>
+      </div>
+  </div>
 </div>
+
 
 <div class="container-fluid">
     <div id="scroll" class="container-fluid pt-5">
         <div class="container pt-5 pb-5">
             <div class="row align-items-center justify-content-md-center text-center">
-                <div class="col-md-6 col-auto pt-5 text-md-left">
-                    <h1>A Simple And Transparent Power Service</h1>
-                    <div class="py-3">
-                        <h5>A power company you can depend on for your home or business. Let's see what price we can get for you.</h5>
-                    </div>
-                    <form id="signup-home" method="post">
-                        <div class="row">
-                            <div id="searchBar" class="col-md-8 hidden">
-                                {% csrf_token %}
-                                {% crispy form %}
-                                <!-- reCAPTCHA input -->
-                                <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-                                <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
-                                <p id="recaptcha_text" class="small text-left" style="color:#000;">This site is protected by reCAPTCHA and the Google
-                                    <a style="text-decoration: underline;" target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
-                                    <a style="text-decoration: underline;" target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
-                                </p>
-                            </div>
-                            <div class="col-md form-actions py-md-0 py-3">
-                                <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
-                            </div>
+                <div class="col-md-6 col-auto p-3 text-md-left">
+                    <h1 class="pb-3">Move in with Tensor today</h1>
+                    <div>
+                        <p>Whether you're moving into a new home or looking to change your current provider, we can provide you with smarter choices for a more affordable and fair power supply for you and your family.</p>
+                        <p>We provide you with choice, simplicity and innovation where energy, data and technology meet.</p>
+                        <p>Check your address below to see what prices we can get for you today.</p>
+                        <div class="p-3 row justify-content-md-start text-md-left justify-content-center text-center">
+                            <a href="{% url 'join' %}" class="btn btn-outline-secondary">Join us today</a>
                         </div>
-                    </form>
+                    </div>
                 </div>
-                <div class="col-md-4 col-6 mx-auto order-md-last order-first justify-content-center text-center">
-                    <a href="{% url 'join' %}"><img class="img-fluid mb-lg-0 opacity-1" src="{% static 'img/Tensor Icon_CMYK-01-04.svg' %}"></a>
+                <div class="col-md-6 col-12 p-md-5 p-0 mx-auto order-md-last order-first justify-content-center text-center">
+                    <a href="{% url 'join' %}"><img class="img-fluid rounded opacity-5" src="{% static 'img/family.png' %}"></a>
                 </div>
             </div>
+
         </div>
     </div>
  </div>
@@ -129,17 +102,17 @@
 <div class="container py-3 tag">
     <div class="row align-items-center">
         <div class="col-md p-3">
-            <a href="{% url 'prices' %}"><img class="img-fluid rounded" src="{% static 'img/windmill-sun.png' %}" alt="" style="filter: grayscale(0%) opacity(100%);"></a>
+            <a href="{% url 'prices' %}"><img class="img-fluid rounded" src="{% static 'img/price-compare.png' %}" alt="" style="filter: grayscale(0%) opacity(100%);"></a>
         </div>
-        <div class="col-md p-3">
+        <div class="col-md p-5">
             <div class="row p-3 text-md-left text-center justify-content-center">
-                <h2 class='pb-2'>What can <span style="font-weight:bold;">Tensor</span> do for you?</h2>
-                <p>We get our power from the wholesale market – just like the everybody else – but our focus is on providing you with choice, simplicity and innovation where energy, data and technology meet.</p>
-                <p>We've built our own proprietary technology to make sure your data is safe and secure, and catered to you. </p>
-                <p>Whether you're moving to a new place or starting a new business (a cafe, gym, or restaurant), we can talk through some options to find what's right for you. We currently only supply smart meter customers located in Auckland.</p>
+                <h2 class='pb-2'>Get power by Tensor today</h2>
+                <p>We're customer's first and very easy to work with. We focus on the digital customer service experience. We offer fair prices at affordable rates, and a quality of service that we can be proud of.</p>
+                <p>We use our proprietary technology and the latest cloud services to offer flexible pricing options for you and your home. We maintain transparent and easy to understand billing so you and your family can focus on enjoying your new home.</p>
+                <p>We don't believe in locking in our customers if they aren't happy with our service. We instead let our service speak for itself.</p>
             </div>
             <div class="p-3 row justify-content-center text-center">
-                <a href="{% url 'prices' %}" class="btn btn-outline-secondary">Read More</a>
+                <a href="{% url 'prices' %}" class="btn btn-outline-secondary">Find out more</a>
             </div>
         </div>
     </div>
@@ -155,97 +128,42 @@
 <div class="container py-3 tag">
     <div class="row align-items-center">
         <div class="col-md p-3 text-md-left text-center">
-            <h1 class="pb-3">Oh great, another power company</h1>
-            <h5>What do we offer that's different?</h5>
+            <h1 class="pb-3">Start your journey with Tensor</h1>
+            <h5>Join us in building a smarter energy future</h5>
         </div>
         <div class="col-md p-3 text-md-left text-center">
-            <p class="pt-3">We offer easy to understand plans and options at affordable and fair rates. We also offer customised commercial rates for businesses and competitive offers for households. Our power service prioritises our customers first, above all else.</p>
-            <p>Because we're more focused and independent from the rest, we can provide you with an easy and seamless, high quality power service for your home or business.</p>
-            <p>Join us in building a smarter energy future.</p>
+            <p class="pt-3">We offer easy to understand plans and options at affordable and fair rates that you and your family can enjoy.</p>
+            <p>We're independently owned and a certified reconciliation participant in the NZ market. We use our proprietary technology and the latest cloud services to keep your personal information safe and secure, and your energy data as accurate as possible.</p>
+            <p>Sign up now to join an energy supplier that you can depend on. Connect with us below to start today.</p>
+        </div>
+    </div>
+    <div class="py-5 row justify-content-center text-center">
+        <a href="{% url 'join' %}" class="btn btn-outline-secondary">Start Now</a>
+    </div>
+</div>
+
+
+<div class="container pt-5 tag">
+    <div class="row p-3 justify-content-center justify-content-md-center">
+        <div class="col-1 line-default">
         </div>
     </div>
 </div>
 
 <div class="container py-3 tag">
-    <div class="row p-3 justify-content-center justify-content-md-end">
-        <div class="col-2 line-default">
-        </div>
+
+    <div class="row justify-content-center pt-5">
+      <div class="col text-center">
+        <i class="fas fa-headset fa-3x fablack"></i>
+        <h3 class="py-5">Consumer Support</h3>
+        <p>Powerswitch is a free and independent energy price comparison website. For further information on how our prices compare with other retailers, please visit their website at <a href="https://powerswitch.org.nz" target="_blank">powerswitch.org.nz</a>.</p>
+        <br>
+      </div>
     </div>
+
+
 </div>
 
-
-<div class="container py-3 tag">
-    <div class="row justify-content-center p-3">
-        <div class="justify-content-center text-md-left text-center">
-            <h5>We focus on <span class="txt-highlight">3 key principles</span> as a part of our service</h5>
-        </div>
-    </div>
-</div>
-
-<div class="container py-5 tag">
-    <div class="row justify-content-center">
-
-        <a>
-            <div class="col-md-auto py-md-0 py-3">
-                <div class="row justify-content-center">
-                    <div class="col-md-10 text-center">
-                        <i class="fas fa-users fa-3x fablack"></i>
-                        <h5 class="py-3">We're Customers First</h5>
-                        <p>We put our customers first, above all else.</p>
-                    </div>
-                </div>
-            </div>
-        </a>
-        
-        <a>
-            <div class="col-md-auto py-md-0 py-3">
-
-                <div class="row justify-content-center">
-                    <div class="col-md-10 text-center">
-                        <i class="fab fa-intercom fa-3x fablack"></i>
-                        <h5 class="py-3">We're Transparent</h5>
-                        <p>We make it clear what you're paying for, and why.</p>
-                    </div>
-                </div>
-            </div>
-        </a>
-
-        <a>
-            <div class="col-md-auto py-md-0 py-3">
-
-                <div class="row justify-content-center">
-                    <div class="col-md-10 text-center">
-                        <i class="fas fa-power-off fa-3x fablack"></i>
-                        <h5 class="py-3">We're Pragmatic</h5>
-                        <p>We focus only on what matters to you.</p>
-                    </div>
-                </div>
-
-            </div>
-        </a>
-    </div>
-</div>
-
-
-
-<div class="container py-3 tag">
-    <div class="row p-md-5 p-3 align-items-center">
-        <div class="col-md-6 p-md-0">
-            <a href="{% url 'join' %}"><img class="img-fluid rounded mb-4 mb-lg-0" src="{% static 'img/meeting-talking.png' %}" alt="" style="filter: grayscale(20%) opacity(100%);"></a>
-        </div>
-        <div class="col-md-6 p-md-5">
-            <div class="row text-md-left text-center justify-content-center">
-                <h2 class='py-3'>We let our service speak for itself</h2>
-                <p>We offer fair prices at affordable rates, and a quality of service that we can be proud to stand behind. There are no fixed term contracts, and you can cancel anytime.</p>
-                <p>We don't believe in locking in our customers if they aren't happy with our service. We instead let our service speak for itself.</p>
-                <p>It couldn't be easier to join us, whether you're a residential property or business. Get the ball rolling in less than 2 minutes...</p>
-            </div>
-            <div class="row justify-content-center py-3">
-                <a href="{% url 'join' %}" class="btn btn-outline-secondary">Choose Us Today</a>
-            </div>
-        </div>
-    </div>
-</div>
 
 <div class="container py-3 tag">
     <div class="row p-3 justify-content-center justify-content-md-center">
@@ -255,7 +173,7 @@
 </div>
 
 
-<div class="container py-3 tag">
+<div class="container py-5 tag">
     <div class="row justify-content-center">
         <div class="col-md-auto col-auto text-center">
             <i class="fa fa-paper-plane-o fa-2x fablack"></i>
