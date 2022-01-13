@@ -258,12 +258,12 @@ def index(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Oops, something\'s gone wrong. Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again or contact us directly.')
                 return redirect('/')
         
         else:
             print(form.errors)
-            messages.error(request, "Oops, something's gone wrong. Please try again.")
+            messages.error(request, "Oops, something's gone wrong. Please try again or contact us directly.")
             return redirect('/join')
 
 
@@ -398,7 +398,7 @@ def contact(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Oops, something\'s gone wrong. Please try again.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again or contact us directly.')
             
             return redirect('/')
 
@@ -460,12 +460,12 @@ def join(request):
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, 'Oops, something\'s gone wrong. Please try again or email us directly.')
+                messages.error(request, 'Oops, something\'s gone wrong. Please try again or contact us directly.')
                 return redirect('/')
         
         else:
             print(form.errors)
-            messages.error(request, "Oops, something's gone wrong. Please try again or email us directly.")
+            messages.error(request, "Oops, something's gone wrong. Please try again or contact us directly.")
             return redirect('/join')
 
     context = {
@@ -502,7 +502,7 @@ def select_property(request):
             properties = [(i, properties[i]) for i in properties]
             properties.append(('ICP', 'None of the above? Enter your ICP below.'))
         except TypeError as e:
-            messages.info(request, "Oops, something's gone wrong. Please try again or email us directly.")
+            messages.info(request, "Oops, something's gone wrong. Please try again or contact us directly.")
             return redirect('/join/')
     else:
         properties = [('ICP', "Use your ICP below")]
@@ -558,13 +558,15 @@ def select_property(request):
                     messages.info(request, "Currently we're unable to supply power to your meter. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 elif 'max_meter_installation' in failed_conditions:
                     messages.info(request, "We'll need more info about your property's metering configuration to complete your request. Please contact us directly to discuss your application.")
+                elif ('network_participant' in failed_conditions) or ('network_pricing_code' in failed_conditions):
+                    messages.info(request, "Unforunately we're unable to supply power to your premises at this time. We're currently only focused on the Vector and Counties Energy networks. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 else:
                     messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Your property doesn't fully meet all of our requirements. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 return redirect('/')
 
             elif result=='ValidationFailed':
 
-                messages.info(request, "Oops, something's gone wrong. Please try again, or email us directly to discuss your application.")
+                messages.info(request, "Oops, something's gone wrong. Please try again, or contact us directly to discuss your application.")
                 return redirect('/join/')
 
     context = {
@@ -631,11 +633,11 @@ def signup(request):
 
                 except Exception as e:
                     print(e)
-                    messages.error(request, "Oops, something's gone wrong. Please try again.")
+                    messages.error(request, "Oops, something's gone wrong. Please try again or contact us directly.")
 
             else:
                 ''' if reCAPTCHA returns False '''
-                messages.error(request, "Oops, something's gone wrong. Please try again.")
+                messages.error(request, "Oops, something's gone wrong. Please try again or contact us directly.")
             
 
     context = {
@@ -807,7 +809,7 @@ def complete_debit(request, pk):
     except InvalidStateError as e:
         
         print('An error occurred, ', e)
-        messages.error(request, 'Oops, something\'s gone wrong. Please try again')
+        messages.error(request, 'Oops, something\'s gone wrong. Please try again or contact us directly')
         
         return redirect('customer_payment', customer_obj.id)
 
@@ -823,7 +825,7 @@ def complete_credit(request, pk):
 
         if (data['status'] != 'succeeded'):
             
-            messages.info(request, 'Oops, something\'s gone wrong, please try again')
+            messages.info(request, 'Oops, something\'s gone wrong. Please try again or contact us directly')
             
             return redirect('customer_payment', customer_obj.id)
 
