@@ -39,17 +39,17 @@ def notification_context(request):
 def seo_attr(request):
 
     return {
-        'seo_title': 'Tensor NZ: NZ\'s best power company for home or business',
+        'seo_title': 'Tensor NZ: Your new digital power company in NZ',
         'seo_keywords': 'best power company, power compare, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'Power by Tensor. A more affordable and fair power company for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
+        'seo_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
-        'og_title': 'Tensor NZ: Join NZ\'s best independent power company',
-        'og_description': 'NZ\'s best independent power company. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
+        'og_title': 'Tensor NZ: Your new digital power company in NZ',
+        'og_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
-        'twitter_title': 'Tensor NZ: Join NZ\'s best independent power company',
-        'twitter_description': 'NZ\'s best independent power company. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
+        'twitter_title': 'Tensor NZ: Your new digital power company in NZ',
+        'twitter_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
     }
 
 
