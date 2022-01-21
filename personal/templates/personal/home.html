@@ -20,28 +20,6 @@
 <!-- Start of HubSpot Embed Code -->
 <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
 <!-- End of HubSpot Embed Code -->
-
-<script>
-    //grab the dialog instance using its parameter-less constructor then set multiple settings at once.
-    
-      function showTerms() {
-        var x = document.getElementById("terms-text");
-        event.preventDefault();
-        alertify.confirm(x, function(){
-          }, function(){
-            })
-            .setting({
-              'basic': false,
-              'maximizable':false,
-              'resizable':false,
-              'padding':true,
-              'title':"T's & C's",
-              'overflow':false,
-              'movable':false,
-          });
-    
-      }
-    </script>
 {% endblock %}
 
 {% block content %}
