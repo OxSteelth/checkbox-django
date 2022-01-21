@@ -280,8 +280,8 @@ def index(request):
 def home(request):
 
     context = {
-        'seo_title': 'Power for your home | Tensor NZ',
-        'seo_description': 'Residential power by Tensor. Start your journey with a digital power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        'seo_title': 'Power for your home | Residential Power | Tensor NZ',
+        'seo_description': 'Residential power by Tensor. Start your new home journey with a digital power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
         }
 
     return render(request, 'personal/home.html', context)
@@ -290,7 +290,7 @@ def home(request):
 def business(request):
 
     context = {
-        'seo_title': 'Power for Business | Tensor NZ',
+        'seo_title': 'Power for your business | Business Power | Tensor NZ',
         'seo_description': 'Power by Tensor for your business. Start your new business with a power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
         }
 
