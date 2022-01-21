@@ -203,7 +203,7 @@ def validate_customer(id):
             'reconciliation_type': [i for i,j in RECONCILIATION_TYPE],
             'network_pricing_code': distributor_price_category_code,
             'trader_switch': [False],
-            'profile': ['HHR','PV1','RPS','HHM'],
+            'profile': ['HHR','PV1','RPS','HHM','GXP','SBL','SFI'],     # profile classes with 1.1 (HHR) or 1.4 (follows RPS) seems to be OK
             'unmetered_load': [''],
             'mep': [i for i,j in MEP_CODES],
             'max_meter_installation': [1],
