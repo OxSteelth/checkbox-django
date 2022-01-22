@@ -555,7 +555,7 @@ def select_property(request):
             elif result=='FAILED':
                 print(failed_conditions)
                 if all(['hhr_' in i for i in failed_conditions]):
-                    messages.info(request, "Currently we're unable to supply power to your meter. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
+                    messages.info(request, "Currently we're unable to supply power to your meter as you don't have a smart meter installed. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 elif 'max_meter_installation' in failed_conditions:
                     messages.info(request, "We'll need more info about your property's metering configuration to complete your request. Please contact us directly to discuss your application.")
                 elif ('network_participant' in failed_conditions) or ('network_pricing_code' in failed_conditions):
