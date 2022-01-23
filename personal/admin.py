@@ -57,7 +57,7 @@ class NewCustomerSignUpAdmin(ImportExportActionModelAdmin):
                     message,
                     [],
                     [customer_obj.email],
-                    ['info@tensor.co.nz'],
+                    ['info@tensor.co.nz','9199665@bcc.hubspot.com'],
                     reply_to=[replyto],
                     headers={'Message-ID': 'CheckBox'},
                     )

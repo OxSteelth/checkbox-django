@@ -225,7 +225,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
                 message,
                 [],
                 [email],
-                [replyto],
+                [replyto,'9199665@bcc.hubspot.com'],
                 reply_to=[replyto],
                 headers={'Message-ID': 'CheckBox'},
                 )
