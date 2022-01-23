@@ -10,7 +10,9 @@ from django.http import HttpResponse
 # Register your models here.
 @admin.register(NewCustomerSignUp)
 class NewCustomerSignUpAdmin(ImportExportActionModelAdmin):
-    list_display = ('firstname', 'lastname', 'email',
+    readonly_fields = ('id',)
+    fields = [x.name for x in NewCustomerSignUp._meta.get_fields()]
+    list_display = ('id','firstname', 'lastname', 'email',
     'icp_identifier', 'address', 'switch_type', 'proposed_transfer_date')
     date_hierarchy = 'proposed_transfer_date'
     list_filter = ('switch_type',)
