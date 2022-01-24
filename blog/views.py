@@ -6,10 +6,12 @@ from django.utils.html import escape
 
 from rest_framework import generics
 from .serializers import PostSerializer
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 class PostListAPIView(generics.ListAPIView):
     queryset = Post.objects.all().order_by('-pub_date')
     serializer_class = PostSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 # Create your views here.
 class PostListView(ListView):
