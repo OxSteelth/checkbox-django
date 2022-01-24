@@ -8,7 +8,7 @@ from rest_framework import generics
 from .serializers import PostSerializer
 
 class PostListAPIView(generics.ListAPIView):
-    queryset = Post.objects.all()
+    queryset = Post.objects.all().order_by('-pub_date')
     serializer_class = PostSerializer
 
 # Create your views here.
