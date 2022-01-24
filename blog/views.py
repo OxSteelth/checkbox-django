@@ -4,6 +4,13 @@ from django.views.generic import ListView, DetailView
 from django.utils.safestring import mark_safe
 from django.utils.html import escape
 
+from rest_framework import generics
+from .serializers import PostSerializer
+
+class PostListAPIView(generics.ListAPIView):
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
+
 # Create your views here.
 class PostListView(ListView):
     queryset=Post.objects.filter(published=True).order_by("-pub_date")[:25]

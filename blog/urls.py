@@ -1,9 +1,11 @@
 from django.urls import path, include
 from django.views.generic import ListView, DetailView
 from blog.models import Post
-from . import views
+from .views import *
 
 urlpatterns = [
-    path('', views.PostListView.as_view(), name='blog'),
-    path('<slug:slug>/', views.PostDetailView.as_view(), name='post'),
+    path('', PostListView.as_view(), name='blog'),
+    path('<slug:slug>/', PostDetailView.as_view(), name='post'),
+
+    path('api/posts/', PostListAPIView.as_view(), name='list'),
 ]
