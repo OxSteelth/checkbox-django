@@ -67,7 +67,7 @@ def get_rgst_files():
                         # row data
                         addrow = RegistryNotifications(
                             date_received=fileCreationDateTime,
-                            filepath=s3_key[idx],
+                            filepath=key_switchfiles,
                             filename=f,
                             comment=commentFile)
                         addrow.save()
