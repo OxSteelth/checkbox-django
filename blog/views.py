@@ -13,6 +13,12 @@ class PostListAPIView(generics.ListAPIView):
     serializer_class = PostSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
+class PostDetailAPIView(generics.RetrieveAPIView):
+    queryset = Post.objects.all()
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+    lookup_field = 'slug'
+
 # Create your views here.
 class PostListView(ListView):
     queryset=Post.objects.filter(published=True).order_by("-pub_date")[:25]
