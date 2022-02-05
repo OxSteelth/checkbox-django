@@ -199,9 +199,12 @@ class EIEP1Admin(ImportExportModelAdmin):
                     file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
                 # Send to SFTP
-                upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                qs.delete()     # delete records after sending
+                try:
+                    upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+                    self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
+                    qs.delete()     # delete records after sending
+                except Exception as e:
+                    self.message_user(request, e)
 
                 return redirect('/admin/network/eiep1/')
         
@@ -667,9 +670,12 @@ class EIEP4Admin(ImportExportModelAdmin):
                     file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
                 # Send to SFTP
-                upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                qs.delete()     # delete records after sending
+                try:
+                    upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+                    self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
+                    qs.delete()     # delete records after sending
+                except Exception as e:
+                    self.message_user(request, e)
 
                 return redirect('/admin/network/eiep4/')
         
