@@ -16,7 +16,7 @@ from io import BytesIO
 from io import StringIO
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rgst = 'sftp.uat.electricityregistry.co.nz'
+host_rgst = 'sftp.electricityregistry.co.nz'
 user_rgst = 'martttl'
 pw_rgst = 'UY8!jCn#45Q@'
 port_rgst = 22
