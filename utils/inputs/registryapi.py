@@ -206,7 +206,7 @@ def validate_customer(id):
             'profile': ['HHR','PV1','RPS','HHM','GXP','SBL','SFI'],     # profile classes with 1.1 (HHR) or 1.4 (follows RPS) seems to be OK
             'unmetered_load': [''],
             'mep': [i for i,j in MEP_CODES],
-            'max_meter_installation': [1],
+            'max_meter_installation': [1,2],
             'hhr_meter_exists': [True],
             'hhr_is_meter_type_m': [True]
         }
