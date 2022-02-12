@@ -126,6 +126,7 @@
           <p>
             Your physical address: {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
           </p>
+          <p>Your network: {{ customer.get_network_display }}</p>
         </div>
     </div>
 </div>
