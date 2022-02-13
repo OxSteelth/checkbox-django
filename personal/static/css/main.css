@@ -695,6 +695,16 @@ p, li, td, th{
   transform: translate(0, 0);
 }
 
+#scrollDown {
+  position: relative;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  -webkit-transition: opacity 0.5s;
+  transition: opacity 0.5s;
+}
+
+
 /* Hero fade in fade out overlay effect */
 .overlay {
   position: absolute;
