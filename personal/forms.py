@@ -83,7 +83,8 @@ class NewCustomerSignUpForm(forms.ModelForm):
                 Div('address', css_class="hiddenformfield"),
                 Div('proposed_plan', css_class="hiddenformfield"),
                 'company',
-                'industry',
+                'nzbn',
+                # 'industry',
                 'new_connection',
                 'medically_dependent',
                 'vulnerable_customer',
@@ -116,6 +117,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'proposed_plan',
             # second stage form - new information
             'company',
+            'nzbn',
             'industry',
             'new_connection',
             'medically_dependent',
@@ -136,6 +138,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'proposed_plan': 'Proposed retail plan',
             # second stage form - new information
             'company': 'Your business name (if applicable)',
+            'nzbn': 'Your NZBN (if known)',
             'industry': 'What is your premises being used for?',
             'new_connection': 'Is this the first time electricity is being connected at this property (e.g., because the building is new)?',
             'medically_dependent': 'Does anyone in your premises require power for critical medical equipment?',

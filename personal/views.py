@@ -628,6 +628,7 @@ def signup(request):
             if result['success']:
 
                 try:
+                    # auto populate NZBN from API
                     customer_obj = form.save()
                     return redirect('customer_payment', pk=customer_obj.id)
 

@@ -40,9 +40,38 @@
         }
     }
 
+    function property_type(value) {
+        if(value == 'residential' ) {
+            $('#div_id_company').addClass('d-none');
+            $('#div_id_nzbn').addClass('d-none');
+            $('#div_id_industry').addClass('d-none');
+        } else if (value == 'business' ) {
+            $('#div_id_company').removeClass('d-none');
+            $('#div_id_nzbn').removeClass('d-none');
+            $('#div_id_industry').removeClass('d-none');
+        }
+    }
+
 
     // this is executed once when the page loads
     $(document).ready(function() {
+
+        $('input[name=customer_type]:radio').change(function(e) {
+            $('#customerDetails').removeClass('d-none');
+            $('#helperText').removeClass('d-none');
+
+            let value = e.target.value.trim()
+            property_type(value);
+        });
+        $('input[name=customer_type]:radio').each(function(e) {
+            $('#customerDetails').addClass('d-none');
+            $('#helperText').addClass('d-none');
+
+            // let value = e.target.value.trim()
+            // property_type(value);
+        });
+
+
 
         // set things up so my function will be called when field_three changes
         $('#id_switch_type').each( function() {
@@ -64,15 +93,6 @@ $("#register").submit(function(event){
     event.preventDefault(); // cancel submit
 
     var pre = document.getElementById('pre');
-    // custom style.
-    // pre.style.maxHeight = "400px";
-    // pre.style.margin = "0";
-    // pre.style.padding = "12px 24px 30px 24px";
-    // pre.style.whiteSpace = "pre-line";
-    // pre.style.textAlign = "justify";
-    // pre.style.fontFamily = "Brandon Grotesque, sans-serif";
-
-    // pre.appendChild(document.createTextNode($('#la').text()));
 
     alertify.confirm(pre, function (e) {
         if (e) {
@@ -117,83 +137,118 @@ $("#register").submit(function(event){
             </div>
         </div>
 
-
         <div class="row align-items-center">
-
-            <div class="col-md pb-3">
-
-                <h5 class="pb-3">Your property details</h5>
-                <p>{{ property_name }}</p>
-                <p>Your ICP is {{ icp }}</p>
-
-            </div>
-
-        </div>
-
-        {% if variablecharge != None or fixedcharge != None %}
-        <div class="row align-items-center">
-
-            <div class="col-md">
-                <h5 class="pb-3">What you'll pay</h5>
-                <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
-                <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
-                <p>All prices are exclusive of GST</p>
+            {% comment %} Customer selects whether residential or business; should go above pricing plan {% endcomment %}
+            <div class="col pb-5">
+                <div class="py-3">
+                    <h3>Are you a home or business?</h3>
+                </div>
+                <div>
+                    <input type="radio" id="residential" name="customer_type" value="residential">
+                    <label for="residential">Home</label>
+                </div>
+                <div>
+                    <input type="radio" id="business" name="customer_type" value="business">
+                    <label for="business">Business</label>
+                </div>
             </div>
         </div>
-        {% else %}
-        <div class="row align-items-center">
-
-            <div class="col-md">
-                <h4 class="pb-3">What you'll pay</h4>
-                <p>We'll send through confirmation of what you'll be paying before we progress with your application.</p>
+        
+        <div id="helperText" style="height:80vh;">
+            <h4 class="py-5">Scroll down to confirm your property details</h4>
+            <div class="bounce">
+                <a href="#scroll"><i class="fas fa-chevron-down fa-1x mx-1" style="color:#000"></i></a>
             </div>
         </div>
-        {% endif %}
 
-        <div class="container py-5">
+        <div class="container py-5" id="scroll">
             <div class="row justify-content-center justify-content-md-start">
                 <div class="col-1 line-default">
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="p-3">
-                <p>Please complete the form below to sign up to our service.</p>
+        <div id="customerDetails">
+            {% comment %} Customer enters in their details, including NZBN number if business {% endcomment %}
+
+            <div class="row align-items-center tag">
+
+                <div class="col-md pb-3">
+
+                    <h5 class="pb-3">Your property details</h5>
+                    <p>{{ property_name }}</p>
+                    <p>Your ICP is {{ icp }}</p>
+
+                </div>
+
             </div>
 
-            <form id="register" method="post">
-                <div class="col">
-                    {% csrf_token %}
-                    {% crispy form %}
+            {% if variablecharge != None or fixedcharge != None %}
+            <div class="row align-items-center tag">
 
-                    <!-- reCAPTCHA input -->
-                    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-
-                    <div class="hidden">
-                        <div id="pre" class="container px-3 py-3 text-left text-md-center">
-                            <p class="py-1">
-                            By submitting this form, I understand that this information is being collected in accordance with Tensor NZ's <a target="_blank" href="{% url 'privacy'%}">Privacy Policy</a>.
-                            </p>
-                            <p class="py-1">
-                            I acknowledge that all the information I have supplied is correct, to the best of my knowledge. I agree to take the supply of electricity from Tensor NZ on its <a target="_blank" href="{% url 'terms'%}">Standard Terms and Conditions</a>.
-                            </p>
-                            <p class="py-1">
-                            I acknowledge that the details set out in the quote above may be subject to final confirmation, which will be communicated to me either via phone or email. I understand that any further communications about my plan will also form part of my contract with Tensor NZ.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 form-actions">
-                        <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
-                    </div>
-                    <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
-                    <p class="small text-left">This site is protected by reCAPTCHA and the Google
-                        <a target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
-                        <a target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
-                    </p>
+                <div class="col-md">
+                    <h5 class="pb-3">What you'll pay</h5>
+                    <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
+                    <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
+                    <p>All prices are exclusive of GST</p>
                 </div>
-            </form>
+            </div>
+            {% else %}
+            <div class="row align-items-center tag">
+
+                <div class="col-md">
+                    <h4 class="pb-3">What you'll pay</h4>
+                    <p>We'll send through confirmation of what you'll be paying before we progress with your application.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="container py-5 tag">
+                <div class="row justify-content-center justify-content-md-start">
+                    <div class="col-1 line-default">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row tag">
+                <div class="p-3">
+                    <p>Please complete the form below to sign up to our service.</p>
+                </div>          
+
+                <form id="register" method="post">
+                    <div class="col">
+                        {% csrf_token %}
+                        {% crispy form %}
+
+                        <!-- reCAPTCHA input -->
+                        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
+
+                        <div class="hidden">
+                            <div id="pre" class="container px-3 py-3 text-left text-md-center">
+                                <p class="py-1">
+                                By submitting this form, I understand that this information is being collected in accordance with Tensor NZ's <a target="_blank" href="{% url 'privacy'%}">Privacy Policy</a>.
+                                </p>
+                                <p class="py-1">
+                                I acknowledge that all the information I have supplied is correct, to the best of my knowledge. I agree to take the supply of electricity from Tensor NZ on its <a target="_blank" href="{% url 'terms'%}">Standard Terms and Conditions</a>.
+                                </p>
+                                <p class="py-1">
+                                I acknowledge that the details set out in the quote above may be subject to final confirmation, which will be communicated to me either via phone or email. I understand that any further communications about my plan will also form part of my contract with Tensor NZ.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 form-actions">
+                            <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
+                        </div>
+                        <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
+                        <p class="small text-left">This site is protected by reCAPTCHA and the Google
+                            <a target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
+                            <a target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
+                        </p>
+                    </div>
+                </form>
+            </div>
+
         </div>
 
     </div>
