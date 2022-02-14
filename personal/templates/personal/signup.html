@@ -57,13 +57,17 @@
     $(document).ready(function() {
 
         $('input[name=customer_type]:radio').change(function(e) {
-            $('#customerDetails').removeClass('d-none');
-            $('#helperText').removeClass('d-none');
-
-            // $('#customerDetails').fadeTo(2000, 0);
+            
+            // fade when radio button is changed
 
             let value = e.target.value.trim()
-            property_type(value);
+            if (value != null) {
+                $('#scrollDown').fadeTo(100, 0);
+                $('#customerDetails').removeClass('d-none');
+                $('#helperText').removeClass('d-none');
+                property_type(value);
+            }
+            
         });
         $('input[name=customer_type]:radio').each(function(e) {
             $('#customerDetails').addClass('d-none');
