@@ -711,6 +711,7 @@ html {
 .scrollnav {
   --nav-gap: 15px;
   padding: var(--nav-gap);
+  padding-right: 25px;
   position: fixed;
   right: 0;
   top: 50%;
