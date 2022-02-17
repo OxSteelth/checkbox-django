@@ -54,6 +54,6 @@ def GovtRequestNZBN(nzbn, sandbox=True):
     print(json_response)
     
 
-    print(json_response['industryClassifications']['classificationCode'])
+    nzbn = json_response['industryClassifications'][0]['classificationCode']
     
-    return json_response
+    return json_response, nzbn

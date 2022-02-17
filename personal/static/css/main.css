@@ -356,7 +356,11 @@ h5 {
 
 }
 
-p, li, td, th{
+span {
+  font-family: "Brandon Grotesque", sans-serif;
+}
+
+p, li, td, th {
     font-family: "Brandon Grotesque", sans-serif;
     color: #000;
   }
@@ -695,15 +699,55 @@ p, li, td, th{
   transform: translate(0, 0);
 }
 
-#scrollDown {
-  position: relative;
-  width: 100%;
-  height: auto;
-  opacity: 0;
-  -webkit-transition: opacity 0.3s;
-  transition: opacity 0.3s;
+/* css for sign up form scroll down effect */
+section {
+  min-height: 100vh;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+.scrollnav {
+  --nav-gap: 15px;
+  padding: var(--nav-gap);
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.scrollnav-item {
+  align-items: center;
+  display: flex;
+  flex-direction: row-reverse;
+  margin-bottom: var(--nav-gap);
+}
+
+.scrollnav-link:hover ~ .scrollnav-label {
+  opacity: 1;
+}
+
+.scrollnav-label {
+  /* color: #000; */
+  /* font-weight: bold; */
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.scrollnav-link {
+  background: rgba(0,0,0,0.3);
+  border-radius: 50%;
+  height: var(--nav-gap);
+  margin-left: var(--nav-gap);
+  transition: transform 0.1s;
+  width: var(--nav-gap);
+}
+
+.scrollnav-link-selected {
+  background: #344C98;
+  transform: scale(1.4);
+}
 
 /* Hero fade in fade out overlay effect */
 .overlay {
