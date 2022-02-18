@@ -9,7 +9,7 @@ r_0 = current_month - relativedelta(months=1)
 CONSUMPTION_MONTH_CHOICES = [(current_month, 'Current Month, ' + current_month.strftime("%m/%Y"))]     # R0
 CONSUMPTION_MONTH_CHOICES.append((r_0, 'R0, ' + r_0.strftime("%m/%Y")))
 for r in [1,3,7,14]:
-    r_month = current_month.replace(day=1) - relativedelta(months = r + 1)
+    r_month = current_month.replace(day=1) - relativedelta(months = r)
     CONSUMPTION_MONTH_CHOICES.append((r_month, 'R' + str(r) + ', '+ r_month.strftime("%m/%Y")))
 
 class BillingForm(forms.Form):
