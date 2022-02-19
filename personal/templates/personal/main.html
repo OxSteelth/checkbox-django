@@ -35,12 +35,18 @@
     grecaptcha.ready(function() {
         document.getElementById('signup-home').addEventListener("submit", function(event) {
 
+            var input = document.getElementById('autocomplete');
             event.preventDefault();
 
-            grecaptcha.execute('{{recaptcha_site_key}}', {action: '/index/'}).then(function(token) {
-                document.getElementById('g-recaptcha-response').value = token;
-                document.getElementById('signup-home').submit();
-            });
+            if (input.value.length) {
+
+                grecaptcha.execute('{{recaptcha_site_key}}', {action: '/index/'}).then(function(token) {
+                    document.getElementById('g-recaptcha-response').value = token;
+                    document.getElementById('signup-home').submit();
+                });
+                
+            }
+
         })
     });
   </script>
@@ -49,10 +55,10 @@
   function showForm() {
     var x = document.getElementById("searchBar");
     if (x.classList.contains("hidden")) {
-      document.querySelector('#searchButton').innerText = "Look up";
-      document.querySelector("#recaptcha_text").classList.remove("hidden");
-      document.querySelector("#searchBar").classList.remove("hidden");
-      return false;
+        document.querySelector('#searchButton').innerText = "Look up";
+        document.querySelector("#recaptcha_text").classList.remove("hidden");
+        document.querySelector("#searchBar").classList.remove("hidden");
+        return false;
     } else {
       return false;
     }
@@ -97,7 +103,7 @@
                                 </p>
                             </div>
                             <div class="col-md form-actions py-md-0 py-3">
-                                <button id="searchButton" onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
+                                <button id="searchButton" formnovalidate onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
                             </div>
                         </div>
                     </form>
