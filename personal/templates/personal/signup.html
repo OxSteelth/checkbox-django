@@ -40,19 +40,21 @@
     }
 
     function property_type(value) {
-        let homeMsg = "You\'ve indicated you\'re a home. Please scroll down below to see the rates for your home.";
-        let businessMsg = "You\'ve indicated you\'re a business. Please scroll down below to see our commercial rates for your premises.";
+        let homeMsg = "You've indicated the property you've selected is a home. Scroll down to see our rates for your home.";
+        let businessMsg = "You've indicated your premises is used for a business. Scroll down to see our commercial rates for your premises.";
 
         if(value == 'residential' ) {
             alertify.alert(' Tensor NZ ', homeMsg , function(){  });
             $('#div_id_company').addClass('d-none');
             $('#div_id_nzbn').addClass('d-none');
             $('#div_id_industry').addClass('d-none');
+            document.getElementById('business').disabled = true;
         } else if (value == 'business' ) {
             alertify.alert(' Tensor NZ ', businessMsg , function(){  });
             $('#div_id_company').removeClass('d-none');
             $('#div_id_nzbn').removeClass('d-none');
             $('#div_id_industry').removeClass('d-none');
+            document.getElementById('residential').disabled = true;
         }
     }
 
@@ -121,7 +123,7 @@ $("#register").submit(function(event){
                 <div class="py-5">
                     <h1 class="pb-5">Complete your application</h1>
                     <h3>Are you a home or business?</h3>
-                    <p>Please indicate your property type below to see your rates.</p>
+                    <p>Please indicate what your property is being used for</p>
                 </div>
                 <div>
                     <input type="radio" id="residential" name="customer_type" value="residential">
@@ -135,7 +137,7 @@ $("#register").submit(function(event){
         </div>
         
         <div id="helperText" class="container">
-            <h4 class="py-5">Scroll down to see the rates for your property</h4>
+            <h4 class="py-5">Scroll down to see our rates</h4>
             <div class="bounce">
                 <a href="#yourPrice"><i class="fas fa-chevron-down fa-1x mx-1" style="color:#65A43D"></i></a>
             </div>
@@ -191,7 +193,7 @@ $("#register").submit(function(event){
         </div>
 
         <div id="helperText" class="container">
-            <h4 class="py-5">Scroll down further to sign up to our service</h4>
+            <h4 class="py-5">Complete the form below to sign up to our service</h4>
             <div class="bounce">
                 <a href="#completeForm"><i class="fas fa-chevron-down fa-1x mx-1" style="color:#65A43D"></i></a>
             </div>
