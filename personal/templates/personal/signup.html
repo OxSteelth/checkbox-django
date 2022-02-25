@@ -40,8 +40,8 @@
     }
 
     function property_type(value) {
-        let homeMsg = "You've indicated the property you've selected is a home. Scroll down to see our residential rates.";
-        let businessMsg = "You've indicated your premises is being used for a business. Scroll down to see our commercial rates.";
+        let homeMsg = "The property you've selected is a home. Scroll down to see our residential rates.";
+        let businessMsg = "The property you've selected is being used for a business. Scroll down to see our commercial rates.";
 
         if(value == 'residential' ) {
             alertify.alert(' Tensor NZ ', homeMsg , function(){  });
@@ -49,12 +49,17 @@
             $('#div_id_nzbn').addClass('d-none');
             $('#div_id_industry').addClass('d-none');
             document.getElementById('business').disabled = true;
+            $("#ratesText").html('Scroll down to see our rates for your home');
+            $("#formText").html('Complete the form below to sign up your home');
+
         } else if (value == 'business' ) {
             alertify.alert(' Tensor NZ ', businessMsg , function(){  });
             $('#div_id_company').removeClass('d-none');
             $('#div_id_nzbn').removeClass('d-none');
             $('#div_id_industry').removeClass('d-none');
             document.getElementById('residential').disabled = true;
+            $("#ratesText").html('Scroll down to see our commercial rates');
+            $("#formText").html('Complete the form below to sign up your business');
         }
     }
 
@@ -136,15 +141,15 @@ $("#register").submit(function(event){
             </div>
         </div>
         
-        <div id="helperText" class="container">
-            <h4 class="py-5">Scroll down to see our rates for your property</h4>
+        <div id="" class="container helperText d-none">
+            <h4 id="ratesText" class="py-5">Scroll down to see our rates for your property</h4>
             <div class="bounce">
                 <a href="#yourPrice"><i class="fas fa-chevron-down fa-1x mx-1" style="color:#65A43D"></i></a>
             </div>
         </div>
     </section>
 
-    <section id="yourPrice" data-label="Your Price">
+    <section id="yourPrice" data-label="Your Price" class="d-none">
         
         <div class="container py-5">
             <div class="justify-content-center justify-content-md-start">
@@ -192,8 +197,8 @@ $("#register").submit(function(event){
             </div>
         </div>
 
-        <div id="helperText" class="container">
-            <h4 class="py-5">Complete the form below to sign up to our service</h4>
+        <div id="" class="container helperText d-none">
+            <h4 id="formText" class="py-5">Complete the form below to sign up to our service</h4>
             <div class="bounce">
                 <a href="#completeForm"><i class="fas fa-chevron-down fa-1x mx-1" style="color:#65A43D"></i></a>
             </div>
@@ -202,7 +207,7 @@ $("#register").submit(function(event){
 
     </section>
 
-    <section id="completeForm" data-label="Your Details">
+    <section id="completeForm" data-label="Your Details" class="d-none">
 
         <div class="container py-5">
             <div class="justify-content-center justify-content-md-start">

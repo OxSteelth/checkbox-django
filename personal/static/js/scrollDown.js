@@ -64,7 +64,8 @@ $(document).ready(function() {
             $('#yourPrice').fadeTo(100, 0);
             $('#completeForm').fadeTo(100, 0);
 
-            $('#helperText').removeClass('d-none');
+            $(".helperText").removeClass('d-none');
+
             $('#yourPrice').removeClass('d-none');
             $('#completeForm').removeClass('d-none');
             property_type(value);
@@ -72,7 +73,8 @@ $(document).ready(function() {
         
     });
     $('input[name=customer_type]:radio').each(function(e) {
-        $('#helperText').addClass('d-none');
+        $(".helperText").addClass('d-none');
+        
         $('#yourPrice').addClass('d-none');
         $('#completeForm').addClass('d-none');
 
