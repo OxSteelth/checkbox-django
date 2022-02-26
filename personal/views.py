@@ -548,7 +548,7 @@ def select_property(request):
                 request.session['property_name'] = property_name
                 request.session['customercategory'] = customerCategory
 
-                messages.success(request, "We're able to supply your property with power. Please fill in the form below and we'll get in touch.")
+                messages.success(request, "We're able to supply your property with power. Please complete the form below to see your price.")
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
