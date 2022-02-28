@@ -33,6 +33,7 @@ html {
 
 .fablack {
   color: #000;
+  
 }
 
 .border-custom {
@@ -272,6 +273,23 @@ a.btn:hover, button.btn:hover{
   opacity: 1;
 }
 
+.grayscale-1 {
+  filter: grayscale(20%);
+}
+.grayscale-2 {
+  filter: grayscale(40%);
+}
+.grayscale-3 {
+  filter: grayscale(60%);
+}
+.grayscale-4 {
+  filter: grayscale(80%);
+}
+.grayscale-5 {
+  filter: grayscale(100%);
+}
+
+
 .bg-red {
   background-color:#fff;
 }
@@ -333,6 +351,7 @@ a.btn:hover, button.btn:hover{
 h2, h3, h4 {
     font-family: "Brandon Grotesque", sans-serif;
     color: #000;
+    font-weight: 400;
   }
 
 h1 {
@@ -583,6 +602,9 @@ p, li, td, th {
   }
   .hero-text h1 {
     color: #344C98;
+    /* background-image: linear-gradient(to right, #344C98, #65A43D);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent; */
   }
   .hero-text h3 {
     color: #000;

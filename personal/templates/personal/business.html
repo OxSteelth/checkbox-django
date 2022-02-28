@@ -64,14 +64,17 @@
         <div class="container pt-5 pb-5">
             <div class="row align-items-center justify-content-md-center text-center">
                 <div class="col-md-6 col-auto p-3 text-md-left">
-                    <h1 class="pb-3">Special deal for local businesses</h1>
-                    <div>
+                    <div class="row text-md-left text-center justify-content-md-start justify-content-center">
+                        <h2>Special deal for local businesses</h2>
+                        <i class="px-3 py-md-0 fa-solid fa-cash-register fa-2x py-3 fablack"></i>
+                    </div>
+                    <div class="row py-3">
                         <p>We offer business energy plans at commercial electricity rates to qualified customers.</p>
                         <p>Verified local businesses may be eligible for $100 credit towards their account when signing up with Tensor NZ to help them manage their cash flow. You are able to use this at any time within the first 12 months of registering/applying with us. <a href="" onclick="showTerms()">T's and C's apply</a>.</p>
                         <p>Check out our commercial rates for your business below.</p>
-                        <div class="p-3 row justify-content-md-start text-md-left justify-content-center text-center">
-                            <a href="{% url 'join' %}" class="btn btn-outline-secondary">Check Your Address</a>
-                        </div>
+                    </div>
+                    <div class="row justify-content-md-start text-md-left justify-content-center text-center">
+                        <a href="{% url 'join' %}" class="btn btn-outline-secondary">Check Your Address</a>
                     </div>
                 </div>
                 <div class="col-md-6 col-12 p-md-5 p-3 mx-auto order-md-last order-first justify-content-center text-center">
@@ -116,13 +119,17 @@
             <a href="{% url 'prices' %}"><img class="img-fluid rounded" src="{% static 'img/florist-business.png' %}" alt="" style="filter: grayscale(0%) opacity(100%);"></a>
         </div>
         <div class="col-md p-5">
-            <div class="row p-3 text-md-left text-center justify-content-center">
-                <h2 class='pb-2'>How we work with you</h2>
-                <p>We supply electricity to business premises. We help get businesses up and running, whether it's a new business venture, or growing an existing customer base.</p>
-                <p>We're able to offer flexible pricing options, between your home and business, and customised energy use insights across all your properties. We're focused on the digital customer service experience, and in providing a service we can be proud to stand behind. </p>
-                <p>We'll support you to meet your energy goals. We keep our commercial electricity rates fair and competitive so you can focus on growing your business. Check out our commercial power rates today.</p>
+            <div class="p-3 text-md-left text-center justify-content-center">
+                <div class="row text-md-left text-center justify-content-center">
+                    <h2 class='pb-2'>How we work with you</h2>
+                </div>
+                <div class="row">
+                    <p>We supply electricity to business premises. We help get businesses up and running, whether it's a new business venture, or growing an existing customer base.</p>
+                    <p>We're able to offer flexible pricing options, between your home and business, and customised energy use insights across all your properties. We're focused on the digital customer service experience, and in providing a service we can be proud to stand behind. </p>
+                    <p>We'll support you to meet your energy goals. We keep our commercial electricity rates fair and competitive so you can focus on growing your business. Check out our commercial power rates today.</p>
+                </div>
             </div>
-            <div class="p-3 row justify-content-center text-center">
+            <div class="row justify-content-center text-center">
                 <a href="{% url 'prices' %}" class="btn btn-outline-secondary">Find Out More</a>
             </div>
         </div>
@@ -139,8 +146,9 @@
 <div class="container py-3 tag">
     <div class="row align-items-center">
         <div class="col-md p-3 text-md-left text-center">
-            <h1 class="pb-3">Start your journey with Tensor today</h1>
-            <h5>We work with you to help your business grow</h5>
+            <h2>Start your journey with Tensor today</h2>
+            <h5 class="py-3">We work with you to help your business grow</h5>
+            <i class="fa fa-solid fa-plane-departure fa-2x fablack"></i>
         </div>
         <div class="col-md p-3 text-md-left text-center">
             <p class="pt-3">From gyms to cafes, kitchens & restaurants, to retail and warehouses. We're able to offer you with transparent billing and flexible terms that can be catered to meet your individual business goals.</p>
@@ -165,7 +173,7 @@
 
     <div class="row justify-content-center pt-5">
       <div class="col text-center">
-        <i class="fas fa-headset fa-3x fablack"></i>
+        <i class="fas fa-headset fa-2x fablack"></i>
         <h3 class="py-5">Consumer Support</h3>
         <p>Powerswitch is a free and independent energy price comparison website. For further information on how our prices compare with other retailers, please visit their website at <a href="https://powerswitch.org.nz" target="_blank">powerswitch.org.nz</a>.</p>
         <br>
