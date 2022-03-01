@@ -176,9 +176,19 @@ a:hover, a:hover h2, a:hover h4{
     border-bottom:0px solid #000;
 }
 
+.dropdown-menu.show {
+  border: 1px solid #344C98;
+}
+
+.dropdown-menu a:hover {
+  background-color:transparent;
+  -webkit-tap-highlight-color: #fff;
+
+}
+
 .dropdown-menu a{
   margin-left:0px;
-  margin-right:0px;  
+  margin-right:0px;
 }
 
 .navbar-nav .nav-item{
