@@ -581,10 +581,11 @@ p, li, td, th {
     padding: 350px 0px;
   }
   .home.hero-text {
-    text-align: left;
+    text-align: right;
     position: absolute;
     top: 15%;
-    left: 10%;
+    right: 10%;
+    width: 80%;
   }
   .home a.btn {
     display: none;
