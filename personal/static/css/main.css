@@ -466,13 +466,19 @@ p, li, td, th {
     background-repeat: no-repeat;
     background-size: cover;   
   }
-  .hero-text h1{
-    color: #344C98;
+  .hero-text h1,
+  .hero-text h2,
+  .hero-text h3,
+  .hero-text h4 {
+    color: #fff;
     /* background-color: #f7e39cff; */
     /* font-size: 2em; */
   }
-  .hero-text h3 {
-    color: #000;
+  .home.hero-text h1,
+  .home.hero-text h2,
+  .home.hero-text h3,
+  .home.hero-text h4 {
+    color: #fff;
     /* background-color: #f7e39cff; */
     /* font-size: 2em; */
   }
@@ -523,12 +529,9 @@ p, li, td, th {
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/cafe-owner-01.png");
-    background-position: right top;
-    filter: grayscale(0%) opacity(50%);
-    -webkit-transform: scaleX(-1);
-    transform: scaleX(-1);
-  
+    background-image: url("../img/laptop-working.png");
+    background-position: center center;
+    filter: grayscale(30%) opacity(100%);  
   }
   /* Place text in the middle of the image */
   .business.hero-image {
@@ -536,10 +539,11 @@ p, li, td, th {
     padding: 350px 0px;
   }
   .business.hero-text {
-    text-align: left;
+    text-align: right;
     position: absolute;
-    top: 20%;
-    left: 10%;
+    top: 10%;
+    right: 10%;
+    width: 80%;
   }
   .business a.btn {
     display: none;
@@ -557,7 +561,7 @@ p, li, td, th {
     height: 100%;
     background-image: url("../img/rocket-kid.png");
     background-position: right top;
-    filter: grayscale(0%) opacity(30%);
+    filter: grayscale(60%) opacity(100%);
   }
   /* Place text in the middle of the image */
   .home.hero-image {
@@ -567,7 +571,7 @@ p, li, td, th {
   .home.hero-text {
     text-align: left;
     position: absolute;
-    top: 30%;
+    top: 15%;
     left: 10%;
   }
   .home a.btn {
@@ -600,16 +604,22 @@ p, li, td, th {
     background-repeat: no-repeat;
     background-size: cover;
   }
-  .hero-text h1 {
-    color: #344C98;
+  .hero-text h1,
+  .hero-text h3,
+  .hero-text h4 {
+    color: #fff;
     /* background-image: linear-gradient(to right, #344C98, #65A43D);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent; */
   }
-  .hero-text h3 {
-    color: #000;
+  .home.hero-text h1,
+  .home.hero-text h2,
+  .home.hero-text h3,
+  .home.hero-text h4 {
+    color: #fff;
   }
-  .main.hero-text h1, .main.hero-text h3 {
+  .main.hero-text h1,
+  .main.hero-text h3 {
     color: #fff;
   }
   .main.hero-image::before {
@@ -661,7 +671,7 @@ p, li, td, th {
   .business.hero-image::before {
     content: "";
     position: absolute;
-    background-position: center;
+    background-position: center right;
     background-repeat: no-repeat;
     background-size: cover;
 
@@ -669,14 +679,18 @@ p, li, td, th {
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/cafe-owner-01.png");
-    filter: grayscale(0%) opacity(100%);
+    background-image: url("../img/laptop-working.png");
+    filter: grayscale(30%) opacity(90%);
   }
   .business.hero-text {
     text-align: left;
     position: absolute;
-    top: 30%;
-    left: 20%;
+    top: 10%;
+    right: 20%;
+    padding: 0px 0px;
+    width: 30%;
+    height:100%;
+    background-image: linear-gradient(to right, #344C98);
   }
   /* Place text in the middle of the image */
   .business a.btn {
@@ -702,14 +716,15 @@ p, li, td, th {
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url("../img/rocket-kid.png");
-    filter: grayscale(40%) opacity(100%);
+    background-image: url("../img/AdobeStock_339460983.jpeg");
+    filter: grayscale(30%) opacity(100%);
   }
   .home.hero-text {
     text-align: left;
     position: absolute;
-    top: 30%;
+    top: 20%;
     left: 20%;
+    width: 30%;
   }
   /* Place text in the middle of the image */
   .home a.btn {
