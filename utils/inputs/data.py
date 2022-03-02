@@ -130,7 +130,7 @@ def hhrreads(data_input, filepath, filename, raise_errors=False):
     if any(summary_result):
         task_result = result.totals
     else:
-        result = resource.import_data(data, dry_run=False, use_transactions=True)
+        result = resource.import_data(data, dry_run=False, raise_errors=raise_errors, use_transactions=True)
         task_result = result.totals
 
     return task_result
@@ -158,7 +158,7 @@ def midnightreads(data_input, filepath, filename, raise_errors=False):
     if any(summary_result):
         task_result = result.totals
     else:
-        result = resource.import_data(data, dry_run=False, use_transactions=True)
+        result = resource.import_data(data, dry_run=False, raise_errors=raise_errors, use_transactions=True)
         task_result = result.totals
 
     return task_result
@@ -209,7 +209,7 @@ def registerreads(data_input, filepath, filename, raise_errors=False):
         task_result = result.totals
 
     else:
-        result = resource.import_data(data, dry_run=False, use_transactions=True)
+        result = resource.import_data(data, dry_run=False, raise_errors=raise_errors, use_transactions=True)
         task_result = result.totals
 
 
