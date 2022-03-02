@@ -31,9 +31,17 @@ html {
   background-repeat: no-repeat;
 }
 
-.fablack {
+.c-black {
   color: #000;
-  
+}
+.c-blue {
+  color:#344C98;
+}
+.c-green {
+  color:#65A43D;
+}
+.c-gray {
+  color:#C9CAD4;
 }
 
 .border-custom {
@@ -67,16 +75,17 @@ html {
 .back-img::before {
     content: "";
     position: absolute;
-    background-position: center;
+    background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
-    max-height: max-content;
 
-    left:0;
+    right:0;
+    top: 0;
+
     width: 100%;
     height: 100%;
-    background-image: url("../img/bulb-1.png");
-    filter: grayscale(20%) opacity(50%);
+    background-image: url("../img/dusk-wind.png");
+    filter: grayscale(50%) opacity(20%);
   }
 
   .back-img:after {
@@ -93,23 +102,27 @@ html {
   .back-img::before {
       content: "";
       position: absolute;
-      background-position: center;
+      background-position: left center;
       background-repeat: no-repeat;
       background-size: cover;
-      min-height: 780px;
   
-      left: 0;
-      width: 100%;
-      height: auto;
-      background-image: url("../img/bulb-1.png");
-      filter: grayscale(20%) opacity(100%);
+      right: 5%;
+      top: 10%;
+      width: 450px;
+      height: 450px;
+
+
+      background-image: url("../img/dusk-wind.png");
+      filter: grayscale(30%) opacity(100%);
+      border-radius: 50%;
+      
+      border: 2px solid #fff;
 
     }
 
     .back-img:after {
       content:'';
       display:block;
-      padding-bottom:5%;
     }
     
   
@@ -239,6 +252,7 @@ a.btn, button.btn {
   text-align:center;
   transition: all 0.4s;
   font-size:18px;
+  background-color: #fff;
 }
 
 a.btn:hover, button.btn:hover{
