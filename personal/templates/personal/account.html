@@ -108,14 +108,14 @@
   </div>
 </div>
 
-<div class="container py-5 tag">
+<div class="container py-5 fade-left">
   <div class="row p-3 justify-content-center justify-content-md-center">
       <div class="col-1 line-default">
       </div>
   </div>
 </div>
 
-<div id="accountinfo" class="container tag">
+<div id="accountinfo" class="container fade-up">
     <div class="row text-md-center justify-content-center">
         <div class="col-md-6 py-3">
           <h2 class="py-md-3">Welcome {{ customer.customer_profile.customer_firstname }} {{ customer.customer_profile.customer_lastname }}</h2>
@@ -131,7 +131,7 @@
     </div>
 </div>
 
-<div class="container tag">
+<div class="container fade-up">
     {% if user.is_authenticated %}
     <div class="row p-3 text-md-center justify-content-md-center">
       <div>
@@ -142,14 +142,14 @@
     {% endif %}
 </div>
 
-<div class="container py-5 tag">
+<div class="container py-5 fade-right">
     <div class="row p-3 justify-content-center justify-content-md-center">
         <div class="col-1 line-default">
         </div>
     </div>
 </div>
 
-<div class="container tag">
+<div class="container fade-up">
     <div class="row text-md-center justify-content-center">
         <div class="col-md-6 py-3">
 
@@ -162,7 +162,7 @@
     </div>
 </div>
 
-<div class="container py-5 tag">
+<div class="container py-5 fade-left">
     <div class="row p-3 justify-content-center justify-content-md-center">
         <div class="col-1 line-default" >
         </div>
@@ -170,7 +170,7 @@
 </div>
 
 {% if account.MTD_KWH or account.avgdailykwh %}
-<div class="container tag">
+<div class="container fade-up">
     <div class="row text-md-center justify-content-center">
       <div class="col-md-8 py-md-3">
         <h4 class="py-3">Your recent power usage</h4>
@@ -187,7 +187,7 @@
     </div>
 </div>
 {% else %}
-<div class="container tag">
+<div class="container fade-up">
     <div class="row text-md-center justify-content-center">
       <div class="col-md-8 py-md-3">
         <h5>Unfortunately your current power usage is not available.</h5>
