@@ -16,6 +16,10 @@ html {
   scroll-behavior: smooth;
 }
 
+body, html {
+  overflow-x: hidden;
+}
+
 .wave-default {
   fill:#344C98;
   fill-opacity: 1;
