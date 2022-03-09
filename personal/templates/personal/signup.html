@@ -53,15 +53,19 @@
             $("#ratesText").html('Scroll down to see our rates for your home');
             $("#formText").html('Complete the form below to sign up your home');
 
+            $('#priceInfo p').html('If you have any questions, you can contact us using our online chat, contact form (<a href="/contact/">here</a>), or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.');
+
         } else if (value == 'business' ) {
             alertify.alert(' Tensor NZ ', businessMsg , function(){  });
             $('#div_id_company').removeClass('d-none');
             $('#div_id_nzbn').removeClass('d-none');
             $('#div_id_industry').removeClass('d-none');
-            $('#businessInfo').removeClass('d-none');
+            // $('#businessInfo').removeClass('d-none');
             document.getElementById('residential').disabled = true;
             $("#ratesText").html('Scroll down to see our commercial rates');
             $("#formText").html('Complete the form below to sign up your business');
+
+            $('#priceInfo p').html('We also offer fixed price subscriptions to verified business owners. T\'s and C\'s apply. Contact us <a href="/contact/">here</a> to find out more.');
         }
     }
 
@@ -193,8 +197,8 @@ $("#register").submit(function(event){
                 </div>
                 {% endif %}
 
-                <div id="businessInfo" class="py-5 col-md-auto">
-                    <p>We also offer fixed price subscriptions to verified businesses. T's and C's apply. Contact us <a href="/contact/">here</a> to find out more.</p>
+                <div id="priceInfo" class="py-5 col-md-auto">
+                    <p>If you have any questions on your pricing plan, you can contact us using our online chat, contact form (<a href="/contact/">here</a>), or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.</p>
                 </div>
             </div>
 
