@@ -559,7 +559,9 @@ def select_property(request):
                 elif 'max_meter_installation' in failed_conditions:
                     messages.info(request, "We'll need more info about your property's metering configuration to complete your request. Please contact us directly to discuss your application.")
                 elif ('network_participant' in failed_conditions) or ('network_pricing_code' in failed_conditions):
-                    messages.info(request, "Unforunately we're unable to supply power to your premises at this time. We currently only supply customers in Auckland. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
+                    messages.info(request, "Unfortunately, we're unable to supply power to your premises at this time. We currently only supply customers in Auckland. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
+                elif 'trader_switch' in failed_conditions:
+                    messages.info(request, "It looks like you have a switch in progress already. Leave us a message with your contact details and we'll reach out to discuss.")
                 else:
                     messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Your property doesn't fully meet all of our requirements. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
                 return redirect('/')
