@@ -40,14 +40,15 @@
     }
 
     function property_type(value) {
-        let homeMsg = "You've selected home. Scroll down to see our residential rates.";
-        let businessMsg = "You've selected business. Scroll down to see our commercial and business rates.";
+        let homeMsg = "Scroll down to see our residential rates for your property. If you have any questions, feel free to contact us using our online chat, contact form, or sending us an email at info@tensor.co.nz.";
+        let businessMsg = "Scroll down to see our commercial rates for your business. If you have any questions, feel free to contact us using our online chat, contact form, or sending us an email at info@tensor.co.nz.";
 
         if(value == 'residential' ) {
             alertify.alert(' Tensor NZ ', homeMsg , function(){  });
             $('#div_id_company').addClass('d-none');
             $('#div_id_nzbn').addClass('d-none');
             $('#div_id_industry').addClass('d-none');
+            $('#businessInfo').addClass('d-none');
             document.getElementById('business').disabled = true;
             $("#ratesText").html('Scroll down to see our rates for your home');
             $("#formText").html('Complete the form below to sign up your home');
@@ -57,6 +58,7 @@
             $('#div_id_company').removeClass('d-none');
             $('#div_id_nzbn').removeClass('d-none');
             $('#div_id_industry').removeClass('d-none');
+            $('#businessInfo').removeClass('d-none');
             document.getElementById('residential').disabled = true;
             $("#ratesText").html('Scroll down to see our commercial rates');
             $("#formText").html('Complete the form below to sign up your business');
@@ -157,38 +159,46 @@ $("#register").submit(function(event){
                 </div>
             </div>
         </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="align-items-center">
 
-        <div class="align-items-center">
+                    <div class="col-md-auto pb-3">
 
-            <div class="col-md pb-3">
+                        <h5 class="pb-3">Your property details</h5>
+                        <p>{{ property_name }}</p>
+                        <p>Your ICP is {{ icp }}</p>
 
-                <h5 class="pb-3">Your property details</h5>
-                <p>{{ property_name }}</p>
-                <p>Your ICP is {{ icp }}</p>
+                    </div>
 
+                </div>
+
+                {% if variablecharge != None or fixedcharge != None %}
+                <div class="align-items-center">
+
+                    <div class="col-md-auto">
+                        <h5 class="pb-3">What you'll pay</h5>
+                        <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
+                        <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
+                        <p>All prices are exclusive of GST</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="align-items-center">
+
+                    <div class="col-md-auto">
+                        <h4 class="pb-3">What you'll pay</h4>
+                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div id="businessInfo" class="py-5 col-md-auto">
+                    <p>We also offer fixed price subscriptions for verified businesses. T's and C's apply. Contact us <a href="/contact/">here</a> to find out more.</p>
+                </div>
             </div>
 
         </div>
-
-        {% if variablecharge != None or fixedcharge != None %}
-        <div class="align-items-center">
-
-            <div class="col-md">
-                <h5 class="pb-3">What you'll pay</h5>
-                <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
-                <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
-                <p>All prices are exclusive of GST</p>
-            </div>
-        </div>
-        {% else %}
-        <div class="align-items-center">
-
-            <div class="col-md">
-                <h4 class="pb-3">What you'll pay</h4>
-                <p>We'll send through confirmation of what you'll be paying before we progress with your application.</p>
-            </div>
-        </div>
-        {% endif %}
 
         <div class="container py-5">
             <div class="justify-content-center justify-content-md-start">
