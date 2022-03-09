@@ -97,9 +97,10 @@
 <div class="container-fluid account hero-image">
 
   <div class="container">
-      <div class="row ">
+      <div class="row">
           <div class="col-md-4">
-                <h1 class="">Welcome to your account</h1>
+                <h1 class="">Your account</h1>
+                <h5>This page includes all of your account information and the usage data for your property.</h5>
                 <div class="row justify-content-start p-3 py-5">
                     <a href="#accountinfo" class="btn btn-outline-secondary">Check your account here</a>
                 </div>
@@ -135,7 +136,7 @@
     {% if user.is_authenticated %}
     <div class="row p-3 text-md-center justify-content-md-center">
       <div>
-        <p>If any of your information above is incorrect, please contact us on <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.</p>
+        <p>If any of your information above is incorrect, please contact us using our online chat, contact form (<a href="/contact/" target="_blank">here</a>), or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.</p>
         <p><a href="{% url 'password_change' %}">Change password</a></p>
       </div>
     </div>
