@@ -43,7 +43,7 @@ def upload(data, s_filename, host, user, pw, port, sftp_dir='EIEPout'):
     cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 
         password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.putfo(flo, sftp_dir + '/' + s_filename)
+        sftp.putfo(flo, sftp_dir + '/' + s_filename, confirm=False)
 
 # EIEP PROTOCOLS
 
