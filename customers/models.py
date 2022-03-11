@@ -238,7 +238,7 @@ def send_customer_induction_email(sender, instance, created, **kwargs):
 
 class CustomerInvoices(models.Model):
 
-    item_code = models.ForeignKey(RetailPriceComponent, on_delete=models.PROTECT)
+    item_code = models.ForeignKey(RetailPriceComponent, on_delete=models.PROTECT)       # needs to be foreign key for BILLED submissions - looks up UOM
     customer_category = models.CharField(max_length=120, verbose_name="Pricing Component Description")
     unit_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Unit price ($/unit)")
     tax_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Tax amount ($)")

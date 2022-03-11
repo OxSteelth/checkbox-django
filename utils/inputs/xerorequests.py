@@ -121,15 +121,14 @@ def XeroRequestsInvoices():
     json_response = response.json()
     df = pd.json_normalize(json_response['Invoices'], record_path=['LineItems'], meta=['InvoiceNumber','DateString','Reference'])
     # Group sum by ICP number (Reference), all VARI charges
-    df.drop(['TaxType', 'Tracking', 'LineItemID', 'Item.ItemID', 'Item.Name', 'Item.Code'], axis=1, inplace=True)
+    df.drop(['TaxType', 'Tracking', 'LineItemID', 'Item.ItemID', 'Item.Name', 'Item.Code','DiscountRate'], axis=1, inplace=True, errors='ignore')
     df['DateString'] = pd.to_datetime(df['DateString'])
     df['DateString'] = df['DateString'].dt.date
     df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier']
-
     # If consumption period description exists in invoice, extrapolate start and end dates, otherwise None
     date_dict = df[df['item_code'].isna()][['invoice_number','customer_category']]
-    date_dict['start_date'] = date_dict['customer_category'].apply(lambda x: x[17:28])
-    date_dict['end_date'] = date_dict['customer_category'].apply(lambda x: x[32:43])
+    date_dict['start_date'] = date_dict['customer_category'].apply(lambda x: x[17:28] if 'For the period' in x else None)
+    date_dict['end_date'] = date_dict['customer_category'].apply(lambda x: x[32:43] if 'For the period' in x else None)
     date_dict['start_date'] = pd.to_datetime(date_dict['start_date'], format='%d %b %Y')
     date_dict['end_date'] = pd.to_datetime(date_dict['end_date'], format='%d %b %Y')
     date_dict = date_dict[['invoice_number','start_date','end_date']]
