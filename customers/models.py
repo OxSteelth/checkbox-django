@@ -52,7 +52,7 @@ class CustomerProfile(models.Model):
     billing_address_street = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address street")
     billing_address_suburb = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address suburb")
     billing_address_town = models.CharField(max_length=30, blank=True, null=True, verbose_name="Address town")
-    billing_address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
+    billing_address_postcode = models.CharField(max_length=4, blank=True, null=True, verbose_name="Address postcode")
     billing_address_region = models.CharField(max_length=20, blank=True, null=True, choices=REGION_CHOICES, verbose_name="Address region")
 
     class Meta:
