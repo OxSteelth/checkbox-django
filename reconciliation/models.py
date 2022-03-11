@@ -179,7 +179,7 @@ class ESupSub(models.Model):
 
     class Meta:
         verbose_name_plural = "Reports / Electricity supplied & submitted comparison, GR-130"
-        unique_together = (("consumption_period","revision_cycle","balancing_area","rec_participant"),)
+        unique_together = (("consumption_period","revision_cycle","nsp","grid_nsp","balancing_area","rec_participant"),)
 
     def __str__(self):
         return "{}".format(self.consumption_period)
