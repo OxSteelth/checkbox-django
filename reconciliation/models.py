@@ -168,6 +168,8 @@ class ICPCSum(models.Model):
 class ESupSub(models.Model):
     consumption_period = models.CharField(max_length=7, verbose_name="Consumption period")
     revision_cycle = models.DecimalField(max_digits=2, decimal_places=0, verbose_name="Revision cycle")
+    nsp = models.CharField(max_length=12, blank=True, null=True, verbose_name="NSP")
+    grid_nsp = models.CharField(max_length=12, blank=True, null=True, verbose_name="Grid NSP")   
     balancing_area = models.CharField(max_length=12, verbose_name="Balancing area")
     rec_participant = models.CharField(max_length=4, verbose_name="Participant ID")
     total_consumption = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True, verbose_name="Total trader consumption from submissions")
