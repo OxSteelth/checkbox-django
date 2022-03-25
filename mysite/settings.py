@@ -69,8 +69,6 @@ SILENCED_SYSTEM_CHECKS = ['captcha.recaptcha_test_key_error']
 
 ALLOWED_HOSTS = ['.localhost','127.0.0.1','[::1]',
                 'checkbox-env.ap-southeast-2.elasticbeanstalk.com',
-                '3tcompany.co.nz',
-                'www.3tcompany.co.nz',
                 'tensor.co.nz',
                 'www.tensor.co.nz']
 
