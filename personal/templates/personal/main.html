@@ -42,6 +42,9 @@
 
                 grecaptcha.execute('{{recaptcha_site_key}}', {action: '/index/'}).then(function(token) {
                     document.getElementById('g-recaptcha-response').value = token;
+
+                    var el = document.getElementById("buttonSpinner");
+                    el.classList.remove("d-none");
                     document.getElementById('signup-home').submit();
                 });
                 
@@ -55,7 +58,7 @@
   function showForm() {
     var x = document.getElementById("searchBar");
     if (x.classList.contains("hidden")) {
-        document.querySelector('#searchButton').innerText = "Look up";
+        document.querySelector('#buttonText').innerText = "Look up";
         document.querySelector("#recaptcha_text").classList.remove("hidden");
         document.querySelector("#searchBar").classList.remove("hidden");
         return false;
@@ -102,7 +105,12 @@
                             </p>
                         </div>
                         <div class="col-md form-actions py-md-0 py-3">
-                            <button id="searchButton" formnovalidate onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">Search for your property</button>
+                            <button id="searchButton" formnovalidate onclick="showForm()" type="submit" class="btn btn-outline-secondary" name="send">
+                                <span id="buttonSpinner" class="d-none spinner-border spinner-border-sm align-middle" role="status"></span>
+                                <span id="buttonText">Search for your property</span>
+                            </button>
+
+                              
                         </div>
                     </div>
                 </form>

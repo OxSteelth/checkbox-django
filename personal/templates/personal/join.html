@@ -38,6 +38,10 @@
 
             grecaptcha.execute('{{recaptcha_site_key}}', {action: '/join/'}).then(function(token) {
                 document.getElementById('g-recaptcha-response').value = token;
+                
+                var el = document.getElementById("buttonSpinner");
+                el.classList.remove("d-none");
+                
                 document.getElementById('join').submit();
             });
         })
@@ -68,7 +72,10 @@
                 <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
 
                 <div class="py-3 form-actions">
-                    <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Lookup</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-block", name="send">
+                        <span id="buttonSpinner" class="d-none spinner-border spinner-border-sm align-middle" role="status"></span>
+                        <span id="buttonText">Lookup</span>
+                    </button>
                 </div>
                 <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
                 <p class="small text-left">This site is protected by reCAPTCHA and the Google

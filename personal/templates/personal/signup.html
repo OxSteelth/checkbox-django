@@ -103,6 +103,8 @@ $("#register").submit(function(event){
     alertify.confirm(pre, function (e) {
         if (e) {
             // user clicked "ok"
+            var el = document.getElementById("buttonSpinner");
+            el.classList.remove("d-none");
             $("#register")[0].submit(); // submit form skipping jQuery bound handler
         } else {
             // user clicked "cancel" Do Nothing
@@ -271,7 +273,10 @@ $("#register").submit(function(event){
 
                     <div class="pt-3 form-actions row">
                         <div class="col-md-12">
-                            <button type="submit" class="btn btn-outline-secondary btn-block", name="send">Submit</button>
+                            <button type="submit" class="btn btn-outline-secondary btn-block", name="send">
+                                <span id="buttonSpinner" class="d-none spinner-border spinner-border-sm align-middle" role="status"></span>
+                                <span id="buttonText">Submit</span>
+                            </button>
                         </div>
                     </div>
                     <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
