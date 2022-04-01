@@ -2,6 +2,8 @@ from django.contrib import admin
 from .models import *
 from .resource import *
 from import_export.admin import ImportExportModelAdmin
+from django.shortcuts import render, redirect
+from .forms import ActiveForm
 
 # Network pricing plan configurations
 
@@ -44,9 +46,41 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'networkcategory',
         'mepcode',
         'poc',
+        'active',
         )
-    list_filter = ('network',)
+    list_filter = ('network','active',)
     search_fields = ['customer_category']
+    actions = ['toggle_active']
+
+    def toggle_active(self, request, queryset):
+
+        result = max(set([x.active for x in queryset]), key = [x.active for x in queryset].count)
+        form = ActiveForm(initial={'active': result})
+
+        if 'apply' in request.POST:
+
+            form = ActiveForm(request.POST)
+
+            if form.is_valid():
+
+                queryset.update(
+                    active=form.cleaned_data.get('active')
+                )
+                return redirect('/admin/utils/retailpriceplan/')
+
+        context = self.admin_site.each_context(request)
+        context.update({
+                "form": form,
+                "action_name": "toggle_active",
+                "button_text": "Update",
+                "objects": queryset,
+                "title":"Set active/non-active status",
+        })
+
+        return render(request, 'admin/confirm.html', context)
+
+    toggle_active.short_description = "Switch active/non-active"
+
 
 @admin.register(RetailPriceComponent)
 class RetailPriceComponentAdmin(ImportExportModelAdmin):

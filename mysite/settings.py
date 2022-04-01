@@ -274,6 +274,7 @@ REST_FRAMEWORK = {
     )
 }
 
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10240 # higher than the count of fields
 CKEDITOR_CONFIGS = {
     'default': {
         'skin': 'moono',
