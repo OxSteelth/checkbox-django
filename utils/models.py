@@ -30,15 +30,15 @@ class NetworkPricingComponent(models.Model):
 
 class RetailPricePlan(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network Code")
-    customer_category = models.CharField(max_length=32, verbose_name="Customer category description")
+    customer_category = models.CharField(max_length=32, verbose_name="Retail Customer Category (Tensor)")
     networkcategory = models.CharField(max_length=32, verbose_name="Network Pricing Category")
     mepcode = models.CharField(max_length=32, verbose_name="Registered MEP")
     poc = models.CharField(max_length=32, verbose_name="Point of Connection")
-    active = models.BooleanField(default=False, blank=True, verbose_name="Plan is active/non-active")
+    active = models.BooleanField(default=False, blank=True, verbose_name="Active/non-active")
 
     class Meta:
         verbose_name_plural = "Retail Price Plans"
-        unique_together = (("network", "networkcategory", "mepcode", "poc"),)
+        unique_together = (("network", "networkcategory", "mepcode", "poc", "active"),)
 
     def __str__(self):
         return self.customer_category
