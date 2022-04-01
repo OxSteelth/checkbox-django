@@ -53,7 +53,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate",)
-    list_filter = ('uom','customer_category')
+    list_filter = ('uom',)
     autocomplete_fields = ['customer_category']
     search_fields = ['item_code']
 

@@ -34,6 +34,7 @@ class RetailPricePlan(models.Model):
     networkcategory = models.CharField(max_length=32, verbose_name="Network Pricing Category")
     mepcode = models.CharField(max_length=32, verbose_name="Registered MEP")
     poc = models.CharField(max_length=32, verbose_name="Point of Connection")
+    active = models.BooleanField(default=False, blank=True, verbose_name="Plan is active/non-active")
 
     class Meta:
         verbose_name_plural = "Retail Price Plans"
