@@ -588,11 +588,12 @@ def signup(request):
     planCategory = request.session['customercategory']
 
     try:
-
+        # Get list of matching retail price plans for customer
         proposed_plan = RetailPricePlan.objects.get(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
             mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
             poc=planCategory['POC'],
+            active=True,
         )
         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
             customer_category__customer_category=proposed_plan,

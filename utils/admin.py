@@ -49,7 +49,12 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'active',
         )
     list_filter = ('network','active',)
-    search_fields = ['customer_category']
+    search_fields = [
+        'customer_category',
+        'network',
+        'networkcategory',
+        'mepcode',
+        'poc']
     actions = ['toggle_active']
 
     def toggle_active(self, request, queryset):
@@ -87,9 +92,15 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate",)
-    list_filter = ('uom',)
+    list_filter = ('uom','customer_category__active')
     autocomplete_fields = ['customer_category']
-    search_fields = ['item_code']
+    search_fields = [
+        'item_code',
+        'customer_category__customer_category',
+        'customer_category__network',
+        'customer_category__networkcategory',
+        'customer_category__mepcode',
+        'customer_category__poc']
 
 # Other static data
 
