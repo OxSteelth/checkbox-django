@@ -141,6 +141,13 @@ class RetailPriceComponentResource(resources.ModelResource):
                         widget=ForeignkeyRequiredWidget(RetailPricePlan, 'customer_category'),
                         saves_null_values=False)
 
+    def before_import_row(self, row, **kwargs):
+
+        cat = RetailPricePlan.objects.get(customer_category=str(row['customer_category']),)
+        row['item_code'] = '.'.join([str(cat),str(row['uom'])])
+
+        return super(RetailPriceComponentResource, self).before_import_row(row, **kwargs)
+
     def after_import(self, dataset, result, using_transactions, dry_run, **kwargs):
         """  Update item-codes for all new/updated rows in the DB on Xero """
         
@@ -161,8 +168,9 @@ class RetailPriceComponentResource(resources.ModelResource):
     class Meta:
         model = RetailPriceComponent
         exclude = ('id',)
-        import_id_fields = ('item_code',
+        import_id_fields = (
             'customer_category',
+            'uom',
             )
         clean_model_instances = True
         skip_unchanged = True
