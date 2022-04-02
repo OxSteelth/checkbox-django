@@ -4,6 +4,7 @@ from .resource import *
 from import_export.admin import ImportExportModelAdmin
 from django.shortcuts import render, redirect
 from .forms import ActiveForm
+from django.contrib import messages
 
 # Network pricing plan configurations
 
@@ -71,6 +72,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
                 queryset.update(
                     active=form.cleaned_data.get('active')
                 )
+                messages.add_message(request, messages.SUCCESS, "{} record(s) have been updated".format(len(queryset)))
                 return redirect('/admin/utils/retailpriceplan/')
 
         context = self.admin_site.each_context(request)
