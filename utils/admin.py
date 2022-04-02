@@ -93,7 +93,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
 class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
-        "rate",)
+        "rate","active_plans",)
     list_filter = ('uom','customer_category__active')
     autocomplete_fields = ['customer_category']
     search_fields = [
@@ -103,6 +103,12 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
         'customer_category__networkcategory',
         'customer_category__mepcode',
         'customer_category__poc']
+
+    def active_plans(self,obj):
+        qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
+        return 'Active' if qs.active==True else 'Legacy/Discontinued' if qs.active==False else None
+
+    active_plans.short_description = 'Active/non-active'
 
 # Other static data
 
