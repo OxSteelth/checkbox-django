@@ -5,8 +5,55 @@ from import_export.admin import ImportExportModelAdmin
 from django.shortcuts import render, redirect
 from .forms import ActiveForm
 from django.contrib import messages
+from django.contrib.admin import SimpleListFilter
 
 # Network pricing plan configurations
+class ActiveRetailPlanFilter(SimpleListFilter):
+    title = "Active/Non-Active Pricing Plan"  # a label for our filter
+    parameter_name = "customer_category__active"  # you can put anything here
+
+    def lookups(self, request, model_admin):
+        """
+            List of values to allow admin to select
+        """
+        return (
+            (True, ('Active')),
+            (False, ('Legacy')),
+        )
+
+    def queryset(self, request, queryset):
+        # This is where you process parameters selected by use via filter options:
+        if not self.value():
+            return queryset
+        if self.value():
+            # print(self.value())
+            # Get customers with first and last name match
+            return queryset.distinct().filter(
+                active=self.value(),)
+
+class ActiveRetailComponentFilter(SimpleListFilter):
+    title = "Active/Non-Active Pricing Plan"  # a label for our filter
+    parameter_name = "customer_category__active"  # you can put anything here
+
+    def lookups(self, request, model_admin):
+        """
+            List of values to allow admin to select
+        """
+        return (
+            (True, ('Active')),
+            (False, ('Legacy')),
+        )
+
+    def queryset(self, request, queryset):
+        # This is where you process parameters selected by use via filter options:
+        if not self.value():
+            return queryset
+        if self.value():
+            # print(self.value())
+            # Get customers with first and last name match
+            return queryset.distinct().filter(
+                customer_category__active=self.value(),)
+
 
 class NetworkPricingComponentInlines(admin.TabularInline):
     model = NetworkPricingComponent
@@ -49,7 +96,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'poc',
         'active',
         )
-    list_filter = ('network','active',)
+    list_filter = (ActiveRetailPlanFilter,'network','active',)
     search_fields = [
         'customer_category',
         'network',
@@ -94,7 +141,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate","active_plans",)
-    list_filter = ('uom','customer_category__active')
+    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__active')
     autocomplete_fields = ['customer_category']
     search_fields = [
         'item_code',
@@ -106,9 +153,9 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
 
     def active_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
-        return 'Active' if qs.active==True else 'Legacy/Discontinued' if qs.active==False else None
+        return 'Active' if qs.active==True else 'Legacy' if qs.active==False else None
 
-    active_plans.short_description = 'Active/non-active'
+    active_plans.short_description = 'Active/Legacy'
 
 # Other static data
 
