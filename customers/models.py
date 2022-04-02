@@ -186,7 +186,7 @@ class Customers(models.Model):
                 self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
                 self.loss_category_code = LossCategoryCodes.objects.filter(network=self.network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()                
                 self.poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=self.network,nsp_network=self.network)
-                self.customer_category = RetailPricePlan.objects.get(network=self.network, networkcategory=price_code, mepcode=self.mep, poc=category['POC'])
+                self.customer_category = RetailPricePlan.objects.get(network=self.network, networkcategory=price_code, mepcode=self.mep, poc=category['POC'], active=True)
                 self.last_validated_at = datetime.date.today()  # Log validation checks on customer account
             else:
                 raise ValidationError('Failed Registry validation. Please check the ICP details.')

@@ -142,6 +142,7 @@ def check_icp(request):
                     networkcategory=customer_category['DistributorPriceCategoryCode'],
                     mepcode=customer_category['MeteringEquipmentProviderParticipantID'],
                     poc=customer_category['POC'],
+                    active=True,
                 )
                 customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
                     customer_category__customer_category=customer_plan,
