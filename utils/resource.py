@@ -125,6 +125,7 @@ class RetailPricePlanResource(resources.ModelResource):
         model = RetailPricePlan
         exclude = ('id',)
         import_id_fields = ('network',
+            'customer_category',
             'networkcategory',
             'mepcode',
             'poc',
