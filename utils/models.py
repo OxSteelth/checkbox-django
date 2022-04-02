@@ -57,11 +57,6 @@ class RetailPriceComponent(models.Model):
     def __str__(self):
         return "{}".format(self.item_code)
 
-    # def save(self, *args, **kwargs):
-    #     # Setting the active/not active state of ICP
-    #     cat = RetailPricePlan.objects.get(customer_category=self.customer_category,)
-    #     self.item_code = '.'.join([str(cat), str(self.uom)])      # Set item_code = customer_category.uom
-
 class NetworkSupplyPoints(models.Model):
 
     distributor = models.CharField(max_length=4, verbose_name="Distributor (Owner)")
