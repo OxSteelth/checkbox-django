@@ -9,7 +9,7 @@ from django.contrib.admin import SimpleListFilter
 
 # Network pricing plan configurations
 class ActiveRetailPlanFilter(SimpleListFilter):
-    title = "Active/Non-Active Pricing Plan"  # a label for our filter
+    title = "Active Price Plan"  # a label for our filter
     parameter_name = "customer_category__active"  # you can put anything here
 
     def lookups(self, request, model_admin):
@@ -32,7 +32,7 @@ class ActiveRetailPlanFilter(SimpleListFilter):
                 active=self.value(),)
 
 class ActiveRetailComponentFilter(SimpleListFilter):
-    title = "Active/Non-Active Pricing Plan"  # a label for our filter
+    title = "Active Price Plan"  # a label for our filter
     parameter_name = "customer_category__active"  # you can put anything here
 
     def lookups(self, request, model_admin):
@@ -96,7 +96,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'poc',
         'active',
         )
-    list_filter = (ActiveRetailPlanFilter,'network','active',)
+    list_filter = (ActiveRetailPlanFilter,'network','mepcode',)
     search_fields = [
         'customer_category',
         'network',
@@ -141,7 +141,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate","active_plans",)
-    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__active')
+    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__network','customer_category__mepcode')
     autocomplete_fields = ['customer_category']
     search_fields = [
         'item_code',
