@@ -29,11 +29,11 @@ class HalfHourReadsResource(resources.ModelResource):
                         widget=DateTimeWidget(),
                         saves_null_values=False)
 
-    def before_import(self, dataset, using_transactions, dry_run, **kwargs):
-        # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
-        if not any([int((len(dataset)) % x)==0 for x in [46, 48, 50]]):
-            print(dataset.dict)
-            raise ValidationError('Incomplete dataset')
+    # def before_import(self, dataset, using_transactions, dry_run, **kwargs):
+    #     # validates for complete trading days (i.e., 46, 48 or 50 trading intervals)
+    #     if not any([int((len(dataset)) % x)==0 for x in [46, 48, 50]]):
+    #         print(dataset.dict)
+    #         raise ValidationError('Incomplete dataset')
 
     class Meta:
         model = HalfHourReads
