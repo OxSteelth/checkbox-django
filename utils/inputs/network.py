@@ -76,10 +76,16 @@ def s_eiep1(billing_month, billing_year, network, file_status):
     seasonal_ofpk_hours = [i for i in range(11,17)] + [i for i in range(21,24)]
 
     # Query dataset for billing month and network
+    som_date = datetime(billing_year, billing_month, 1).date()
+    eom_date = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date()
+    
     qs = HalfHourReads.objects.filter(
         from_datetime__year=billing_year,
         from_datetime__month=billing_month,
         icp_identifier__price_category_code__network=network,
+        # filter by effective network prices, based on billing month and year ->
+        icp_identifier__price_category_code__start_date__lte=som_date,       # filter by network prices with effective start date before (or at) start of billing period
+        icp_identifier__price_category_code__end_date__gte=eom_date,       # filter by network prices with effective end date after (or at) end of billing period 
         )
 
     # Aggregate sums for each Pricing Category Code
