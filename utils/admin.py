@@ -9,67 +9,36 @@ from django.contrib.admin import SimpleListFilter
 from django.db.models import Q
 
 # Custom filters
-# class EffectiveNetworkPricesFilter(SimpleListFilter):
-#     title = "Start Date"  # a label for our filter
-#     parameter_name = "networkpricingcategory__start_date"  # you can put anything here
+class EffectiveNetworkComponentsFilter(SimpleListFilter):
+    title = "Start Date"  # a label for our filter
+    parameter_name = "networkpricingcategory__start_date"  # you can put anything here
 
-#     def lookups(self, request, model_admin):
-#         """
-#             List of values to allow admin to select
-#         """
-#         return (
-#             ('Current', ('Effective as of today')),
-#             ('Legacy', ('Archived rates (Legacy)')),
-#             ('Notified', ('Notified')),
-#         )
+    def lookups(self, request, model_admin):
+        """
+            List of values to allow admin to select
+        """
+        return (
+            ('Current', ('Effective as of today')),
+            ('Legacy', ('Archived rates (Legacy)')),
+            ('Notified', ('Notified')),
+        )
 
-#     def queryset(self, request, queryset):
-#         # This is where you process parameters selected by use via filter options:
-#         todays_date = datetime.datetime.today()
-#         if self.value()=='Current':
-#             return queryset.distinct().filter(
-#                 start_date__lte=todays_date.date(),
-#                 end_date__gte=todays_date.date(),
-#                 )
-#         elif self.value()=='Legacy':
-#             return queryset.distinct().filter(
-#                 Q(end_date__lte=todays_date.date()),
-#                 )
-#         elif self.value()=='Notified':
-#             return queryset.distinct().filter(
-#                 Q(start_date__gte=todays_date.date()),
-#                 )
-
-# class EffectiveNetworkComponentsFilter(SimpleListFilter):
-#     title = "Start Date"  # a label for our filter
-#     parameter_name = "networkpricingcategory__start_date"  # you can put anything here
-
-#     def lookups(self, request, model_admin):
-#         """
-#             List of values to allow admin to select
-#         """
-#         return (
-#             ('Current', ('Effective as of today')),
-#             ('Legacy', ('Archived rates (Legacy)')),
-#             ('Notified', ('Notified')),
-#         )
-
-#     def queryset(self, request, queryset):
-#         # This is where you process parameters selected by use via filter options:
-#         todays_date = datetime.datetime.today()
-#         if self.value()=='Current':
-#             return queryset.distinct().filter(
-#                 price_category_code__start_date__lte=todays_date.date(),
-#                 price_category_code__end_date__gte=todays_date.date(),
-#                 )
-#         elif self.value()=='Legacy':
-#             return queryset.distinct().filter(
-#                 Q(price_category_code__end_date__lte=todays_date.date()),
-#                 )
-#         elif self.value()=='Notified':
-#             return queryset.distinct().filter(
-#                 Q(price_category_code__start_date__gte=todays_date.date()),
-#                 )
+    def queryset(self, request, queryset):
+        # This is where you process parameters selected by use via filter options:
+        todays_date = datetime.datetime.today()
+        if self.value()=='Current':
+            return queryset.distinct().filter(
+                price_category_code__networkpricingcomponent__start_date__lte=todays_date.date(),
+                price_category_code__networkpricingcomponent__end_date__gte=todays_date.date(),
+                )
+        elif self.value()=='Legacy':
+            return queryset.distinct().filter(
+                Q(price_category_code__networkpricingcomponent__end_date__lte=todays_date.date()),
+                )
+        elif self.value()=='Notified':
+            return queryset.distinct().filter(
+                Q(price_category_code__networkpricingcomponent__start_date__gte=todays_date.date()),
+                )
 
 
                 
@@ -138,10 +107,11 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
-    list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
-    list_filter = ('price_category_code','fixed_variable',"energy_flow_direction","unit_of_measure",)
+    list_display = ("price_component_code", "start_date", "end_date", "price_category_code", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
+    list_filter = (EffectiveNetworkComponentsFilter, 'price_category_code','fixed_variable',"energy_flow_direction","unit_of_measure",)
     autocomplete_fields = ['price_category_code']
     search_fields = ['price_component_code']
+    date_hierarchy = "start_date"
 
 # Retail price plan configurations
 

@@ -118,8 +118,8 @@ class NetworkPricingComponentResource(resources.ModelResource):
         model = NetworkPricingComponent
         exclude = ('id',)
         import_id_fields = (
-            # 'start_date',
-            # 'end_date',
+            'start_date',
+            'end_date',
             'price_component_code',
             'price_category_code',
             )
