@@ -89,20 +89,11 @@ class LossCategoryCodesResource(resources.ModelResource):
 # NETWORK PRICING
 
 class NetworkPricingCategoryResource(resources.ModelResource):
-    start_date = fields.Field(column_name='start_date',
-                attribute='start_date',
-                widget=DateWidget("%d/%m/%Y"),
-                saves_null_values=True)
-    end_date = fields.Field(column_name='end_date',
-                attribute='end_date',
-                widget=DateWidget("%d/%m/%Y"),
-                saves_null_values=True)
+
     class Meta:
         model = NetworkPricingCategory
         exclude = ('id',)
         import_id_fields = ('network',
-            'start_date',
-            'end_date',
             'price_category_code',
             )
         clean_model_instances = True
@@ -110,6 +101,14 @@ class NetworkPricingCategoryResource(resources.ModelResource):
         report_skipped = True
 
 class NetworkPricingComponentResource(resources.ModelResource):
+    # start_date = fields.Field(column_name='start_date',
+    #             attribute='start_date',
+    #             widget=DateWidget("%d/%m/%Y"),
+    #             saves_null_values=True)
+    # end_date = fields.Field(column_name='end_date',
+    #             attribute='end_date',
+    #             widget=DateWidget("%d/%m/%Y"),
+    #             saves_null_values=True)
     price_category_code = fields.Field(column_name='price_category_code',
                         attribute='price_category_code',
                         widget=ForeignkeyRequiredWidget(NetworkPricingCategory, 'price_category_code'),
@@ -118,7 +117,10 @@ class NetworkPricingComponentResource(resources.ModelResource):
     class Meta:
         model = NetworkPricingComponent
         exclude = ('id',)
-        import_id_fields = ('price_component_code',
+        import_id_fields = (
+            # 'start_date',
+            # 'end_date',
+            'price_component_code',
             'price_category_code',
             )
         clean_model_instances = True

@@ -8,18 +8,18 @@ import uuid
 
 class NetworkPricingCategory(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network")
-    start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
-    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     price_category_code = models.CharField(max_length=50, verbose_name="Network Price Category Code")
 
     class Meta:
         verbose_name_plural = "Network Prices"
-        unique_together = (("network", "start_date", "end_date", "price_category_code"),)
+        unique_together = (("network", "price_category_code"),)
 
     def __str__(self):
         return "{}".format(self.price_category_code)
 
 class NetworkPricingComponent(models.Model):
+    start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
+    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     price_component_code = models.CharField(max_length=25, verbose_name="Price Component Code")
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
     delivery_price = models.DecimalField(max_digits=12, decimal_places=6, blank=True, null=True, verbose_name="Delivery price")
