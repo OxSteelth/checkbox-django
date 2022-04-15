@@ -65,6 +65,8 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
     inlines = [NetworkPricingComponentInlines,]
     list_display = (
         'price_category_code',
+        'start_date',
+        'end_date',
         'network',
         )
     list_filter = ('network',)
