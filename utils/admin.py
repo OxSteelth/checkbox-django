@@ -94,11 +94,34 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingCategoryResource
     inlines = [NetworkPricingComponentInlines,]
     list_display = (
-        'price_category_code',
         'network',
+        'price_category_code',
+        'components',
         )
     list_filter = ('network',)
-    search_fields = ['price_category_code']
+    search_fields = ['network','price_category_code']
+
+    def components(self, obj):
+        todays_date = datetime.datetime.today()
+        qs = NetworkPricingComponent.objects.filter(
+            price_category_code=obj.id,
+            start_date__lte=todays_date.date(),
+            end_date__gte=todays_date.date(),
+            )
+        active_components = len(qs)
+        qs = NetworkPricingComponent.objects.filter(
+            price_category_code=obj.id,
+            end_date__lte=todays_date.date(),
+            )
+        archived_components = len(qs)
+        qs = NetworkPricingComponent.objects.filter(
+            price_category_code=obj.id,
+            start_date__gte=todays_date.date(),
+            )
+        notified_components = len(qs)
+        return 'Active ( {} current / {} archived / {} notified )'.format(active_components, archived_components, notified_components) if (active_components + notified_components) > 0 else 'Legacy'
+
+    components.short_description = 'No. of active components'
 
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
