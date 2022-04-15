@@ -24,7 +24,7 @@ class NetworkPricingComponent(models.Model):
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
     delivery_price = models.DecimalField(max_digits=12, decimal_places=6, blank=True, null=True, verbose_name="Delivery price")
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
-    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, choices=[("I", "Import/Injection"),("E", "Export/Extraction")], verbose_name="Energy flow direction")
+    energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, choices=[("I", "Import/Injection"),("E", "Export/Extraction"),("","None")], verbose_name="Energy flow direction")
     unit_of_measure = models.CharField(max_length=25, blank=True, null=True, verbose_name="Unit of Measure")
 
     class Meta:
