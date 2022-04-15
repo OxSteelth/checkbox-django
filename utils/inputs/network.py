@@ -115,26 +115,26 @@ def s_eiep1(billing_month, billing_year, network, file_status):
             When(reading_type_c__gt = 0, then=Value('E')), default=Value('A'), output_field=CharField()
         ),
         unit_quantity = Case(
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PEAK', then='peak'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='OFPK', then='ofpk'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='24UC', then='unit'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='AICO', then='unit'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='INJT', then='injt'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='FIXD', then=1),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='PEAK', then='peak'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='OFPK', then='ofpk'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='24UC', then='unit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='AICO', then='unit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='INJT', then='injt'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='FIXD', then=1),
 
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SNIT', then='snit'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SMPD', then='smpd'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SEPD', then='sepd'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='SOPD', then='sopd'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WNIT', then='wnit'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WMPD', then='wmpd'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WEPD', then='wepd'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='WOPD', then='wopd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='SNIT', then='snit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='SMPD', then='smpd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='SEPD', then='sepd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='SOPD', then='sopd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='WNIT', then='wnit'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='WMPD', then='wmpd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='WEPD', then='wepd'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='WOPD', then='wopd'),
 
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='CTRL', then='ctrl'),
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='DEFT', then='deft'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='CTRL', then='ctrl'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='DEFT', then='deft'),
 
-            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code='PWRF', then='pwrf'),
+            When(icp_identifier__price_category_code__networkpricingcomponent__price_component_code__contains='PWRF', then='pwrf'),
 
             # ADD COMMERCIAL PRICING COMPONENT CODES: CAPY, DAMD, DEXA, SLDI, DMND, TMMP, TMCP
             # Done: PWRF,
@@ -166,7 +166,7 @@ def s_eiep1(billing_month, billing_year, network, file_status):
         df['period'] = df.apply(lambda x: [min(int(x['rcc_period'].strip(ext) or 25), 24) for ext in REGISTER_CONTENT_CODES if x['rcc_period'].startswith(ext)][0] if x['fixed_variable']=='V' else '', axis=1)
         df['report_month'] = pd.to_datetime(df['end_date']).dt.strftime('%Y%m')
         df['consumer_no'] = df['customer_no']
-        df['price_component_code'] = df.apply(lambda x: str(x.price_category_code) + '-' + str(x.price_component_code),axis=1)
+        df['price_component_code'] = df.apply(lambda x: str(x.price_component_code), axis=1)
         df.insert(0, 'detail_record_type', value='DET')
         df.insert(3, 'price_cat_code', value='')
         df.insert(9, 'spare', value='')

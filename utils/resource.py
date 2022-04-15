@@ -101,8 +101,8 @@ class NetworkPricingCategoryResource(resources.ModelResource):
         model = NetworkPricingCategory
         exclude = ('id',)
         import_id_fields = ('network',
-            # 'start_date',
-            # 'end_date',
+            'start_date',
+            'end_date',
             'price_category_code',
             )
         clean_model_instances = True
