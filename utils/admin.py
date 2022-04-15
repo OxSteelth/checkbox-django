@@ -28,16 +28,16 @@ class EffectiveNetworkComponentsFilter(SimpleListFilter):
         todays_date = datetime.datetime.today()
         if self.value()=='Current':
             return queryset.distinct().filter(
-                price_category_code__networkpricingcomponent__start_date__lte=todays_date.date(),
-                price_category_code__networkpricingcomponent__end_date__gte=todays_date.date(),
+                start_date__lte=todays_date.date(),
+                end_date__gte=todays_date.date(),
                 )
         elif self.value()=='Legacy':
             return queryset.distinct().filter(
-                Q(price_category_code__networkpricingcomponent__end_date__lte=todays_date.date()),
+                Q(end_date__lte=todays_date.date()),
                 )
         elif self.value()=='Notified':
             return queryset.distinct().filter(
-                Q(price_category_code__networkpricingcomponent__start_date__gte=todays_date.date()),
+                Q(start_date__gte=todays_date.date()),
                 )
 
 
@@ -60,8 +60,6 @@ class ActiveRetailPlanFilter(SimpleListFilter):
         if not self.value():
             return queryset
         if self.value():
-            # print(self.value())
-            # Get customers with first and last name match
             return queryset.distinct().filter(
                 active=self.value(),)
 
@@ -83,8 +81,6 @@ class ActiveRetailComponentFilter(SimpleListFilter):
         if not self.value():
             return queryset
         if self.value():
-            # print(self.value())
-            # Get customers with first and last name match
             return queryset.distinct().filter(
                 customer_category__active=self.value(),)
 
@@ -107,10 +103,10 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
-    list_display = ("price_component_code", "start_date", "end_date", "price_category_code", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
-    list_filter = (EffectiveNetworkComponentsFilter, 'price_category_code','fixed_variable',"energy_flow_direction","unit_of_measure",)
+    list_display = ("price_category_code", "price_component_code", "start_date", "end_date", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
+    list_filter = (EffectiveNetworkComponentsFilter, 'fixed_variable',"energy_flow_direction","unit_of_measure",)
     autocomplete_fields = ['price_category_code']
-    search_fields = ['price_component_code']
+    search_fields = ['price_category_code__price_category_code','price_component_code']
     date_hierarchy = "start_date"
 
 # Retail price plan configurations

@@ -84,8 +84,8 @@ def s_eiep1(billing_month, billing_year, network, file_status):
         from_datetime__month=billing_month,
         icp_identifier__price_category_code__network=network,
         # filter by effective network prices, based on billing month and year ->
-        # icp_identifier__price_category_code__start_date__lte=som_date,       # filter by network prices with effective start date before (or at) start of billing period
-        # icp_identifier__price_category_code__end_date__gte=eom_date,       # filter by network prices with effective end date after (or at) end of billing period 
+        icp_identifier__price_category_code__networkpricingcomponent__start_date__lte=som_date,       # filter by network prices with effective start date before (or at) start of billing period
+        icp_identifier__price_category_code__networkpricingcomponent__end_date__gte=eom_date,       # filter by network prices with effective end date after (or at) end of billing period 
         )
 
     # Aggregate sums for each Pricing Category Code
