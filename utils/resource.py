@@ -89,11 +89,20 @@ class LossCategoryCodesResource(resources.ModelResource):
 # NETWORK PRICING
 
 class NetworkPricingCategoryResource(resources.ModelResource):
-
+    start_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
+    end_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
     class Meta:
         model = NetworkPricingCategory
         exclude = ('id',)
         import_id_fields = ('network',
+            'start_date',
+            'end_date',
             'price_category_code',
             )
         clean_model_instances = True

@@ -14,6 +14,7 @@ class NetworkPricingCategory(models.Model):
 
     class Meta:
         verbose_name_plural = "Network Prices"
+        unique_together = (("network", "start_date", "end_date", "price_category_code"),)
 
     def __str__(self):
         return "{}".format(self.price_category_code)
@@ -28,6 +29,7 @@ class NetworkPricingComponent(models.Model):
 
     class Meta:
         verbose_name_plural = "Network Price Components"
+        unique_together = (("price_category_code", "price_component_code"),)
 
     def __str__(self):
         return "{}".format(self.price_component_code)

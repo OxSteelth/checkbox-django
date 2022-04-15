@@ -75,8 +75,8 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
-    list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable",)
-    list_filter = ('price_category_code','fixed_variable')
+    list_display = ("price_component_code", "price_category_code", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
+    list_filter = ('price_category_code','fixed_variable',"energy_flow_direction","unit_of_measure",)
     autocomplete_fields = ['price_category_code']
     search_fields = ['price_component_code']
 
