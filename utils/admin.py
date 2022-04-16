@@ -140,11 +140,18 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
 @admin.register(NetworkPricingComponent)
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
-    list_display = ("price_category_code", "price_component_code", "start_date", "end_date", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",)
+    list_display = ("price_category_code", "price_component_code", "start_date", "end_date", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",'active',)
     list_filter = (EffectiveNetworkComponentsFilter, 'fixed_variable',"energy_flow_direction","unit_of_measure",)
     autocomplete_fields = ['price_category_code']
     search_fields = ['price_category_code__price_category_code','price_component_code']
     date_hierarchy = "start_date"
+
+    def active(self, obj):
+        todays_date = datetime.datetime.today()
+        return True if all([obj.start_date <= todays_date.date(), obj.end_date >= todays_date.date()])  else False
+
+    active.boolean = True
+    active.short_description = 'Active / Non-Active'
 
 # Retail price plan configurations
 
