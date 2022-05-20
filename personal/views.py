@@ -278,6 +278,16 @@ def index(request):
 
     return render(request, 'personal/main.html', context)
 
+def about(request):
+
+    context = {
+        'seo_title': 'Tensor NZ | NZ\'s new independently-owned, digital power company for your home or business',
+        'seo_description': 'NZ\'s best digital power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to connect with what matters.',
+        }
+
+    return render(request, 'personal/about.html', context)
+
+
 def home(request):
 
     context = {

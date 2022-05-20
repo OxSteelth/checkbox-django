@@ -138,6 +138,9 @@
 				</div>
 			</li>
 			<li class="nav-item">
+				<a class="nav-link" href="{% url 'about'%}">About us</a>
+			</li>
+			<li class="nav-item">
 				<a class="nav-link" href='/prices/'>Prices</a>
 			</li>
 			<li class="nav-item">
@@ -148,34 +151,29 @@
 				Consumer
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+					{% if user|has_group:"customer" %}
+					<a class="dropdown-item px-lg-3" href='/account/'>Account</a>
+					{% endif %}
 					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">Outages</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">Complaints</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">T&C's</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">Privacy policy</a>
 				</div>
 			</li>
-			{% if user|has_group:"customer" %}
-			<li class="nav-item">
-				<a class="nav-link" href='/account/'>Account</a>
-			</li>
-			{% endif %}
 			<li class="nav-item">
 				<a class="nav-link" href="{% url 'join'%}">Sign up</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'about'%}">About us</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link" href="{% url 'contact'%}">Contact us</a>
 			</li>
 			</ul>
-			<ul class="navbar-nav ml-auto mt-4 mt-lg-0">
+			{% comment %} <ul class="navbar-nav ml-auto mt-4 mt-lg-0">
 				{% if user.is_authenticated %}
 					<li class="nav-item"><a href="{% url 'logout'%}">Logout</a><span class="mr-2">/</span>{{ user.first_name }}</li>
 				{% else %}
 					<li class="nav-item"><a href="{% url 'login'%}">Login</a></li>
 				{% endif %}
-			</ul>
+			</ul> {% endcomment %}
 		</div>
 	</nav>
 </div>

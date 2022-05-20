@@ -10,12 +10,10 @@
 
                 <div class="col-md-4 my-5" style="text-align: left;">
         			<p><a href='/'>Why us?</a></p>
+                    <p><a href='/about/'>About us</a></p>
         			<p><a href="{% url 'home'%}">Residential</a></p>
         			<p><a href="{% url 'business'%}">Business</a></p>
                     <p><a href='/prices/'>Prices</a></p>
-                    <p><a href="{% url 'join'%}">Sign up</a></p>
-                    <p><a href="{% url 'contact'%}">Contact us</a></p>
-
                 </div>
 
                 <div class="col-md-4 my-5" style="text-align: left;">
@@ -25,11 +23,8 @@
 				    <p><a href='/blog/'>Blog</a></p>
 			        <p><a href='/outages/'>Outages</a></p>
                     <p><a href='/complaints/'>Complaints</a></p>
-                    <p><a href='/about/'>About us</a></p>
-                    <p>Email: <a href="https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=info@tensor.co.nz" 
-                        target="_blank" rel="noopener noreferrer">info@tensor.co.nz</a></p>
-                    <p>Address: <a href="https://goo.gl/maps/TVeMD6dzbo7V732UA">30 Pollen Street, Grey Lynn, Ponsonby</a></p>
-                    
+                    <p><a href="{% url 'join'%}">Sign up</a></p>
+                    <p><a href="{% url 'contact'%}">Contact us</a></p>
                 </div>
 
 
@@ -40,6 +35,11 @@
                         <a href="https://linkedin.com/company/tensornz" target="_blank"><i class="fab fa-linkedin-in fa-lg mx-1" style="color:#fff;"></i></a>
                         <a href="https://www.instagram.com/tensornzl/" target="_blank"><i class="fab fa-instagram fa-lg mx-1" style="color:#fff;"></i></a>
                         <a href="https://github.com/tensornz" target="_blank"><i class="fab fa-github fa-lg mx-1" style="color:#fff;"></i></a>
+                    </div>
+                    <div class="pt-3 small-stuff">
+                        <p>E: <a href="https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=info@tensor.co.nz" 
+                            target="_blank" rel="noopener noreferrer">info@tensor.co.nz</a></p>
+                        <p>A: <a href="https://goo.gl/maps/TVeMD6dzbo7V732UA" target="_blank">30 Pollen Street, Grey Lynn, Auckland 1021</a></p>
                     </div>
                 </div>
 
