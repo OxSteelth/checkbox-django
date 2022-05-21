@@ -1,5 +1,6 @@
 {% extends "personal/header.html" %}
 
+{% load static %}
 {% block headerjs %}
 
 <!-- Hotjar Tracking Code for https://www.tensor.co.nz -->
@@ -27,10 +28,13 @@
         </div>
     </div>
     <div class="row p-3">
-        <div class="col-md-6">
-            <p>Tensor NZ provides you with choice, simplicity and innovation where energy, data and technology meet. We’re dedicated to customer and user experience, by tapping into data, technology and innovation to expand the traditional retailer service offering. When you sign up with Tensor, you know you’ll be getting a first-class, digital-first service. Our proprietary technology is built and completely owned by us – so when you sign up, you can rest assured that your data is safe and secure on our private network. </p>
+        <div class="col-md-6 pb-5">
+            <p>Tensor NZ provides you with choice, simplicity and innovation where energy, data and technology meet. We’re dedicated to customer and user experience, by tapping into data, technology and innovation to expand the traditional retailer service offering.</p>
+            <p>When you sign up with Tensor, you know you’ll be getting a first-class, digital-first service. Our proprietary technology is built and completely owned by us – so when you sign up, you can rest assured that your data is safe and secure on our private network. </p>
             <p>We provide customised options for you and your needs – whether it’s for your business, rental property, or family home. Whatever stage of life you’re in – whether you're moving to a new place, buying a property, or starting a business – we can talk through our range of options to find the right price and package for you.</p>
-            <br>
+        </div>
+        <div class="col-md-6">
+            <a href="/"><img class="img-fluid rounded mb-4 mb-lg-0 grayscale-1" src="{% static 'img/hero-business.png' %}" alt="Tensor NZ - choice, simplicity and innovation"></a>
         </div>
     </div>
 
