@@ -73,6 +73,7 @@
                 </a>
                 <p>{{post.subtitle}}</p>
                 <p>Posted on {{post.pub_date | date:"l, j F Y"}}</p>
+                <a href="/blog/{{post.slug}}">View more</a>
               </div>
 
               {% if post.image and forloop.counter|divisibleby:2 %}
