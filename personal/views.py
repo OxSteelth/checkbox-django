@@ -301,8 +301,8 @@ def home(request):
 def business(request):
 
     context = {
-        'seo_title': 'Power for your business | Business Power | Tensor NZ',
-        'seo_description': 'Power by Tensor for your business. Start your new business with a power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        'seo_title': 'Power for your business | Tensor NZ',
+        'seo_description': 'Commercial power by Tensor. Start your new business with a power company you can rely on. A brighter, smarter, digitally-focused power company.',
         }
 
     return render(request, 'personal/business.html', context)
@@ -311,7 +311,7 @@ def prices(request):
 
     context = {
         'seo_title': 'Prices and Rates | Tensor NZ',
-        'seo_description': 'Power by Tensor. Switch to a more affordable and fair digital power company for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to start making connections that matter.',
+        'seo_description': 'Switch now to a more trusted and innovative power company. Experience a first-class, digital-first service that works hard for your home or business.',
         }
 
     return render(request, 'personal/prices.html', context)
