@@ -292,7 +292,7 @@ def home(request):
 
     context = {
         'seo_title': 'Power for your home | Residential Power | Tensor NZ',
-        'seo_description': 'Residential power by Tensor. Start your new home journey with a digital power company you can rely on. We provide you with choice, simplicity and innovation where energy, data and technology meet. Join us now to make a connection that matters.',
+        'seo_description': 'A Smarter Energy Future For You And Your Home. We provide customers with smarter power, and a quality of service that we can be proud of, so you can spend more time on the things that matter.',
         }
 
     return render(request, 'personal/home.html', context)
