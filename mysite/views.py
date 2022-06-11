@@ -38,18 +38,20 @@ def notification_context(request):
 
 def seo_attr(request):
 
+    # Enter default meta tags here - used if no specific meta tags are provided for individual pages/views
+
     return {
-        'seo_title': 'Tensor NZ: Your new digital power company in NZ',
+        'seo_title': 'Tensor NZ: A First-Class, Digital-First NZ Power Company',
         'seo_keywords': 'best power company, power compare, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
-        'seo_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
+        'seo_description': 'Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
-        'og_title': 'Tensor NZ: Your new digital power company in NZ',
-        'og_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
+        'og_title': 'Tensor NZ: A First-Class, Digital-First NZ Power Company',
+        'og_description': 'Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
-        'twitter_title': 'Tensor NZ: Your new digital power company in NZ',
-        'twitter_description': 'Power by Tensor. Your new digital power company. Get more affordable and fair power for your home, business, or both. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
+        'twitter_title': 'Tensor NZ: A First-Class, Digital-First NZ Power Company',
+        'twitter_description': 'Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
     }
 
 
