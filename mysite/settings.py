@@ -58,8 +58,7 @@ DEBUG = False
 
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = (
-    'http://localhost:8080',
-    'http://localhost:4200',
+    'http://localhost:3000',
     'http://127.0.0.1:8000',
     'http://checkbox-frontend.s3-website-ap-southeast-2.amazonaws.com',
     'https://dhbsb84u4z6f3.cloudfront.net',
