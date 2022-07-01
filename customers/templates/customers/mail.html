@@ -96,7 +96,7 @@
       <h3>Checking your account</h3>
       <p>Your physical address is {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
       <p>Your ICP for this address is {{ icp }} and your customer number is {{ customer_no }}.</p>
-      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan. You can now login to our website using your username {{ user }}, with the temporary password {{ password }}.
+      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan. You can now login to your account <a href="https://www.tensor.co.nz/accounts/login/" target="_blank">here</a> using your username {{ user }}, with the temporary password {{ password }}. Once logged in, your account information can be found <a href="https://www.tensor.co.nz/account/" target="_blank">here</a>.
       <p>Please change your temporary password to something you can remember at your earliest opportunity.</p>
     </div>
 
