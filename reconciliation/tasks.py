@@ -229,6 +229,126 @@ def create_eiep_files(month, year, file_status):
 
 	return task_result
 
+def send_rmsubmission(month, year, comment):
+
+	send_result = {}
+	# 1	Send HHRVOLS
+	ref = comment
+
+	qs = HHRVols.objects(
+		month=month,
+		year=year,
+	)
+
+	all_fields = [f.name for f in HHRVols._meta.get_fields()]
+
+	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+	df = pd.DataFrame(list(qs_file), dtype=str)
+	df['date'] = pd.to_datetime(df['date'])
+	billing_month = min(df['date']).month
+	billing_year = min(df['date']).year
+	df['date'] = df['date'].dt.strftime('%d/%m/%Y')
+
+	data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+
+	s_filename = trader + '_' + 'E' + '_' + \
+		'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+	if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
+		send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
+		qs.delete()     # Delete the selected file(s)
+	else:
+		send_result['HHRVols'] = result
+
+
+	# 2 Send ICPDAYS  
+	ref = comment
+	qs = ICPDays.objects(
+		month=month,
+		year=year,
+	)
+
+	all_fields = [f.name for f in ICPDays._meta.get_fields()]
+	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+	df = pd.DataFrame(list(qs_file), dtype=str)
+
+	data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+
+	s_filename = trader + '_' + 'E' + '_' + \
+		'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+	if result[s_filename][1].decode("utf-8")=='100%':
+		send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
+		qs.delete()     # Delete the selected file(s)
+	else:
+		send_result['ICPDays'] = result
+
+	# 3 Send BILLED
+	ref = comment
+	qs = Billed.objects(
+		month=month,
+		year=year,
+	)
+
+	all_fields = [f.name for f in Billed._meta.get_fields()]
+	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+	df = pd.DataFrame(list(qs_file), dtype=str)
+
+	data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
+
+	s_filename = trader + '_' + 'E' + '_' + \
+		'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+	if result[s_filename][1].decode("utf-8")=='100%':
+		send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
+		qs.delete()     # Delete the selected file(s)
+	else:
+		send_result['Billed'] = result
+
+	# 4	HHRAggr
+	ref = comment
+	qs = HHRAggr.objects(
+		month=month,
+		year=year,
+	)
+
+	all_fields = [f.name for f in HHRAggr._meta.get_fields()]
+	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+
+	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+	df = pd.DataFrame(list(qs_file), dtype=str)
+
+	data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+
+	s_filename = trader + '_' + 'E' + '_' + \
+		'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+	if result[s_filename][1].decode("utf-8")=='100%':
+		send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
+		qs.delete()     # Delete the selected file(s)
+	else:
+		send_result['HHRAggr'] = result
+
+	# End of models
+
+	return send_result
+
+
 # PERIODIC TASKS
 @app.task
 def get_from_rm():
@@ -377,7 +497,28 @@ def revision_submissions():
 			result['eiep'][y] = network_result
 
 		except Exception as e:
-			result['error'] = {}
-			result['error'][y] = str(e)
+			result['ErrorType'] = {}
+			result['ErrorType'][y] = str(e)
+
+	return result
+
+@app.task
+def send_revisions():
+	result = {}
+
+	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
+
+		month = int(x.month)
+		year = int(x.year)
+		r_value = y.split(',')[0]
+		period = y.split(',')[1]
+
+		try:
+			result['RM'] = {}
+			result['RM'][y] = send_rmsubmission(month, year, r_value + ' revision')
+
+		except Exception as e:
+			result['ErrorType'] = {}
+			result['ErrorType'][y] = str(e)
 
 	return result
