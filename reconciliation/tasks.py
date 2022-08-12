@@ -462,13 +462,13 @@ def month_end():
 			result['eiep'] = network_result
 
 		except Exception as e:
-			result['error'] = {}
-			result['error']['reconciliation'] = str(e)
+			result['ErrType'] = {}
+			result['ErrType']['reconciliation'] = str(e)
 			raise
 
 	else:
-		result['error'] = {}
-		result['error']['billing'] = str('Could not run reconciliation. Failed to raise invoices')
+		result['ErrType'] = {}
+		result['ErrType']['billing'] = str('Could not run reconciliation. Failed to raise invoices')
 
 	return result
 
@@ -494,8 +494,8 @@ def revision_submissions():
 			result['eiep'][y] = network_result
 
 		except Exception as e:
-			result['ErrorType'] = {}
-			result['ErrorType'][y] = str(e)
+			result['ErrType'] = {}
+			result['ErrType'][y] = str(e)
 			raise
 
 	return result
@@ -513,12 +513,12 @@ def send_revisions():
 
 		try:
 			run_result = send_rm(month, year, r_value + ' revision')
-			result['RM'] = {}
-			result['RM'][str(y)] = str(run_result)
+			result = {}
+			result[str(y)] = str(run_result)
 
 		except Exception as e:
-			result['ErrorType'] = {}
-			result['ErrorType'][str(y)] = str(e)
+			result['ErrType'] = {}
+			result['ErrType'][str(y)] = str(e)
 			raise
 
 	return result
