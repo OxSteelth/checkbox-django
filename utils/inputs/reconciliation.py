@@ -22,15 +22,10 @@ from tablib import Dataset
 from utils.inputs.credentials import *
 from utils.inputs.xerorequests import *
 
-# for testing
-host_rm = 'sftpuat.energy.nzx.com'
-user_rm = 'tttlsftp'
-pw_rm = r'2!d_"tD7,[V&'
-
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-# host_rm = 'sftp1.energy.nzx.com'
-# user_rm = 'tttlsftp'
-# pw_rm = r'"P-Y(>4,U$ib'
+host_rm = 'sftp1.energy.nzx.com'
+user_rm = 'tttlsftp'
+pw_rm = r'"P-Y(>4,U$ib'
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
 
