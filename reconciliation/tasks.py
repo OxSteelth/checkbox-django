@@ -266,7 +266,7 @@ def send_rm(month, year, comment):
 	# 2 Send ICPDAYS  
 	ref = comment
 	qs = ICPDays.objects.filter(
-		consumption_period=(str(month).zfill(2) + '/' + year),
+		consumption_period=(str(month).zfill(2) + '/' + str(year)),
 	)
 
 	all_fields = [f.name for f in ICPDays._meta.get_fields()]
@@ -292,7 +292,7 @@ def send_rm(month, year, comment):
 	# 3 Send BILLED
 	ref = comment
 	qs = Billed.objects.filter(
-		consumption_period=(str(month).zfill(2) + '/' + year),
+		consumption_period=(str(month).zfill(2) + '/' + str(year)),
 	)
 
 	all_fields = [f.name for f in Billed._meta.get_fields()]
@@ -318,7 +318,7 @@ def send_rm(month, year, comment):
 	# 4	HHRAggr
 	ref = comment
 	qs = HHRAggr.objects.filter(
-		consumption_period = (str(month).zfill(2) + '/' + year),
+		consumption_period = (str(month).zfill(2) + '/' + str(year)),
 	)
 
 	all_fields = [f.name for f in HHRAggr._meta.get_fields()]
@@ -464,6 +464,7 @@ def month_end():
 		except Exception as e:
 			result['error'] = {}
 			result['error']['reconciliation'] = str(e)
+			raise
 
 	else:
 		result['error'] = {}
@@ -495,6 +496,7 @@ def revision_submissions():
 		except Exception as e:
 			result['ErrorType'] = {}
 			result['ErrorType'][y] = str(e)
+			raise
 
 	return result
 
