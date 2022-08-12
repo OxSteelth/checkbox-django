@@ -510,11 +510,13 @@ def send_revisions():
 		period = y.split(',')[1]
 
 		try:
+			run_result = send_rm(month, year, r_value + ' revision')
 			result['RM'] = {}
-			result['RM'][y] = send_rm(month, year, r_value + ' revision')
+			result['RM'][str(y)] = str(run_result)
 
 		except Exception as e:
 			result['ErrorType'] = {}
-			result['ErrorType'][y] = str(e)
+			result['ErrorType'][str(y)] = str(e)
+			raise
 
 	return result
