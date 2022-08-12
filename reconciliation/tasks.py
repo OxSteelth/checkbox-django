@@ -236,8 +236,8 @@ def send_rm(month, year, comment):
 	ref = comment
 
 	qs = HHRVols.objects.filter(
-		month=month,
-		year=year,
+		date__month=month,
+		date__year=year,
 	)
 
 	all_fields = [f.name for f in HHRVols._meta.get_fields()]
@@ -266,8 +266,7 @@ def send_rm(month, year, comment):
 	# 2 Send ICPDAYS  
 	ref = comment
 	qs = ICPDays.objects.filter(
-		month=month,
-		year=year,
+		consumption_period=(str(month).zfill(2) + '/' + year),
 	)
 
 	all_fields = [f.name for f in ICPDays._meta.get_fields()]
@@ -293,8 +292,7 @@ def send_rm(month, year, comment):
 	# 3 Send BILLED
 	ref = comment
 	qs = Billed.objects.filter(
-		month=month,
-		year=year,
+		consumption_period=(str(month).zfill(2) + '/' + year),
 	)
 
 	all_fields = [f.name for f in Billed._meta.get_fields()]
@@ -320,8 +318,7 @@ def send_rm(month, year, comment):
 	# 4	HHRAggr
 	ref = comment
 	qs = HHRAggr.objects.filter(
-		month=month,
-		year=year,
+		consumption_period = (str(month).zfill(2) + '/' + year),
 	)
 
 	all_fields = [f.name for f in HHRAggr._meta.get_fields()]
