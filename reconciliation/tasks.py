@@ -229,13 +229,13 @@ def create_eiep_files(month, year, file_status):
 
 	return task_result
 
-def send_rmsubmission(month, year, comment):
+def send_rm(month, year, comment):
 
 	send_result = {}
 	# 1	Send HHRVOLS
 	ref = comment
 
-	qs = HHRVols.objects(
+	qs = HHRVols.objects.filter(
 		month=month,
 		year=year,
 	)
@@ -265,7 +265,7 @@ def send_rmsubmission(month, year, comment):
 
 	# 2 Send ICPDAYS  
 	ref = comment
-	qs = ICPDays.objects(
+	qs = ICPDays.objects.filter(
 		month=month,
 		year=year,
 	)
@@ -292,7 +292,7 @@ def send_rmsubmission(month, year, comment):
 
 	# 3 Send BILLED
 	ref = comment
-	qs = Billed.objects(
+	qs = Billed.objects.filter(
 		month=month,
 		year=year,
 	)
@@ -319,7 +319,7 @@ def send_rmsubmission(month, year, comment):
 
 	# 4	HHRAggr
 	ref = comment
-	qs = HHRAggr.objects(
+	qs = HHRAggr.objects.filter(
 		month=month,
 		year=year,
 	)
@@ -474,7 +474,6 @@ def month_end():
 
 	return result
 
-
 @app.task
 def revision_submissions():
 	# (1) Creates revision submission files for RM, (2) creation of EIEP files for Network Operators for corresponding Revision Months
@@ -515,7 +514,7 @@ def send_revisions():
 
 		try:
 			result['RM'] = {}
-			result['RM'][y] = send_rmsubmission(month, year, r_value + ' revision')
+			result['RM'][y] = send_rm(month, year, r_value + ' revision')
 
 		except Exception as e:
 			result['ErrorType'] = {}
