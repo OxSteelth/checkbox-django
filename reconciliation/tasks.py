@@ -473,7 +473,7 @@ def month_end():
 	return result
 
 @app.task
-def revision_submissions():
+def create_revisions():
 	# (1) Creates revision submission files for RM, (2) creation of EIEP files for Network Operators for corresponding Revision Months
 	# R1, R3, R7, R14 - provided to RM by 4PM on 13th business day each month, to network operators between 13th business day of current month and 5PM on 5th business day of following month
 	result = {}
@@ -513,12 +513,11 @@ def send_revisions():
 
 		try:
 			run_result = send_rm(month, year, r_value + ' revision')
-			result = {}
-			result[str(y)] = str(run_result)
+			result[y] = run_result
 
 		except Exception as e:
 			result['ErrType'] = {}
-			result['ErrType'][str(y)] = str(e)
+			result['ErrType'][y] = str(e)
 			raise
 
 	return result
