@@ -14,7 +14,7 @@ from utils.inputs.network import *
 from utils.inputs.credentials import *
 
 from django.db.models import Sum, Min, Max, Case, When
-from django.db.models.functions import TruncDate
+from django.db.models.functions import TruncDate, TruncMonth
 from django.db.models.functions.datetime import ExtractDay
 from django.db.models.fields import DecimalField
 
@@ -345,6 +345,73 @@ def send_rm(month, year, comment):
 
 	return send_result
 
+def send_eiep(month, year, network):
+	send_result = {}
+
+	# Send EIEP1 to Registry
+	qs = EIEP1.objects.filter(
+		start_date__month=month,
+		start_date__year=year,
+		network_participant=network,
+	)
+
+	# Retrieve fields in order of intended output
+	all_fields = [
+		[f.name for f in EIEP1._meta.get_fields()][1],
+		'icp_identifier__icp_identifier']
+	all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+	qs.order_by('-report_month',)
+
+	qs_file = qs.values_list(*all_fields)
+	df = pd.DataFrame(list(qs_file), dtype=str)
+
+	# Formatting date and meter_read_status columns 
+	for i in range(2,4):
+		df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+		df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+
+	# Header record
+	ts = datetime.datetime.now()
+	billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
+	billing_month = billing_cycle.month
+	billing_year = billing_cycle.year
+
+	file_type = 'ICPMMRM'
+	eiep_version = 11.1
+	sender = trader
+	sent_on_behalf = trader
+	recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
+	report_run_date_hdr = ts.strftime("%d/%m/%Y")
+	report_run_date_fn = ts.strftime("%Y%m%d")
+	report_run_time = ts.strftime('%H:%M:%S')
+	unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+	detail_records = len(qs.values_list('detail_record_type', flat=True))
+	report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+	report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+	report_month = str(billing_year) + str(billing_month).zfill(2)
+	utility_type = 'E'     # E, electricity
+	file_status = 'R'
+
+	hdr = ['HDR',
+		file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
+		report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+		report_month, utility_type, file_status
+		]
+
+	# Creating data object
+	data = df.values.tolist()
+	data.insert(0, hdr)
+
+	# Constructing filename and upload
+	s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+		file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+
+	# Send to SFTP
+	upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+	send_result['EIEP1'] = "Sent {} records to Registry via SFTP".format(qs.count())
+	qs.delete()     # delete records after sending
+
+	return send_result
 
 # PERIODIC TASKS
 @app.task
@@ -513,7 +580,15 @@ def send_revisions():
 
 		try:
 			run_result = send_rm(month, year, r_value + ' revision')
-			result[y] = run_result
+			result['RM, ' + y] = run_result
+
+			for code, name in NETWORK_CODES:
+				customer_count = Customers.objects.filter(network=code).count()
+				if customer_count > 0:
+					run_result = send_eiep(month=month, year=year, network=code)
+					result[code + ', ' + y] = run_result
+				else:
+					pass
 
 		except Exception as e:
 			result['ErrType'] = {}
