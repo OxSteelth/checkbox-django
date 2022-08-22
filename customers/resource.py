@@ -110,12 +110,12 @@ class RegisterReadsResource(resources.ModelResource):
     def before_import_row(self, row, **kwargs):
         try:
             # Check if row is monotonically increasing
-            p_row = RegisterReads.objects.get(
+            p_row = RegisterReads.objects.filter(
                 icp_identifier__icp_identifier=str(row['icp_identifier']),
                 meter_serial_number=str(row['meter_serial_number']),
                 register_number=int(row['register_number']),
                 energy_flow_direction=str(row['energy_flow_direction']),
-                stoptime=row['stoptime'] + pd.DateOffset(-1))
+                stoptime=row['stoptime'] + pd.DateOffset(-1)).latest('timestamp')
 
             if (float(row['value']) < float(p_row.value)):
                 raise ValidationError('Not monotonic')

@@ -652,7 +652,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
 
                 def secondFunc():
                     # If no midnight read available, use Register Reads
-                    exante_obj = RegisterReads.objects.get(
+                    exante_obj = RegisterReads.objects.filter(
                         timestamp__year=(i.from_datetime - pd.DateOffset(days=1)).year,
                         timestamp__month=(i.from_datetime - pd.DateOffset(days=1)).month,
                         timestamp__day=(i.from_datetime - pd.DateOffset(days=1)).day,
@@ -663,9 +663,9 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                         logical_channel=i.logical_channel,
                         rcc_period=i.rcc_period,
                         energy_flow_direction=i.energy_flow_direction,
-                        )
+                        ).latest('timestamp')
 
-                    expost_obj = RegisterReads.objects.get(
+                    expost_obj = RegisterReads.objects.filter(
                         timestamp__year=(i.from_datetime + pd.DateOffset(days=1)).year,
                         timestamp__month=(i.from_datetime + pd.DateOffset(days=1)).month,
                         timestamp__day=(i.from_datetime + pd.DateOffset(days=1)).day,
@@ -676,7 +676,7 @@ class MissingHalfHourReadsAdmin(admin.ModelAdmin):
                         logical_channel=i.logical_channel,
                         rcc_period=i.rcc_period,
                         energy_flow_direction=i.energy_flow_direction,
-                        )
+                        ).latest('timestamp')
 
                     daily_change = (float(expost_obj.value) - float(exante_obj.value)) / 2
 
