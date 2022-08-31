@@ -53,11 +53,11 @@ REGION_CHOICES = [
     (WestCoast, "West Coast"),
 ]
 
-anzic_path = os.path.join(os.path.dirname(__file__), "anzsic.txt")
+anzsic_path = os.path.join(os.path.dirname(__file__), r'StaticDataTableANZSIC Codes20220831175640.csv')
 
-df = pd.read_csv(anzic_path, header=None, dtype=str)
-ANZSIC_TYPE_CHOICES = [tuple(x) for x in df.to_numpy()]
-
+df = pd.read_csv(anzsic_path, header=0, dtype=str)
+ANZSIC_TYPE_CHOICES = [tuple([x, str(x) + ' - ' + str(y)]) for x,y in df.iloc[:,:2].to_numpy()]
+ANZSIC_TYPE_CHOICES = sorted(ANZSIC_TYPE_CHOICES, key=lambda x: x[0])
 
 AA = "AA"
 CO = "CO"
