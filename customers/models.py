@@ -118,7 +118,7 @@ class Customers(models.Model):
     address_postcode = models.DecimalField(max_digits=4, decimal_places=0, blank=True, null=True, verbose_name="Address postcode")
     address_region = models.CharField(max_length=20, choices=REGION_CHOICES, verbose_name="Address region")
     
-    anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, blank=True, default='000000', verbose_name="ANZSIC code")
+    anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000', verbose_name="ANZSIC code")
     
     # Metering fields
     mep = models.CharField(max_length=4, choices=MEP_CODES, verbose_name="MEP code")
