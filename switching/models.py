@@ -1,6 +1,6 @@
 from django.db import models
 from utils.inputs.choices import *
-
+from utils.models import *
 
 class RegistryNotifications(models.Model):
     date_received = models.DateTimeField()
@@ -54,7 +54,7 @@ class NTSwitch(models.Model):
     switch_type = models.CharField(max_length=30, choices=NT_RESPONSE_CHOICES, default="TR")
     proposed_profiles = models.CharField(max_length=25, default="HHR")
     
-    proposed_anzsic = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000')
+    proposed_anzsic = models.ForeignKey(ANZSICCodes, on_delete=models.PROTECT, null=True, blank=True)
     user_reference = models.CharField(max_length=32, blank=True, null=True)
 
     class Meta:

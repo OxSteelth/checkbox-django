@@ -30,7 +30,7 @@ class NewCustomerSignUp(models.Model):
     # user enters
     company = models.CharField(max_length=100, null=True, blank=True, verbose_name="Company name")
     nzbn = models.CharField(max_length=13, null=True, blank=True, verbose_name="New Zealand Business Number")
-    industry = models.CharField(max_length=7, choices=ANZSIC_TYPE_CHOICES, null=True, blank=True, default='000000', verbose_name="ANZSIC code")
+    industry = models.ForeignKey(ANZSICCodes, on_delete=models.PROTECT, null=True, blank=True)
 
     phone = models.CharField(max_length=30, verbose_name="Phone or mobile")
     new_connection = models.BooleanField(choices=TRUE_FALSE_CHOICES)
