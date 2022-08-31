@@ -124,3 +124,17 @@ class RegisterContentCodes(models.Model):
 
     def __str__(self):
         return "{}".format(self.code_value)
+
+    
+class ANZSICCodes(models.Model):
+    code_value = models.CharField(max_length=7, verbose_name="Code value")
+    description = models.CharField(max_length=4, verbose_name="Description")
+    start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
+    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
+    discontinued = models.CharField(max_length=1, blank=True, null=True, verbose_name="Discontinued")
+
+    class Meta:
+        verbose_name_plural = "Static Data / ANZSIC codes"
+
+    def __str__(self):
+        return "{}".format(self.code_value)

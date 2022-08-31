@@ -84,6 +84,24 @@ class LossCategoryCodesResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
+# class ANZSICCodesResource(resources.ModelResource):
+#     start_date = fields.Field(column_name='start_date',
+#                 attribute='start_date',
+#                 widget=DateWidget("%d/%m/%Y"),
+#                 saves_null_values=True)
+#     end_date = fields.Field(column_name='start_date',
+#                 attribute='start_date',
+#                 widget=DateWidget("%d/%m/%Y"),
+#                 saves_null_values=True)
+
+#     class Meta:
+#         model = ANZSICCodes
+#         exclude = ('id',)
+#         import_id_fields = ('code_value','start_date','end_date',)
+#         clean_model_instances = True
+#         skip_unchanged = True
+#         report_skipped = True
+
 
 
 # NETWORK PRICING
