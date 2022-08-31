@@ -254,4 +254,8 @@ class RegisterContentCodesAdmin(ImportExportModelAdmin):
 class ANZSICCodesAdmin(ImportExportModelAdmin):
     resource_class = ANZSICCodesResource
     list_display = ('code_value','start_date','description',)
+    search_fields = [
+        'code_value',
+        'description',
+        ]
 

@@ -256,7 +256,7 @@ class RsIcpListResource(resources.ModelResource):
             'profiles',
             'mep',
             'unm_flag',
-            'anzsic__anzsic',
+            'anzsic__code_value',
             'ami_flag',
             'highest_metering_category',
             'meter_channel_count',

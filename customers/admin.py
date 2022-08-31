@@ -209,7 +209,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         )
     list_filter = ('active','customer_profile','icp_identifier','address_suburb')
     search_fields = ['customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
-    autocomplete_fields = ['customer_category']
+    autocomplete_fields = ['customer_category','anzsic']
     date_hierarchy = 'start_date'
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
 

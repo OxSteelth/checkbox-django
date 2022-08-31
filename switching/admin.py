@@ -79,6 +79,7 @@ class NTSwitchAdmin(admin.ModelAdmin):
     list_display = ('id', 'icp_identifier', 'property_name', 'transfer_date', 'switch_type', 'proposed_profiles', 'user_reference')
     list_filter = ('icp_identifier',)
     actions = ['export','send']
+    autocomplete_fields = ['proposed_anzsic']
 
     def export(self, request, queryset):
             
