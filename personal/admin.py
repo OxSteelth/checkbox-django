@@ -18,7 +18,7 @@ class NewCustomerSignUpAdmin(VersionAdmin, ImportExportActionModelAdmin):
     date_hierarchy = 'proposed_transfer_date'
     list_filter = ('switch_type',)
     actions = ImportExportActionModelAdmin.actions + ['send_email']
-    autocomplete_fields = ['industry']
+    autocomplete_fields = ['proposed_plan','industry']
 
     def send_email(self, request, queryset):
 
