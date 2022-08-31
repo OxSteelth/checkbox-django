@@ -127,8 +127,8 @@ class RegisterContentCodes(models.Model):
 
     
 class ANZSICCodes(models.Model):
-    code_value = models.CharField(max_length=7, verbose_name="Code value")
-    description = models.CharField(max_length=120, verbose_name="Description")
+    code_value = models.CharField(blank=True, null=True, max_length=7, verbose_name="Code value")
+    description = models.CharField(blank=True, null=True, max_length=120, verbose_name="Description")
     start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
     end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     discontinued = models.CharField(max_length=1, blank=True, null=True, verbose_name="Discontinued")
