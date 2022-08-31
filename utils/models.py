@@ -137,4 +137,4 @@ class ANZSICCodes(models.Model):
         verbose_name_plural = "Static Data / ANZSIC codes"
 
     def __str__(self):
-        return "{}".format(self.code_value)
+        return "{} - {}".format(self.code_value, self.description)
