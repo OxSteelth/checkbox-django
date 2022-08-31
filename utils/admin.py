@@ -250,8 +250,8 @@ class RegisterContentCodesAdmin(ImportExportModelAdmin):
     resource_class = RegisterContentCodesResource
     list_display = ('code_value','start_date','description',)
 
-# @admin.register(ANZSICCodes)
-# class ANZSICCodesAdmin(ImportExportModelAdmin):
-#     resource_class = ANZSICCodesResource
-#     list_display = ('code_value','start_date','description',)
+@admin.register(ANZSICCodes)
+class ANZSICCodesAdmin(ImportExportModelAdmin):
+    resource_class = ANZSICCodesResource
+    list_display = ('code_value','start_date','description',)
 
