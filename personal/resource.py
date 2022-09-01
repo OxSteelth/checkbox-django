@@ -22,7 +22,7 @@ class NewCustomerSignUpResource(resources.ModelResource):
                         saves_null_values=True)
     from_datetime = fields.Field(column_name='proposed_transfer_date',
                         attribute='proposed_transfer_date',
-                        widget=DateTimeWidget(),
+                        widget=DateWidget(),
                         saves_null_values=True)
     class Meta:
         model = NewCustomerSignUp
