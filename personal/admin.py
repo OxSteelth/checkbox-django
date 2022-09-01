@@ -7,10 +7,12 @@ from django.core.mail import EmailMessage, BadHeaderError
 from django.template.loader import get_template
 from django.http import HttpResponse
 from reversion.admin import VersionAdmin
+from .resource import NewCustomerSignUpResource
 
 # Register your models here.
 @admin.register(NewCustomerSignUp)
 class NewCustomerSignUpAdmin(VersionAdmin, ImportExportActionModelAdmin):
+    resource_class = NewCustomerSignUpResource
     readonly_fields = ('id',)
     fields = [x.name for x in NewCustomerSignUp._meta.get_fields()]
     list_display = ('id','firstname', 'lastname', 'email',
