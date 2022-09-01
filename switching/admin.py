@@ -76,7 +76,7 @@ class RegistryNotificationsAdmin(ImportExportModelAdmin):
 
 @admin.register(NTSwitch)
 class NTSwitchAdmin(admin.ModelAdmin):
-    list_display = ('id', 'icp_identifier', 'property_name', 'transfer_date', 'switch_type', 'proposed_profiles', 'user_reference')
+    list_display = ('icp_identifier', 'property_name', 'transfer_date', 'switch_type', 'proposed_profiles', 'user_reference')
     list_filter = ('icp_identifier',)
     actions = ['export','send']
     autocomplete_fields = ['proposed_anzsic']
@@ -97,6 +97,9 @@ class NTSwitchAdmin(admin.ModelAdmin):
 
                 qs = queryset
                 all_fields = [f.name for f in NTSwitch._meta.get_fields()]
+                for i, n in enumerate(all_fields):
+                    if n == 'proposed_anzsic':
+                        all_fields[i] = 'proposed_anzsic__code_value'
 
                 # Set up data
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
@@ -147,6 +150,9 @@ class NTSwitchAdmin(admin.ModelAdmin):
 
                     qs = queryset
                     all_fields = [f.name for f in NTSwitch._meta.get_fields()]
+                    for i, n in enumerate(all_fields):
+                        if n == 'proposed_anzsic':
+                            all_fields[i] = 'proposed_anzsic__code_value'
 
                     # Set up data
                     qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
