@@ -30,7 +30,7 @@ from utils.inputs.credentials import trader
 import requests
 import re
 import time, datetime
-from django.db.models import Sum, Avg
+from django.db.models import Sum, Avg, Q
 import gocardless_pro
 import stripe
 
@@ -135,14 +135,14 @@ def check_icp(request):
             else: break
         
         if result=='OK':
-
             # get customer plan info
             try:
                 customer_plan = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
-                    networkcategory=customer_category['DistributorPriceCategoryCode'],
-                    mepcode=customer_category['MeteringEquipmentProviderParticipantID'],
-                    poc=customer_category['POC'],
-                    active=True,
+                    Q(networkcategory=customer_category['DistributorPriceCategoryCode']) &
+                    Q(mepcode=customer_category['MeteringEquipmentProviderParticipantID']) &
+                    Q(poc=customer_category['POC']) &
+                    Q(active=True) &
+                    ~Q(customer_category__contains='Y.'),    # exclude all fixed year plans, 1Y, 2Y, 3Y
                 )
                 customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
                     customer_category__customer_category=customer_plan,
@@ -601,10 +601,11 @@ def signup(request):
     try:
         # Get list of matching retail price plans for customer
         proposed_plan = RetailPricePlan.objects.get(
-            networkcategory=planCategory['DistributorPriceCategoryCode'],
-            mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-            poc=planCategory['POC'],
-            active=True,
+            Q(networkcategory=planCategory['DistributorPriceCategoryCode']) &
+            Q(mepcode=planCategory['MeteringEquipmentProviderParticipantID']) &
+            Q(poc=planCategory['POC']) &
+            Q(active=True) &
+            ~Q(customer_category__contains='Y.')    # exclude all fixed year plans, 1Y, 2Y, 3Y
         )
         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
             customer_category__customer_category=proposed_plan,
