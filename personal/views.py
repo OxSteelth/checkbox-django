@@ -142,7 +142,7 @@ def check_icp(request):
                     Q(mepcode=customer_category['MeteringEquipmentProviderParticipantID']) &
                     Q(poc=customer_category['POC']) &
                     Q(active=True) &
-                    ~Q(customer_category__contains='Y.'),    # exclude all fixed year plans, 1Y, 2Y, 3Y
+                    ~Q(customer_category__contains='Y'),    # exclude all fixed year plans, 1Y, 2Y, 3Y
                 )
                 customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
                     customer_category__customer_category=customer_plan,
@@ -605,7 +605,7 @@ def signup(request):
             Q(mepcode=planCategory['MeteringEquipmentProviderParticipantID']) &
             Q(poc=planCategory['POC']) &
             Q(active=True) &
-            ~Q(customer_category__contains='Y.')    # exclude all fixed year plans, 1Y, 2Y, 3Y
+            ~Q(customer_category__contains='Y')    # exclude all fixed year plans, 1Y, 2Y, 3Y
         )
         customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
             customer_category__customer_category=proposed_plan,
