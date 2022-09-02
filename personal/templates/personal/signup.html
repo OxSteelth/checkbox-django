@@ -98,18 +98,29 @@
 $("#register").submit(function(event){
     event.preventDefault(); // cancel submit
 
-    var pre = document.getElementById('pre');
+    // Raise alert if no price plan is selected
+    var e = document.getElementById("id_proposed_plan").value;
+    let priceMsg = "Please select your price plan above";
+    if (e===""){
+        alertify.alert(' Tensor NZ ', priceMsg , function(){  });
+        return false;
+    } else {
 
-    alertify.confirm(pre, function (e) {
-        if (e) {
-            // user clicked "ok"
-            var el = document.getElementById("buttonSpinner");
-            el.classList.remove("d-none");
-            $("#register")[0].submit(); // submit form skipping jQuery bound handler
-        } else {
-            // user clicked "cancel" Do Nothing
-        }
-    }).set({title:"Disclaimer"}).set({labels:{ok:'Accept', cancel: 'Decline'}, padding: false});
+        var pre = document.getElementById('pre');
+
+        alertify.confirm(pre, function (e) {
+            if (e) {
+                // user clicked "ok"
+                var el = document.getElementById("buttonSpinner");
+                el.classList.remove("d-none");
+                $("#register")[0].submit(); // submit form skipping jQuery bound handler
+            } else {
+                // user clicked "cancel" Do Nothing
+            }
+        }).set({title:"Disclaimer"}).set({labels:{ok:'Accept', cancel: 'Decline'}, padding: false});
+        
+    }
+
 });
 </script>
 
@@ -172,7 +183,7 @@ $("#register").submit(function(event){
             </div>
         </div>
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-12">
                 <div class="align-items-center">
 
                     <div class="col-md-auto pb-3">
@@ -185,30 +196,61 @@ $("#register").submit(function(event){
 
                 </div>
 
-                {% if variablecharge != None or fixedcharge != None %}
                 <div class="align-items-center">
 
                     <div class="col-md-auto">
                         <h5 class="pb-3">What you'll pay</h5>
-                        <p>You'll pay ${{ variablecharge |floatformat:"-4" }} per kWh for what you use</p>
-                        <p>Plus a fixed cost of ${{ fixedcharge |floatformat:"-4" }} per day</p>
+                        <div class="row" id="rates">
+
+                            {% if pricing_options != None %}
+                                {% for key, value in pricing_options.items|dictsort:0 %}
+                                <div class="col-md-4 py-2">
+                                    <div class="card">
+                                        <div class="card-body">
+
+                                            {% if '1Y' in key %}
+                                                <h5 class="card-title">Fixed 1-year</h5>
+                                            {% elif '2Y' in key %}
+                                                <h5 class="card-title">Fixed 2-years</h5>
+                                            {% elif '3Y' in key %}
+                                                <h5 class="card-title">Fixed 3-years</h5>
+                                            {% else %}
+                                                <h5 class="card-title">Open term monthly</h5>
+                                            {% endif %}
+
+                                            {% if value.variable != None or value.fixed != None %}
+                                                <p>You'll pay ${{ value.variable |floatformat:"-4" }} per kWh for what you use</p>
+                                                <p>Plus a fixed cost of ${{ value.fixed |floatformat:"-4" }} per day</p>
+                                            {% else %}
+                                                <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                            {% endif %}
+
+                                            <input type="radio" id="{{ key }}" name="rate" value="{{ key }}">
+                                            <label for="{{ key }}" class="c-green">Choose</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+
+                            {% else %}
+                                <div class="col-md-5 py-2">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                        </div>
                     </div>
                 </div>
-                {% else %}
-                <div class="align-items-center">
 
-                    <div class="col-md-auto">
-                        <h4 class="pb-3">What you'll pay</h4>
-                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
-                    </div>
-                </div>
-                {% endif %}
-
-                <div id="priceInfo" class="py-5 col-md-auto">
+                <div id="priceInfo" class="py-5 col-md-8">
                     <p>The details:</p>
                     <ul>
                         <li>The prices above are exclusive of GST, as of today, for the property you selected.</li>
-                        <li>It is based on our open term variable pricing plan. We offer fixed pricing plans too - if you'd like to know more, you can contact us using our online chat, contact form (<a href="/contact/" target="_blank">here</a>), or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.</li>
+                        <li>If you'd like to know more about any of our plans, you can contact us using our online chat, contact form (<a href="/contact/" target="_blank">here</a>), or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.</li>
                         <li>Our standard terms and conditions for electricity supply can be found <a href="/legals/terms/" target="_blank">here</a>.</li>
                         <li>Our privacy policy can be found <a href="/legals/privacy/" target="_blank">here</a>.</li>
                     </ul>

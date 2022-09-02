@@ -80,4 +80,16 @@ $(document).ready(function() {
 
     });
 
+    // Set the hidden proposed price plan equal to radio button selected
+    $('input[name=rate]:radio').change(function(e) {
+        let value = e.target.value.trim()
+        if (value != null) {
+
+            var a = $('#id_proposed_plan option').filter(function () {return $(this).html() == value;}).val()
+            $("#id_proposed_plan").val(a);
+
+        }
+        
+    });
+
 });

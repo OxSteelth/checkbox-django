@@ -600,27 +600,38 @@ def signup(request):
 
     try:
         # Get list of matching retail price plans for customer
-        proposed_plan = RetailPricePlan.objects.get(
-            Q(networkcategory=planCategory['DistributorPriceCategoryCode']) &
-            Q(mepcode=planCategory['MeteringEquipmentProviderParticipantID']) &
-            Q(poc=planCategory['POC']) &
-            Q(active=True) &
-            ~Q(customer_category__contains='Y')    # exclude all fixed year plans, 1Y, 2Y, 3Y
+        proposed_plan = RetailPricePlan.objects.filter(
+            networkcategory=planCategory['DistributorPriceCategoryCode'],
+            mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
+            poc=planCategory['POC'],
+            active=True,
         )
-        customerquote = list(RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-            customer_category__customer_category=proposed_plan,
-        ))
 
-        fixd_con, vari_kwh = [item for item in customerquote if 'CON' in item][0][1], [item for item in customerquote if 'KWH' in item][0][1]
+        pricing_options = {}
+        for i in [i.customer_category for i in proposed_plan]:
+            pricing_options[i] = {}
+
+            customerquote = RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
+                customer_category__customer_category=i,
+                )
+
+            fixd_con = [item for item in customerquote if 'CON' in item][0][1]
+            vari_kwh = [item for item in customerquote if 'KWH' in item][0][1]
+
+            pricing_options[i] = {
+                'fixed': fixd_con,
+                'variable': vari_kwh
+            }
+
+        pricing_options = None if len(pricing_options)==0 else pricing_options
+
     except (IndexError, RetailPricePlan.DoesNotExist):
-        proposed_plan = None
-        fixd_con, vari_kwh = None, None
+        pricing_options = None
 
     if request.method == 'GET':
         form = NewCustomerSignUpForm(initial={
             'icp_identifier': customericp,
             'address': property_name,
-            'proposed_plan': proposed_plan,
             })
     elif request.method == 'POST':
         form = NewCustomerSignUpForm(request.POST)
@@ -659,9 +670,7 @@ def signup(request):
     context = {
         'property_name': property_name,
         'icp': customericp,
-        'proposed_plan': proposed_plan,
-        'fixedcharge': fixd_con,
-        'variablecharge': vari_kwh,
+        'pricing_options': pricing_options,
         'form': form,
         'seo_title': 'Sign Up | Tensor NZ',
         'seo_description': 'Switch to a more affordable and fair digital power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet.',
