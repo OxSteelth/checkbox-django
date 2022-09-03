@@ -207,7 +207,7 @@ $("#register").submit(function(event){
                                 <div class="col-md-4 py-2">
                                     <div class="card">
                                         <div class="card-body">
-
+                                        <label for="{{ key }}">
                                             {% if '1Y' in key %}
                                                 <h5 class="card-title">Fixed 1-year</h5>
                                             {% elif '2Y' in key %}
@@ -226,7 +226,8 @@ $("#register").submit(function(event){
                                             {% endif %}
 
                                             <input type="radio" id="{{ key }}" name="rate" value="{{ key }}">
-                                            <label for="{{ key }}" class="c-green">Choose</label>
+                                            <span class="c-green mx-1">Choose</span>
+                                        </label>
                                         </div>
                                     </div>
                                 </div>
