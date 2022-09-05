@@ -45,7 +45,7 @@ class CustomerProfile(models.Model):
     # contact information
     phone = models.CharField(max_length=30, verbose_name="Phone number")
     mobile = models.CharField(max_length=30, blank=True, verbose_name="Mobile number")
-    email = models.CharField(max_length=30, verbose_name="Email")
+    email = models.CharField(max_length=52, verbose_name="Email")
     # Billing address details
     billing_address_unit = models.CharField(max_length=20, blank=True, null=True, verbose_name="Address unit")
     billing_address_number = models.CharField(max_length=25, blank=True, null=True, verbose_name="Address number")
