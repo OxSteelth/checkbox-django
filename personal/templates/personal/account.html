@@ -98,8 +98,8 @@
 
   <div class="container">
       <div class="row">
-          <div class="col-md-4">
-                <h1 class="">Your account</h1>
+          <div class="col-md-6">
+                <h1 class="">Manage your account</h1>
                 <h5>This page includes all of your account information and the usage data for your property.</h5>
                 <div class="row justify-content-start p-3 py-5">
                     <a href="#accountinfo" class="btn btn-outline-secondary">Check your account here</a>
@@ -170,35 +170,41 @@
     </div>
 </div>
 
-{% if account.MTD_KWH or account.avgdailykwh %}
-<div class="container fade-up">
-    <div class="row text-md-center justify-content-center">
-      <div class="col-md-8 py-md-3">
-        <h4 class="py-3">Your recent power usage</h4>
-        <h5>You're currently using about {{ account.avgdailykwh }} kwh per day</h5>
-        <p>You have used about ${{ account.MTD_KWH }} in {{ account.currentMth}}.</p>
-      </div>
-    </div>
-    <div class="row text-md-center justify-content-md-center justify-content-left">
-      <div class="col-md-8">
-        <div class="chart-container" style="position: relative; margin:0; padding:0; height:40vh; width:auto;">
-          <canvas id="myChart"></canvas>
+<div class="py-5">
+  {% if account.MTD_KWH or account.avgdailykwh %}
+  <div class="container fade-up">
+      <div class="row text-md-center justify-content-center">
+        <div class="col-md-8 py-md-3">
+          <h4 class="py-3">Your recent power usage</h4>
+          <h5>You're currently using about {{ account.avgdailykwh }} kwh per day</h5>
+          <p>You have used about ${{ account.MTD_KWH }} in {{ account.currentMth}}.</p>
         </div>
       </div>
-    </div>
-</div>
-{% else %}
-<div class="container fade-up">
-    <div class="row text-md-center justify-content-center">
-      <div class="col-md-8 py-md-3">
-        <h5>Unfortunately your current power usage is not available.</h5>
+      <div class="row text-md-center justify-content-md-center justify-content-left">
+        <div class="col-md-8">
+          <div class="chart-container" style="position: relative; margin:0; padding:0; height:40vh; width:auto;">
+            <canvas id="myChart"></canvas>
+          </div>
+        </div>
       </div>
-    </div>
+  </div>
+  {% else %}
+  <div class="container fade-up">
+      <div class="row text-md-center justify-content-center">
+        <div class="col-md-8 py-md-3">
+          <h5>Unfortunately your current power usage is not available.</h5>
+        </div>
+      </div>
+  </div>
+  {% endif %}
 </div>
-{% endif %}
 
-
-
+<div class="container py-5 fade-left">
+  <div class="row p-3 justify-content-center justify-content-md-center">
+      <div class="col-1 line-default" >
+      </div>
+  </div>
+</div>
 
 
 {% endblock %}
