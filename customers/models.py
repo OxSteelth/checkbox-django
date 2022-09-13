@@ -163,10 +163,11 @@ class Customers(models.Model):
             self.start_date = self.start_date       # Keep start date
             self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
 
+        # Use Registry API to validate and populate fields
+        response = validate_customer(id=self.icp_identifier)
+        result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
+
         if self._state.adding:
-            # Use Registry API to validate and populate fields
-            response = validate_customer(id=self.icp_identifier)
-            result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
             if result=='OK':
                 # property address
                 self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
@@ -180,16 +181,29 @@ class Customers(models.Model):
                 self.address_postcode = data[0]['Address']['PhysicalAddressPostCode']
 
                 # Auto fill premises details
-                price_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code
                 self.network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
                 self.mep = category['MeteringEquipmentProviderParticipantID']
                 self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
                 self.loss_category_code = LossCategoryCodes.objects.filter(network=self.network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()                
                 self.poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=self.network,nsp_network=self.network)
-                self.customer_category = RetailPricePlan.objects.get(network=self.network, networkcategory=price_code, mepcode=self.mep, poc=category['POC'], active=True)
                 self.last_validated_at = datetime.date.today()  # Log validation checks on customer account
+
             else:
                 raise ValidationError('Failed Registry validation. Please check the ICP details.')
+
+        # Checking customer is eligible for selected plan
+        eligible_plans = list(RetailPricePlan.objects.filter(
+            network=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network,
+            networkcategory=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code,
+            mepcode=category['MeteringEquipmentProviderParticipantID'],
+            poc=category['POC'],
+            active=True).values_list('customer_category', flat=True))
+        if str(self.customer_category) not in eligible_plans:
+            raise ValidationError('Failed validation. Please check selected plan.')
+        else:
+            print(self.customer_category)
+            print(eligible_plans)
+            self.customer_category = self.customer_category
 
         super(Customers, self).save(*args, **kwargs)
 
