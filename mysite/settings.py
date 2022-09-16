@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     'nested_admin',
     'crispy_forms',
     'ckeditor',
+    'ckeditor_uploader',
     'captcha',
     'rest_framework',
     'corsheaders',
@@ -280,3 +281,5 @@ CKEDITOR_CONFIGS = {
         'toolbar': 'full',
     },
 }
+CKEDITOR_IMAGE_BACKEND = "pillow"
+CKEDITOR_UPLOAD_PATH = "uploads/"
