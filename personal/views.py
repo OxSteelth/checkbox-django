@@ -66,7 +66,7 @@ def property_lookup(request):
                 )
 
         properties = {}
-        for x in property_choices:
+        for i, x in enumerate(property_choices):
             property_name = property_title(
                     unit=x['Address']['PhysicalAddressUnit'],
                     number=x['Address']['PhysicalAddressNumber'],
@@ -74,14 +74,19 @@ def property_lookup(request):
                     suburb=x['Address']['PhysicalAddressSuburb'],
                     region=x['Address']['PhysicalAddressRegion'],
                     property_desc=x['Address']['PropertyNameOrDescription'])
-
+           
             property_name += ', ' + x['ICPIdentifier']
             
-            properties[x['ICPIdentifier']] = property_name
+            properties[i] = {
+                "InstallationControlPoint": x['ICPIdentifier'],
+                "PropertyName": property_name
+                }
 
-        properties = [(i, properties[i]) for i in properties]
-      
-        res = Response(properties)
+        properties = {
+            "PropertyList": properties
+            }
+
+        res = Response(properties)        
 
         return res
 
