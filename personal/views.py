@@ -34,7 +34,8 @@ from django.db.models import Sum, Avg, Q
 import gocardless_pro
 import stripe
 
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .serializers import HalfHourReadsSerializer, RetailPriceComponentSerializer, UserSerializer
 
@@ -50,71 +51,37 @@ class UserView(APIView):
 
 
 @api_view(['GET', 'POST'])
-def property_search(request):
+@permission_classes([AllowAny])     # Maybe restrict using tokens?
+def property_lookup(request):
 
     if request.method == 'POST':
 
-        print(request.data['place']['address_components'])
+        property_choices = address_lookup(
+                    address = request.data['address'],
+                    street_number = request.data['street_number'],
+                    street_name = request.data['street_name'],
+                    suburb = request.data['suburb'],
+                    city = request.data['city'],
+                    region = request.data['region']
+                )
 
-        formatted_address = request.data['place']['formatted_address']
-        street_number = request.data['place']['address_components'][0]['long_name']
-        route = request.data['place']['address_components'][1]['long_name']
-        sublocality_level_1 = request.data['place']['address_components'][2]['long_name']
-        locality = request.data['place']['address_components'][3]['long_name']
-        administrative_area_level_1 = request.data['place']['address_components'][4]['long_name']
-        # country = request.data['place']['address_components'][5]['long_name']
-        # postal_code = request.data['place']['address_components'][6]['long_name']
+        properties = {}
+        for x in property_choices:
+            property_name = property_title(
+                    unit=x['Address']['PhysicalAddressUnit'],
+                    number=x['Address']['PhysicalAddressNumber'],
+                    street=x['Address']['PhysicalAddressStreet'],
+                    suburb=x['Address']['PhysicalAddressSuburb'],
+                    region=x['Address']['PhysicalAddressRegion'],
+                    property_desc=x['Address']['PropertyNameOrDescription'])
 
-        try:
-            # if street # could not be found, get street # from 'address' field as first digits
-            if street_number=='':
-                unitNumber = [str(s) for s in formatted_address.split(' ')][0]
-                unitNumber = unitNumber.split('/')[-1]
-                unitNumber = unitNumber.split('-')[-1]
-                street_number = [s for s in unitNumber if s.isdigit()][0]
-
-            elif street_number!='':
-                street_number = street_number
+            property_name += ', ' + x['ICPIdentifier']
             
-            # if suburb doesn't exist, just search for street # and name in city=='AUCKLAND'
-            if sublocality_level_1=='':
-                suburb = ''
-                city = 'AUCKLAND'
-                region = ''
-                
-            # if suburb exists and it isn't incorrectly set to AUCKLAND, do normal search
-            elif all([sublocality_level_1!='', sublocality_level_1.upper()!='AUCKLAND']):
-                suburb = sublocality_level_1
-                city = administrative_area_level_1 
-                region = locality
+            properties[x['ICPIdentifier']] = property_name
 
-            street_name = route
-
-            t_end = time.time() + 60 * 1        # 60 seconds timeout
-            while True and (time.time() < t_end):
-                property_choices = get_id_by_search(
-                    streetNumber=street_number,
-                    streetName=street_name,
-                    suburbOrTown=suburb,
-                    region=city)
-                if not property_choices:
-                    # if nothing is returned by Registry, just search for # and street name
-                    property_choices = get_id_by_search(
-                    streetNumber=street_number,
-                    streetName=street_name,
-                    suburbOrTown='',
-                    region='AUCKLAND')
-                if 'Code' in property_choices:
-                    # if 500 error is returned, try again, otherwise break loop
-                    if property_choices['Code']==500:
-                        print('error')
-                        continue
-                    else: break
-                else: break
-        except:
-            property_choices = None
+        properties = [(i, properties[i]) for i in properties]
       
-        res = Response(property_choices)
+        res = Response(properties)
 
         return res
 

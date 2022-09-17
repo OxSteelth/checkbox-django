@@ -28,7 +28,7 @@ urlpatterns = [
 
     # API views
     path('api/account_data/', views.AccountView.as_view(), name='account_data'),
-    path('api/property_search/', views.property_search, name='property_search'),
+    path('api/property_lookup/', views.property_lookup, name='property_lookup'),
     path('api/check_icp/', views.check_icp, name='check_icp'),
 
     path('api/token/', TokenObtainPairView.as_view()),
