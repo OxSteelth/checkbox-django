@@ -45,7 +45,7 @@
         <div class="col-md-8 text-md-left">
             <div class="pb-5">
                 <div class="py-3">
-                    <img alt="{{post.title}}" class="img-fluid" src="{{post.image.url}}" />
+                    {% if post.image %}<img alt="{{post.title}}" class="img-fluid" src="{{post.image.url}}" />{% else %}{% endif %}
                 </div>
                 {{post.body|safe}}
             </div>
