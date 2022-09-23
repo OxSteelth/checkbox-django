@@ -83,7 +83,7 @@ def property_lookup(request):
                 }
 
         properties = {
-            "PropertyList": properties
+            "PropertyList": [properties]
             }
 
         res = Response(properties)        
