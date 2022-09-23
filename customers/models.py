@@ -173,6 +173,8 @@ class Customers(models.Model):
         elif not (self.active) and (self.finalled_date==None):
             self.start_date = self.start_date       # Keep start date
             self.finalled_date = datetime.datetime.today().date()   # But set finalled date as date of inactive status
+        elif (self.active) and (self.start_date!=None):     # remove finalled date if customer is active
+            self.finalled_date = None
 
         # Use Registry API to validate and populate fields
         response = validate_customer(id=self.icp_identifier)
