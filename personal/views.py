@@ -37,7 +37,7 @@ import stripe
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from .serializers import HalfHourReadsSerializer, RetailPriceComponentSerializer, UserSerializer
+from .serializers import *
 
 # API views
 class UserView(APIView):
@@ -65,7 +65,7 @@ def property_lookup(request):
                     region = request.data['region']
                 )
 
-        properties = {}
+        properties_list = []
         for i, x in enumerate(property_choices):
             property_name = property_title(
                     unit=x['Address']['PhysicalAddressUnit'],
@@ -77,16 +77,14 @@ def property_lookup(request):
            
             property_name += ', ' + x['ICPIdentifier']
             
-            properties[i] = {
-                "InstallationControlPoint": x['ICPIdentifier'],
+            properties_list.append({
+                "ICPNo": x['ICPIdentifier'],
                 "PropertyName": property_name
-                }
+                })
 
-        properties = {
-            "PropertyList": [properties]
-            }
+        results = PropertyLookupSerializer(properties_list, many=True).data
 
-        res = Response(properties)        
+        res = Response(results)        
 
         return res
 

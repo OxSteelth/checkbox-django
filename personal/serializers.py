@@ -34,3 +34,8 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id','username','first_name','last_name','email','is_superuser','is_staff','is_active','date_joined',
         ]
+
+class PropertyLookupSerializer(serializers.Serializer):
+    """Your data serializer, define your fields here."""
+    ICPNo = serializers.CharField()
+    PropertyName = serializers.CharField()
