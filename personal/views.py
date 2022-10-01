@@ -84,66 +84,35 @@ def property_lookup(request):
 
         results = PropertyLookupSerializer(properties_list, many=True).data
 
-        res = Response(results)        
+        res = Response(results)
 
         return res
 
 @api_view(['GET', 'POST'])
-def check_icp(request):
+@permission_classes([AllowAny])     # Maybe restrict using tokens?
+def confirm_icp(request):
 
-    if request.method == 'POST':
+    customericp = request.data['confirmed_icp']
 
-        t_end = time.time() + 60 * 1
-        while True and (time.time() < t_end):
-            response = validate_customer(id=str(request.data['id']))
-            result, failed_conditions, customer_category, property_name, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
-                       
-            if 'Code' in data:
-                if data['Code']==500:
-                    continue
-                else: break
+    t_end = time.time() + 60 * 1
+    while True and (time.time() < t_end):
+        response = validate_customer(id=customericp)
+        result, failed_conditions, customerCategory, property_name, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
+        if 'Code' in data:
+            if data['Code']==500:
+                continue
             else: break
-        
-        if result=='OK':
-            # get customer plan info
-            try:
-                customer_plan = RetailPricePlan.objects.values_list('customer_category', flat=True).get(
-                    Q(networkcategory=customer_category['DistributorPriceCategoryCode']) &
-                    Q(mepcode=customer_category['MeteringEquipmentProviderParticipantID']) &
-                    Q(poc=customer_category['POC']) &
-                    Q(active=True) &
-                    ~Q(customer_category__contains='Y'),    # exclude all fixed year plans, 1Y, 2Y, 3Y
-                )
-                customer_price = RetailPriceComponent.objects.values(*['item_code','uom','rate']).filter(
-                    customer_category__customer_category=customer_plan,
-                )
-                serializer = RetailPriceComponentSerializer(customer_price, many=True)
+        else: break
+    
+    data = {
+        'Outcome': [result],
+        'FailedConditions': [failed_conditions],
+        'CustomerCategory': [customerCategory],
+        'PropertyName': [property_name],
+        'Data': [response['data']]
+        }
 
-                augmented_data = [{
-                    'result': result,
-                    'property_name': property_name,
-                    'registry_data': data,
-                    'retail_data': list(serializer.data),
-                }]
-
-                res = Response(augmented_data)
-
-            except (IndexError, RetailPricePlan.DoesNotExist) as e:
-                
-                res = Response(e)
-
-        elif (result == 'FAILED') or (result == 'ValidationFailed'):
-
-            augmented_data = list(data)
-
-            augmented_data = [{
-                    'result': result,
-                    'property_name': property_name,
-                    'registry_data': data,
-                    'retail_data': None,
-                }]
-            
-            res = Response(augmented_data)
+    res = Response(data)
 
     return res
 
