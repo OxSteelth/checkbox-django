@@ -138,6 +138,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
 
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
+    resource_class = CustomersResource
     readonly_fields=(
         'address_unit',
         'address_number',

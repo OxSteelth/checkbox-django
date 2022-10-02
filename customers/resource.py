@@ -14,6 +14,46 @@ class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
         else:
             raise ValueError(self.field+ " required")
 
+class CustomersResource(resources.ModelResource):
+    customer_profile = fields.Field(column_name='customer_profile',
+                        attribute='customer_profile',
+                        widget=ForeignkeyRequiredWidget(Customers, 'email'),
+                        saves_null_values=True)
+    start_date = fields.Field(column_name='start_date',
+                        attribute='start_date',
+                        widget=DateWidget(),
+                        saves_null_values=True)
+    finalled_date = fields.Field(column_name='finalled_date',
+                        attribute='finalled_date',
+                        widget=DateWidget(),
+                        saves_null_values=True)
+    anzsic = fields.Field(column_name='anzsic',
+                        attribute='anzsic',
+                        widget=ForeignkeyRequiredWidget(Customers, 'code_value'),
+                        saves_null_values=True)
+    customer_category = fields.Field(column_name='customer_category',
+                        attribute='customer_category',
+                        widget=ForeignkeyRequiredWidget(Customers, 'customer_category'),
+                        saves_null_values=False)
+    price_category_code = fields.Field(column_name='price_category_code',
+                        attribute='price_category_code',
+                        widget=ForeignkeyRequiredWidget(Customers, 'price_category_code'),
+                        saves_null_values=False)
+    poc = fields.Field(column_name='poc',
+                        attribute='poc',
+                        widget=ForeignkeyRequiredWidget(Customers, 'rgst_poc'),
+                        saves_null_values=False)
+    loss_category_code = fields.Field(column_name='loss_category_code',
+                        attribute='loss_category_code',
+                        widget=ForeignkeyRequiredWidget(Customers, 'loss_category_code'),
+                        saves_null_values=False)
+    last_validated_at = fields.Field(column_name='last_validated_at',
+                        attribute='last_validated_at',
+                        widget=DateWidget(),
+                        saves_null_values=False)
+    class Meta:
+        model = Customers
+
 
 class HalfHourReadsResource(resources.ModelResource):
     icp_identifier = fields.Field(column_name='icp_identifier',
