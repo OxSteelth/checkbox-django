@@ -123,8 +123,7 @@ class EIEP4(models.Model):
     surname = models.CharField(max_length=100, verbose_name="Customer surname") 
     first_name = models.CharField(max_length=100, blank=True, null=True, verbose_name="Customer first name")
     finalled_date = models.DateField(blank=True, null=True, verbose_name="Finalled date")
-    consumption_start_date = models.DateField(blank=True, null=True, verbose_name="Consumption month start date")
-    consumption_end_date = models.DateField(blank=True, null=True, verbose_name="Consumption month end date")
+    consumption_month = models.CharField(max_length=7, blank=True, null=True, verbose_name="Consumption period")
 
     class Meta:
         verbose_name_plural = "Requests / Customer Information, EIEP4"
