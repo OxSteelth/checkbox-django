@@ -508,11 +508,11 @@ class EIEP3Admin(ImportExportModelAdmin):
 @admin.register(EIEP4)
 class EIEP4Admin(ImportExportModelAdmin):
     resource_class = EIEP4Resource
-    list_display = ['icp_identifier','customer_no','customer_name','email','postal_free_form','event_date','disconnection_restriction','medical_restriction_type','finalled_date']
-    list_filter = (CustomerNameFilter,'event_date','finalled_date')
+    list_display = ['icp_identifier','customer_no','customer_name','email','postal_free_form','event_date','disconnection_restriction','medical_restriction_type','finalled_date', 'consumption_month',]
+    list_filter = (CustomerNameFilter,'event_date','finalled_date','consumption_month',)
     date_hierarchy = 'event_date'
     actions = ['export','send']
-    search_fields = ['icp_identifier','customer_no','customer_name','email',]
+    search_fields = ['icp_identifier','customer_no','customer_name','email','consumption_month',]
 
     def export(self, request, queryset):
         # Initial setup of data
@@ -530,7 +530,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                 qs = queryset
 
                 # Retrieve fields in order of intended output
-                all_fields = [f.name for f in EIEP4._meta.get_fields()][1:]
+                all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
                 all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
                 qs.order_by('-event_date',)
 
@@ -544,9 +544,9 @@ class EIEP4Admin(ImportExportModelAdmin):
 
                 # Header record
                 ts = datetime.now()
-                billing_cycle = list(qs.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
+                billing_month = int(billing_cycle.split('/')[0])
+                billing_year = int(billing_cycle.split('/')[1])
                 _, num_days = calendar.monthrange(billing_year, billing_month)
 
                 file_type = instance.file_type
@@ -560,8 +560,8 @@ class EIEP4Admin(ImportExportModelAdmin):
                 unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
                 detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-                report_period_start = report_period_start = min(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
-                report_period_end = max(list(qs.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
+                report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
+                report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
                 report_month = str(billing_year) + str(billing_month).zfill(2)
 
                 utility_type = 'E'     # E, electricity
@@ -617,7 +617,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                 qs = queryset
 
                 # Retrieve fields in order of intended output
-                all_fields = [f.name for f in EIEP4._meta.get_fields()][1:]
+                all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
                 all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
                 qs.order_by('-event_date',)
 
@@ -631,9 +631,9 @@ class EIEP4Admin(ImportExportModelAdmin):
 
                 # Header record
                 ts = datetime.now()
-                billing_cycle = list(qs_file.annotate(label=TruncMonth('event_date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
+                billing_month = int(billing_cycle.split('/')[0])
+                billing_year = int(billing_cycle.split('/')[1])
                 _, num_days = calendar.monthrange(billing_year, billing_month)
 
                 file_type = instance.file_type
@@ -647,8 +647,8 @@ class EIEP4Admin(ImportExportModelAdmin):
                 unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
                 detail_records = len(qs_file.values_list('detail_record_type', flat=True))
 
-                report_period_start = min(list(qs_file.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
-                report_period_end = max(list(qs_file.values_list('event_date', flat=True).distinct())).strftime("%d/%m/%Y")
+                report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
+                report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
                 report_month = str(billing_year) + str(billing_month).zfill(2)
 
                 utility_type = 'E'     # E, electricity

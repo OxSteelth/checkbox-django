@@ -84,5 +84,6 @@ class EIEP4Resource(resources.ModelResource):
             'event_date',
             'customer_no',
             'customer_name',
+            'consumption_month',
             )
         fields = [f.name for f in EIEP4._meta.get_fields()]

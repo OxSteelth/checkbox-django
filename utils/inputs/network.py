@@ -366,7 +366,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
             inc.insert(0, 'postal_box', value='')
             inc.insert(0, 'postal_address_country', value='New Zealand')
             inc.insert(0, 'consumer_no', value='')
-            inc = inc.assign(consumption_month=(str(billing_year) + str(billing_month).zfill(2)))
+            inc = inc.assign(consumption_month=(str(billing_month).zfill(2) + '/' + str(billing_year).zfill(2)))
 
             df = inc[cols]
         else:
@@ -396,7 +396,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
             replace.insert(0, 'postal_box', value='')
             replace.insert(0, 'postal_address_country', value='New Zealand')
             replace.insert(0, 'consumer_no', value='')
-            replace = replace.assign(consumption_month=(str(billing_year) + str(billing_month).zfill(2)))
+            replace = replace.assign(consumption_month=(str(billing_month).zfill(2) + '/' + str(billing_year).zfill(2)))
 
             df = replace[cols]
         else:
