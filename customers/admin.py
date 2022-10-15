@@ -329,7 +329,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','filename')
     date_hierarchy = 'from_datetime'
-    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','meter_serial_number','icp_identifier_id__active','reading_type',)
+    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type',)
     search_fields = [
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
@@ -375,7 +375,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read','filename')
     date_hierarchy = 'channel_total_at_datetime'
-    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','meter_serial_number','icp_identifier_id__active','channel_total_reading_type',)
+    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','channel_total_reading_type',)
     search_fields = [
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
@@ -422,7 +422,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
     list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'filename')
     date_hierarchy = 'timestamp'
-    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','meter_serial_number','icp_identifier_id__active','reading_type',)
+    list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type',)
     search_fields = [
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
