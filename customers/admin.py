@@ -61,6 +61,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
             'fields': (
                 'customer_no',
                 'user',
+                'customer_name',
                 ('customer_firstname',
                 'customer_middlename',
                 'customer_lastname'),
@@ -80,6 +81,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
     list_display = (
         'user',
         'customer_no',
+        'customer_name',
         'customer_firstname',
         'customer_lastname',
         'billing_address_unit',
@@ -87,8 +89,8 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'billing_address_street',
         'billing_address_suburb',
         )
-    list_filter = ('user','customer_no',)
-    search_fields = ['customer_no','customer_firstname','customer_middlename','customer_lastname',]
+    list_filter = ('user','customer_no','customer_name',)
+    search_fields = ['customer_no','customer_name','customer_firstname','customer_middlename','customer_lastname',]
     actions = ImportExportActionModelAdmin.actions + ['invoice']
 
     def invoice(self, request, queryset):
