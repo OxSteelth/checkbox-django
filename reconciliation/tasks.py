@@ -33,6 +33,7 @@ def raise_invoices(month, year, icp=[]):
 
 	# Preparing the invoice data
 	fields = [
+		'icp_identifier__customer_profile__customer_name',
 		'icp_identifier__customer_profile__customer_firstname',
 		'icp_identifier__customer_profile__customer_lastname',
 		'icp_identifier__icp_identifier',
@@ -80,7 +81,7 @@ def raise_invoices(month, year, icp=[]):
 	df = df.append(appendDf, ignore_index=True)
 	df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
 	df.reset_index(inplace=True)
-	df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_firstname'] + ' ' + x['customer_lastname']]), axis=1)
+	df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_name']]), axis=1)
 	df.insert(0,'Type','ACCREC')
 	df.insert(0,'Status','DRAFT')
 	df.insert(0,'Date', (datetime.datetime.today().date()))		# sets invoice date as 'today'

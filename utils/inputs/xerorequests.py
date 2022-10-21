@@ -243,7 +243,7 @@ def XeroRequestsContactList():
     df = df[['ContactID','Name','FirstName','LastName']].dropna()
     contactlist = df.values.tolist()
 
-    contactlist = {k[2]+' '+k[3]:k[0] for k in contactlist}
+    contactlist = {k[1]:k[0] for k in contactlist}
     
     return contactlist
 

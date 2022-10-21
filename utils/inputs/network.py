@@ -292,6 +292,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
 
     fields = [
                 'icp_identifier',
+                'customer_profile__customer_name',
                 'customer_profile__customer_title',
                 'customer_profile__customer_firstname',
                 'customer_profile__customer_lastname',
@@ -357,7 +358,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
         inc = pd.DataFrame(list(qs_inc))
 
         if len(inc) > 0:
-            inc['customer_name'] = (inc['customer_profile__customer_name']).str.strip()
+            inc['customer_name'] = inc.apply(lambda x: (x['customer_profile__customer_firstname'] + ' ' + x['customer_profile__customer_lastname']).str.strip() if x['customer_profile__customer_name']==None else x['customer_profile__customer_name'], axis=1)
 
             inc.insert(0, 'detail_record_type', value='DET')
             inc.insert(0, 'phone_number_work', value='')
@@ -387,7 +388,7 @@ def s_eiep4(billing_month, billing_year, network, file_status='I'):
         replace = pd.DataFrame(list(qs_replace))
 
         if len(replace) > 0:
-            replace['customer_name'] = (replace['customer_profile__customer_name']).str.strip()
+            replace['customer_name'] = replace.apply(lambda x: (x['customer_profile__customer_firstname'] + ' ' + x['customer_profile__customer_lastname']).strip() if x['customer_profile__customer_name']==None else x['customer_profile__customer_name'], axis=1)
 
             replace.insert(0, 'detail_record_type', value='DET')
             replace.insert(0, 'phone_number_work', value='')

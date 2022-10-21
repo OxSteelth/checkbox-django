@@ -42,6 +42,7 @@ class EIEP1Admin(ImportExportModelAdmin):
     search_fields = [
         'icp_identifier_id__icp_identifier',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
@@ -283,6 +284,7 @@ class EIEP3Admin(ImportExportModelAdmin):
     actions = ['export','send']
     search_fields = ['icp_identifier_id__icp_identifier',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',]
