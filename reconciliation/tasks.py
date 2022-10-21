@@ -1,3 +1,4 @@
+from numpy import NaN
 from mysite.celery import app
 from reconciliation.models import *
 from reconciliation.resource import *
@@ -74,13 +75,14 @@ def raise_invoices(month, year, icp=[]):
 		df.columns.values[i] = col_name
 
 	# Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
-	appendDf = df.groupby(['customer_firstname','customer_lastname','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
+	appendDf = df.groupby(['customer_name','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
 	appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
 	appendDf.reset_index(inplace=True)
 	df.insert(0,'AccountCode','200')
 	df = df.append(appendDf, ignore_index=True)
 	df = df.sort_values(['icp_identifier','Description'], ascending=[False,False])
 	df.reset_index(inplace=True)
+	# df['customer_name'] = df.apply(lambda x: str(x['customer_firstname'] + ' ' + x['customer_lastname']) if pd.isna(x['customer_name']) else str(x['customer_name']), axis=1)
 	df['ContactID'] = df.apply(lambda x: str(contactlist[x['customer_name']]), axis=1)
 	df.insert(0,'Type','ACCREC')
 	df.insert(0,'Status','DRAFT')

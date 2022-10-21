@@ -39,7 +39,7 @@ class CustomerProfile(models.Model):
     customer_no = models.CharField(max_length=8, unique=True)
     # profile information
     customer_title = customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
-    customer_name = models.CharField(max_length=75, blank=True, null=True, verbose_name="Customer name")
+    customer_name = models.CharField(max_length=75, unique=True, verbose_name="Customer name")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, null=True, verbose_name="Middle name")
     customer_lastname = models.CharField(max_length=75, blank=True, null=True, verbose_name="Last name")
