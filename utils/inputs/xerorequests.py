@@ -165,7 +165,7 @@ def XeroRequestsCustomers():
     qs = CustomerProfile.objects.all()
     # Construct data frame
     qs = qs.annotate(
-        Name=Concat('customer_name'),
+        Name='customer_name',
         # AddressLine1=Concat('billing_address_unit', Value(' '), 'billing_address_number', Value(' '), 'billing_address_street'),
         AddressLine1=Case(
             When(billing_address_unit__regex=r'^[0-9]{1,2}$', then=Concat(Value('Unit '), 'billing_address_unit', Value(', '), 'billing_address_number', Value(' '), 'billing_address_street')),
