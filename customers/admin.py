@@ -33,8 +33,8 @@ class CustomerNameFilter(SimpleListFilter):
 
     def lookups(self, request, model_admin):
         # This is where you create filter options; we have two:
-        ls_names = list(Customers.objects.all().values_list('customer_profile__customer_firstname','customer_profile__customer_lastname', 'customer_profile__customer_no'))
-        ls_names = [(i + '_' + j + '_' + x, j + ', ' + i + ' (' + x + ')') for i,j,x in ls_names]
+        ls_names = list(Customers.objects.all().values_list('customer_profile__customer_name', 'customer_profile__customer_no'))
+        ls_names = [(i + '_' + j , i + ', ' + ' (' + j + ')') for i,j in ls_names]
         ls_names = list(dict.fromkeys(ls_names))
         return ls_names
 
@@ -46,9 +46,8 @@ class CustomerNameFilter(SimpleListFilter):
             print(self.value())
             # Get customers with first and last name match
             return queryset.distinct().filter(
-                icp_identifier_id__customer_profile__customer_lastname=self.value().split('_')[1],
-                icp_identifier_id__customer_profile__customer_firstname=self.value().split('_')[0],
-                icp_identifier_id__customer_profile__customer_no=self.value().split('_')[2])
+                icp_identifier_id__customer_profile__customer_no=self.value().split('_')[1],
+                icp_identifier_id__customer_profile__customer_name=self.value().split('_')[0])
 
 # Register your models here.
 @admin.register(CustomerProfile)
@@ -89,8 +88,8 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'billing_address_street',
         'billing_address_suburb',
         )
-    list_filter = ('user','customer_no','customer_name',)
-    search_fields = ['customer_no','customer_name','customer_firstname','customer_middlename','customer_lastname',]
+    list_filter = ('billing_address_suburb','billing_address_region','user',)
+    search_fields = ['user__username','customer_no','customer_name','customer_firstname','customer_middlename','customer_lastname','billing_address_number','billing_address_street','billing_address_suburb','billing_address_region',]
     actions = ImportExportActionModelAdmin.actions + ['invoice']
 
     def invoice(self, request, queryset):
@@ -210,8 +209,8 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'customer_category',
         'daily_export',
         )
-    list_filter = ('active','customer_profile','icp_identifier','address_suburb')
-    search_fields = ['customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
+    list_filter = ('active','customer_profile','address_suburb')
+    search_fields = ['customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
     autocomplete_fields = ['customer_category','anzsic']
     date_hierarchy = 'start_date'
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
@@ -336,6 +335,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
@@ -382,6 +382,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
@@ -429,6 +430,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__icp_identifier',
         'meter_serial_number',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
@@ -471,8 +473,10 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     date_hierarchy = 'invoice_date'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
     search_fields = [
+        'invoice_number',
         'icp_identifier_id__icp_identifier',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
@@ -532,6 +536,7 @@ class RsIcpListAdmin(admin.ModelAdmin):
     search_fields = [
         'icp_identifier_id__icp_identifier',
         'icp_identifier_id__customer_profile__customer_no',
+        'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',

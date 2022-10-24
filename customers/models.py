@@ -38,7 +38,7 @@ class CustomerProfile(models.Model):
     user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     customer_no = models.CharField(max_length=8, unique=True)
     # profile information
-    customer_title = customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
+    customer_title = models.CharField(max_length=20, blank=True, null=True, verbose_name="Customer title")
     customer_name = models.CharField(max_length=75, unique=True, verbose_name="Customer name")
     customer_firstname = models.CharField(max_length=75, verbose_name="First name")
     customer_middlename = models.CharField(max_length=75, blank=True, null=True, verbose_name="Middle name")
@@ -60,7 +60,7 @@ class CustomerProfile(models.Model):
         verbose_name_plural = "Customer / Billing Details"
 
     def __str__(self):
-        return "{}, {} ({})".format(self.customer_lastname, self.customer_firstname, self.customer_no)
+        return "{} ({})".format(self.customer_name, self.customer_no)
 
     def save(self, *args, **kwargs):
 
