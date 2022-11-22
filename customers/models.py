@@ -181,30 +181,30 @@ class Customers(models.Model):
         response = validate_customer(id=self.icp_identifier)
         result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
 
-        if self._state.adding:
-            if result=='OK':
-                # property address
-                self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
-                self.address_property_name = self.address_property_name if self.address_property_name != '' else None
-                self.address_unit = data[0]['Address']['PhysicalAddressUnit']
-                self.address_number = data[0]['Address']['PhysicalAddressNumber']
-                self.address_street = data[0]['Address']['PhysicalAddressStreet']
-                self.address_suburb = data[0]['Address']['PhysicalAddressSuburb']
-                self.address_town = data[0]['Address']['PhysicalAddressTown']
-                self.address_region = data[0]['Address']['PhysicalAddressRegion']
-                self.address_postcode = data[0]['Address']['PhysicalAddressPostCode']
+        # if self._state.adding:        Removed to ensure all information is pulled from the Registry
+        if result=='OK':
+            # property address
+            self.address_property_name = data[0]['Address']['PropertyNameOrDescription']
+            self.address_property_name = self.address_property_name if self.address_property_name != '' else None
+            self.address_unit = data[0]['Address']['PhysicalAddressUnit']
+            self.address_number = data[0]['Address']['PhysicalAddressNumber']
+            self.address_street = data[0]['Address']['PhysicalAddressStreet']
+            self.address_suburb = data[0]['Address']['PhysicalAddressSuburb']
+            self.address_town = data[0]['Address']['PhysicalAddressTown']
+            self.address_region = data[0]['Address']['PhysicalAddressRegion']
+            self.address_postcode = data[0]['Address']['PhysicalAddressPostCode']
 
-                # Auto fill premises details
-                self.network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
-                self.mep = category['MeteringEquipmentProviderParticipantID']
-                self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
-                self.loss_category_code = LossCategoryCodes.objects.filter(network=self.network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()                
-                self.poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=self.network,nsp_network=self.network)
-                self.last_validated_at = datetime.date.today()  # Log validation checks on customer account
-                self.customer_category = self.customer_category
+            # Auto fill premises details
+            self.network = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network
+            self.mep = category['MeteringEquipmentProviderParticipantID']
+            self.price_category_code = NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode'])
+            self.loss_category_code = LossCategoryCodes.objects.filter(network=self.network,loss_category_code=category['DistributorLossCategoryCode']).order_by('-start_date').first()                
+            self.poc = NetworkSupplyPoints.objects.get(rgst_poc=category['POC'],distributor=self.network,nsp_network=self.network)
+            self.last_validated_at = datetime.date.today()  # Log validation checks on customer account
+            self.customer_category = self.customer_category
 
-            else:
-                raise ValidationError('Failed Registry validation. Please check the ICP details.')
+        else:
+            raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
         super(Customers, self).save(*args, **kwargs)
 
