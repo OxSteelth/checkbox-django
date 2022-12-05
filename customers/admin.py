@@ -544,7 +544,7 @@ class RsIcpListAdmin(admin.ModelAdmin):
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
-class MissingHalfHourReadsAdmin(admin.ModelAdmin):
+class MissingHalfHourReadsAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
     date_hierarchy = 'from_datetime'
