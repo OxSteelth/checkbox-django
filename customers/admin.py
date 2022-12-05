@@ -544,6 +544,7 @@ class RsIcpListAdmin(admin.ModelAdmin):
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
+@admin.register(MissingHalfHourReads)
 class MissingHalfHourReadsAdmin(ImportExportActionModelAdmin):
     list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
@@ -935,9 +936,6 @@ class MissingHalfHourReadsAdmin(ImportExportActionModelAdmin):
         return render(request, 'admin/confirm.html', context)
 
     update.short_description = "Update values in DB"
-
-
-admin.site.register(MissingHalfHourReads, MissingHalfHourReadsAdmin)
 
 @admin.register(EventNotifications)
 class EventNotificationsAdmin(ImportExportActionModelAdmin):
