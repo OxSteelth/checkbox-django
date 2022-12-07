@@ -607,7 +607,7 @@ def raise_missing():
 		FROM generate_series( (SELECT start_date from md)::timestamptz,     \
 					        (SELECT end_date from md)::timestamptz,     \
 					            '30 minutes'::interval) cal     \
-        CROSS JOIN (SELECT u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, MIN(u.start_date) start_date, GREATEST(MAX(o.from_datetime), CASE WHEN MAX(u.finalled_date) IS NULL AND MAX(o.from_datetime) IS NULL THEN NOW() - INTERVAL '2 DAYS' ELSE MAX(u.finalled_date) END)::date end_date      \
+        CROSS JOIN (SELECT u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction, LEAST(MIN(o.from_datetime)) start_date, GREATEST(MAX(o.from_datetime), CASE WHEN MAX(u.finalled_date) IS NULL AND MAX(o.from_datetime) IS NULL THEN NOW() - INTERVAL '2 DAYS' ELSE MAX(u.finalled_date) END)::date end_date      \
 			        FROM customers_halfhourreads o      \
                     RIGHT OUTER JOIN customers_customers u ON (o.icp_identifier_id=u.id)        \
 		   	        GROUP BY u.id, u.icp_identifier, o.meter_serial_number, o.logical_channel, o.channel_number, o.rcc_period, o.energy_flow_direction) t1       \
