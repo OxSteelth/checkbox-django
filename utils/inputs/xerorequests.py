@@ -125,7 +125,8 @@ def XeroRequestsInvoices():
     df['DateString'] = pd.to_datetime(df['DateString'])
     df['DateString'] = df['DateString'].dt.date
     df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier']
-    # If consumption period description exists in invoice, extrapolate start and end dates, otherwise None
+    # Create dict for mapping invoice number -> consumption period
+    # If consumption period exists (as Description), extrapolate start and end dates, otherwise None
     date_dict = df[df['item_code'].isna()][['invoice_number','customer_category']]
     date_dict['start_date'] = date_dict['customer_category'].apply(lambda x: x[17:28] if 'For the period' in x else None)
     date_dict['end_date'] = date_dict['customer_category'].apply(lambda x: x[32:43] if 'For the period' in x else None)
@@ -137,7 +138,7 @@ def XeroRequestsInvoices():
     start_dates = {i['invoice_number']:i['start_date'] for i in date_dict}
     end_dates = {i['invoice_number']:i['end_date'] for i in date_dict}
 
-    df.dropna(inplace=True,subset=['item_code'])
+    df.dropna(inplace=True,subset=['item_code'])        # deletes all rows without an 'ItemCode'
 
     df['start_date'] = df.apply(lambda x: start_dates[x['invoice_number']].strftime('%Y-%m-%d') if x['invoice_number'] in start_dates else None, axis=1)
     df['end_date'] = df.apply(lambda x: end_dates[x['invoice_number']].strftime('%Y-%m-%d') if x['invoice_number'] in end_dates else None, axis=1)
