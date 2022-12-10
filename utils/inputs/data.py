@@ -14,10 +14,15 @@ from customers.resource import *
 from utils.inputs.credentials import *
 
 # MEP_IHUB: Input SFTP access details
-host_ihub = 'ftp.ihub-services.net'
-user_ihub = 'thethreetasters'
-pw_ihub = 'izD1MKTHqJVde7s5vpLW'
-port_ihub = 6022
+host_ihub = 'sftp.intellihub.com.au'
+user_ihub = 'tttl_nz_prd'
+pw_ihub = 'FfVz8w5wl7EyWL6ubH0t'
+port_ihub = 5022
+
+host_mtrx = 'ftp.ihub-services.net'
+user_mtrx = 'thethreetasters'
+pw_mtrx = 'izD1MKTHqJVde7s5vpLW'
+port_mtrx = 6022
 
 # known_hosts_ihub = hostkey(host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
 

@@ -12,7 +12,7 @@ from utils.inputs.xerorequests import *
 
 # GET MEP EVENT FILES
 @app.task
-def ihub_events():
+def mtrx_events():
     task_result = {}
 
     ls_assets, ls_deployment, ls_events, ls_eventservices, ls_loadprofile, ls_reads = \
@@ -21,10 +21,10 @@ def ihub_events():
     key = 'events/ihub'
 
     try:
-        host=host_ihub
-        user=user_ihub
-        pw=pw_ihub
-        port=port_ihub
+        host=host_mtrx
+        user=user_mtrx
+        pw=pw_mtrx
+        port=port_mtrx
 
         ls_assets = getfiles(
             ls=ls_assets,
@@ -77,7 +77,7 @@ def ihub_events():
                         addrow.save()
 
                     # turn back on after checking with IntelliHub
-                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
+                    deletefile(remotepath,host=host_mtrx,user=user_mtrx,pw=pw_mtrx,port=port_mtrx)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
@@ -141,11 +141,11 @@ def vect_events():
 
 # GET READS FROM SFTP SERVER(S)
 @app.task
-def ihub_reads():
+def mtrx_reads():
     task_result = {}
     ls_hourhourreads = []
     ls_registerreads = []
-    host, user, pw, port = host_ihub, user_ihub, pw_ihub, port_ihub
+    host, user, pw, port = host_mtrx, user_mtrx, pw_mtrx, port_mtrx
 
     # Get raw HHR data files and save to s3 bucket
     ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
@@ -197,7 +197,7 @@ def vect_reads():
 
 # UPLOAD HHR/RRs TO DATABASE
 @app.task
-def ihub_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
+def mtrx_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
     
     task_result = {}
     
