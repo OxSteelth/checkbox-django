@@ -255,7 +255,7 @@ def mtrx_hhr(from_key='validate/hhr/ihub', to_key='archive/hhr/ihub'):
     return task_result
 
 @app.task
-def ihub_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
+def mtrx_rr(from_key='validate/rr/ihub', to_key='archive/rr/ihub'):
     
     task_result = {}
     s3 = boto3.client('s3')
