@@ -86,6 +86,54 @@ def mtrx_events():
     return task_result
 
 @app.task
+def ihub_events():
+    task_result = {}
+
+    ls_events = []
+
+    key = 'events/ihub'
+
+    try:
+        host=host_ihub
+        user=user_ihub
+        pw=pw_ihub
+        port=port_ihub
+
+        ls_events = getfiles(
+            ls=ls_events,
+            host=host,user=user,pw=pw,port=port,
+            remotepath='/v4/Event', key=key
+            )
+
+        files = len(ls_events)
+        task_result['Result'] = [str(files) + ' files have been added']
+        
+        ls = [ls_events]
+
+        if ls:
+            for i in ls:
+                for ts, file, remotepath in i:
+
+                    # record action in notifications
+                    if EventNotifications.objects.filter(date_received=ts,filepath=key,filename=file).count()!=0:
+                        print('Entry already in dataset')
+                    else:
+                        addrow = EventNotifications(
+                                date_received=ts,
+                                filepath=key,
+                                filename=file)
+                        addrow.save()
+
+                    # turn back on after checking with IntelliHub
+                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
+
+    except Exception as e:
+        task_result['Result'] = ['Failed to process' + str(e)]
+        raise
+
+    return task_result
+
+@app.task
 def vect_events():
     task_result = {}
     ls_events = []
@@ -157,6 +205,33 @@ def mtrx_reads():
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
         remotepath='/OUT/RR', key='validate/rr/ihub')
+    
+    for ts, file, remotepath in ls_registerreads:
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+
+    # Summary of task
+    files = len(ls_hourhourreads) + len(ls_registerreads)
+    task_result['Result'] = [str(files) + ' file(s) added']
+
+    return task_result
+
+@app.task
+def ihub_reads():
+    task_result = {}
+    ls_hourhourreads = []
+    ls_registerreads = []
+    host, user, pw, port = host_ihub, user_ihub, pw_ihub, port_ihub
+
+    # Get raw HHR data files and save to s3 bucket
+    ls_hourhourreads = getfiles(ls=ls_hourhourreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/v4/HHR', key='validate/hhr/ihub')
+
+    for ts, file, remotepath in ls_hourhourreads:
+        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+
+    # Get raw RR data files and save to s3 bucket
+    ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
+        remotepath='/v4/RR', key='validate/rr/ihub')
     
     for ts, file, remotepath in ls_registerreads:
         deletefile(remotepath,host=host,user=user,pw=pw,port=port)
