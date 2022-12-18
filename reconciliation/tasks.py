@@ -17,7 +17,7 @@ from utils.inputs.credentials import *
 from django.db.models import Sum, Min, Max, Case, When
 from django.db.models.functions import TruncDate, TruncMonth
 from django.db.models.functions.datetime import ExtractDay
-from django.db.models.fields import DecimalField
+from django.db.models.fields import DecimalField, DateField
 
 import datetime
 import pytz
@@ -58,6 +58,19 @@ def raise_invoices(month, year, icp=[]):
 		end_date=TruncDate(Max('to_datetime')),
 		unit=Sum('consumption_value'),
 		)
+	# Filter to subset of month if customer start and end dates are within month 
+	qs = qs.annotate(
+		start_date = Case(
+            When(start_date__lte = F('icp_identifier__start_date'), then=F('icp_identifier__start_date')),
+			When(start_date__gte = F('icp_identifier__start_date'), then='start_date'),
+			When(Q(icp_identifier__start_date__isnull = True), then='start_date'),
+        ),
+		end_date = Case(
+            When(Q(end_date__gte = F('icp_identifier__finalled_date')), then=F('icp_identifier__finalled_date')),
+            When(Q(end_date__lte = F('icp_identifier__finalled_date')), then='end_date'),
+			When(Q(icp_identifier__finalled_date__isnull = True), then='end_date')
+        ),
+	)
 
 	qs = qs.annotate(
 		invoice_amount = Case(
