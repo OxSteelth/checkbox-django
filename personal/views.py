@@ -820,12 +820,18 @@ def account(request):       # Customer dashboard for viewing consumption data
     account['currentMth'] = from_date.strftime("%B %Y")
 
     # Get retail pricing plan information
-    queryset_con = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
-    queryset_kwh = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
-    
-    account['CON'] = round(queryset_con[0],4)
-    account['KWH'] = round(queryset_kwh[0],4)
-    account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
+    try:
+        queryset_con = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
+        queryset_kwh = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
+        
+        account['CON'] = round(queryset_con[0],4)
+        account['KWH'] = round(queryset_kwh[0],4)
+        account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
+    except Exception as e:
+        print(e)
+        account['CON'] = ''
+        account['KWH'] = ''
+        account['planName'] = ''
 
     try:
         latest_date = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer).values('from_datetime').order_by('-from_datetime')[0]
