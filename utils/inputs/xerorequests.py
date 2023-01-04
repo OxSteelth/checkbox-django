@@ -105,13 +105,14 @@ def XeroRefreshToken(refresh_token):
 
 
 # 6.2 Call the API
-def XeroRequestsInvoices():
+def XeroRequestsInvoices(day,month,year):
+    # Important Note: This API only returns up to 100 invoices in a single API call. Any further invoices require pagination with query paramter '&page=1' 
     obj = s3.get_object(Bucket=bucket, Key='admin' + '/' + 'refresh_token.txt')
     old_refresh_token = obj['Body'].read().decode('utf-8')
     new_tokens = XeroRefreshToken(old_refresh_token)
     xero_tenant_id = XeroTenants(new_tokens[0])
 
-    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=PAID,SUBMITTED,AUTHORISED' + '&where=Type=="ACCREC"' + '&unitdp=4'
+    get_url = 'https://api.xero.com/api.xro/2.0/Invoices' + '?' + 'Statuses=PAID,SUBMITTED,AUTHORISED' + '&where=Type=="ACCREC"' + '+AND+Date>=DateTime(' + str(year) + ',' + str(month).zfill(2) + ',' + str(day).zfill(2) + ')' + '&unitdp=4'
     response = requests.get(get_url,
                             headers = {
                                 'Authorization': 'Bearer ' + new_tokens[0],

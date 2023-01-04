@@ -514,7 +514,7 @@ class EIEP4Admin(ImportExportModelAdmin):
     list_filter = (CustomerNameFilter,'event_date','finalled_date','consumption_month',)
     date_hierarchy = 'event_date'
     actions = ['export','send']
-    search_fields = ['icp_identifier','customer_no','customer_name','email','consumption_month',]
+    search_fields = ['icp_identifier__icp_identifier','customer_no','customer_name','email','consumption_month',]
 
     def export(self, request, queryset):
         # Initial setup of data
