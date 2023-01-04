@@ -125,7 +125,11 @@ def XeroRequestsInvoices(day,month,year):
     df.drop(['TaxType', 'Tracking', 'LineItemID', 'Item.ItemID', 'Item.Name', 'Item.Code','DiscountRate'], axis=1, inplace=True, errors='ignore')
     df['DateString'] = pd.to_datetime(df['DateString'])
     df['DateString'] = df['DateString'].dt.date
+
+    reorder = ['ItemCode','Description','UnitAmount','TaxAmount','LineAmount','AccountCode','Quantity','InvoiceNumber','DateString','Reference']
+    df = df[reorder]
     df.columns = ['item_code','customer_category','unit_amount','tax_amount','line_amount','account_code','quantity','invoice_number','invoice_date','icp_identifier']
+
     # Create dict for mapping invoice number -> consumption period
     # If consumption period exists (as Description), extrapolate start and end dates, otherwise None
     date_dict = df[df['item_code'].isna()][['invoice_number','customer_category']]
