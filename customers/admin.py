@@ -94,11 +94,11 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
 
     def invoice(self, request, queryset):
 
-        form = BillingForm()
+        form = BillingFormCustomers()
 
         if 'apply' in request.POST:
 
-            form = BillingForm(request.POST)
+            form = BillingFormCustomers(request.POST)
 
             if form.is_valid():
                 qs = Customers.objects.filter(customer_profile__customer_no__in=[i.customer_no for i in queryset]).values_list('icp_identifier', flat=True)
@@ -284,11 +284,11 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
 
     def invoice(self, request, queryset):
 
-        form = BillingForm()
+        form = BillingFormCustomers()
 
         if 'apply' in request.POST:
 
-            form = BillingForm(request.POST)
+            form = BillingFormCustomers(request.POST)
 
             if form.is_valid():
 
@@ -492,11 +492,11 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     def create_invoice(self, request):
         request.current_app = self.admin_site.name
 
-        form = BillingForm()
+        form = BillingFormCustomers()
 
         if 'apply' in request.POST:
 
-            form = BillingForm(request.POST)
+            form = BillingFormCustomers(request.POST)
 
             if form.is_valid():
 

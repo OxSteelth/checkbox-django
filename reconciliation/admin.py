@@ -156,7 +156,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
     def create_hhrvols(self, request):
         request.current_app = self.admin_site.name
 
-        form = BillingForm(request.POST)
+        form = BillingFormReconciliation(request.POST)
 
         if 'apply' in request.POST:
 
@@ -187,7 +187,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                     result = resource_hhrvols.import_data(data, dry_run=False, use_transactions=True)
                     messages.success(request, result.totals)
 
-                form = BillingForm()
+                form = BillingFormReconciliation()
 
                 return redirect('/admin/reconciliation/')
 
@@ -332,7 +332,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
     def create_icpdays(self, request):
         request.current_app = self.admin_site.name
 
-        form = BillingForm(request.POST)
+        form = BillingFormReconciliation(request.POST)
 
         if request.method=='POST':
             if form.is_valid():
@@ -356,7 +356,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
                     result = resource_icpdays.import_data(data, dry_run=False, use_transactions=True)
                     messages.success(request, result.totals)
 
-                form = BillingForm()
+                form = BillingFormReconciliation()
 
                 return redirect('/admin/reconciliation/')
 
@@ -500,7 +500,7 @@ class BilledAdmin(ImportExportModelAdmin):
 
     def create_billed(self, request):
         request.current_app = self.admin_site.name
-        form = BillingForm(request.POST)
+        form = BillingFormReconciliation(request.POST)
 
         if request.method=='POST':
             if form.is_valid():
@@ -526,7 +526,7 @@ class BilledAdmin(ImportExportModelAdmin):
                     result = resource_billed.import_data(data, dry_run=False, use_transactions=True)
                     messages.success(request, result.totals)
 
-                form = BillingForm()
+                form = BillingFormReconciliation()
 
                 return redirect('/admin/reconciliation/')
 
@@ -672,7 +672,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
     def create_hhraggr(self, request):
         request.current_app = self.admin_site.name
 
-        form = BillingForm(request.POST)
+        form = BillingFormReconciliation(request.POST)
 
         if request.method=='POST':
             if form.is_valid():
@@ -696,7 +696,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                     result = resource_hhraggr.import_data(data, dry_run=False, use_transactions=True)
                     messages.success(request, result.totals)
 
-                form = BillingForm()
+                form = BillingFormReconciliation()
 
                 return redirect('/admin/reconciliation/')
 

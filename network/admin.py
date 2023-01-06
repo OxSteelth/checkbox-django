@@ -229,7 +229,7 @@ class EIEP1Admin(ImportExportModelAdmin):
         request.current_app = self.admin_site.name
 
         if request.method == 'POST':
-            form = BillingForm(request.POST)
+            form = BillingFormNetwork(request.POST)
 
             if form.is_valid():
                 cd = form.cleaned_data
@@ -262,7 +262,7 @@ class EIEP1Admin(ImportExportModelAdmin):
                 print("Check input")
 
 
-        form = BillingForm()
+        form = BillingFormNetwork()
 
         context = self.admin_site.each_context(request)
         context.update({
@@ -463,7 +463,7 @@ class EIEP3Admin(ImportExportModelAdmin):
         request.current_app = self.admin_site.name
 
         if request.method == 'POST':
-            form = BillingForm(request.POST)
+            form = BillingFormNetwork(request.POST)
 
             if form.is_valid():
                 cd = form.cleaned_data
@@ -494,7 +494,7 @@ class EIEP3Admin(ImportExportModelAdmin):
                 print("Check input")
 
 
-        form = BillingForm()
+        form = BillingFormNetwork()
 
         context = self.admin_site.each_context(request)
         context.update({
@@ -698,7 +698,7 @@ class EIEP4Admin(ImportExportModelAdmin):
         request.current_app = self.admin_site.name
 
         if request.method == 'POST':
-            form = BillingForm(request.POST)
+            form = BillingFormNetwork(request.POST)
 
             if form.is_valid():
                 cd = form.cleaned_data
@@ -728,7 +728,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                 print("Check input")
 
 
-        form = BillingForm()
+        form = BillingFormNetwork()
 
         context = self.admin_site.each_context(request)
         context.update({

@@ -21,7 +21,7 @@ from django.db.models.fields import DecimalField, DateField
 
 import datetime
 import pytz
-from reconciliation.forms import CONSUMPTION_MONTH_CHOICES
+from reconciliation.forms import *
 
 # GENERIC FUNCTIONS
 def raise_invoices(month, year, icp=[]):
@@ -568,6 +568,7 @@ def create_revisions():
 	result = {}
 
 	# Create appropriate revision months
+	CONSUMPTION_MONTH_CHOICES = month_choices()
 	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
 
 		month = int(x.month)
@@ -593,6 +594,7 @@ def create_revisions():
 def send_revisions():
 	result = {}
 
+	CONSUMPTION_MONTH_CHOICES = month_choices()
 	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
 
 		month = int(x.month)
