@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import Sum, Q
 from django.db.models.functions import TruncDate
 from .models import *
-from .resource import *
+from customers.resource import *
 from .forms import *
 from reconciliation.tasks import raise_invoices
 from reversion.admin import VersionAdmin
