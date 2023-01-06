@@ -42,7 +42,7 @@ def seo_attr(request):
 
     return {
         'seo_title': 'Tensor NZ: A First-Class, Digital-First NZ Power Company',
-        'seo_keywords': 'best power company, power compare, small business, business, office, commercial, power, NZ, Auckland, electricity, supplier, independent, retailer',
+        'seo_keywords': 'best power company, power companies compare, small business, business, office, commercial, power provider, NZ, Auckland, electricity supplier, NZ owned independent retailer',
         'seo_description': 'Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
