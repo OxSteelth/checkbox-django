@@ -230,7 +230,7 @@ def about(request):
 def home(request):
 
     context = {
-        'seo_title': 'Power for your home | Residential Power | Tensor NZ',
+        'seo_title': 'Power for the home | Tensor NZ',
         'seo_description': 'A Smarter Energy Future For You And Your Home. We provide customers with smarter power, and a quality of service that we can be proud of, so you can spend more time on the things that matter.',
         }
 
@@ -240,8 +240,8 @@ def home(request):
 def business(request):
 
     context = {
-        'seo_title': 'Power for your business | Tensor NZ',
-        'seo_description': 'Commercial power by Tensor. Start your new business with a power company you can rely on. A brighter, smarter, digitally-focused power company.',
+        'seo_title': 'Power for the business | Tensor NZ',
+        'seo_description': 'Business and commercial power by Tensor. Start your new business with a power company you can rely on. A brighter, smarter, digitally-focused power company.',
         }
 
     return render(request, 'personal/business.html', context)
