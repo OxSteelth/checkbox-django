@@ -324,6 +324,17 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     
     invoice.short_description = "Raise draft invoices"
 
+    def save_model(self, request, obj, form, change):
+        # Overrides the model admin form save() method to show custom messages
+        response = validate_customer(id=obj.icp_identifier)
+        result, failed_conditions, category, propertyname, data = response['outcome'], response['failed_conditions'], response['customer_category'], response['property_name'], response['data']
+        return_failed = ', '.join(str(item).replace('_',' ').title() for item in failed_conditions)
+        
+        if result!='OK':
+            messages.add_message(request, messages.ERROR, "Failed validation. Please check Registry for: {}".format(return_failed))
+
+        return super().save_model(request, obj, form, change)
+
 
 @admin.register(HalfHourReads)
 class HalfHourReadsAdmin(ImportExportActionModelAdmin):
