@@ -20,6 +20,7 @@ class PostAdminForm(forms.ModelForm):
 
 class PostAdmin(admin.ModelAdmin):
     list_display = [f.name for f in Post._meta.get_fields() if f.name not in ['body', 'image', 'id']]
+    search_fields = ['title','subtitle','slug','keywords']
     form = PostAdminForm
 
 admin.site.register(Post, PostAdmin)
