@@ -78,6 +78,8 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
                 )}),
     )
     list_display = (
+        'status',
+        'registered_sites',
         'user',
         'customer_no',
         'customer_name',
@@ -91,6 +93,26 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
     list_filter = ('billing_address_suburb','billing_address_region','user',)
     search_fields = ['user__username','customer_no','customer_name','customer_firstname','customer_middlename','customer_lastname','billing_address_number','billing_address_street','billing_address_suburb','billing_address_region',]
     actions = ImportExportActionModelAdmin.actions + ['invoice']
+
+    def status(self,obj):
+        qs = Customers.objects.filter(
+            customer_profile=obj.id,
+            active=True
+            )
+        if len(qs)>0:
+            return True
+        elif len(qs)==0:
+            return False
+    status.boolean = True
+    status.short_description = 'Active'
+
+    def registered_sites(self,obj):
+        qs = Customers.objects.filter(
+            customer_profile=obj.id,
+            )
+        return len(qs)
+
+    registered_sites.short_description = 'Registered sites'
 
     def invoice(self, request, queryset):
 
@@ -135,7 +157,6 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         return render(request, 'admin/confirm.html', context)
     
     invoice.short_description = "Raise draft invoices"
-
 
 @admin.register(Customers)
 class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
@@ -199,6 +220,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         })
     )
     list_display = (
+        'active',
         'customer_profile',
         'icp_identifier',
         'address_unit',
