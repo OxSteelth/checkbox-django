@@ -237,6 +237,8 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
 @admin.register(NetworkSupplyPoints)
 class NetworkSupplyPointsAdmin(ImportExportModelAdmin):
     resource_class = NetworkSupplyPointsResource
+    search_fields = ['distributor','rgst_poc','nsp_network','balancing_area',]
+    list_filter = ('network_type',)
     list_display = ("distributor", "rgst_poc", "nsp_network","network_type",
         "balancing_area","start_date","start_trading_period",)
 
@@ -244,18 +246,19 @@ class NetworkSupplyPointsAdmin(ImportExportModelAdmin):
 class LossCategoryCodesAdmin(ImportExportModelAdmin):
     resource_class = LossCategoryCodesResource
     list_display = ('network','loss_category_code','start_date','start_period',)
+    search_fields = ['network','loss_category_code']
 
 @admin.register(RegisterContentCodes)
 class RegisterContentCodesAdmin(ImportExportModelAdmin):
     resource_class = RegisterContentCodesResource
+    list_filter = ('discontinued',)
+    search_fields = ['code_value','description',]
     list_display = ('code_value','start_date','description',)
 
 @admin.register(ANZSICCodes)
 class ANZSICCodesAdmin(ImportExportModelAdmin):
     resource_class = ANZSICCodesResource
+    list_filter = ('discontinued',)
     list_display = ('code_value','start_date','description',)
-    search_fields = [
-        'code_value',
-        'description',
-        ]
+    search_fields = ['code_value','description',]
 
