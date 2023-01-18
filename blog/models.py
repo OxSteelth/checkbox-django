@@ -15,7 +15,7 @@ class Post(models.Model):
     image = models.ImageField(blank=True, null=True, upload_to='blog/img')
     published = models.BooleanField(default=False)
 
-    pub_date = models.DateTimeField(blank=True, null=True)
+    pub_date = models.DateTimeField(default=datetime.now)
     created_at = models.DateTimeField(auto_now_add=True)
     last_modified = models.DateTimeField(auto_now=True)
 
@@ -27,10 +27,10 @@ class Post(models.Model):
         Set publish date to the date when post's published status is switched to True, 
         reset the date if post is unpublished
         """
-        if self.published and self.pub_date is None:
-            self.pub_date = datetime.now()
-        elif not self.published and self.pub_date is not None:
-            self.pub_date = None
+        # if self.published and self.pub_date is None:
+        #     self.pub_date = datetime.now()
+        # elif not self.published and self.pub_date is not None:
+        #     self.pub_date = None
         
         self.slug = slugify(self.title)
 
