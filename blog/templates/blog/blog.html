@@ -107,6 +107,9 @@
               {% if page_obj.has_previous %}
                 <a href="?page=1"><i class="fa-solid fa-angles-left"></i></a>
                 <a href="?page={{ page_obj.previous_page_number }}"><i class="fa-solid fa-chevron-left"></i></a>
+              {% else %}
+                <a class="d-none"><i class="fa-solid fa-angles-left"></i></a>
+                <a class="d-none"><i class="fa-solid fa-chevron-left"></i></a>
               {% endif %}
             </div>
 
@@ -114,8 +117,12 @@
               {% comment %} p. {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} {% endcomment %}
               {% for page_number in page_obj.paginator.page_range %}
                   <a
+                      {% if page_number == page_obj.number %}
+                      class="current mx-2"
+                      {% else %}
                       href="?page={{ page_number }}"
-                      class="{% if page_number == page_obj.number %}current{% endif %} mx-2"
+                      class="mx-2"
+                      {% endif %}
                   >
                   {{page_number}}
                   </a>
@@ -126,6 +133,9 @@
               {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}"><i class="fa-solid fa-chevron-right"></i></a>
                 <a href="?page={{ page_obj.paginator.num_pages }}"><i class="fa-solid fa-angles-right"></i></a>
+              {% else %}
+                <a class="d-none"><i class="fa-solid fa-chevron-right"></i></a>
+                <a class="d-none"><i class="fa-solid fa-angles-right"></i></a>
               {% endif %}
             </div>
 

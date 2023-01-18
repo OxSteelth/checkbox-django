@@ -48,6 +48,10 @@ body, html {
   color:#C9CAD4;
 }
 
+.c-white {
+  color:#fff;
+}
+
 @media (max-width: 1200px){
 
 .back-img::before {
@@ -123,9 +127,9 @@ a:hover, a:hover h2, a:hover h4{
     text-underline-offset: 2px;
   }
 
-.current a {
-  text-decoration: underline;
-  color:#344C98;
+a.current {
+    text-decoration: underline;
+    color:#344C98;
 }
 
 .nav-item a {
