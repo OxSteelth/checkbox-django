@@ -23,7 +23,7 @@ class PostDetailAPIView(generics.RetrieveAPIView):
 class PostListView(ListView):
     queryset=Post.objects.filter(published=True).order_by("-pub_date")[:25]
     template_name="blog/blog.html"
-    paginate_by = 10
+    paginate_by = 2
 
     def get_context_data(self, **kwargs):
         context = super(PostListView, self).get_context_data(**kwargs)

@@ -110,10 +110,6 @@ body, html {
   
   }
 
-
-
-
-
 a {
     font-family: "Brandon Grotesque", sans-serif;
     color: #65A43D;
@@ -126,6 +122,11 @@ a:hover, a:hover h2, a:hover h4{
     text-decoration-thickness: 15%;
     text-underline-offset: 2px;
   }
+
+.current a {
+  text-decoration: underline;
+  color:#344C98;
+}
 
 .nav-item a {
     color: #000;
