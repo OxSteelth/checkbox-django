@@ -208,20 +208,20 @@ METER_READ_STATUS = [
     (UB, "Unbilled"),
 ]
 
-F = "F"
-V = "V"
+Fixed = "F"
+Variable = "V"
 
 FIXED_VARIABLE = [
-    (F, "Fixed"),
-    (V, "Variable")
+    (Fixed, "Fixed"),
+    (Variable, "Variable")
 ]
 
-F = "F"
-E = "E"
+Final = "F"
+Estimate = "E"
 
 READING_TYPE = [
-    (F, "Final"),
-    (E, "Estimate")
+    (Final, "Final"),
+    (Estimate, "Estimate")
 ]
 
 # Register Content Codes
