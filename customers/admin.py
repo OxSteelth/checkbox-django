@@ -329,7 +329,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
                     else:
                         messages.add_message(request, messages.ERROR, str(json_response['Status']))
                 except Exception as e:
-                    messages.add_message(request, messages.ERROR, 'ERROR: No data exists, [{}]'.format(e))
+                    messages.add_message(request, messages.ERROR, 'ERROR: No data exists for {}, {} [{}]'.format(calendar.month_name[b_month][:3], b_year, e))
 
                 return redirect('/admin/customers/')
 
