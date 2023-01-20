@@ -110,76 +110,74 @@
 <!-- End Google Tag Manager (noscript) -->
 
 <!--Navbar-->
-<div class="container-fluid sticky-top bg-white">
-	<div class="container">
-		<nav class="navbar navbar-expand-lg">
-			<div>
+<div class="container">
+	<nav class="navbar navbar-expand-lg">
+		<div>
 
-			<div class="collapse navbar-collapse"></div>
-				<a class="navbar-brand mb-4" href="/">
-					<img src="{% static 'img/Tensor Logo_CMYK-01-04.svg' %}" height="60" alt="">
+		<div class="collapse navbar-collapse"></div>
+			<a class="navbar-brand mb-4" href="/">
+				<img src="{% static 'img/Tensor Logo_CMYK-01-04.svg' %}" height="60" alt="">
+			</a>
+		</div>
+		<button class="navbar-light navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		
+		<div class="collapse navbar-collapse" id="navbarNavDropdown">
+			<ul class="navbar-nav mr-auto pl-lg-5 ml-lg-3">
+			{% comment %} <li class="nav-item">
+				<a class="nav-link" href='/'>WHY US?</a>
+			</li> {% endcomment %}
+			<li class="nav-item dropdown">
+				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				Why us?
+				<i class="fa-solid fa-caret-down"></i>
 				</a>
-			</div>
-			<button class="navbar-light navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-				<span class="navbar-toggler-icon"></span>
-			</button>
-			
-			<div class="collapse navbar-collapse" id="navbarNavDropdown">
-				<ul class="navbar-nav mr-auto pl-lg-5 ml-lg-3">
-				{% comment %} <li class="nav-item">
-					<a class="nav-link" href='/'>WHY US?</a>
-				</li> {% endcomment %}
-				<li class="nav-item dropdown">
-					<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-					Why us?
-					<i class="fa-solid fa-caret-down"></i>
-					</a>
-					<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-						<a class="dropdown-item px-lg-3" href="{% url 'home'%}">Residential</a>
-						<a class="dropdown-item px-lg-3" href="{% url 'business'%}">Business</a>
-					</div>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href="{% url 'about'%}">About us</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href='/prices/'>Prices</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href='/blog/'>Blog</a>
-				</li>
-				<li class="nav-item dropdown">
-					<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-					Consumer
-					<i class="fa-solid fa-caret-down"></i>
-					</a>
-					<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-						{% if user|has_group:"customer" %}
-						<a class="dropdown-item px-lg-3" href='/account/'>Account</a>
-						{% endif %}
-						<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">Outages</a>
-						<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">Complaints</a>
-						<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">T&C's</a>
-						<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">Privacy policy</a>
-					</div>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href="{% url 'join'%}">Sign up</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href="{% url 'contact'%}">Contact us</a>
-				</li>
-				</ul>
-				{% comment %} <ul class="navbar-nav ml-auto mt-4 mt-lg-0">
-					{% if user.is_authenticated %}
-						<li class="nav-item"><a href="{% url 'logout'%}">Logout</a><span class="mr-2">/</span>{{ user.first_name }}</li>
-					{% else %}
-						<li class="nav-item"><a href="{% url 'login'%}">Login</a></li>
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+					<a class="dropdown-item px-lg-3" href="{% url 'home'%}">Residential</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'business'%}">Business</a>
+				</div>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="{% url 'about'%}">About us</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href='/prices/'>Prices</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href='/blog/'>Blog</a>
+			</li>
+			<li class="nav-item dropdown">
+				<a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				Consumer
+				<i class="fa-solid fa-caret-down"></i>
+				</a>
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+					{% if user|has_group:"customer" %}
+					<a class="dropdown-item px-lg-3" href='/account/'>Account</a>
 					{% endif %}
-				</ul> {% endcomment %}
-			</div>
-		</nav>
-	</div>
+					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">Outages</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">Complaints</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">T&C's</a>
+					<a class="dropdown-item px-lg-3" href="{% url 'privacy'%}">Privacy policy</a>
+				</div>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="{% url 'join'%}">Sign up</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="{% url 'contact'%}">Contact us</a>
+			</li>
+			</ul>
+			{% comment %} <ul class="navbar-nav ml-auto mt-4 mt-lg-0">
+				{% if user.is_authenticated %}
+					<li class="nav-item"><a href="{% url 'logout'%}">Logout</a><span class="mr-2">/</span>{{ user.first_name }}</li>
+				{% else %}
+					<li class="nav-item"><a href="{% url 'login'%}">Login</a></li>
+				{% endif %}
+			</ul> {% endcomment %}
+		</div>
+	</nav>
 </div>
 	
 <div>
