@@ -14,7 +14,8 @@ from utils.inputs.reconciliation import *
 from utils.inputs.network import *
 from utils.inputs.credentials import *
 
-from django.db.models import Sum, Min, Max, Case, When, F, Q
+from django.db.models import Sum, Min, Max, Case, When
+from django.db.models import F, Q
 from django.db.models.functions import TruncDate, TruncMonth
 from django.db.models.functions.datetime import ExtractDay
 from django.db.models.fields import DecimalField, DateField
