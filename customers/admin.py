@@ -49,6 +49,26 @@ class CustomerNameFilter(SimpleListFilter):
                 icp_identifier_id__customer_profile__customer_no=self.value().split('_')[1],
                 icp_identifier_id__customer_profile__customer_name=self.value().split('_')[0])
 
+class LiveOnlyFilter(SimpleListFilter):
+    title = "Active customers only"  # a label for our filter
+    parameter_name = "customer__active"  # you can put anything here
+
+    def lookups(self, request, model_admin):
+        # This is where you create filter options; we have two:
+        return (
+            (True, ('Show active sites')),
+            (False, ('Show inactive sites')),
+        )
+
+    def queryset(self, request, queryset):
+        # This is where you process parameters selected by use via filter options:
+        if not self.value():
+            return queryset
+        if self.value():
+            return queryset.distinct().filter(
+                customers__active=self.value(),
+                )
+
 # Register your models here.
 @admin.register(CustomerProfile)
 class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
@@ -79,7 +99,8 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
     )
     list_display = (
         'status',
-        'registered_sites',
+        'active_sites',
+        'deactive_sites',
         'user',
         'customer_no',
         'customer_name',
@@ -90,7 +111,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'billing_address_street',
         'billing_address_suburb',
         )
-    list_filter = ('billing_address_suburb','billing_address_region','user',)
+    list_filter = (LiveOnlyFilter, 'billing_address_suburb','billing_address_region','user',)
     search_fields = ['user__username','customer_no','customer_name','customer_firstname','customer_middlename','customer_lastname','billing_address_number','billing_address_street','billing_address_suburb','billing_address_region',]
     actions = ImportExportActionModelAdmin.actions + ['invoice']
 
@@ -104,15 +125,25 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         elif len(qs)==0:
             return False
     status.boolean = True
-    status.short_description = 'Active'
+    status.short_description = 'Live'
 
-    def registered_sites(self,obj):
+    def active_sites(self,obj):
         qs = Customers.objects.filter(
             customer_profile=obj.id,
+            active=True,
             )
         return len(qs)
 
-    registered_sites.short_description = 'Registered sites'
+    active_sites.short_description = '# of active sites'
+
+    def deactive_sites(self,obj):
+        qs = Customers.objects.filter(
+            customer_profile=obj.id,
+            active=False,
+            )
+        return len(qs)
+
+    deactive_sites.short_description = '# of inactive sites'
 
     def invoice(self, request, queryset):
 
