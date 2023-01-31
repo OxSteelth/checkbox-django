@@ -50,14 +50,14 @@ class CustomerNameFilter(SimpleListFilter):
                 icp_identifier_id__customer_profile__customer_name=self.value().split('_')[0])
 
 class LiveOnlyFilter(SimpleListFilter):
-    title = "Active customers only"  # a label for our filter
+    title = "Status"  # a label for our filter
     parameter_name = "customer__active"  # you can put anything here
 
     def lookups(self, request, model_admin):
         # This is where you create filter options; we have two:
         return (
-            (True, ('Show active sites')),
-            (False, ('Show inactive sites')),
+            (True, ('Show active')),
+            (False, ('Show inactive')),
         )
 
     def queryset(self, request, queryset):
@@ -125,7 +125,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
         elif len(qs)==0:
             return False
     status.boolean = True
-    status.short_description = 'Live'
+    status.short_description = 'Account'
 
     def active_sites(self,obj):
         qs = Customers.objects.filter(
@@ -134,7 +134,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
             )
         return len(qs)
 
-    active_sites.short_description = '# of active sites'
+    active_sites.short_description = 'Active #'
 
     def deactive_sites(self,obj):
         qs = Customers.objects.filter(
@@ -143,7 +143,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
             )
         return len(qs)
 
-    deactive_sites.short_description = '# of inactive sites'
+    deactive_sites.short_description = 'Inactive #'
 
     def invoice(self, request, queryset):
 
