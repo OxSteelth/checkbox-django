@@ -766,7 +766,7 @@ def complete_debit(request, pk):
             }
             })
 
-        messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
+        messages.success(request, 'Your request has been sent! You should receive a confirmation email from us. If not, please check your spam folder. Otherwise, we\'ll get started on your switch and will let you know if we need any further information.')
 
         return redirect('payment_success', customer_obj.id)
 
@@ -795,7 +795,7 @@ def complete_credit(request, pk):
 
         else:
 
-            messages.success(request, 'Your request has been sent! We\'ll get started on your switch and will let you know if we need any further information.')
+            messages.success(request, 'Your request has been sent! You should receive a confirmation email from us. If not, please check your spam folder. Otherwise, we\'ll get started on your switch and will let you know if we need any further information.')
 
             return redirect('payment_success', customer_obj.id)
 

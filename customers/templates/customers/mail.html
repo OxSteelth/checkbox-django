@@ -96,8 +96,8 @@
       <h3>Checking your account</h3>
       <p>Your physical address is {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}
       <p>Your ICP for this address is {{ icp }} and your customer number is {{ customer_no }}.</p>
-      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan. You can now login to your account <a href="https://www.tensor.co.nz/accounts/login/" target="_blank">here</a> using your username {{ user }}, with the temporary password {{ password }}. Once logged in, your account information can be found <a href="https://www.tensor.co.nz/account/" target="_blank">here</a>.
-      <p>Please change your temporary password to something you can remember at your earliest opportunity.</p>
+      <p>We've created an account for you to use on our system. This is where you can track your usage, and where you can see your account details and plan.</p>
+      <p>You can now login to your account <a href="https://www.tensor.co.nz/accounts/login/" target="_blank">here</a> using your username {{ user }}, with the temporary password {{ password }}. Once logged in, your account information can be found <a href="https://www.tensor.co.nz/account/" target="_blank">here</a>. Please change your temporary password to something you can remember at your earliest opportunity.</p>
     </div>
 
     <div style="margin:20px 0px;">
@@ -110,8 +110,7 @@
       <h3>When is your first payment</h3>
       <p>We invoice monthly. This is sent to your email on the first week of each month.</p>
       <p>This will include your consumption for the previous calendar month. For your first invoice, it will be from {{ start_date | date:"l, j F Y" }}, which is the date you switched over to us.</p>
-      <p>Your invoice includes the amount payable, the due date for payment (which is typically the 20th of each month), and a direct debit form to automate payments</p>
-      <p>If anything is unclear on your invoice, please contact us on our website, our online chat, or email.</p>
+      <p>Your invoice includes the amount payable, the due date for payment (which is typically the 20th of each month), and a direct debit form to automate payments. If anything is unclear on your invoice, please contact us on our website, our online chat, or email.</p>
     </div>
 
     <div style="margin:20px 0px;">
