@@ -17,7 +17,7 @@ html {
 }
 
 body, html {
-  overflow-x: unset;
+  overflow-x: clip;
 }
 
 .wave-default {
