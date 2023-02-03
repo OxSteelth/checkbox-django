@@ -36,7 +36,7 @@ class EIEP1Admin(ImportExportModelAdmin):
         'network_charge',
         'report_month',
         'energy_flow_direction',]
-    list_filter = (CustomerNameFilter,'network_participant','report_month','meter_read_status','fixed_variable','energy_flow_direction',)
+    list_filter = ('network_participant',CustomerNameFilter,'report_month','meter_read_status','fixed_variable','energy_flow_direction',)
     actions = ['export','send']
     date_hierarchy = 'start_date'
     search_fields = [
@@ -61,67 +61,72 @@ class EIEP1Admin(ImportExportModelAdmin):
             form = HeaderRecordForm(request.POST)
 
             if form.is_valid():
-                instance = form.save(commit=False)
-                qs = queryset
-                # Retrieve fields in order of intended output
-                all_fields = [
-                    [f.name for f in EIEP1._meta.get_fields()][1],
-                    'icp_identifier__icp_identifier']
-                all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
-                qs.order_by('-report_month',)
 
-                qs = qs.values_list(*all_fields)        # or .values() which will include headers
-                df = pd.DataFrame(list(qs), dtype=str)
+                try:
+                    instance = form.save(commit=False)
+                    qs = queryset
+                    # Retrieve fields in order of intended output
+                    all_fields = [
+                        [f.name for f in EIEP1._meta.get_fields()][1],
+                        'icp_identifier__icp_identifier']
+                    all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+                    qs.order_by('-report_month',)
 
-                # Formatting date and meter_read_status columns 
-                for i in range(2,4):
-                    df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                    df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+                    qs = qs.values_list(*all_fields)        # or .values() which will include headers
+                    df = pd.DataFrame(list(qs), dtype=str)
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                    # Formatting date and meter_read_status columns 
+                    for i in range(2,4):
+                        df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                        df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs.values_list('detail_record_type', flat=True))
-                report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
-                report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
+                    billing_month = billing_cycle.month
+                    billing_year = billing_cycle.year
 
-                hdr = ['HDR',
-                    file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
-                    report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-                    report_month, utility_type, file_status
-                    ]
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs.values_list('detail_record_type', flat=True))
+                    report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+                    report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                # Constructing file and upload/export CSV 
-                response = HttpResponse(content_type='text/csv')
-                writer = csv.writer(response)
+                    hdr = ['HDR',
+                        file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
+                        report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                        report_month, utility_type, file_status
+                        ]
 
-                writer.writerow(hdr)
+                    # Constructing file and upload/export CSV 
+                    response = HttpResponse(content_type='text/csv')
+                    writer = csv.writer(response)
 
-                for entry in df.values.tolist():
-                    writer.writerow(entry)
+                    writer.writerow(hdr)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    for entry in df.values.tolist():
+                        writer.writerow(entry)
 
-                response['Content-Disposition'] = 'attachment; filename='+ s_filename
-                
-                return response
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+
+                    response['Content-Disposition'] = 'attachment; filename='+ s_filename
+                    
+                    return response
+
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
 
         context = {
             "form": form,
@@ -144,67 +149,72 @@ class EIEP1Admin(ImportExportModelAdmin):
             form = HeaderRecordForm(request.POST)
 
             if form.is_valid():
-                # Retrieving data
-                instance = form.save(commit=False)
-                qs = queryset
+                
+                try:
+                    # Retrieving data
+                    instance = form.save(commit=False)
+                    qs = queryset
 
-                # Retrieve fields in order of intended output
-                all_fields = [
-                    [f.name for f in EIEP1._meta.get_fields()][1],
-                    'icp_identifier__icp_identifier']
-                all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
-                qs.order_by('-report_month',)
+                    # Retrieve fields in order of intended output
+                    all_fields = [
+                        [f.name for f in EIEP1._meta.get_fields()][1],
+                        'icp_identifier__icp_identifier']
+                    all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+                    qs.order_by('-report_month',)
 
-                qs_file = qs.values_list(*all_fields)
-                df = pd.DataFrame(list(qs_file), dtype=str)
+                    qs_file = qs.values_list(*all_fields)
+                    df = pd.DataFrame(list(qs_file), dtype=str)
 
-                # Formatting date and meter_read_status columns 
-                for i in range(2,4):
-                    df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                    df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+                    # Formatting date and meter_read_status columns 
+                    for i in range(2,4):
+                        df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                        df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
+                    billing_month = billing_cycle.month
+                    billing_year = billing_cycle.year
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs.values_list('detail_record_type', flat=True))
-                report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
-                report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs.values_list('detail_record_type', flat=True))
+                    report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+                    report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                hdr = ['HDR',
-                    file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
-                    report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-                    report_month, utility_type, file_status
-                    ]
+                    hdr = ['HDR',
+                        file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
+                        report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                        report_month, utility_type, file_status
+                        ]
 
-                # Creating data object
-                data = df.values.tolist()
-                data.insert(0, hdr)
+                    # Creating data object
+                    data = df.values.tolist()
+                    data.insert(0, hdr)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-                # Send to SFTP
-                upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                qs.delete()     # delete records after sending
+                    # Send to SFTP
+                    upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+                    self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
+                    qs.delete()     # delete records after sending
 
-                return redirect('/admin/network/eiep1/')
+                    return redirect('/admin/network/eiep1/')
+                
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
         
         context = {
             "form": form,
@@ -279,7 +289,7 @@ class EIEP1Admin(ImportExportModelAdmin):
 class EIEP3Admin(ImportExportModelAdmin):
     resource_class = EIEP3Resource
     list_display = ['icp_identifier','reading_type','date','trading_period','active_energy','reactive_energy','apparent_energy','energy_flow_direction']
-    list_filter = (CustomerNameFilter,'reading_type','energy_flow_direction',)
+    list_filter = ('icp_identifier__network',CustomerNameFilter,'reading_type','energy_flow_direction',)
     date_hierarchy = 'date'
     actions = ['export','send']
     search_fields = ['icp_identifier_id__icp_identifier',
@@ -299,65 +309,69 @@ class EIEP3Admin(ImportExportModelAdmin):
 
             if form.is_valid():
 
-                # Retrieving data
-                instance = form.save(commit=False)          
-                qs = queryset
-                # Retrieve fields in order of intended output
-                all_fields = [
-                    [f.name for f in EIEP3._meta.get_fields()][1],
-                    'icp_identifier__icp_identifier']
-                all_fields += [f.name for f in EIEP3._meta.get_fields()][3:]
-                qs.order_by('-date',)
+                try:
+                    # Retrieving data
+                    instance = form.save(commit=False)          
+                    qs = queryset
+                    # Retrieve fields in order of intended output
+                    all_fields = [
+                        [f.name for f in EIEP3._meta.get_fields()][1],
+                        'icp_identifier__icp_identifier']
+                    all_fields += [f.name for f in EIEP3._meta.get_fields()][3:]
+                    qs.order_by('-date',)
 
-                qs = qs.values_list(*all_fields)        # or .values() which will include headers
-                df = pd.DataFrame(list(qs), dtype=str)
+                    qs = qs.values_list(*all_fields)        # or .values() which will include headers
+                    df = pd.DataFrame(list(qs), dtype=str)
 
-                # Formatting date and meter_read_status columns
-                df.iloc[:,4] = pd.to_datetime(df.iloc[:,4])
-                df.iloc[:,4] = df.iloc[:,4].dt.strftime('%d/%m/%Y')
+                    # Formatting date and meter_read_status columns
+                    df.iloc[:,4] = pd.to_datetime(df.iloc[:,4])
+                    df.iloc[:,4] = df.iloc[:,4].dt.strftime('%d/%m/%Y')
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = list(qs.annotate(label=TruncMonth('date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = list(qs.annotate(label=TruncMonth('date')).values_list('label', flat=True).distinct())[0]
+                    billing_month = billing_cycle.month
+                    billing_year = billing_cycle.year
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs.values_list('detail_record_type', flat=True))
-                report_period_start = min(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
-                report_period_end = max(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs.values_list('detail_record_type', flat=True))
+                    report_period_start = min(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
+                    report_period_end = max(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
-                    report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,report_month,
-                    utility_type, file_status]
+                    hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
+                        report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,report_month,
+                        utility_type, file_status]
 
-                # Constructing file and upload/export CSV 
-                response = HttpResponse(content_type='text/csv')
-                writer = csv.writer(response)
+                    # Constructing file and upload/export CSV 
+                    response = HttpResponse(content_type='text/csv')
+                    writer = csv.writer(response)
 
-                writer.writerow(hdr)
+                    writer.writerow(hdr)
 
-                for entry in df.values.tolist():
-                    writer.writerow(entry)
+                    for entry in df.values.tolist():
+                        writer.writerow(entry)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-                response['Content-Disposition'] = 'attachment; filename='+ s_filename
-                
-                return response
+                    response['Content-Disposition'] = 'attachment; filename='+ s_filename
+                    
+                    return response
+
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
 
         context = {
             "form": form,
@@ -381,64 +395,68 @@ class EIEP3Admin(ImportExportModelAdmin):
 
             if form.is_valid():
 
-                # Retrieving data
-                instance = form.save(commit=False)          
-                qs = queryset
-                # Retrieve fields in order of intended output
-                all_fields = [
-                    [f.name for f in EIEP3._meta.get_fields()][1],
-                    'icp_identifier__icp_identifier']
-                all_fields += [f.name for f in EIEP3._meta.get_fields()][3:]
-                qs.order_by('-date',)
+                try:
+                    # Retrieving data
+                    instance = form.save(commit=False)          
+                    qs = queryset
+                    # Retrieve fields in order of intended output
+                    all_fields = [
+                        [f.name for f in EIEP3._meta.get_fields()][1],
+                        'icp_identifier__icp_identifier']
+                    all_fields += [f.name for f in EIEP3._meta.get_fields()][3:]
+                    qs.order_by('-date',)
 
-                qs = qs.values_list(*all_fields)        # or .values() which will include headers
-                df = pd.DataFrame(list(qs), dtype=str)
+                    qs = qs.values_list(*all_fields)        # or .values() which will include headers
+                    df = pd.DataFrame(list(qs), dtype=str)
 
-                # Formatting date and meter_read_status columns
-                df.iloc[:,4] = pd.to_datetime(df.iloc[:,4])
-                df.iloc[:,4] = df.iloc[:,4].dt.strftime('%d/%m/%Y')
+                    # Formatting date and meter_read_status columns
+                    df.iloc[:,4] = pd.to_datetime(df.iloc[:,4])
+                    df.iloc[:,4] = df.iloc[:,4].dt.strftime('%d/%m/%Y')
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = list(qs.annotate(label=TruncMonth('date')).values_list('label', flat=True).distinct())[0]
-                billing_month = billing_cycle.month
-                billing_year = billing_cycle.year
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = list(qs.annotate(label=TruncMonth('date')).values_list('label', flat=True).distinct())[0]
+                    billing_month = billing_cycle.month
+                    billing_year = billing_cycle.year
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs.values_list('detail_record_type', flat=True))
-                report_period_start = min(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
-                report_period_end = max(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs.values_list('detail_record_type', flat=True))
+                    report_period_start = min(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
+                    report_period_end = max(qs.values_list('date', flat=True)).strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
-                    report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,report_month,
-                    utility_type, file_status]
+                    hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
+                        report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,report_month,
+                        utility_type, file_status]
 
-                # Constructing file and upload/export CSV 
-                # Creating data object
-                data = df.values.tolist()
-                data.insert(0, hdr)
+                    # Constructing file and upload/export CSV 
+                    # Creating data object
+                    data = df.values.tolist()
+                    data.insert(0, hdr)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-                # Send to SFTP
-                upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                queryset.delete()     # delete records after sending
+                    # Send to SFTP
+                    upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+                    self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
+                    queryset.delete()     # delete records after sending
 
-                return redirect('/admin/network/eiep3/')
+                    return redirect('/admin/network/eiep3/')
+
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
         
         context = {
             "form": form,
@@ -511,7 +529,7 @@ class EIEP3Admin(ImportExportModelAdmin):
 class EIEP4Admin(ImportExportModelAdmin):
     resource_class = EIEP4Resource
     list_display = ['icp_identifier','customer_no','customer_name','email','postal_free_form','event_date','disconnection_restriction','medical_restriction_type','finalled_date', 'consumption_month',]
-    list_filter = (CustomerNameFilter,'event_date','finalled_date','consumption_month',)
+    list_filter = ('icp_identifier__network',CustomerNameFilter,'event_date','finalled_date','consumption_month',)
     date_hierarchy = 'event_date'
     actions = ['export','send']
     search_fields = ['icp_identifier__icp_identifier','customer_no','customer_name','email','consumption_month',]
@@ -526,70 +544,73 @@ class EIEP4Admin(ImportExportModelAdmin):
 
             if form.is_valid():
 
-                # Retrieving data
-                instance = form.save(commit=False)          
+                try:
+                    # Retrieving data
+                    instance = form.save(commit=False)          
 
-                qs = queryset
+                    qs = queryset
 
-                # Retrieve fields in order of intended output
-                all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
-                all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
-                qs.order_by('-event_date',)
+                    # Retrieve fields in order of intended output
+                    all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
+                    all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
+                    qs.order_by('-event_date',)
 
-                qs = qs.values_list(*all_fields)        # or .values() which will include headers
-                df = pd.DataFrame(list(qs), dtype=str)
+                    qs = qs.values_list(*all_fields)        # or .values() which will include headers
+                    df = pd.DataFrame(list(qs), dtype=str)
 
-                # Formatting date and meter_read_status columns 
-                for i in [-1,-9]:
-                    df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                    df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
+                    # Formatting date and meter_read_status columns 
+                    for i in [-1,-9]:
+                        df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                        df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
-                billing_month = int(billing_cycle.split('/')[0])
-                billing_year = int(billing_cycle.split('/')[1])
-                _, num_days = calendar.monthrange(billing_year, billing_month)
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
+                    billing_month = int(billing_cycle.split('/')[0])
+                    billing_year = int(billing_cycle.split('/')[1])
+                    _, num_days = calendar.monthrange(billing_year, billing_month)
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs.values_list('detail_record_type', flat=True))
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs.values_list('detail_record_type', flat=True))
 
-                report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
-                report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
+                    report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
+                    report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
 
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
-                    report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-                    utility_type, file_status]
+                    hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
+                        report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                        utility_type, file_status]
 
-                # Constructing file and upload/export CSV 
-                response = HttpResponse(content_type='text/csv')
-                writer = csv.writer(response)
+                    # Constructing file and upload/export CSV 
+                    response = HttpResponse(content_type='text/csv')
+                    writer = csv.writer(response)
 
-                writer.writerow(hdr)
+                    writer.writerow(hdr)
 
-                for entry in df.values.tolist():
-                    writer.writerow(entry)
+                    for entry in df.values.tolist():
+                        writer.writerow(entry)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-                response['Content-Disposition'] = 'attachment; filename='+ s_filename
-                
-                return response
-
+                    response['Content-Disposition'] = 'attachment; filename='+ s_filename
+                    
+                    return response
+            
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
 
         context = {
             "form": form,
@@ -613,67 +634,71 @@ class EIEP4Admin(ImportExportModelAdmin):
 
             if form.is_valid():
 
-                # Retrieving data
-                instance = form.save(commit=False)          
+                try:
+                    # Retrieving data
+                    instance = form.save(commit=False)          
 
-                qs = queryset
+                    qs = queryset
 
-                # Retrieve fields in order of intended output
-                all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
-                all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
-                qs.order_by('-event_date',)
+                    # Retrieve fields in order of intended output
+                    all_fields = [f.name for f in EIEP4._meta.get_fields() if f.name not in ['consumption_month']][1:]
+                    all_fields = [a.replace('icp_identifier', 'icp_identifier__icp_identifier') for a in all_fields]
+                    qs.order_by('-event_date',)
 
-                qs_file = qs.values_list(*all_fields)        # or .values() which will include headers
-                df = pd.DataFrame(list(qs_file), dtype=str)
+                    qs_file = qs.values_list(*all_fields)        # or .values() which will include headers
+                    df = pd.DataFrame(list(qs_file), dtype=str)
 
-                # Formatting date and meter_read_status columns 
-                for i in [-1,-9]:
-                    df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-                    df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
+                    # Formatting date and meter_read_status columns 
+                    for i in [-1,-9]:
+                        df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+                        df.iloc[:,i] = df.iloc[:,i].apply(lambda x: x.strftime('%d/%m/%Y') if pd.notnull(x) else '')
 
-                # Header record
-                ts = datetime.now()
-                billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
-                billing_month = int(billing_cycle.split('/')[0])
-                billing_year = int(billing_cycle.split('/')[1])
-                _, num_days = calendar.monthrange(billing_year, billing_month)
+                    # Header record
+                    ts = datetime.now()
+                    billing_cycle = max(list(set(list(qs.values_list('consumption_month', flat=True)))))
+                    billing_month = int(billing_cycle.split('/')[0])
+                    billing_year = int(billing_cycle.split('/')[1])
+                    _, num_days = calendar.monthrange(billing_year, billing_month)
 
-                file_type = instance.file_type
-                eiep_version = instance.eiep_version
-                sender = trader
-                sent_on_behalf = trader
-                recipient_participant = list(qs_file.values_list('icp_identifier__network',flat=True).distinct())[0]
-                report_run_date_hdr = ts.strftime("%d/%m/%Y")
-                report_run_date_fn = ts.strftime("%Y%m%d")
-                report_run_time = ts.strftime('%H:%M:%S')
-                unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-                detail_records = len(qs_file.values_list('detail_record_type', flat=True))
+                    file_type = instance.file_type
+                    eiep_version = instance.eiep_version
+                    sender = trader
+                    sent_on_behalf = trader
+                    recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+                    report_run_date_hdr = ts.strftime("%d/%m/%Y")
+                    report_run_date_fn = ts.strftime("%Y%m%d")
+                    report_run_time = ts.strftime('%H:%M:%S')
+                    unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+                    detail_records = len(qs_file.values_list('detail_record_type', flat=True))
 
-                report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
-                report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
-                report_month = str(billing_year) + str(billing_month).zfill(2)
+                    report_period_start = datetime(billing_year, billing_month, 1).date().strftime("%d/%m/%Y")
+                    report_period_end = datetime(billing_year, billing_month, calendar.monthrange(billing_year, billing_month)[1]).date().strftime("%d/%m/%Y")
+                    report_month = str(billing_year) + str(billing_month).zfill(2)
 
-                utility_type = 'E'     # E, electricity
-                file_status = instance.file_status
+                    utility_type = 'E'     # E, electricity
+                    file_status = instance.file_status
 
-                hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
-                    report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-                    utility_type, file_status]
+                    hdr = ['HDR',file_type,eiep_version,sender,sent_on_behalf,recipient_participant,report_run_date_hdr,
+                        report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+                        utility_type, file_status]
 
-                # Creating data object
-                data = df.values.tolist()
-                data.insert(0, hdr)
+                    # Creating data object
+                    data = df.values.tolist()
+                    data.insert(0, hdr)
 
-                # Constructing filename and upload
-                s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-                    file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+                    # Constructing filename and upload
+                    s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+                        file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-                # Send to SFTP
-                upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-                self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
-                qs.delete()     # delete records after sending
+                    # Send to SFTP
+                    upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+                    self.message_user(request,"Sent {} records to Registry via SFTP".format(queryset.count()))
+                    qs.delete()     # delete records after sending
 
-                return redirect('/admin/network/eiep4/')
+                    return redirect('/admin/network/eiep4/')
+
+                except Exception as e:
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
         
         context = {
             "form": form,
