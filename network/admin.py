@@ -126,7 +126,7 @@ class EIEP1Admin(ImportExportModelAdmin):
                     return response
 
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
 
         context = {
             "form": form,
@@ -214,7 +214,7 @@ class EIEP1Admin(ImportExportModelAdmin):
                     return redirect('/admin/network/eiep1/')
                 
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
         
         context = {
             "form": form,
@@ -371,7 +371,7 @@ class EIEP3Admin(ImportExportModelAdmin):
                     return response
 
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
 
         context = {
             "form": form,
@@ -456,7 +456,7 @@ class EIEP3Admin(ImportExportModelAdmin):
                     return redirect('/admin/network/eiep3/')
 
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
         
         context = {
             "form": form,
@@ -528,7 +528,7 @@ class EIEP3Admin(ImportExportModelAdmin):
 @admin.register(EIEP4)
 class EIEP4Admin(ImportExportModelAdmin):
     resource_class = EIEP4Resource
-    list_display = ['icp_identifier','customer_no','customer_name','email','postal_free_form','event_date','disconnection_restriction','medical_restriction_type','finalled_date', 'consumption_month',]
+    list_display = ['icp_identifier','customer_no','customer_name','email','event_date','disconnection_restriction','medical_restriction_type','finalled_date','consumption_month',]
     list_filter = ('icp_identifier__network',CustomerNameFilter,'event_date','finalled_date','consumption_month',)
     date_hierarchy = 'event_date'
     actions = ['export','send']
@@ -610,7 +610,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                     return response
             
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
 
         context = {
             "form": form,
@@ -698,7 +698,7 @@ class EIEP4Admin(ImportExportModelAdmin):
                     return redirect('/admin/network/eiep4/')
 
                 except Exception as e:
-                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e))
+                    self.message_user(request, 'Only one network allowed at a time, {}'.format(e), level=messages.WARNING)
         
         context = {
             "form": form,
