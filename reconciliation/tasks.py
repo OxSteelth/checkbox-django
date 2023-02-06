@@ -401,7 +401,7 @@ def send_eiep(month, year, network):
 	eiep_version = 11.1
 	sender = trader
 	sent_on_behalf = trader
-	recipient_participant = list(qs.values_list('icp_identifier__network',flat=True).distinct())[0]
+	recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
 	report_run_date_hdr = ts.strftime("%d/%m/%Y")
 	report_run_date_fn = ts.strftime("%Y%m%d")
 	report_run_time = ts.strftime('%H:%M:%S')
