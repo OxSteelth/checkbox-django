@@ -94,8 +94,8 @@ body, html {
   
       right: 5%;
       top: 10%;
-      width: 650px;
-      height: 650px;
+      height: 65vh;
+      width: 40%;
 
 
       background-image: url("../img/Images-prices.png");
