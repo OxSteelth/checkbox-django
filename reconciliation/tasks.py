@@ -606,7 +606,12 @@ def send_revisions():
 			result['RM, ' + y] = run_result
 
 			for code, name in NETWORK_CODES:
-				customer_count = Customers.objects.filter(network=code).count()
+				# only send months and networks that have EIEP1 data
+				customer_count = EIEP1.objects.filter(
+					start_date__month=month,
+					start_date__year=year,
+					network_participant=network,
+					).count()
 				if customer_count > 0:
 					run_result = send_eiep(month=month, year=year, network=code)
 					result[code + ', ' + y] = run_result
@@ -614,8 +619,8 @@ def send_revisions():
 					pass
 
 		except Exception as e:
-			result['ErrType'] = {}
-			result['ErrType'][y] = str(e)
+			result['ERROR'] = {}
+			result['ERROR'][y] = str(e)
 			raise
 
 	return result
