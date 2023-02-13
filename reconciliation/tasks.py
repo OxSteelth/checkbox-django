@@ -261,80 +261,94 @@ def send_rm(month, year, comment):
 		date__year=year,
 	)
 
-	all_fields = [f.name for f in HHRVols._meta.get_fields()]
+	if qs.count() > 0:
+		all_fields = [f.name for f in HHRVols._meta.get_fields()]
 
-	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-	df = pd.DataFrame(list(qs_file), dtype=str)
-	df['date'] = pd.to_datetime(df['date'])
-	billing_month = min(df['date']).month
-	billing_year = min(df['date']).year
-	df['date'] = df['date'].dt.strftime('%d/%m/%Y')
+		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+		df = pd.DataFrame(list(qs_file), dtype=str)
+		df['date'] = pd.to_datetime(df['date'])
+		billing_month = min(df['date']).month
+		billing_year = min(df['date']).year
+		df['date'] = df['date'].dt.strftime('%d/%m/%Y')
 
-	data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+		data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
-	s_filename = trader + '_' + 'E' + '_' + \
-		'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+		s_filename = trader + '_' + 'E' + '_' + \
+			'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-	if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
-		send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
-		qs.delete()     # Delete the selected file(s)
+		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+		if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
+			send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
+			qs.delete()     # Delete the selected file(s)
+		else:
+			send_result['HHRVols'] = result
+	
 	else:
-		send_result['HHRVols'] = result
+		send_result['HHRVols'] = "INFO: No data to send"
 
 
-	# 2 Send ICPDAYS  
+	# 2 Send ICPDAYS
 	ref = comment
 	qs = ICPDays.objects.filter(
 		consumption_period=(str(month).zfill(2) + '/' + str(year)),
 	)
 
-	all_fields = [f.name for f in ICPDays._meta.get_fields()]
-	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+	if qs.count() > 0:
 
-	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-	df = pd.DataFrame(list(qs_file), dtype=str)
+		all_fields = [f.name for f in ICPDays._meta.get_fields()]
+		billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+		billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
-	data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+		df = pd.DataFrame(list(qs_file), dtype=str)
 
-	s_filename = trader + '_' + 'E' + '_' + \
-		'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+		data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
-	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-	if result[s_filename][1].decode("utf-8")=='100%':
-		send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
-		qs.delete()     # Delete the selected file(s)
+		s_filename = trader + '_' + 'E' + '_' + \
+			'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+		if result[s_filename][1].decode("utf-8")=='100%':
+			send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
+			qs.delete()     # Delete the selected file(s)
+		else:
+			send_result['ICPDays'] = result
+
 	else:
-		send_result['ICPDays'] = result
+		send_result['ICPDays'] = "INFO: No data to send"
 
 	# 3 Send BILLED
 	ref = comment
 	qs = Billed.objects.filter(
 		consumption_period=(str(month).zfill(2) + '/' + str(year)),
 	)
+	
+	if qs.count() > 0:
 
-	all_fields = [f.name for f in Billed._meta.get_fields()]
-	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+		all_fields = [f.name for f in Billed._meta.get_fields()]
+		billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+		billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
-	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-	df = pd.DataFrame(list(qs_file), dtype=str)
+		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+		df = pd.DataFrame(list(qs_file), dtype=str)
 
-	data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
+		data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
-	s_filename = trader + '_' + 'E' + '_' + \
-		'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+		s_filename = trader + '_' + 'E' + '_' + \
+			'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-	if result[s_filename][1].decode("utf-8")=='100%':
-		send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
-		qs.delete()     # Delete the selected file(s)
+		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+		if result[s_filename][1].decode("utf-8")=='100%':
+			send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
+			qs.delete()     # Delete the selected file(s)
+		else:
+			send_result['Billed'] = result
+		
 	else:
-		send_result['Billed'] = result
+		send_result['Billed'] = "INFO: No data to send"
 
 	# 4	HHRAggr
 	ref = comment
@@ -342,25 +356,30 @@ def send_rm(month, year, comment):
 		consumption_period = (str(month).zfill(2) + '/' + str(year)),
 	)
 
-	all_fields = [f.name for f in HHRAggr._meta.get_fields()]
-	billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
-	billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
+	if qs.count() > 0:
 
-	qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
-	df = pd.DataFrame(list(qs_file), dtype=str)
+		all_fields = [f.name for f in HHRAggr._meta.get_fields()]
+		billing_month = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).month
+		billing_year = max([datetime.datetime.strptime(item.consumption_period,'%m/%Y') for item in qs]).year
 
-	data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
+		df = pd.DataFrame(list(qs_file), dtype=str)
 
-	s_filename = trader + '_' + 'E' + '_' + \
-		'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
-			+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+		data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
-	result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-	if result[s_filename][1].decode("utf-8")=='100%':
-		send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
-		qs.delete()     # Delete the selected file(s)
+		s_filename = trader + '_' + 'E' + '_' + \
+			'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
+				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
+
+		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
+		if result[s_filename][1].decode("utf-8")=='100%':
+			send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
+			qs.delete()     # Delete the selected file(s)
+		else:
+			send_result['HHRAggr'] = result
+
 	else:
-		send_result['HHRAggr'] = result
+		send_result['HHRAggr'] = "INFO: No data to send"
 
 	# End of models
 
@@ -376,61 +395,66 @@ def send_eiep(month, year, network):
 		network_participant=network,
 	)
 
-	# Retrieve fields in order of intended output
-	all_fields = [
-		[f.name for f in EIEP1._meta.get_fields()][1],
-		'icp_identifier__icp_identifier']
-	all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
-	qs.order_by('-report_month',)
+	if qs.count() > 0:
+		
+		# Retrieve fields in order of intended output
+		all_fields = [
+			[f.name for f in EIEP1._meta.get_fields()][1],
+			'icp_identifier__icp_identifier']
+		all_fields += [f.name for f in EIEP1._meta.get_fields()][3:]
+		qs.order_by('-report_month',)
 
-	qs_file = qs.values_list(*all_fields)
-	df = pd.DataFrame(list(qs_file), dtype=str)
+		qs_file = qs.values_list(*all_fields)
+		df = pd.DataFrame(list(qs_file), dtype=str)
 
-	# Formatting date and meter_read_status columns 
-	for i in range(2,4):
-		df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
-		df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
+		# Formatting date and meter_read_status columns 
+		for i in range(2,4):
+			df.iloc[:,i] = pd.to_datetime(df.iloc[:,i])
+			df.iloc[:,i] = df.iloc[:,i].dt.strftime('%d/%m/%Y')
 
-	# Header record
-	ts = datetime.datetime.now()
-	billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
-	billing_month = billing_cycle.month
-	billing_year = billing_cycle.year
+		# Header record
+		ts = datetime.datetime.now()
+		billing_cycle = list(qs.annotate(label=TruncMonth('start_date')).values_list('label', flat=True).distinct())[0]
+		billing_month = billing_cycle.month
+		billing_year = billing_cycle.year
 
-	file_type = 'ICPMMRM'
-	eiep_version = 11.1
-	sender = trader
-	sent_on_behalf = trader
-	recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
-	report_run_date_hdr = ts.strftime("%d/%m/%Y")
-	report_run_date_fn = ts.strftime("%Y%m%d")
-	report_run_time = ts.strftime('%H:%M:%S')
-	unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
-	detail_records = len(qs.values_list('detail_record_type', flat=True))
-	report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
-	report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
-	report_month = str(billing_year) + str(billing_month).zfill(2)
-	utility_type = 'E'     # E, electricity
-	file_status = 'R'
+		file_type = 'ICPMMRM'
+		eiep_version = 11.1
+		sender = trader
+		sent_on_behalf = trader
+		recipient_participant = str(*set(qs.values_list('icp_identifier__network',flat=True).distinct()))
+		report_run_date_hdr = ts.strftime("%d/%m/%Y")
+		report_run_date_fn = ts.strftime("%Y%m%d")
+		report_run_time = ts.strftime('%H:%M:%S')
+		unique_file_id = ts.strftime("%Y%m%d") + ts.strftime('%H%M%S')
+		detail_records = len(qs.values_list('detail_record_type', flat=True))
+		report_period_start = min(qs.values_list('start_date', flat=True)).strftime("%d/%m/%Y")
+		report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
+		report_month = str(billing_year) + str(billing_month).zfill(2)
+		utility_type = 'E'     # E, electricity
+		file_status = 'R'
 
-	hdr = ['HDR',
-		file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
-		report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
-		report_month, utility_type, file_status
-		]
+		hdr = ['HDR',
+			file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
+			report_run_date_hdr, report_run_time, unique_file_id, detail_records, report_period_start, report_period_end,
+			report_month, utility_type, file_status
+			]
 
-	# Creating data object
-	data = df.values.tolist()
-	data.insert(0, hdr)
+		# Creating data object
+		data = df.values.tolist()
+		data.insert(0, hdr)
 
-	# Constructing filename and upload
-	s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
-		file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
+		# Constructing filename and upload
+		s_filename = trader + '_' + utility_type + '_' + recipient_participant + '_' + \
+			file_type + '_' + report_month + '_' + report_run_date_fn + '_' + unique_file_id + '.txt'
 
-	# Send to SFTP
-	upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
-	send_result['EIEP1'] = "Sent {} records to Registry via SFTP".format(qs.count())
-	qs.delete()     # delete records after sending
+		# Send to SFTP
+		upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
+		send_result['EIEP1'] = "Sent {} records to Registry via SFTP".format(qs.count())
+		qs.delete()     # delete records after sending
+	
+	else:
+		send_result['EIEP1'] = "INFO: No data to send"
 
 	return send_result
 
@@ -606,17 +630,8 @@ def send_revisions():
 			result['RM, ' + y] = run_result
 
 			for code, name in NETWORK_CODES:
-				# only send months and networks that have EIEP1 data
-				customer_count = EIEP1.objects.filter(
-					start_date__month=month,
-					start_date__year=year,
-					network_participant=network,
-					).count()
-				if customer_count > 0:
-					run_result = send_eiep(month=month, year=year, network=code)
-					result[code + ', ' + y] = run_result
-				else:
-					pass
+				run_result = send_eiep(month=month, year=year, network=code)
+				result[code + ', ' + y] = run_result
 
 		except Exception as e:
 			result['ERROR'] = {}
