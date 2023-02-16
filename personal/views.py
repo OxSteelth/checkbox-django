@@ -210,8 +210,8 @@ def index(request):
 
     context = {
         'form': form,
-        'seo_title': 'Tensor NZ | NZ\'s first-class, digital-first power company',
-        'seo_description': 'Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
+        'seo_title': 'Tensor NZ | Join The Open Energy Network Today',
+        'seo_description': 'An Open Energy Network. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         'recaptcha_site_key':settings.GOOGLE_RECAPTCHA_SITE_KEY
         }
 
