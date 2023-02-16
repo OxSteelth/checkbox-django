@@ -41,17 +41,17 @@ def seo_attr(request):
     # Enter default meta tags here - used if no specific meta tags are provided for individual pages/views
 
     return {
-        'seo_title': 'Tensor NZ: An Open Energy Network',
+        'seo_title': 'Tensor NZ: Powering The Open Energy Network',
         'seo_keywords': 'best power company, power companies compare, small business, business, office, commercial, power provider, NZ, Auckland, electricity supplier, NZ owned independent retailer',
-        'seo_description': 'An Open Energy Network. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
+        'seo_description': 'NZ\'s first-class, digital-first power company. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         # <-- Facebook Meta Tags -->
         'og_type': 'website',
-        'og_title': 'Tensor NZ: An Open Energy Network',
-        'og_description': 'An Open Energy Network. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
+        'og_title': 'Tensor NZ: Powering The Open Energy Network',
+        'og_description': 'NZ\'s first-class, digital-first power company. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
         # <-- Twitter Meta Tags -->
         'twitter_card':'summary_large_image',
-        'twitter_title': 'Tensor NZ: An Open Energy Network',
-        'twitter_description': 'An Open Energy Network. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
+        'twitter_title': 'Tensor NZ: Powering The Open Energy Network',
+        'twitter_description': 'NZ\'s first-class, digital-first power company. Tensor provides you with choice, simplicity and innovation where energy, data and technology meet. Join us in building a smarter energy future, together.',
     }
 
 
