@@ -392,7 +392,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
 @admin.register(HalfHourReads)
 class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','filename')
+    list_display = ('get_name','icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','filename')
     date_hierarchy = 'from_datetime'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type',)
     search_fields = [
@@ -408,6 +408,13 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
         ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
         # add download limit of 10 files only - else raise error message
@@ -439,7 +446,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
 @admin.register(MidnightReads)
 class MidnightReadsAdmin(ImportExportActionModelAdmin):
     resource_class = MidnightReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read','filename')
+    list_display = ('get_name','icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction','channel_total_at_datetime', 'channel_total_read','filename')
     date_hierarchy = 'channel_total_at_datetime'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','channel_total_reading_type',)
     search_fields = [
@@ -457,6 +464,13 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
     actions = ImportExportActionModelAdmin.actions + ['download']
 
     actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
         # add download limit of 10 files only - else raise error message
@@ -487,7 +501,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
 @admin.register(RegisterReads)
 class RegisterReadsAdmin(ImportExportActionModelAdmin):
     resource_class = RegisterReadsResource
-    list_display = ('icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'filename')
+    list_display = ('get_name','icp_identifier', 'meter_serial_number','register_number', 'timestamp', 'stoptime', 'energy_flow_direction', 'value', 'filename')
     date_hierarchy = 'timestamp'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type',)
     search_fields = [
@@ -503,6 +517,13 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
         ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
+
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
         # add download limit of 10 files only - else raise error message
@@ -533,7 +554,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
 @admin.register(CustomerInvoices)
 class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     resource_class = CustomerInvoicesResource
-    list_display = ('icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
+    list_display = ('get_name','icp_identifier', 'invoice_date', 'invoice_number','item_code', 'customer_category', 'quantity', 'unit_amount')
     date_hierarchy = 'invoice_date'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
     search_fields = [
@@ -545,6 +566,13 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
         ]
+
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
 
     def get_urls(self):
         urls = super().get_urls()
@@ -595,7 +623,7 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
 
 
 class RsIcpListAdmin(admin.ModelAdmin):
-    list_display = ('icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
+    list_display = ('get_name','icp_identifier', 'mep', 'icp_status','poc', 'rec_type', 'install_type', 'address_property_name')
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active',)
     search_fields = [
         'icp_identifier_id__icp_identifier',
@@ -606,14 +634,28 @@ class RsIcpListAdmin(admin.ModelAdmin):
         'icp_identifier_id__customer_profile__customer_lastname',
         ]
 
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
+
 admin.site.register(RsIcpList, RsIcpListAdmin)
 
 @admin.register(MissingHalfHourReads)
 class MissingHalfHourReadsAdmin(ImportExportActionModelAdmin):
-    list_display = ('icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
+    list_display = ('get_name','icp_identifier','meter_serial_number','channel_number','energy_flow_direction','from_datetime','interval_number','consumption_value','reading_type')
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
     date_hierarchy = 'from_datetime'
     actions = ImportExportActionModelAdmin.actions + ['estimate_mr','estimate_rr','estimate_hhr','estimate_default','update']
+
+    def get_name(self, obj):
+        customer_name = obj.icp_identifier.customer_profile.customer_name
+        customer_no = obj.icp_identifier.customer_profile.customer_no
+        return customer_name + ' (' + customer_no + ')'
+    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.short_description = 'Customer name'  #Renames column head
 
     def estimate_mr(self, request, queryset):
             
