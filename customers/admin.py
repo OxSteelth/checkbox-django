@@ -392,7 +392,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
 @admin.register(HalfHourReads)
 class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     resource_class = HalfHourReadsResource
-    list_display = ('get_name','icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'to_datetime', 'interval_number','consumption_value','filename')
+    list_display = ('get_name','icp_identifier', 'meter_serial_number','channel_number','energy_flow_direction', 'from_datetime', 'interval_number','consumption_value','filename')
     date_hierarchy = 'from_datetime'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type',)
     search_fields = [
