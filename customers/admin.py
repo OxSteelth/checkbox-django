@@ -413,7 +413,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
@@ -469,7 +469,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
@@ -522,7 +522,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
     def download(self, request, queryset):
@@ -571,7 +571,7 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
     def get_urls(self):
@@ -638,7 +638,7 @@ class RsIcpListAdmin(admin.ModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
 admin.site.register(RsIcpList, RsIcpListAdmin)
@@ -654,7 +654,7 @@ class MissingHalfHourReadsAdmin(ImportExportActionModelAdmin):
         customer_name = obj.icp_identifier.customer_profile.customer_name
         customer_no = obj.icp_identifier.customer_profile.customer_no
         return customer_name + ' (' + customer_no + ')'
-    get_name.admin_order_field  = 'customer_name'  #Allows column order sorting
+    get_name.admin_order_field  = 'icp_identifier__customer_profile__customer_name'  #Allows column order sorting
     get_name.short_description = 'Customer name'  #Renames column head
 
     def estimate_mr(self, request, queryset):
