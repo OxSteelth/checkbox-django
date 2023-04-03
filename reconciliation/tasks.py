@@ -432,7 +432,7 @@ def send_eiep(month, year, network):
 		report_period_end = max(qs.values_list('end_date', flat=True)).strftime("%d/%m/%Y")
 		report_month = str(billing_year) + str(billing_month).zfill(2)
 		utility_type = 'E'     # E, electricity
-		file_status = 'R'
+		file_status = 'X'
 
 		hdr = ['HDR',
 			file_type, eiep_version, sender, sent_on_behalf, recipient_participant,
