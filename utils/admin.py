@@ -39,9 +39,7 @@ class EffectiveNetworkComponentsFilter(SimpleListFilter):
             return queryset.distinct().filter(
                 Q(start_date__gte=todays_date.date()),
                 )
-
-
-                
+              
 class ActiveRetailPlanFilter(SimpleListFilter):
     title = "Active Price Plan"  # a label for our filter
     parameter_name = "customer_category__active"  # you can put anything here
@@ -141,7 +139,7 @@ class NetworkPricingCategoryAdmin(ImportExportModelAdmin):
 class NetworkPricingComponentAdmin(ImportExportModelAdmin):
     resource_class = NetworkPricingComponentResource
     list_display = ("price_category_code", "price_component_code", "start_date", "end_date", "delivery_price","fixed_variable","energy_flow_direction","unit_of_measure",'active',)
-    list_filter = (EffectiveNetworkComponentsFilter, 'fixed_variable',"energy_flow_direction","unit_of_measure",)
+    list_filter = (EffectiveNetworkComponentsFilter,"price_category_code__network",'fixed_variable',"energy_flow_direction","unit_of_measure",)
     autocomplete_fields = ['price_category_code']
     search_fields = ['price_category_code__price_category_code','price_component_code']
     date_hierarchy = "start_date"

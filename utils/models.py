@@ -22,7 +22,7 @@ class NetworkPricingComponent(models.Model):
     end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     price_component_code = models.CharField(max_length=25, verbose_name="Price Component Code")
     price_category_code = models.ForeignKey(NetworkPricingCategory, on_delete=models.PROTECT)
-    delivery_price = models.DecimalField(max_digits=24, decimal_places=12, blank=True, null=True, verbose_name="Delivery price")
+    delivery_price = models.DecimalField(max_digits=24, decimal_places=4, blank=True, null=True, verbose_name="Delivery price")
     fixed_variable = models.CharField(max_length=1, blank=True, null=True, choices=FIXED_VARIABLE, verbose_name="Fixed/Variable")
     energy_flow_direction = models.CharField(max_length=1, blank=True, null=True, choices=[("I", "Import/Injection"),("X", "Export/Extraction"),('',"None")], verbose_name="Energy flow direction")
     unit_of_measure = models.CharField(max_length=25, blank=True, null=True, verbose_name="Unit of Measure")
