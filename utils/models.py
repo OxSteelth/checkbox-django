@@ -55,7 +55,7 @@ class RetailPriceComponent(models.Model):
     item_code = models.CharField(max_length=32, unique=True, verbose_name="Item code for billing")
     uom = models.CharField(max_length=5, choices=UOM_CHOICES, verbose_name="Unit of measure")
     retail_price_category = models.CharField(max_length=32, verbose_name="Retail price category description")
-    rate = models.DecimalField(max_digits=12, decimal_places=6, verbose_name="Tariff/delivery price")
+    rate = models.DecimalField(max_digits=24, decimal_places=12, verbose_name="Tariff/delivery price")
 
     class Meta:
         verbose_name_plural = "Retail Price Components"
