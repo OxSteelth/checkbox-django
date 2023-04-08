@@ -541,8 +541,6 @@ def signup(request):
         # Get list of matching retail price plans for customer
         proposed_plan = RetailPricePlan.objects.filter(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
-            mepcode=planCategory['MeteringEquipmentProviderParticipantID'],
-            poc=planCategory['POC'],
             active=True,
         )
 

@@ -157,8 +157,6 @@ class Customers(models.Model):
         eligible_plans = list(RetailPricePlan.objects.filter(
                 network=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network,
                 networkcategory=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code,
-                mepcode=category['MeteringEquipmentProviderParticipantID'],
-                poc=category['POC'],
                 active=True).values_list('customer_category', flat=True))
 
         # if result!='OK':

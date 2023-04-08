@@ -165,17 +165,14 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'customer_category',
         'network',
         'networkcategory',
-        'mepcode',
-        'poc',
         'active',
         )
-    list_filter = (ActiveRetailPlanFilter,'network','mepcode',)
+    list_filter = (ActiveRetailPlanFilter,'network',)
     search_fields = [
         'customer_category',
         'network',
-        'networkcategory',
-        'mepcode',
-        'poc']
+        'networkcategory'
+        ]
     actions = ['toggle_active']
 
     def toggle_active(self, request, queryset):
@@ -214,15 +211,14 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
         "rate","active_plans",)
-    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__network','customer_category__mepcode')
+    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__network')
     autocomplete_fields = ['customer_category']
     search_fields = [
         'item_code',
         'customer_category__customer_category',
         'customer_category__network',
         'customer_category__networkcategory',
-        'customer_category__mepcode',
-        'customer_category__poc']
+        ]
 
     def active_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)

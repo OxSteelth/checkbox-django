@@ -39,13 +39,13 @@ class RetailPricePlan(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network Code")
     customer_category = models.CharField(max_length=32, verbose_name="Retail Customer Category (Tensor)")
     networkcategory = models.CharField(max_length=32, verbose_name="Network Pricing Category")
-    mepcode = models.CharField(max_length=32, verbose_name="Registered MEP")
-    poc = models.CharField(max_length=32, verbose_name="Point of Connection")
+    start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
+    end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     active = models.BooleanField(default=False, blank=True, verbose_name="Active/non-active")
 
     class Meta:
         verbose_name_plural = "Retail Price Plans"
-        unique_together = (("network", "customer_category", "networkcategory", "mepcode", "poc"),)
+        unique_together = (("network", "customer_category", "networkcategory", "start_date", "end_date"),)
 
     def __str__(self):
         return self.customer_category
