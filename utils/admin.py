@@ -166,6 +166,8 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'network',
         'networkcategory',
         'active',
+        'start_date',
+        'end_date',
         )
     list_filter = (ActiveRetailPlanFilter,'network',)
     search_fields = [
@@ -173,6 +175,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'network',
         'networkcategory'
         ]
+    date_hierarchy = 'start_date'
     actions = ['toggle_active']
 
     def toggle_active(self, request, queryset):

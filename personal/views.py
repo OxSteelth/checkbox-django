@@ -541,8 +541,11 @@ def signup(request):
         # Get list of matching retail price plans for customer
         proposed_plan = RetailPricePlan.objects.filter(
             networkcategory=planCategory['DistributorPriceCategoryCode'],
+            start_date__lte=datetime.datetime.today(),
+            end_date__gte=datetime.datetime.today(),
             active=True,
         )
+        print(proposed_plan)
 
         pricing_options = {}
         for i in [i.customer_category for i in proposed_plan]:
