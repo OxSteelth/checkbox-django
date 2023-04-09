@@ -149,6 +149,14 @@ class NetworkPricingComponentResource(resources.ModelResource):
 # RETAIL PRICING
 
 class RetailPricePlanResource(resources.ModelResource):
+    start_date = fields.Field(column_name='start_date',
+                attribute='start_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
+    end_date = fields.Field(column_name='end_date',
+                attribute='end_date',
+                widget=DateWidget("%d/%m/%Y"),
+                saves_null_values=True)
 
     class Meta:
         model = RetailPricePlan
@@ -156,8 +164,8 @@ class RetailPricePlanResource(resources.ModelResource):
         import_id_fields = ('network',
             'customer_category',
             'networkcategory',
-            'start_date',
-            'end_date',
+            # 'start_date',
+            # 'end_date',
             )
         clean_model_instances = True
         skip_unchanged = True
