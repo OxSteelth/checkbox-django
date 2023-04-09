@@ -159,14 +159,14 @@ class Customers(models.Model):
                 networkcategory=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code,
                 start_date__lte=datetime.datetime.today(),
                 end_date__gte=datetime.datetime.today(),
-                active=True
+                # active=True       # Allow assignment of customer to 'unpublished' plan
                 ).values_list('customer_category', flat=True))
 
         # if result!='OK':
         #     raise ValidationError('Failed Registry validation. Please check the ICP details.')
 
         if str(self.customer_category) not in eligible_plans:
-            raise ValidationError('Failed validation. Please check customer is eligible for proposed plan.')
+            raise ValidationError('Failed validation. Check customer is eligible for proposed plan.')
 
     def save(self, *args, **kwargs):
         # Setting the active/not active state of ICP
