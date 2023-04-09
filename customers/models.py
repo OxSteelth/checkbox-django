@@ -159,7 +159,7 @@ class Customers(models.Model):
                 networkcategory=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code,
                 start_date__lte=datetime.datetime.today(),
                 end_date__gte=datetime.datetime.today(),
-                # active=True       # Allow assignment of customer to 'unpublished' plan
+                # published=True       # Allow assignment of customer to 'unpublished' plan
                 ).values_list('customer_category', flat=True))
 
         # if result!='OK':

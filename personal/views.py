@@ -543,7 +543,7 @@ def signup(request):
             networkcategory=planCategory['DistributorPriceCategoryCode'],
             start_date__lte=datetime.datetime.today(),
             end_date__gte=datetime.datetime.today(),
-            active=True,
+            published=True,
         )
         print(proposed_plan)
 

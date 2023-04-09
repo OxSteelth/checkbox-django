@@ -41,15 +41,15 @@ class EffectiveNetworkComponentsFilter(SimpleListFilter):
                 )
               
 class ActiveRetailPlanFilter(SimpleListFilter):
-    title = "Active Price Plan"  # a label for our filter
-    parameter_name = "customer_category__active"  # you can put anything here
+    title = "Published Plans"  # a label for our filter
+    parameter_name = "customer_category__published"  # you can put anything here
 
     def lookups(self, request, model_admin):
         """
             List of values to allow admin to select
         """
         return (
-            (True, ('Active')),
+            (True, ('Published')),
             (False, ('Legacy')),
         )
 
@@ -59,18 +59,18 @@ class ActiveRetailPlanFilter(SimpleListFilter):
             return queryset
         if self.value():
             return queryset.distinct().filter(
-                active=self.value(),)
+                published=self.value(),)
 
 class ActiveRetailComponentFilter(SimpleListFilter):
-    title = "Active Price Plan"  # a label for our filter
-    parameter_name = "customer_category__active"  # you can put anything here
+    title = "Published Plans"  # a label for our filter
+    parameter_name = "customer_category__published"  # you can put anything here
 
     def lookups(self, request, model_admin):
         """
             List of values to allow admin to select
         """
         return (
-            (True, ('Active')),
+            (True, ('Published')),
             (False, ('Legacy')),
         )
 
@@ -80,7 +80,7 @@ class ActiveRetailComponentFilter(SimpleListFilter):
             return queryset
         if self.value():
             return queryset.distinct().filter(
-                customer_category__active=self.value(),)
+                customer_category__published=self.value(),)
 
 
 class NetworkPricingComponentInlines(admin.TabularInline):
@@ -167,7 +167,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'end_date',
         'network',
         'networkcategory',
-        'active',
+        'published',
         )
     list_filter = (ActiveRetailPlanFilter,'network',)
     search_fields = [
@@ -179,10 +179,10 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     actions = ['toggle_active']
 
     def toggle_active(self, request, queryset):
-        # to bulk toggle active/not active
+        # to bulk toggle published/not published
 
-        result = max(set([x.active for x in queryset]), key = [x.active for x in queryset].count)
-        form = ActiveForm(initial={'active': result})
+        result = max(set([x.published for x in queryset]), key = [x.published for x in queryset].count)
+        form = ActiveForm(initial={'published': result})
 
         if 'apply' in request.POST:
 
@@ -191,7 +191,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
             if form.is_valid():
 
                 queryset.update(
-                    active=form.cleaned_data.get('active')
+                    published=form.cleaned_data.get('published')
                 )
                 messages.add_message(request, messages.SUCCESS, "{} record(s) have been updated".format(len(queryset)))
                 return redirect('/admin/utils/retailpriceplan/')
@@ -202,12 +202,12 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
                 "action_name": "toggle_active",
                 "button_text": "Update",
                 "objects": queryset,
-                "title":"Set active/non-active status",
+                "title":"Set published/not published",
         })
 
         return render(request, 'admin/confirm.html', context)
 
-    toggle_active.short_description = "Switch active/non-active"
+    toggle_active.short_description = "Switch published/not published"
 
 
 @admin.register(RetailPriceComponent)
@@ -228,9 +228,9 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
 
     def active_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
-        return 'Active' if qs.active==True else 'Legacy' if qs.active==False else None
+        return 'Published' if qs.published==True else 'Legacy' if qs.publshed==False else None
 
-    active_plans.short_description = 'Active/Legacy'
+    active_plans.short_description = 'Published'
 
 # Other static data
 
