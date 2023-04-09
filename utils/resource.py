@@ -164,7 +164,7 @@ class RetailPricePlanResource(resources.ModelResource):
         import_id_fields = ('network',
             'customer_category',
             'networkcategory',
-            # 'start_date',
+            'start_date',
             # 'end_date',
             )
         clean_model_instances = True

@@ -163,11 +163,11 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     inlines = [RetailPriceComponentInlines,]
     list_display = (
         'customer_category',
+        'start_date',
+        'end_date',
         'network',
         'networkcategory',
         'active',
-        'start_date',
-        'end_date',
         )
     list_filter = (ActiveRetailPlanFilter,'network',)
     search_fields = [
@@ -179,6 +179,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     actions = ['toggle_active']
 
     def toggle_active(self, request, queryset):
+        # to bulk toggle active/not active
 
         result = max(set([x.active for x in queryset]), key = [x.active for x in queryset].count)
         form = ActiveForm(initial={'active': result})
