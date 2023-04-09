@@ -40,7 +40,7 @@ class EffectiveNetworkComponentsFilter(SimpleListFilter):
                 Q(start_date__gte=todays_date.date()),
                 )
               
-class ActiveRetailPlanFilter(SimpleListFilter):
+class PublishedRetailPlanFilter(SimpleListFilter):
     title = "Published Plans"  # a label for our filter
     parameter_name = "customer_category__published"  # you can put anything here
 
@@ -61,7 +61,7 @@ class ActiveRetailPlanFilter(SimpleListFilter):
             return queryset.distinct().filter(
                 published=self.value(),)
 
-class ActiveRetailComponentFilter(SimpleListFilter):
+class PublishedRetailComponentFilter(SimpleListFilter):
     title = "Published Plans"  # a label for our filter
     parameter_name = "customer_category__published"  # you can put anything here
 
@@ -169,16 +169,16 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'networkcategory',
         'published',
         )
-    list_filter = (ActiveRetailPlanFilter,'network',)
+    list_filter = (PublishedRetailPlanFilter,'network',)
     search_fields = [
         'customer_category',
         'network',
         'networkcategory'
         ]
     date_hierarchy = 'start_date'
-    actions = ['toggle_active']
+    actions = ['toggle_published']
 
-    def toggle_active(self, request, queryset):
+    def toggle_published(self, request, queryset):
         # to bulk toggle published/not published
 
         result = max(set([x.published for x in queryset]), key = [x.published for x in queryset].count)
@@ -199,7 +199,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         context = self.admin_site.each_context(request)
         context.update({
                 "form": form,
-                "action_name": "toggle_active",
+                "action_name": "toggle_published",
                 "button_text": "Update",
                 "objects": queryset,
                 "title":"Set published/not published",
@@ -207,15 +207,15 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    toggle_active.short_description = "Switch published/not published"
+    toggle_published.short_description = "Switch published/not published"
 
 
 @admin.register(RetailPriceComponent)
 class RetailPriceComponentAdmin(ImportExportModelAdmin):
     resource_class = RetailPriceComponentResource
     list_display = ("item_code", "customer_category", "uom","retail_price_category",
-        "rate","active_plans",)
-    list_filter = (ActiveRetailComponentFilter,'uom','customer_category__network')
+        "rate","published_plans",)
+    list_filter = (PublishedRetailComponentFilter,'uom','customer_category__network')
     autocomplete_fields = ['customer_category']
     search_fields = [
         'item_code',
@@ -226,11 +226,11 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
         ]
     date_hierarchy = 'customer_category__start_date'
 
-    def active_plans(self,obj):
+    def published_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
         return 'Published' if qs.published==True else 'Legacy' if qs.publshed==False else None
 
-    active_plans.short_description = 'Published'
+    published_plans.short_description = 'Published'
 
 # Other static data
 
