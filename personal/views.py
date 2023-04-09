@@ -544,7 +544,7 @@ def signup(request):
             start_date__lte=datetime.datetime.today(),
             end_date__gte=datetime.datetime.today(),
             published=True,
-        )
+        ).order_by('customer_category')
 
     except (IndexError, RetailPricePlan.DoesNotExist):
         proposed_plan = None

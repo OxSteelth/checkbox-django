@@ -205,8 +205,8 @@ $("#register").submit(function(event){
                             {% for i in proposed_plan %}
                                 <div class="col-md-4 py-2">
                                     <div class="card h-100">
-                                        <div class="card-body py-5">
                                         <label for="{{ i }}">
+                                        <div class="card-body py-5">
                                             {% if i.title != None %}<h4 class="card-title">{{ i.title }}</h4>{% endif %}
                                             {% if i.description != None %}<p>{{ i.description }}</p>{% endif %}
 
