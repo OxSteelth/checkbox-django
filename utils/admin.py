@@ -223,6 +223,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
         'customer_category__network',
         'customer_category__networkcategory',
         ]
+    date_hierarchy = 'customer_category__start_date'
 
     def active_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
