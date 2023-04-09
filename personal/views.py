@@ -545,28 +545,9 @@ def signup(request):
             end_date__gte=datetime.datetime.today(),
             published=True,
         )
-        print(proposed_plan)
-
-        pricing_options = {}
-        for i in [i.customer_category for i in proposed_plan]:
-            pricing_options[i] = {}
-
-            customerquote = RetailPriceComponent.objects.values_list(*['uom','rate']).filter(
-                customer_category__customer_category=i,
-                )
-
-            fixd_con = [item for item in customerquote if 'CON' in item][0][1]
-            vari_kwh = [item for item in customerquote if 'KWH' in item][0][1]
-
-            pricing_options[i] = {
-                'fixed': fixd_con,
-                'variable': vari_kwh
-            }
-
-        pricing_options = None if len(pricing_options)==0 else pricing_options
 
     except (IndexError, RetailPricePlan.DoesNotExist):
-        pricing_options = None
+        proposed_plan = None
 
     if request.method == 'GET':
         form = NewCustomerSignUpForm(initial={
@@ -608,9 +589,9 @@ def signup(request):
             
 
     context = {
+        'proposed_plan':proposed_plan,
         'property_name': property_name,
         'icp': customericp,
-        'pricing_options': pricing_options,
         'form': form,
         'seo_title': 'Sign Up | Tensor NZ',
         'seo_description': 'Switch to a more affordable and fair digital power company for your home or business. We provide you with choice, simplicity and innovation where energy, data and technology meet.',

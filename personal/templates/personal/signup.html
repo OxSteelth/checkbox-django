@@ -201,37 +201,45 @@ $("#register").submit(function(event){
                     <div class="col-md-auto">
                         <h5 class="pb-3">What you'll pay</h5>
                         <div class="row" id="rates">
-
-                            {% if pricing_options != None %}
-                                {% for key, value in pricing_options.items|dictsort:0 %}
+                            {% if proposed_plan != None %}
+                            {% for i in proposed_plan %}
                                 <div class="col-md-4 py-2">
-                                    <div class="card">
-                                        <div class="card-body">
-                                        <label for="{{ key }}">
-                                            {% if '1Y' in key %}
-                                                <h5 class="card-title">Fixed 1-year</h5>
-                                            {% elif '2Y' in key %}
-                                                <h5 class="card-title">Fixed 2-years</h5>
-                                            {% elif '3Y' in key %}
-                                                <h5 class="card-title">Fixed 3-years</h5>
-                                            {% else %}
-                                                <h5 class="card-title">Open term monthly</h5>
-                                            {% endif %}
+                                    <div class="card h-100">
+                                        <div class="card-body py-5">
+                                        <label for="{{ i }}">
+                                            {% if i.title != None %}<h4 class="card-title">{{ i.title }}</h4>{% endif %}
+                                            {% if i.description != None %}<p>{{ i.description }}</p>{% endif %}
 
-                                            {% if value.variable != None or value.fixed != None %}
-                                                <p>You'll pay ${{ value.variable |floatformat:"-4" }} per kWh for what you use</p>
-                                                <p>Plus a fixed cost of ${{ value.fixed |floatformat:"-4" }} per day</p>
+                                            {% if i.retailpricecomponent_set.all.count > 0 %}
+
+                                                {% for j in i.retailpricecomponent_set.all %}
+                                                    {% if j.rate != None or j.rate != None %}
+                                                        {% if 'KWH' in j.uom %}
+                                                            <p>You'll pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
+                                                        {% elif 'CON' in j.uom %}
+                                                            <p>Plus a fixed cost of ${{ j.rate |floatformat:"-4" }} per day</p>
+                                                        {% else %}
+                                                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            
                                             {% else %}
                                                 <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                             {% endif %}
 
-                                            <input type="radio" id="{{ key }}" name="rate" value="{{ key }}">
-                                            <span class="c-green mx-1">Choose</span>
+                                            <div class="position-absolute" style="bottom:2vh;">
+                                                <input type="radio" id="{{ i }}" name="rate" value="{{ i }}">
+                                                <span class="c-green mx-1">Choose</span>
+                                            </div>
                                         </label>
                                         </div>
                                     </div>
                                 </div>
-                                {% endfor %}
+                                
+                            {% endfor %}
 
                             {% else %}
                                 <div class="col-md-5 py-2">

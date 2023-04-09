@@ -163,6 +163,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     inlines = [RetailPriceComponentInlines,]
     list_display = (
         'customer_category',
+        'title',
         'start_date',
         'end_date',
         'network',
@@ -173,7 +174,9 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     search_fields = [
         'customer_category',
         'network',
-        'networkcategory'
+        'networkcategory',
+        'title',
+        'description',
         ]
     date_hierarchy = 'start_date'
     actions = ['toggle_published']
