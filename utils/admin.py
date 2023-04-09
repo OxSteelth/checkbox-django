@@ -222,6 +222,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
         'customer_category__customer_category',
         'customer_category__network',
         'customer_category__networkcategory',
+        'retail_price_category',
         ]
     date_hierarchy = 'customer_category__start_date'
 
