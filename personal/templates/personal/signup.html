@@ -211,7 +211,7 @@ $("#register").submit(function(event){
                                             {% if i.description != None %}<p>{{ i.description }}</p>{% endif %}
 
                                             {% if i.retailpricecomponent_set.all.count > 0 %}
-
+                                                <div class="col-2 px-0"><hr/></div>
                                                 {% for j in i.retailpricecomponent_set.all %}
                                                     {% if j.rate != None or j.rate != None %}
                                                         {% if 'KWH' in j.uom %}
