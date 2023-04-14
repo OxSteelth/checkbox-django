@@ -14,7 +14,6 @@ from utils.inputs.registryapi import *
 from utils.models import *
 import datetime
 import uuid
-from reversion import revisions as reversion
 
 lcc = list(LossCategoryCodes.objects.filter(network__in=[i for (i,j) in NETWORK_CODES]).distinct().values_list('loss_category_code', flat=True))
 LOSS_CATEGORY = [(x,y) for x,y in zip(lcc,lcc)]
@@ -169,7 +168,6 @@ class Customers(models.Model):
         if str(self.customer_category) not in eligible_plans:
             raise ValidationError('Failed validation. Check customer is eligible for proposed plan.')
 
-    @reversion.create_revision()
     def save(self, *args, **kwargs):
         # Setting the active/not active state of ICP
         if (self.active) and (self.start_date==None):
