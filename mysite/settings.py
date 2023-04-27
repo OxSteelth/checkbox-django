@@ -90,6 +90,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'reversion',
+    'simple_history',
     'django_celery_results',
     'django_celery_beat',
     'django.contrib.admin',
@@ -106,6 +107,7 @@ CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
+    'simple_history.middleware.HistoryRequestMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',

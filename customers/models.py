@@ -14,6 +14,7 @@ from utils.inputs.registryapi import *
 from utils.models import *
 import datetime
 import uuid
+from simple_history.models import HistoricalRecords
 
 lcc = list(LossCategoryCodes.objects.filter(network__in=[i for (i,j) in NETWORK_CODES]).distinct().values_list('loss_category_code', flat=True))
 LOSS_CATEGORY = [(x,y) for x,y in zip(lcc,lcc)]
@@ -143,6 +144,9 @@ class Customers(models.Model):
 
     # Registry validation checks
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
+
+    # Audit trail
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name_plural = "Customer / Premises"

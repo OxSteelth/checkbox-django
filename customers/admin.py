@@ -6,6 +6,7 @@ from customers.resource import *
 from .forms import *
 from reconciliation.tasks import raise_invoices
 from reversion.admin import VersionAdmin
+from simple_history.admin import SimpleHistoryAdmin
 from import_export.admin import ImportExportActionModelAdmin
 from django.shortcuts import render, redirect
 from django.conf import settings
@@ -190,7 +191,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
     invoice.short_description = "Raise draft invoices"
 
 @admin.register(Customers)
-class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
+class CustomersAdmin(SimpleHistoryAdmin, ImportExportActionModelAdmin):
     resource_class = CustomersResource
     readonly_fields=(
         'address_unit',
