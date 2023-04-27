@@ -191,7 +191,7 @@ class CustomerProfileAdmin(VersionAdmin, ImportExportActionModelAdmin):
     invoice.short_description = "Raise draft invoices"
 
 @admin.register(Customers)
-class CustomersAdmin(SimpleHistoryAdmin, ImportExportActionModelAdmin):
+class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     resource_class = CustomersResource
     readonly_fields=(
         'address_unit',

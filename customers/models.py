@@ -146,7 +146,7 @@ class Customers(models.Model):
     last_validated_at = models.DateField(verbose_name="Last validated against Registry at")
 
     # Audit trail
-    history = HistoricalRecords()
+    # history = HistoricalRecords()
 
     class Meta:
         verbose_name_plural = "Customer / Premises"
