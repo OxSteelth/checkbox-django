@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>Welcome to Tensor</title>
+
+    <style type="text/css">
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+
+    h1, h2, h3, h4 {
+      font-family: Helvetica, Arial, sans-serif;
+      color: #000;
+    }
+
+    .title h4 {
+      margin: 3px 0px;
+    }
+
+    p {
+      font-family: Helvetica, Arial, sans-serif;
+      color: #000;
+      font-size: 13px;
+    }
+
+    a {
+      font-family: Helvetica, Arial, sans-serif;
+      color: #65A43D;
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: #344C98;
+    }
+
+
+    .line-img {
+      margin: 8px auto 8px 0;
+    }
+    .logo-img {
+      margin-top: 3px;
+    }
+    a.blueLink {
+      color:#000000 !important; 
+      text-decoration:none !important;
+      pointer-events:none !important;
+    }
+    .p {
+        font-family: Helvetica, Arial, sans-serif;
+        line-height: 1em;
+        font-weight: 400;
+        color: #000000;
+        margin: 8px 0;
+        font-size: 13px;
+    }
+    .title {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .p1 {
+        font-weight: 600;
+    }
+    .p1b {
+        font-weight: 400;
+    }
+    .ft {
+        margin-top: 20px;
+        font-weight: 600;
+    }
+    .f {
+        font-size: 13px;
+    }
+
+    </style>
+
+    <meta property="og:title" content="Welcome to TENSOR">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  </head>
+  <body>
+  
+    <div style="margin-bottom:20px;">
+      <p>Hi {{ firstname }},</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <p>Your energy charges are changing on {{ change_date }}.</p>
+      <p>We're getting in touch to let you know that the current rates on your plan will change on {{ change_date | date:"j F Y" }}.</p>
+      <p>This change reflects the recent increase in costs of supplying you with power and providing you with the best possible service and support. Your energy, network and fixed rates are based on electricity supply, metering, and customer service costs.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>What this means for you</h3>
+      <p>How much you pay depends on how much power you use. Looking at your past usage, we estimate that your bill will increase by less than ${{ change_amount }} per month.^</p>
+      <p>^These calculations are based on an estimate of your past month's usage and the change in rates. Due to rounding, your rates may not reflect the overall impact.</p>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>What's changing?</h3>
+      <p>Here's a breakdown of your price change from 1 July 2023.</p>
+      <div>
+        <p>Network area: {{ network }}</p>
+        <p>Customer type: {{ customer_category }}</p>
+        <p>Customer account: {{ customer_no }} </p>
+        <p>Physical address: {% if customer.address_unit %}Unit {{ customer.address_unit }}, {% else %}{% endif %}{{ customer.address_number }} {{ customer.address_street|title }}{% if customer.address_suburb %}, {{ customer.address_suburb|title }}{% else %}{% endif %}{% if customer.address_town %}, {{ customer.address_town|title }}{% else %}{% endif %}</p>
+        <p>ICP number: {{ icp }}</p>
+      </div>
+    </div>
+    
+    <div style="margin:20px 0px;">
+      <h3>Rate description</h3>
+      <p>All rates are exclusive of GST.</p>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Rate description</th>
+            <th scope="row"></th>
+            <th scope="row"></th>
+            <th scope="row"></th>
+          </tr>
+          <tr>
+            <td class="pl-4">GST exclusive</td>
+            <td class="pl-4">Current rates</td>
+            <td class="pl-4">New rates</td>
+            <td class="pl-4">Unit of measure</td>
+          </tr>
+          <tr>
+            <td class="pl-4">Daily charge</td>
+            <td class="pl-4">{{ old_fixed }}</td>
+            <td class="pl-4">{{ new_fixed }}</td>
+            <td class="pl-4">c/day</td>
+          </tr>
+
+          <tr>
+            <td class="pl-4">Variable charge</td>
+            <td class="pl-4">{{ old_variable }}</td>
+            <td class="pl-4">{{ new_variable }}</td>
+            <td class="pl-4">c/kWh</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin:20px 0px;">
+      <h3>We're here to help</h3>
+      <p>If you have any questions or concerns, you can chat to our team on our online chat, or contacting us by replying to this email.</p>
+      <p>As always, thanks for choosing us, and supporting us on our journey to create an Open Energy Network. We're proud to provide our customers with provide customers with choice, simplicity and innovation where energy, data and technology meet.</p>
+    </div>
+
+
+      <div style="margin-top:30px !important;">
+        <p>Kind regards,</p>
+      <p class="p title"><span class="p1">Tensor NZ</span></p>	
+      <p class="p" style="font-size: 9px; margin-top: 5px; margin-bottom:0px;"><a href="https://www.facebook.com/tensornz" target="_blank"><img style="vertical-align:-21%; height:13px; width:13px;" height="13" width="13" src="http://husk.support/wp-content/uploads/2021/12/facebook-icon.jpg"></a>&nbsp;&nbsp;<a href="https://www.linkedin.com/company/tensornz" style="text-decoration: none !important;" target="_blank"><img style="vertical-align:-21%; height: 13px; width:13px;" width="13" height="13" src="http://husk.support/wp-content/uploads/2021/12/linkedin-icon.jpg"></a>&nbsp;&nbsp;<span class="p p1b">@TensorNZ</span></p>	
+      
+      <p class="p p1"><a href="https://www.tensor.co.nz/" style="text-decoration:none !important; color:#000000 !important; pointer-events:none !important;" class="blueLink">www.tensor.co.nz</a></p>
+      
+      <a href="https://www.tensor.co.nz/" target="_blank"><img class="logo-img" src="http://husk.support/wp-content/uploads/2021/12/tensor-logo-400.jpg" height="46" width="130" style="height: 46x; width: 130px;"></a>
+      
+      <p class="p ft f">Consumer Support</p>
+      <p class="p f">If you have a question, concern or complaint, please let us know straight away. We'll work with you to resolve things quickly and fairly. You can also contact Utilities Disputes at any time for a free and independent resolution service on 0800 223 340 or at <a href="https://www.utilitiesdisputes.co.nz/" style="text-decoration:none !important; color:#000000 !important; pointer-events:none !important;" class="blueLink">utilitiesdisputes.co.nz</a><p>
+      <p class="p f">For a free and independent price comparison, visit <a href="https://www.powerswitch.org.nz/" style="text-decoration:none !important; color:#000000 !important; pointer-events:none !important;" class="blueLink">powerswitch.org.nz</a></p>
+    </div>
+
+  
+
+  </body>
+</html>

@@ -313,7 +313,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
                             'replyto': replyto,
                             'customer': f,
                         }
-                        message = get_template('customers/mail.html').render(ctx)
+                        message = get_template('customers/intro_mail.html').render(ctx)
                         msg = EmailMessage(
                             'Welcome to Tensor NZ',
                             message,
