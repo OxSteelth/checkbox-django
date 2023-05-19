@@ -49,8 +49,8 @@ class PublishedRetailPlanFilter(SimpleListFilter):
             List of values to allow admin to select
         """
         return (
-            (True, ('Published')),
-            (False, ('Legacy')),
+            (True, ('Published on site')),
+            (False, ('Not published')),
         )
 
     def queryset(self, request, queryset):
@@ -70,8 +70,8 @@ class PublishedRetailComponentFilter(SimpleListFilter):
             List of values to allow admin to select
         """
         return (
-            (True, ('Published')),
-            (False, ('Legacy')),
+            (True, ('Published on site')),
+            (False, ('Not published')),
         )
 
     def queryset(self, request, queryset):
@@ -210,7 +210,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
 
         return render(request, 'admin/confirm.html', context)
 
-    toggle_published.short_description = "Switch published/not published"
+    toggle_published.short_description = "Switch publish on site/do not publish"
 
 
 @admin.register(RetailPriceComponent)
@@ -231,7 +231,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
 
     def published_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
-        return 'Published' if qs.published==True else 'Legacy' if qs.publshed==False else None
+        return 'Published on site' if qs.published==True else 'Not published' if qs.published==False else None
 
     published_plans.short_description = 'Published'
 
