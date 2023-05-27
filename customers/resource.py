@@ -5,7 +5,6 @@ from utils.inputs import credentials
 from utils.models import *
 from customers.models import *
 import datetime
-from django.db.models import Sum
 
 class ForeignkeyRequiredWidget(widgets.ForeignKeyWidget):
     def clean(self, value, row=None, *args, **kwargs):
@@ -150,34 +149,16 @@ class RegisterReadsResource(resources.ModelResource):
 
     def before_import_row(self, row, **kwargs):
         try:
+            # Check if row is monotonically increasing
             p_row = RegisterReads.objects.filter(
                 icp_identifier__icp_identifier=str(row['icp_identifier']),
                 meter_serial_number=str(row['meter_serial_number']),
                 register_number=int(row['register_number']),
                 energy_flow_direction=str(row['energy_flow_direction']),
                 stoptime=row['stoptime'] + pd.DateOffset(-1)).latest('timestamp')
-            
-            qs = HalfHourReads.objects.filter(
-                icp_identifier__icp_identifier=str(row['icp_identifier']),
-                meter_serial_number=str(row['meter_serial_number']),
-                channel_number=int(row['register_number']),
-                rcc_period=str(row['rcc_period']),
-                energy_flow_direction=str(row['energy_flow_direction']),
-                from_datetime__date=(row['stoptime'] + pd.DateOffset(-1)).date(),
-            )
-            qs = qs.values(
-                'consumption_value'
-            ).annotate(
-                sum_check=Sum('consumption_value')
-            )
 
             if (float(row['value']) < float(p_row.value)):
-                # Checks that row is monotonically increasing
                 raise ValidationError('Not monotonic')
-            elif abs((float(row['value']) - float(qs.sum_check)) - float(p_row.value)) > 0.1:
-                # Checks sum check on row if actual (including, sum check against initial CS file); ignore if estimate, or if no data exists
-                # Tolerance set to +/- 0.1 kWh
-                raise ValidationError('Failed sum check')
             else:
                 pass
 
