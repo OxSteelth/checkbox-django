@@ -164,8 +164,8 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     list_display = (
         'customer_category',
         'title',
-        'start_date',
-        'end_date',
+        'plan_start_date',
+        'plan_end_date',
         'network',
         'networkcategory',
         'published',
@@ -178,7 +178,7 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
         'title',
         'description',
         ]
-    date_hierarchy = 'start_date'
+    date_hierarchy = 'plan_start_date'
     actions = ['toggle_published']
 
     def toggle_published(self, request, queryset):
@@ -227,7 +227,7 @@ class RetailPriceComponentAdmin(ImportExportModelAdmin):
         'customer_category__networkcategory',
         'retail_price_category',
         ]
-    date_hierarchy = 'customer_category__start_date'
+    date_hierarchy = 'customer_category__plan_start_date'
 
     def published_plans(self,obj):
         qs = RetailPricePlan.objects.get(customer_category=obj.customer_category)
