@@ -269,14 +269,15 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     date_hierarchy = 'start_date'
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
 
-    def get_readonly_fields(self, request, obj=None):
-        # self.readonly_fields + ('finalled_date',)
-        if obj: # editing an existing object
-            if obj.active:
-                return self.readonly_fields + ('start_date',)
-            elif not obj.active:
-                return self.readonly_fields + ('finalled_date',)
-        return self.readonly_fields
+    # Code below doesn't work when object is saved using admin
+    # def get_readonly_fields(self, request, obj=None):
+    #     self.readonly_fields + ('finalled_date',)
+    #     if obj: # editing an existing object
+    #         if obj.active:
+    #             return self.readonly_fields + ('start_date',)
+    #         elif not obj.active:
+    #             return self.readonly_fields + ('finalled_date',)
+    #     return self.readonly_fields
 
     def daily_export(self,obj):
         fields = ['from_datetime__date','energy_flow_direction']
