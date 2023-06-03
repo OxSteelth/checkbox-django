@@ -270,7 +270,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
 
     def get_readonly_fields(self, request, obj=None):
-        self.readonly_fields + ('finalled_date',)
+        # self.readonly_fields + ('finalled_date',)
         if obj: # editing an existing object
             if obj.active:
                 return self.readonly_fields + ('start_date',)
