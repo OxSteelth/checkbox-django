@@ -93,7 +93,10 @@ def raise_invoices(month, year, icp=[]):
 		df.columns.values[i] = col_name
 
 	# Append 'For the period dd MMM YYYY to dd MMM YYYY' in the Description
+	appendDf = df
+	appendDf.reset_index(inplace=True)
 	appendDf = df.groupby(['customer_name','icp_identifier']).first()[['start_date','end_date']]      # find unique ContactID/icp_identifiers
+	# appendDf is list of unique rows, columns inc. customer_name, icp_identifier, start_date, end_date
 	appendDf['Description'] = appendDf.apply(lambda x: '[ For the period ' + str(x['start_date'].strftime('%d %b %Y')) + ' to ' + str(x['end_date'].strftime('%d %b %Y')) + ' ]', axis=1)
 	appendDf.reset_index(inplace=True)
 	df.insert(0,'AccountCode','200')
