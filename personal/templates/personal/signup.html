@@ -219,10 +219,10 @@ $("#register").submit(function(event){
                                                         {% elif 'CON' in j.uom %}
                                                             <p>Plus a fixed cost of ${{ j.rate |floatformat:"-4" }} per day</p>
                                                         {% else %}
-                                                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                            <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                                         {% endif %}
                                                     {% else %}
-                                                        <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                            <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                                     {% endif %}
                                                 {% endfor %}
                                             {% comment %} For one-part tariff structures (ie = 1) {% endcomment %}
@@ -231,14 +231,14 @@ $("#register").submit(function(event){
                                                     {% for j in i.retailpricecomponent_set.all %}
                                                         {% if j.rate != None or j.rate != None %}
                                                             {% if 'KWH' in j.uom %}
-                                                                <p>You'll pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
+                                                                <p>You'll only pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
                                                             {% elif 'CON' in j.uom %}
-                                                                <p>You'll pay a fixed cost of ${{ j.rate |floatformat:"-4" }} per day</p>
+                                                                <p>You'll only pay a fixed cost of ${{ j.rate |floatformat:"-4" }} per day</p>
                                                             {% else %}
-                                                            <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                                <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                                             {% endif %}
                                                         {% else %}
-                                                            <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
+                                                                <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                                         {% endif %}
                                                     {% endfor %}
                                             {% comment %} For all other tariff structures {% endcomment %}
