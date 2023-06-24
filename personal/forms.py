@@ -91,6 +91,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
                 Field('switch_type', id="id_switch_type"),
                 Div('proposed_transfer_date', id="id_proposed_transfer_date"),
                 Div('previous_address', id="id_previous_address"),
+                'source',
             )
         self.fields['vulnerable_customer'].help_text = "* Vulnerable means relying on mains electricity because of age, health, or disability [a power cut may threaten health or wellbeing]"
 
@@ -126,6 +127,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'switch_type',
             'proposed_transfer_date',
             'previous_address',
+            'source',
             )
         labels = {
             # pre populated
@@ -147,6 +149,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'switch_type': 'Please choose the one that best describes your situation',
             'proposed_transfer_date': "If moving, please provide your move in date",
             'previous_address': 'If moving, please provide your previous address',
+            'source': 'How did you hear about us?'
         }
         widgets = {
             'proposed_transfer_date': DateInput(),

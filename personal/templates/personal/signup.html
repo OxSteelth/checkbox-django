@@ -111,7 +111,7 @@ $("#register").submit(function(event){
 
     // Raise alert if no price plan is selected
     var e = document.getElementById("id_proposed_plan").value;
-    let priceMsg = "Please contact us directly to discuss pricing options for your property.";
+    let priceMsg = "Please select one of the plans above. Alternatively, you can contact us directly to discuss pricing options for your property.";
     if (e===""){
         alertify.alert(' Tensor NZ ', priceMsg , function(){  });
         return false;

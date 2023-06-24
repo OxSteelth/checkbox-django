@@ -20,8 +20,8 @@ SOURCE_CHOICES = (
     ('Social media', r"Social media"),
     ('Referral', r"Referral / word of mouth"),
     ('Search engine', r"Google / site search"),
-    ('Customer review sites', r""),
-    ('Other', r""),
+    ('Customer review sites', r"Customer review site"),
+    ('Other', r"Other"),
 )
 
 # Create your models here.
