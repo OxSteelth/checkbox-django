@@ -212,8 +212,8 @@ $("#register").submit(function(event){
                                             {% comment %} For two-part tariff structures (ie > 1) {% endcomment %}
                                             {% if i.retailpricecomponent_set.all.count > 1 %}
                                                 <div class="col-2 px-0"><hr/></div>
-                                                {% for j in i.retailpricecomponent_set.all %}
-                                                    {% if j.rate != None or j.rate != None %}
+                                                {% for j in i.retailpricecomponent_set.all|dictsortreversed:'uom' %}
+                                                    {% if j.rate != None %}
                                                         {% if 'KWH' in j.uom %}
                                                             <p>You'll pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
                                                         {% elif 'CON' in j.uom %}
@@ -229,7 +229,7 @@ $("#register").submit(function(event){
                                             {% elif i.retailpricecomponent_set.all.count == 1 %}
                                                 <div class="col-2 px-0"><hr/></div>
                                                     {% for j in i.retailpricecomponent_set.all %}
-                                                        {% if j.rate != None or j.rate != None %}
+                                                        {% if j.rate != None %}
                                                             {% if 'KWH' in j.uom %}
                                                                 <p>You'll only pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
                                                             {% elif 'CON' in j.uom %}
