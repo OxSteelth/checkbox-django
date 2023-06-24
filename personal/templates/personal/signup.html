@@ -58,6 +58,11 @@
             $('#priceInfo li:nth-child(3)').html('Our standard terms and conditions for electricity supply can be found <a href="/legals/terms/" target="_blank">here</a>.');
             $('#priceInfo li:nth-child(4)').html('Our privacy policy can be found <a href="/legals/privacy/" target="_blank">here</a>.');
 
+            $('#specialOffer h4:nth-of-type(1)').html('Know another property also looking to change?');
+            $('#specialOffer p:nth-of-type(1)').html("We're currently offering 50% off (per month) for any referrals made to Tensor.^");
+            $('#specialOffer p:nth-of-type(2)').html("Just let us know the person and property you're referring (using online chat, email or contact form) and we'll apply the discount to your bill with us once they sign up.");
+            $('#specialOffer small:nth-of-type(1)').html("^ Discount applied to one month for each referral made. Can only be applied up to a maximum of 3 months (i.e., 3 referrals) or up to a total discount amount of $1,000 + GST (whichever comes first).");
+
         } else if (value == 'business' ) {
             alertify.alert(' Tensor NZ ', businessMsg , function(){  });
             $('#div_id_company').removeClass('d-none');
@@ -72,6 +77,12 @@
             $('#priceInfo li:nth-child(2)').html('We also offer other flexible options that may be suitable for your business - if you\'d like to know more, contact us using our online chat, contact form <a href="/contact/" target="_blank">here</a>, or sending us an email at <a href="mailto:info@tensor.co.nz">info@tensor.co.nz</a>.');
             $('#priceInfo li:nth-child(3)').html('Our standard terms and conditions for electricity supply can be found <a href="/legals/terms/" target="_blank">here</a>.');
             $('#priceInfo li:nth-child(4)').html('Our privacy policy can be found <a href="/legals/privacy/" target="_blank">here</a>.');
+
+            $('#specialOffer h4:nth-of-type(1)').html('Know another property also looking to change?');
+            $('#specialOffer p:nth-of-type(1)').html("We're currently offering 50% off (per month) for any referrals made to Tensor.^");
+            $('#specialOffer p:nth-of-type(2)').html("Just let us know the business and property you're referring (using online chat, email or contact form) and we'll apply the discount to your bill with us once they sign up.");
+            $('#specialOffer small:nth-of-type(1)').html("^ Discount applied to one month for each referral made. Can only be applied up to a maximum of 3 months (i.e., 3 referrals) or up to a total discount amount of $1,000 + GST (whichever comes first).");
+           
         }
     }
 
@@ -280,8 +291,8 @@ $("#register").submit(function(event){
                         <li>Our privacy policy can be found <a href="/legals/privacy/" target="_blank">here</a>.</li>
                     </ul>
                 </div>
-                <div class="col-md-8">
-                    <h4>Another site, or someone you know, also looking to change?</h4>
+                <div id="specialOffer" class="col-md-8">
+                    <h4>Another site, or someone else, also looking to change?</h4>
                     <p>We're currently offering 50% off (per month) for any referrals made to Tensor.^</p>
                     <p>Just let us know the name of the person / business you're referring (using online chat, email or contact form) and we'll apply the discount to your bill with us once they sign up.</p>
                     <small>^ Discount applied to one month for each referral made. Can only be applied up to a maximum of 3 months (i.e., 3 referrals) or up to a total discount amount of $1,000 + GST (whichever comes first).</small>
