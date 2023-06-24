@@ -15,6 +15,15 @@ SWITCH_TYPE_CHOICES = (
     ('MI', r"I'm moving or have recently moved into this property"),
 )
 
+SOURCE_CHOICES = (
+    ('Existing customer', r"Existing customer"),
+    ('Social media', r"Social media"),
+    ('Referral', r"Referral / word of mouth"),
+    ('Search engine', r"Google / site search"),
+    ('Customer review sites', r""),
+    ('Other', r""),
+)
+
 # Create your models here.
 
 class NewCustomerSignUp(models.Model):
@@ -47,6 +56,9 @@ class NewCustomerSignUp(models.Model):
 
     # Retail Plan
     proposed_plan = models.ForeignKey(RetailPricePlan, blank=True, null=True, on_delete=models.SET_NULL)
+
+    # Other
+    source = models.CharField(max_length=150, blank=True, null=True, choices=SOURCE_CHOICES, verbose_name="Customer source")
 
     class Meta:
         verbose_name_plural = "New customers"
