@@ -198,7 +198,7 @@ def validate_customer(id):
         distributor_price_category_code = list(qs)
 
         conditions = {
-            'icp_status': [2],
+            'icp_status': [1,2],
             'network_participant': [i for i,j in NETWORK_CODES],
             'reconciliation_type': [i for i,j in RECONCILIATION_TYPE],
             'network_pricing_code': distributor_price_category_code,
