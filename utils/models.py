@@ -43,7 +43,7 @@ class RetailPricePlan(models.Model):
     end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     title = models.CharField(max_length=32, blank=True, null=True, verbose_name="Published title")
     description = models.CharField(max_length=120, blank=True, null=True, verbose_name="Published description")
-    terms = models.CharField(max_length=120, blank=True, null=True, verbose_name="Published terms")
+    terms = models.TextField(max_length=120, blank=True, null=True, verbose_name="Published terms")
     published = models.BooleanField(default=False, verbose_name="Published / not published")
 
     class Meta:

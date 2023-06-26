@@ -259,7 +259,7 @@ $("#register").submit(function(event){
 
                                             {% if i.terms != None %}
                                                 <div class="py-2">
-                                                    <small>{{ i.terms }}</small>
+                                                    <small>{{ i.terms|linebreaks }}</small>
                                                 </div>
                                             {% endif %}
 
