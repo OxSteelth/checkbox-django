@@ -149,7 +149,7 @@ class NewCustomerSignUpForm(forms.ModelForm):
             'switch_type': 'Please choose the one that best describes your situation',
             'proposed_transfer_date': "If moving, please provide your move in date",
             'previous_address': 'If moving, please provide your previous address',
-            'source': 'How did you hear about us?'
+            'source': '(Optional) How did you hear about us?'
         }
         widgets = {
             'proposed_transfer_date': DateInput(),
