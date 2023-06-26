@@ -257,14 +257,18 @@ $("#register").submit(function(event){
                                                 <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                             {% endif %}
 
-                                            {% if i.terms != None %}<small>{{ i.terms }}</small>{% endif %}
+                                            {% if i.terms != None %}
+                                                <div class="py-2">
+                                                    <small>{{ i.terms }}</small>
+                                                </div>
+                                            {% endif %}
 
                                             <div class="position-absolute" style="bottom:2vh;">
                                                 <input type="radio" id="{{ i }}" name="rate" value="{{ i }}">
                                                 <span class="c-green mx-1">Choose</span>
                                             </div>
-                                        </label>
                                         </div>
+                                        </label>
                                     </div>
                                 </div>
                                 
