@@ -537,6 +537,8 @@ def signup(request):
     customericp = request.session['customericp']
     planCategory = request.session['customercategory']
 
+    network_price = planCategory['DistributorPriceCategoryCode']
+
     try:
         # Get list of matching retail price plans for customer
         proposed_plan = RetailPricePlan.objects.filter(
@@ -587,10 +589,10 @@ def signup(request):
                 ''' if reCAPTCHA returns False '''
                 messages.error(request, "Oops, something's gone wrong. Please try again or contact us directly.")
             
-
     context = {
         'proposed_plan':proposed_plan,
-        'property_name': property_name,
+        'property_name':property_name,
+        'network_price':network_price,
         'icp': customericp,
         'form': form,
         'seo_title': 'Sign Up | Tensor NZ',

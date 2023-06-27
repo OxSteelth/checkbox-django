@@ -241,7 +241,11 @@ $("#register").submit(function(event){
                         <h5 class="pb-3">What you'll pay</h5>
                         <div id="plan_type_toggle" class="col-md-3 px-0 d-none">
                             <div class="custom-control custom-switch custom-switch-lg">
-                                <input type="checkbox" class="custom-control-input" id="user_type">
+                                <input type="checkbox" class="custom-control-input" id="user_type" 
+                                    {% if network_price and 'S' in network_price %}
+                                    checked
+                                    {% endif %}
+                                    >
                                 <label class="custom-control-label" for="user_type">Low / Standard user</label>
                             </div>
                         </div>
