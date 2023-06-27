@@ -257,19 +257,19 @@ $("#register").submit(function(event){
                             </div>
                         </div>
                         <div class="row ratescards" id="rates">
-                            {% if proposed_plan != None %}
+                            {% if proposed_plan %}
                             {% for i in proposed_plan %}
                                 <div class="col-md-4 py-2 rate-{{ i.plan_type|lower }}">
                                     <div class="card h-100">
                                         <label for="{{ i }}">
                                         <div class="card-body py-5">
-                                            {% if i.title != None %}<h4 class="card-title">{{ i.title }}</h4>{% endif %}
-                                            {% if i.description != None %}<p>{{ i.description }}</p>{% endif %}
+                                            {% if i.title %}<h4 class="card-title">{{ i.title }}</h4>{% endif %}
+                                            {% if i.description %}<p>{{ i.description }}</p>{% endif %}
                                             {% comment %} For two-part tariff structures (ie > 1) {% endcomment %}
                                             {% if i.retailpricecomponent_set.all.count > 1 %}
                                                 <div class="col-2 px-0"><hr/></div>
                                                 {% for j in i.retailpricecomponent_set.all|dictsortreversed:'uom' %}
-                                                    {% if j.rate != None %}
+                                                    {% if j.rate %}
                                                         {% if 'KWH' in j.uom %}
                                                             <p>You'll pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
                                                         {% elif 'CON' in j.uom %}
@@ -285,7 +285,7 @@ $("#register").submit(function(event){
                                             {% elif i.retailpricecomponent_set.all.count == 1 %}
                                                 <div class="col-2 px-0"><hr/></div>
                                                     {% for j in i.retailpricecomponent_set.all %}
-                                                        {% if j.rate != None %}
+                                                        {% if j.rate %}
                                                             {% if 'KWH' in j.uom %}
                                                                 <p>You'll only pay ${{ j.rate |floatformat:"-4" }} per kWh for what you use</p>
                                                             {% elif 'CON' in j.uom %}
@@ -302,7 +302,7 @@ $("#register").submit(function(event){
                                                 <p>We'll send through final confirmation of what you'll be paying before we progress with your application.</p>
                                             {% endif %}
 
-                                            {% if i.terms != None %}
+                                            {% if i.terms %}
                                                 <div class="py-2">
                                                     <small>{{ i.terms|linebreaks }}</small>
                                                 </div>
@@ -312,14 +312,15 @@ $("#register").submit(function(event){
                                                 <input type="radio" id="{{ i }}" name="rate" value="{{ i }}">
                                                 <span class="c-green mx-1">Choose</span>
                                             </div>
-                                        </div>
                                         </label>
+                                        </div>
                                     </div>
                                 </div>
                                 
                             {% endfor %}
 
-                            {% else %}
+                            {% endif %}
+                            {% if not proposed_plan %}
                                 <div class="col-md-5 py-2">
                                     <div class="card">
                                         <div class="card-body">
