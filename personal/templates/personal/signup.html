@@ -39,6 +39,18 @@
         }
     }
 
+    // function that hides/shows field_four based upon field_three value
+    function check_user_type(new_val) {
+
+        if(new_val != true) {
+            $('.ratescards').find('.rate-standard').addClass('d-none');
+            $('.ratescards').find('.rate-low').removeClass('d-none');
+        } else {
+            $('.ratescards').find('.rate-low').addClass('d-none');
+            $('.ratescards').find('.rate-standard').removeClass('d-none');
+        }
+    }
+
     function property_type(value) {
         let homeMsg = "Scroll down to see our residential rates for your property. If you have any questions, or if any of the information is not quite right, feel free to contact us using any of the options below.";
         let businessMsg = "Scroll down to see our commercial rates for your business. If you have any questions, or if any of the information is not quite right, feel free to contact us using any of the options below.";
@@ -98,6 +110,15 @@
         // set things up so my function will be called when field_three changes
         $('#id_switch_type').change( function() {
             check_field_value(this.value);
+        });
+
+        // Toggle switch for low and standard user plans
+        // Set initial state
+        check_user_type(this.checked);
+        // Need to check for if standard/low plans exist - if not, disable toggle
+        // set things up so function will be called when it changes
+        $('#user_type').change( function() {
+            check_user_type(this.checked);
         });
 
     });
@@ -211,10 +232,16 @@ $("#register").submit(function(event){
 
                     <div class="col-md-auto">
                         <h5 class="pb-3">What you'll pay</h5>
-                        <div class="row" id="rates">
+                        <div class="col-md-3 px-0">
+                            <div class="custom-control custom-switch custom-switch-lg">
+                                <input type="checkbox" class="custom-control-input" id="user_type">
+                                <label class="custom-control-label" for="user_type">Low user</label>
+                              </div>               
+                        </div>
+                        <div class="row ratescards" id="rates">
                             {% if proposed_plan != None %}
                             {% for i in proposed_plan %}
-                                <div class="col-md-4 py-2">
+                                <div class="col-md-4 py-2 rate-{{ i.plan_type|lower }}">
                                     <div class="card h-100">
                                         <label for="{{ i }}">
                                         <div class="card-body py-5">

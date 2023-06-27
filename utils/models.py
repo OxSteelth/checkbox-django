@@ -6,6 +6,12 @@ import uuid
 
 # Create your models here.
 
+PLAN_TYPES = (
+    ('Standard', r"Standard user"),
+    ('Low', r"Low user"),
+    ('Other', r"Other"),
+)
+
 class NetworkPricingCategory(models.Model):
     network = models.CharField(max_length=4, verbose_name="Network")
     price_category_code = models.CharField(max_length=50, verbose_name="Network Price Category Code")
@@ -42,6 +48,7 @@ class RetailPricePlan(models.Model):
     start_date = models.DateField(blank=True, null=True, verbose_name="Start date")
     end_date = models.DateField(blank=True, null=True, verbose_name="End date")
     title = models.CharField(max_length=32, blank=True, null=True, verbose_name="Published title")
+    plan_type = models.CharField(max_length=32, blank=True, null=True, choices=PLAN_TYPES, verbose_name="Plan type")
     description = models.CharField(max_length=120, blank=True, null=True, verbose_name="Published description")
     terms = models.TextField(max_length=120, blank=True, null=True, verbose_name="Published terms")
     published = models.BooleanField(default=False, verbose_name="Published / not published")
