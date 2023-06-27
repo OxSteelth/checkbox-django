@@ -114,19 +114,26 @@
 
         // Toggle switch for low and standard user plans
         // Need to check for if standard/low plans exist - if not, hide (d-none) toggle
+        
         var standardPlans = document.getElementsByClassName('rate-standard');
         var lowPlans = document.getElementsByClassName('rate-low');
         if (standardPlans.length > 0 || (lowPlans.length > 0)) {
             $('#plan_type_toggle').removeClass('d-none');
+            
             // Set initial state
-            check_user_type(this.checked);
+            var initCheck = document.getElementById('user_type');
+            check_user_type(initCheck.checked);
+
+            // set things up so function will be called when it changes
+            $('#user_type').change( function() {
+                check_user_type(this.checked);
+            });
+            
         } else {
             $('#plan_type_toggle').addClass('d-none');
         }
-        // set things up so function will be called when it changes
-        $('#user_type').change( function() {
-            check_user_type(this.checked);
-        });
+
+
 
     });
 
