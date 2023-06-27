@@ -164,19 +164,21 @@ class RetailPricePlanAdmin(ImportExportModelAdmin):
     list_display = (
         'customer_category',
         'title',
+        'plan_type',
         'start_date',
         'end_date',
         'network',
         'networkcategory',
         'published',
         )
-    list_filter = (PublishedRetailPlanFilter,'network',)
+    list_filter = (PublishedRetailPlanFilter,'plan_type','network',)
     search_fields = [
         'customer_category',
         'network',
         'networkcategory',
         'title',
         'description',
+        'plan_type',
         ]
     date_hierarchy = 'start_date'
     actions = ['toggle_published']
