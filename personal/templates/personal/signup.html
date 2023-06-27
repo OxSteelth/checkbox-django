@@ -233,10 +233,10 @@ $("#register").submit(function(event){
                     <div class="col-md-auto">
                         <h5 class="pb-3">What you'll pay</h5>
                         <div class="col-md-3 px-0">
-                            <div class="custom-control custom-switch custom-switch-lg">
+                            {% comment %} <div class="custom-control custom-switch custom-switch-lg">
                                 <input type="checkbox" class="custom-control-input" id="user_type">
                                 <label class="custom-control-label" for="user_type">Low / Standard user</label>
-                              </div>               
+                              </div> {% endcomment %}
                         </div>
                         <div class="row ratescards" id="rates">
                             {% if proposed_plan != None %}
