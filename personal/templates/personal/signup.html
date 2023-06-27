@@ -115,7 +115,7 @@
         // Toggle switch for low and standard user plans
         // Set initial state
         check_user_type(this.checked);
-        // Need to check for if standard/low plans exist - if not, disable toggle
+        // Need to check for if standard/low plans exist - if not, hide (d-none) toggle
         // set things up so function will be called when it changes
         $('#user_type').change( function() {
             check_user_type(this.checked);
@@ -235,7 +235,7 @@ $("#register").submit(function(event){
                         <div class="col-md-3 px-0">
                             <div class="custom-control custom-switch custom-switch-lg">
                                 <input type="checkbox" class="custom-control-input" id="user_type">
-                                <label class="custom-control-label" for="user_type">Low user</label>
+                                <label class="custom-control-label" for="user_type">Low / Standard user</label>
                               </div>               
                         </div>
                         <div class="row ratescards" id="rates">
