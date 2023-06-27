@@ -9,7 +9,7 @@ import uuid
 PLAN_TYPES = (
     ('Standard', r"Standard user"),
     ('Low', r"Low user"),
-    ('Other', r"Other"),
+    ('General', r"General"),
 )
 
 class NetworkPricingCategory(models.Model):
