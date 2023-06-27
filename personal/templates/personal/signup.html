@@ -113,9 +113,16 @@
         });
 
         // Toggle switch for low and standard user plans
-        // Set initial state
-        check_user_type(this.checked);
         // Need to check for if standard/low plans exist - if not, hide (d-none) toggle
+        var standardPlans = document.getElementsByClassName('rate-standard');
+        var lowPlans = document.getElementsByClassName('rate-low');
+        if (standardPlans.length > 0 || (lowPlans.length > 0)) {
+            $('#plan_type_toggle').removeClass('d-none');
+            // Set initial state
+            check_user_type(this.checked);
+        } else {
+            $('#plan_type_toggle').addClass('d-none');
+        }
         // set things up so function will be called when it changes
         $('#user_type').change( function() {
             check_user_type(this.checked);
@@ -233,10 +240,10 @@ $("#register").submit(function(event){
                     <div class="col-md-auto">
                         <h5 class="pb-3">What you'll pay</h5>
                         <div class="col-md-3 px-0">
-                            {% comment %} <div class="custom-control custom-switch custom-switch-lg">
+                            <div id="plan_type_toggle" class="custom-control custom-switch custom-switch-lg d-none">
                                 <input type="checkbox" class="custom-control-input" id="user_type">
                                 <label class="custom-control-label" for="user_type">Low / Standard user</label>
-                              </div> {% endcomment %}
+                            </div>
                         </div>
                         <div class="row ratescards" id="rates">
                             {% if proposed_plan != None %}
