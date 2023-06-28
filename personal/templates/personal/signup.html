@@ -261,7 +261,7 @@ $("#register").submit(function(event){
                             {% for i in proposed_plan %}
                                 <div class="col-md-4 py-2 rate-{{ i.plan_type|lower }}">
                                     <div class="card h-100">
-                                        <label for="{{ i }}">
+                                        <label for="{{ i }}" class="h-100">
                                         <div class="card-body py-5">
                                             {% if i.title %}<h4 class="card-title">{{ i.title }}</h4>{% endif %}
                                             {% if i.description %}<p>{{ i.description }}</p>{% endif %}
