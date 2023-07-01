@@ -253,9 +253,9 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
     )
     list_display = (
         'active',
-        'customer_profile',
         'icp_identifier',
-        'address_unit',
+        'start_date',
+        'customer_profile',
         'address_number',
         'address_street',
         'address_suburb',
@@ -263,7 +263,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'customer_category',
         'daily_export',
         )
-    list_filter = ('active','customer_profile','address_suburb')
+    list_filter = ('active','customer_profile','address_suburb','address_town')
     search_fields = ['customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
     autocomplete_fields = ['customer_category','anzsic']
     date_hierarchy = 'start_date'
