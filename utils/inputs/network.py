@@ -109,7 +109,7 @@ def s_eiep1(billing_month, billing_year, network, file_status):
         wopd=Sum('consumption_value', filter=(Q(from_datetime__month__in=winter_months,) & Q(from_datetime__hour__in=seasonal_ofpk_hours) & Q(energy_flow_direction='X') )),
 
         ctrl=Sum('consumption_value', filter=(Q(rcc_period__contains='CN') & Q(energy_flow_direction='X') )),
-        deft=Sum('consumption_value', filter=(Q(rcc_period__contains='UN') & Q(energy_flow_direction='X') )),
+        deft=Sum('consumption_value', filter=((Q(rcc_period__contains='UN') | Q(rcc_period__contains='IN')) & Q(energy_flow_direction='X') )),
 
         pwrf=Sum('consumption_value', filter=(Q(uom__contains='KVARH'))),
         )
