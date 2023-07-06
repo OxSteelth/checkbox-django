@@ -242,7 +242,12 @@ def s_hhrvols(billing_month, billing_year):
 
 def s_icpdays(billing_month, billing_year):
 
-	qs = customers.models.HalfHourReads.objects.filter(from_datetime__year=billing_year, from_datetime__month=billing_month)
+	# Note: AV-110 includes only ICPs with installation types of 'Load' or 'Both' (refer to RM Functional Specs, AV-110) so must have export flow
+	qs = customers.models.HalfHourReads.objects.filter(
+		from_datetime__year=billing_year,
+		from_datetime__month=billing_month,
+		energy_flow_direction='X',
+		)
 	qs = qs.values(
 		'icp_identifier__icp_identifier',
 		'icp_identifier__poc__rgst_poc',
