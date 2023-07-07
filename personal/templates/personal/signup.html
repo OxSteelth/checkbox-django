@@ -42,6 +42,8 @@
     // function that hides/shows field_four based upon field_three value
     function check_user_type(new_val) {
 
+        $('input[name=rate]').prop('checked',false);
+
         if(new_val != true) {
             $('.ratescards').find('.rate-standard').addClass('d-none');
             $('.ratescards').find('.rate-low').removeClass('d-none');
