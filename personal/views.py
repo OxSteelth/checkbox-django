@@ -291,6 +291,15 @@ def privacy(request):
 
     return render(request, 'personal/privacy.html', context)
 
+def consumer(request):
+
+    context = {
+        'seo_title': 'Consumer Care Policy | Tensor NZ',
+        'seo_description': 'Switch your home or business to a more affordable and fair digital power company. This policy outlines how Tensor NZ will create value for our customers to ensure you get the level of service that you deserve',
+        }
+
+    return render(request, 'personal/consumer.html', context)
+
 def contact(request):
     if request.method == 'GET':
         form = ContactForm()

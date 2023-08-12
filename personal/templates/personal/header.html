@@ -156,6 +156,7 @@
 					{% if user|has_group:"customer" %}
 					<a class="dropdown-item px-lg-3" href='/account/'>Account</a>
 					{% endif %}
+					<a class="dropdown-item px-lg-3" href="{% url 'consumer'%}">Consumer</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'outages'%}">Outages</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'complaints'%}">Complaints</a>
 					<a class="dropdown-item px-lg-3" href="{% url 'terms'%}">T&C's</a>

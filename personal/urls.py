@@ -12,6 +12,7 @@ urlpatterns = [
     path('complaints/', views.complaints, name='complaints'),
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
+    path('legals/consumer/', views.consumer, name='consumer'),
     path('contact/', views.contact, name='contact'),
 
     # sign up forms
