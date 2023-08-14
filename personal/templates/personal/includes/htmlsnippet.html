@@ -48,13 +48,16 @@
             <div class="row align-items-top">
 
                 <div class="small row col-md-6 mb-5" style="text-align: left;">
-                    <div class="col-md-4">
-                        <p><a href="{% url 'terms'%}">Terms and conditions</a></p>
+                    <div class="col-md-3">                
+                        <p><a href="{% url 'consumer'%}">Consumer Care Policy</a></p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><a href="{% url 'terms'%}">Terms & conditions</a></p>
 				    </div>
                     <div class="col-md-3">                
                         <p><a href="{% url 'privacy'%}">Privacy policy</a></p>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-3">
                         {% if user.is_authenticated %}
                             <p><a href="{% url 'logout'%}">Logout</a><span class="mx-2">/</span>{{ user.first_name }}</p>
                         {% else %}

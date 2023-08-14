@@ -10,6 +10,7 @@ urlpatterns = [
     path('prices/', views.prices, name='prices'),
     path('outages/', views.outages, name='outages'),
     path('complaints/', views.complaints, name='complaints'),
+    path('legals/', views.legals, name='legals'),
     path('legals/terms/', views.terms, name='terms'),
     path('legals/privacy/', views.privacy, name='privacy'),
     path('legals/consumer/', views.consumer, name='consumer'),

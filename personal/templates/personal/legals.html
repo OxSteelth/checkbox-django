@@ -1,0 +1,52 @@
+{% extends "personal/header.html" %}
+
+{% block headerjs %}
+
+<!-- Hotjar Tracking Code for https://www.tensor.co.nz -->
+<script>
+    (function(h,o,t,j,a,r){
+        h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+        h._hjSettings={hjid:2586922,hjsv:6};
+        a=o.getElementsByTagName('head')[0];
+        r=o.createElement('script');r.async=1;
+        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+        a.appendChild(r);
+    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+</script>
+
+<!-- Start of HubSpot Embed Code -->
+<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/9199665.js"></script>
+<!-- End of HubSpot Embed Code -->
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="col-12 py-5">
+        <div class="row p-md-3 text-md-left">
+            <div class="col-md-12 text-md-left">
+                <h1 class="py-3">Our policies</h1>
+            </div>
+        </div>
+                
+        <div class="row p-md-3">
+            <div class="col-md">
+                
+            <p>There's several legal documents that we need to provide as part of our duty of care to our customers. This is to protect yourself and us, and to make sure everything runs smoothly.<p>
+            <p>As a customer, we recommend you carefully read our policies to make sure you understand everything.</p>
+            <p>These documents are all set out below:</p>
+            <ul class="py-3">
+                <li><a href="{% url 'consumer'%}">Consumer Care Policy</a></li>
+                <li><a href="{% url 'terms'%}">Terms & Conditions</a></li>
+                <li><a href="{% url 'privacy'%}">Privacy Policy</a></li>
+            </ul>
+            <p>If you have any questions on any of the documents above, let us know so we can help clarify it for you.</p>
+            </div>
+        </div>
+            
+    </div>
+</div>
+
+
+{% endblock %}
+
+

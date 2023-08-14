@@ -11,7 +11,7 @@ class StaticViewSitemap(Sitemap):
     lastmod = datetime.datetime.now()
 
     def items(self):
-        return['index','about','home','business','prices','outages','complaints','terms','consumer','privacy','contact','join','select_property','blog']
+        return['index','about','home','business','prices','outages','complaints','legals','terms','consumer','privacy','contact','join','select_property','blog']
     
     def location(self, item):
         return reverse(item)
