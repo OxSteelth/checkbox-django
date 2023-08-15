@@ -276,8 +276,8 @@ def complaints(request):
 def legals(request):
 
     context = {
-        'seo_title': 'Legals | Tensor NZ',
-        'seo_description': 'NZ\'s best power company for your home business. There\'s some legal documents we need to provide to our customers. This is to protect yourself, us, and to make sure everything runs smoothly.',
+        'seo_title': 'Our Policies | Tensor NZ',
+        'seo_description': 'NZ\'s best power company for your home business. There\'s some legal documents that we need to provide to our customers as part of our duty of care. This is to protect yourself, us, and to make sure everything runs smoothly.',
         }
 
     return render(request, 'personal/legals.html', context)
