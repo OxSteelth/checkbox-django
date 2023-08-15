@@ -22,29 +22,47 @@
 {% block content %}
 <div class="container">
     <div class="col-12 py-5">
-        <div class="row p-md-3 text-md-left">
-            <div class="col-md-12 text-md-left">
+        <div class="row p-md-3 text-left">
+            <div class="col-md-12 text-center">
                 <h1 class="py-3">Our policies</h1>
             </div>
         </div>
                 
         <div class="row p-md-3">
-            <div class="col-md">
+            <div class="col-md-12 text-center">
                 
             <p>There's several legal documents that we need to provide as part of our duty of care to our customers. This is to protect yourself and us, and to make sure everything runs smoothly.<p>
-            <p>As a customer, we recommend you carefully read our policies to make sure you understand everything.</p>
-            <p>These documents are all set out below:</p>
-            <ul class="py-3">
-                <li><a href="{% url 'consumer'%}">Consumer Care Policy</a></li>
-                <li><a href="{% url 'terms'%}">Terms & Conditions</a></li>
-                <li><a href="{% url 'privacy'%}">Privacy Policy</a></li>
-            </ul>
+            <p>As our customer, we recommend you carefully read our policies to make sure you understand everything. These documents are all set out below:</p>
+            <div class="col-md-12">
+                <ul class="py-2 list-unstyled">
+                    <li><a href="{% url 'consumer'%}">Consumer Care Policy</a></li>
+                    <li><a href="{% url 'terms'%}">Terms & Conditions</a></li>
+                    <li><a href="{% url 'privacy'%}">Privacy Policy</a></li>
+                </ul>
+            </div>
             <p>If you have any questions on any of the documents above, let us know so we can help clarify it for you.</p>
             </div>
         </div>
             
     </div>
 </div>
+
+
+<div class="container py-3 fade-right">
+    <div class="row justify-content-center">
+        <div class="col-md-auto col-auto text-center">
+            <i class="fa fa-paper-plane-o fa-2x c-black"></i>
+            <h5 class="py-5">Looking for something else?</h5>
+            <p>Online Chat Hours: 8:00am-5:00pm Monday-Friday</p>
+            <p>Closed Saturday and Sunday</p>
+            <p>Or email us below</p>
+        </div>
+    </div>
+    <div class="row justify-content-center p-3">
+        <a href="/contact/" class="btn btn-outline-secondary">Contact Us</a>
+    </div>
+  </div>
+  
 
 
 {% endblock %}
