@@ -560,6 +560,8 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
     date_hierarchy = 'invoice_date'
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active')
     search_fields = [
+        'item_code',
+        'customer_category',
         'invoice_number',
         'icp_identifier_id__icp_identifier',
         'icp_identifier_id__customer_profile__customer_no',
