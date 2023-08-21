@@ -352,39 +352,42 @@ class RsIcpListResource(resources.ModelResource):
             customer_model_values = ['' if s is None else str(s) for s in customer_object]
 
             values_result = [i.lower() == j.lower() for i, j in zip(rsicplist_values, customer_model_values)]
-            registry_check_results = dict(zip(rsicplist_fields, values_result))
+            rgst_check = dict(zip(rsicplist_fields, values_result))
             # if no address details provided in file [or is a EOM run] compare only first 12 fields
             if all(s == '' for s in rsicplist_values[12:-1]):
-                registry_check_results = {k: registry_check_results[k] for k in list(registry_check_results)[:12]}
+                rgst_check = {k: rgst_check[k] for k in list(rgst_check)[:12]}
                 rsicplist_values = rsicplist_values[:12]
                 customer_model_values = customer_model_values[:12]
             
             # Always compare the other fields to Registry
-            compliance_check = {
+            comp_check = {
                 'icp_status': row['icp_status'] in ['000', '002', '0', '2'],        # Ready of active ICP status
                 'trader': row['trader'] == credentials.trader,      # Assigned as current trader
                 'submission_type_hhr': all([row['submission_type_hhr'] == 'Y', row['submission_type_nhh'] == 'N']),     # Submission type HHR only
                 'proposed_mep': any([row['proposed_mep'] is None, row['proposed_mep'] == row['mep']])       # No MEP switch in progress
             }
 
-            if (False in registry_check_results.values()) or (False in compliance_check.values()):
+            if (False in rgst_check.values()) or (False in comp_check.values()):
 
                 try:
                     # send email if any values are different
                     replyto = 'commercial@tensor.co.nz'
+                   
+                    chk_values = [(x,y) for x,y in zip(rsicplist_values, customer_model_values)]
 
-                    body = 'Registry check results:' + "\n"     \
-                            + str(registry_check_results) + "\n"      \
+                    rgst_str = ""
+                    for idx,val in enumerate(list(rgst_check.keys())): rgst_str += str(val).title() + ': ' + str(list(rgst_check.values())[idx]) + ', ' + str(chk_values[idx]) + '\n'
+                    compl_str = ""
+                    for key, val in comp_check.items(): compl_str += str(key) + ': ' + str(val) + '\n'
+
+                    body = 'Registry check:' + "\n"     \
+                            + str(rgst_str) + "\n"      \
                             + "\n" \
-                            + 'Compliance check results:' + "\n"      \
-                            +  str(compliance_check) + "\n"   \
-                            + "\n" \
-                            + "\n" \
-                            + 'Comparison of values:' + "\n"    \
-                            + str([(x,y) for x,y in zip(rsicplist_values, customer_model_values)])
+                            + 'Customer eligibility:' + "\n"      \
+                            +  str(compl_str) + "\n"
 
                     msg = EmailMessage(
-                        'Message from CheckBox - Received from the Registry, RCICPLIST',
+                        'Msg from CheckBox - Received ICPLIST from Registry',
                         body,
                         [],
                         ['commercial@tensor.co.nz'],
