@@ -376,11 +376,13 @@ class RsIcpListResource(resources.ModelResource):
                     chk_values = [(x,y) for x,y in zip(rsicplist_values, customer_model_values)]
 
                     rgst_str = ""
-                    for idx,val in enumerate(list(rgst_check.keys())): rgst_str += str(val).title() + ': ' + str(list(rgst_check.values())[idx]) + ', ' + str(chk_values[idx]) + '\n'
+                    for idx,val in enumerate(list(rgst_check.keys())): rgst_str += '* ' + str(val).title() + ': ' + str(list(rgst_check.values())[idx]) + ', ' + str(chk_values[idx]) + '\n'
                     compl_str = ""
-                    for key, val in comp_check.items(): compl_str += str(key) + ': ' + str(val) + '\n'
+                    for key, val in comp_check.items(): compl_str += '* ' + str(key) + ': ' + str(val) + '\n'
 
-                    body = 'Registry check:' + "\n"     \
+                    body = 'Incorrect ICP details - ' + str(row['icp_identifier']) + "\n"    \
+                            + "\n" \
+                            + 'Registry check:' + "\n"     \
                             + str(rgst_str) + "\n"      \
                             + "\n" \
                             + 'Customer eligibility:' + "\n"      \
