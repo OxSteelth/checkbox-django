@@ -380,7 +380,7 @@ class RsIcpListResource(resources.ModelResource):
                     compl_str = ""
                     for key, val in comp_check.items(): compl_str += '* ' + str(key) + ': ' + str(val) + '\n'
 
-                    body = 'Incorrect ICP details - ' + str(row['icp_identifier']) + "\n"    \
+                    body = 'Incorrect ICP details - ' + str(row['icp_identifier']) +'. Please check below.' + "\n"    \
                             + "\n" \
                             + 'Registry check:' + "\n"     \
                             + str(rgst_str) + "\n"      \
