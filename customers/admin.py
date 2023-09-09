@@ -259,12 +259,12 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'address_number',
         'address_street',
         'address_suburb',
-        'address_town',
+        'price_category_code',
         'customer_category',
         'daily_export',
         )
     list_filter = ('active','customer_profile','address_suburb','address_town')
-    search_fields = ['customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no']
+    search_fields = ['customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no','price_category_code__price_category_code',]
     autocomplete_fields = ['customer_category','anzsic']
     date_hierarchy = 'start_date'
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
@@ -408,6 +408,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__customer_profile__customer_lastname',
         'filepath',
         'filename',
+        'icp_identifier_id__price_category_code__price_category_code',
         ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
@@ -463,6 +464,7 @@ class MidnightReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__customer_profile__customer_lastname',
         'filepath',
         'filename',
+        'icp_identifier_id__price_category_code__price_category_code',
         ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
@@ -519,6 +521,7 @@ class RegisterReadsAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__customer_profile__customer_lastname',
         'filepath',
         'filename',
+        'icp_identifier_id__price_category_code__price_category_code',
         ]
 
     actions = ImportExportActionModelAdmin.actions + ['download']
@@ -572,6 +575,7 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
         'icp_identifier_id__customer_profile__customer_firstname',
         'icp_identifier_id__customer_profile__customer_middlename',
         'icp_identifier_id__customer_profile__customer_lastname',
+        'icp_identifier_id__price_category_code__price_category_code',
         ]
 
     def get_name(self, obj):
