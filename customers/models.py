@@ -210,47 +210,47 @@ class Customers(models.Model):
 
         super(Customers, self).save(*args, **kwargs)
 
+# No mail.html template - refers to intro_mail.html; but switched off as don't want auto-send when creating new premises
+# @receiver(post_save, sender=Customers)
+# def send_customer_induction_email(sender, instance, created, **kwargs):
+#     if (created and instance.active and instance.start_date):
+#         email = instance.customer_profile.email
+#         user = instance.customer_profile.user
+#         password = str(instance.customer_profile.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
+#         replyto = 'info@tensor.co.nz'
 
-@receiver(post_save, sender=Customers)
-def send_customer_induction_email(sender, instance, created, **kwargs):
-    if (created and instance.active and instance.start_date):
-        email = instance.customer_profile.email
-        user = instance.customer_profile.user
-        password = str(instance.customer_profile.customer_no)[::-1].lower()      # set temporary password as reverse lower case account_no
-        replyto = 'info@tensor.co.nz'
+#         try:
+#             ctx = {
+#                 'firstname': instance.customer_profile.customer_firstname,
+#                 'lastname': instance.customer_profile.customer_lastname,
+#                 'icp': instance.icp_identifier,
+#                 'customer_no': instance.customer_profile.customer_no,
+#                 'user': user,
+#                 'network': dict(NETWORK_CODES)[instance.network],
+#                 'password': password,
+#                 'start_date': instance.start_date,
+#                 'urlhome': reverse('index'),
+#                 'urlterms': reverse('terms'),
+#                 'urlprivacy': reverse('privacy'),
+#                 'urloutages': reverse('outages'),
+#                 'replyto': replyto,
+#                 'customer': instance,
+#             }
+#             message = get_template('customers/mail.html').render(ctx)
+#             msg = EmailMessage(
+#                 'Welcome to Tensor NZ',
+#                 message,
+#                 [],
+#                 [email],
+#                 [replyto,'9199665@bcc.hubspot.com'],
+#                 reply_to=[replyto],
+#                 headers={'Message-ID': 'CheckBox'},
+#                 )
+#             msg.content_subtype = "html"  # Main content is now text/html
+#             msg.send()
 
-        try:
-            ctx = {
-                'firstname': instance.customer_profile.customer_firstname,
-                'lastname': instance.customer_profile.customer_lastname,
-                'icp': instance.icp_identifier,
-                'customer_no': instance.customer_profile.customer_no,
-                'user': user,
-                'network': dict(NETWORK_CODES)[instance.network],
-                'password': password,
-                'start_date': instance.start_date,
-                'urlhome': reverse('index'),
-                'urlterms': reverse('terms'),
-                'urlprivacy': reverse('privacy'),
-                'urloutages': reverse('outages'),
-                'replyto': replyto,
-                'customer': instance,
-            }
-            message = get_template('customers/mail.html').render(ctx)
-            msg = EmailMessage(
-                'Welcome to Tensor NZ',
-                message,
-                [],
-                [email],
-                [replyto,'9199665@bcc.hubspot.com'],
-                reply_to=[replyto],
-                headers={'Message-ID': 'CheckBox'},
-                )
-            msg.content_subtype = "html"  # Main content is now text/html
-            msg.send()
-
-        except BadHeaderError:
-            return HttpResponse('Invalid header found.')
+#         except BadHeaderError:
+#             return HttpResponse('Invalid header found.')
     
 
 class CustomerInvoices(models.Model):
