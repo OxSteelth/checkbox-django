@@ -137,6 +137,7 @@ def XeroRequestsInvoices(day,month,year):
     date_dict['end_date'] = date_dict['customer_category'].apply(lambda x: x[32:43] if 'For the period' in x else None)
     date_dict['start_date'] = pd.to_datetime(date_dict['start_date'], format='%d %b %Y')
     date_dict['end_date'] = pd.to_datetime(date_dict['end_date'], format='%d %b %Y')
+    date_dict.dropna(inplace=True)
     date_dict = date_dict[['invoice_number','start_date','end_date']]
     date_dict = date_dict.to_dict('records')
 
