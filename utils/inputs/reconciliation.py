@@ -314,7 +314,7 @@ def s_billed(billing_month, billing_year):
 			df['period'] = df.apply(lambda x: str(x['invoice_date__month']).zfill(2) + '/' + str(x['invoice_date__year']), axis=1)		# Format invoice_date field as string MM/YYYY
 
 			df.insert(3, 'trader', trader)
-			order = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','period','trader']
+			order = ['icp_identifier__poc__rgst_poc','icp_identifier__price_category_code__network','period','trader','total']
 			df = df[order]
 			
 			df = df.set_index(list(df.iloc[:,:3].columns))
