@@ -16,6 +16,14 @@
 	<meta property="og:description" content="{{ og_description | safe }}">
 	<meta property="og:image" content="{% if og_img %}{{ og_img }}{% else %}https://checkbox-files.s3.ap-southeast-2.amazonaws.com/media/tensor-main.png{% endif %}">
 	<meta property="og:url" content="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}">
+	
+
+	
+	{% if page_obj.number and page_obj.number > 1 %}
+	<link rel="canonical" href="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}?page={{page_obj.number}}">
+	{% else %}
+	<link rel="canonical" href="{{ request.scheme }}s://{{ request.get_host }}{{ request.path }}">
+	{% endif %}
 
 	<!-- Twitter Meta Tags -->
 	<meta name="twitter:card" content="{{ twitter_card | safe }}">
