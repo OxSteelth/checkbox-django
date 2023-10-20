@@ -165,5 +165,5 @@ class SelectPropertyForm(forms.Form):
     def __init__(self, propertyList, *args, **kwargs):
         self.propertyList = propertyList
         super(SelectPropertyForm,self).__init__(*args,**kwargs)
-        self.fields['property_name'].widget = forms.RadioSelect()
+        self.fields['property_name'].widget = forms.RadioSelect(attrs={'checked': "checked"})
         self.fields['property_name'].choices = self.propertyList

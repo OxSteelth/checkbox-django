@@ -24,7 +24,7 @@
     //global grecaptcha
     grecaptcha.ready(function() {
         document.getElementById('selectproperty').addEventListener("submit", function(event) {
-            
+
             var el = document.getElementById("buttonSpinner");
             el.classList.remove("d-none");
             document.getElementById('selectproperty').submit();
@@ -53,11 +53,11 @@
     // this is executed once when the page loads
     $(document).ready(function() {
 
-        // set things up so my function will be called when field_three changes
-        $("#div_id_property_name").each( function() {
+        // set things up so my function will be called when page loads
+        $("input[name$='property_name']").each( function() {
             check_field_value(this.value);
         });
-        
+
         // set things up so my function will be called when field_three changes
         $("input[name$='property_name']").click( function() {
             check_field_value(this.value);
@@ -83,7 +83,7 @@
             <p>Please select your property from the list below.</p>
         </div>
         <div class="row px-3 justify-content-md-center align-items-md-center">
-            <div class="col-md-auto text-md-left">
+            <div class="col-md-auto {% if form.propertyList|length > 1 %}text-md-left{% else %}text-md-center{%endif%}">
                 <form id="selectproperty" method="post">
                     {% csrf_token %}
                     {{ form | crispy }}

@@ -474,7 +474,6 @@ def select_property(request):
             return redirect('/join/')
     else:
         properties = [('ICP', "Use your ICP below")]
-
     form = SelectPropertyForm(properties)
 
     if request.method == 'POST':
@@ -517,6 +516,9 @@ def select_property(request):
                 request.session['customercategory'] = customerCategory
 
                 messages.success(request, "We're able to supply your property with power. Please complete the form below to see your price.")
+                if 'property_choices' in request.session:
+                    del request.session['property_choices']
+                
                 return redirect('/join/select_property/signup/')
             
             # Error messages follow:
@@ -532,11 +534,19 @@ def select_property(request):
                     messages.info(request, "It looks like you have a switch in progress already. Leave us a message with your contact details and we'll reach out to discuss.")
                 else:
                     messages.info(request, "Unfortunately, we're unable to supply you with power at this time. Your property doesn't fully meet all of our requirements. If things change, leave us a message with your contact details, and we'll update you when we can supply your property.")
+                
+                if 'property_choices' in request.session:
+                    del request.session['property_choices']
+                
                 return redirect('/')
 
             elif result=='ValidationFailed':
 
                 messages.info(request, "Oops, something's gone wrong. Please try again, or contact us directly to discuss your application.")
+
+                if 'property_choices' in request.session:
+                        del request.session['property_choices']
+                        
                 return redirect('/join/')
 
     context = {

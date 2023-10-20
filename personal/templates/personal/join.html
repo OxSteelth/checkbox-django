@@ -71,17 +71,20 @@
                 <!-- reCAPTCHA input -->
                 <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"> 
 
-                <div class="py-3 form-actions">
+                <div class="py-1 form-actions">
                     <button type="submit" class="btn btn-outline-secondary btn-block" name="send">
                         <span id="buttonSpinner" class="d-none spinner-border spinner-border-sm align-middle" role="status"></span>
                         <span id="buttonText">Lookup</span>
                     </button>
                 </div>
                 <!--add the reCAPTCHA Privacy and Terms of Service disclosure-->
-                <p class="small text-left">This site is protected by reCAPTCHA and the Google
+                <p class="c-gray small text-left">This site is protected by reCAPTCHA and the Google
                     <a target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
                     <a target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
                 </p>
+                <div class="algin-text-left">
+                    <p>Or, enter your ICP manually <a class="" href="{% url 'select_property'%}">here</a>.</p>
+                </div>
         </div>
             </form>
     </div>
