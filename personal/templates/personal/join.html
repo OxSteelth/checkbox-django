@@ -62,7 +62,7 @@
         <i class="fa-solid fa-location-dot fa-2x c-black"></i>
       </div>
     </div>
-    <div class="row p-3 justify-content-center align-items-center">
+    <div class="row p-3 justify-content-center align-items-left">
         <div class="col-md-6 p-md-0">
             <form id="join" method="post">
                 {% csrf_token %}
@@ -82,7 +82,7 @@
                     <a target="_blank" href="https://policies.google.com/privacy">Privacy Policy</a> and
                     <a target="_blank" href="https://policies.google.com/terms">Terms of Service</a> apply.
                 </p>
-                <div class="algin-text-left">
+                <div class="text-left">
                     <p>Or, enter your ICP manually <a class="" href="{% url 'select_property'%}">here</a>.</p>
                 </div>
         </div>
