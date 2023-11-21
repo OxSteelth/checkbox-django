@@ -11,6 +11,7 @@ class HalfHourReadsSerializer(serializers.ModelSerializer):
         model = HalfHourReads
         fields = [
             'from_date',
+            'rcc_period',
             'meter_serial_number',
             'energy_flow_direction',
             'total']

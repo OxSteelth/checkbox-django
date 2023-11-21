@@ -30,7 +30,7 @@ from utils.inputs.credentials import trader
 import requests
 import re
 import time, datetime
-from django.db.models import Sum, Avg, Q
+from django.db.models import Sum, Avg, Q, Count
 import gocardless_pro
 import stripe
 
@@ -133,17 +133,15 @@ class AccountView(APIView):
         fortnight_week = datetime.date.today() + datetime.timedelta(weeks=-10)
         qs = qs.filter(from_date__gte=fortnight_week)
         # group by function
-        qs = qs.values('from_date','meter_serial_number','energy_flow_direction',)       # note * unpacks arguements from list, ** unpacks a dict
+        qs = qs.values('from_date','meter_serial_number','energy_flow_direction','rcc_period')       # note * unpacks arguements from list, ** unpacks a dict
         qs = qs.annotate(total=Sum('consumption_value'))
-        qs = qs.values('from_date','meter_serial_number','energy_flow_direction','total',).order_by('from_date')
+        qs = qs.values('from_date','meter_serial_number','energy_flow_direction','rcc_period','total',).order_by('from_date')
         
         # run the json data serializer
         serializer = HalfHourReadsSerializer(qs, many=True)
 
         return Response(serializer.data)
 
-
-# _ #
 
 # Views
 
@@ -816,16 +814,14 @@ def account(request):       # Customer dashboard for viewing consumption data
     customer = request.user.customerprofile_set.all().first()
     customer = customer.customers_set.all().first()
     account = {}
-    from_date = datetime.date.today().replace(day=1)
-    account['currentMth'] = from_date.strftime("%B %Y")
 
     # Get retail pricing plan information
     try:
-        queryset_con = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
-        queryset_kwh = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
+        qs_con = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='CON').values_list('rate',flat=True)
+        qs_kwh = RetailPriceComponent.objects.filter(customer_category=customer.customer_category, uom='KWH').values_list('rate',flat=True)
         
-        account['CON'] = round(queryset_con[0],4)
-        account['KWH'] = round(queryset_kwh[0],4)
+        account['CON'] = round(qs_con[0],4)
+        account['KWH'] = round(qs_kwh[0],4)
         account['planName'] = re.sub(r"\([^()]*\)", "", str(customer.customer_category))
     except Exception as e:
         print(e)
@@ -834,30 +830,41 @@ def account(request):       # Customer dashboard for viewing consumption data
         account['planName'] = ''
 
     try:
-        latest_date = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer).values('from_datetime').order_by('-from_datetime')[0]
-        latest_date = latest_date['from_datetime'].date()
-        # Average kWh per day
-        queryset_avekwh = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)    # one user to one customer relationship
-        queryset_avekwh = queryset_avekwh.annotate(from_date=TruncDate('from_datetime'),)
-        queryset_avekwh = queryset_avekwh.filter(from_date__gte=datetime.date.today() + datetime.timedelta(weeks=-4))     # average calculated over prev 4 weeks
-        queryset_avekwh = queryset_avekwh.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
-        queryset_avekwh = queryset_avekwh.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))
-        if queryset_avekwh['total']==None:
-            queryset_avekwh['total']=0
-        # Invoice amounts month to date
-        mtd_invoice_kwh = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
-        mtd_invoice_kwh = mtd_invoice_kwh.annotate(from_date=TruncDate('from_datetime'),)
-        mtd_invoice_kwh = mtd_invoice_kwh.filter(from_date__gte=from_date, from_date__lte=latest_date)
-        mtd_invoice_kwh = mtd_invoice_kwh.values('meter_serial_number', 'energy_flow_direction',)
-        mtd_invoice_kwh = mtd_invoice_kwh.aggregate(total=Sum('consumption_value'))
-        if mtd_invoice_kwh['total']==None:
-            mtd_invoice_kwh['total']=0
-        mtd_amt = (mtd_invoice_kwh['total'] * queryset_kwh[0]) + (max((latest_date - from_date).days + 1,0) * queryset_con[0])
-        account['MTD_KWH'] = round(mtd_amt,2)
-        account['avgdailykwh'] = round(queryset_avekwh['total'],2)
+        # Below calculates the month to date queryset
+        last_dp = HalfHourReads.objects.filter(
+            icp_identifier__icp_identifier=customer,
+            ).latest('from_datetime').from_datetime.date()
+        first_dp = last_dp.replace(day=1)
+        account['month'] = last_dp.strftime("%B %Y")
+
+        qs_kwhmtd = HalfHourReads.objects.filter(icp_identifier__icp_identifier=customer)
+        qs_kwhmtd = qs_kwhmtd.annotate(from_date=TruncDate('from_datetime'),)
+        qs_kwhmtd = qs_kwhmtd.filter(
+            from_date__gte=first_dp,
+            from_date__lte=last_dp,
+            )
+        qs_kwhmtd = qs_kwhmtd.values('from_date', 'meter_serial_number', 'energy_flow_direction',)
+
+        # Below calculates the average kWh per day for customer - month to date
+        average_kwh = qs_kwhmtd.annotate(subtotal=Sum('consumption_value')).aggregate(total=Avg('subtotal'))['total']
+        if average_kwh==None:
+            average_kwh=0
+        
+        account['kwhpd'] = round(average_kwh,2)
+
+        # Below calculates invoice amounts - month to date
+        kwh_total = qs_kwhmtd.aggregate(total=Sum('consumption_value'),)['total']
+        days_total = qs_kwhmtd.distinct().aggregate(days=Count('from_date'),)['days']
+        if qs_kwhmtd==None:
+            qs_kwhmtd=0
+
+        mtd_cost = (kwh_total * qs_kwh[0]) + (max(days_total,0) * qs_con[0])
+        
+        account['mtd_cost'] = round(mtd_cost,2)
+        
     except:
-        account['MTD_KWH'] = ''
-        account['avgdailykwh'] = ''
+        account['kwh'] = ''
+        account['daily'] = ''
    
     context = {
         'account': account,

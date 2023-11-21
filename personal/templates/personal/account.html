@@ -9,6 +9,7 @@
   $(document).ready(function(){
     var endpoint = '/api/account_data/'
     var state ={
+      'legend':[],
       'items':[],
       'values':[],
     }
@@ -17,30 +18,56 @@
       method: "GET",
       url: endpoint,
       success: function(data){
-       
+        // Sets distinct list of rcc periods
+
         for (var i in data){
 
-          var key = Object.values(data[i])[0]
-          var value = Object.values(data[i])[3]
+          var series = Object.values(data[i])[1]
 
-          state.items.push(key)
-          state.values.push(value)
+          state.legend.push(series)
 
         }
-        // console.log(data)
-        // console.log('STATE:', state)
+        var rcc = [...new Set(state.legend)];
 
+        // filters data by searchObject(s)       
+        var res = []
+        for (var j in rcc){
+          let searchObject ={
+            rcc_period: rcc[j],
+            // Add other criteria here
+          }
+          res[j] = data.filter(x => Object.keys(searchObject).every(k => x[k] === searchObject[k]));
+        }
+
+        for (var j in res) {
+                     
+            var key = res[j].map(ob => ob.from_date);
+            var value = res[j].map(ob => ob.total);
+           
+            state.items.push(key)
+            state.values.push(value)
+
+        }
+
+        // Chart JS code
         var ctx = document.getElementById('myChart');
         var myChart = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: state.items,
+            labels: state.items[0],
             datasets: [{
-                data: state.values,
-                backgroundColor: ['#344C98',],
+                label: rcc[0],
+                data: state.values[0],
+                backgroundColor: ['#b9c4e5',],
                 borderColor: ['#000'],
                 borderWidth: 1,
-            }]
+            }, {
+              label: rcc[1],
+              data: state.values[1],
+              backgroundColor: ['#344C98',],
+              borderColor: ['#000'],
+              borderWidth: 1,
+            },]
           },
           options: {
             maintainAspectRatio: false,
@@ -51,6 +78,7 @@
                 ticks: {font: {family: 'Brandon Grotesque'} },
                 type: 'time',
                 time: {unit:'day', unitStepSize: 1, tooltipFormat: 'd/M/Y', displayFormats: {'day': 'd MMM'}},
+                stacked: true,
               },
               y: {
                 display: true,
@@ -64,11 +92,15 @@
                   font: {
                     family: 'Brandon Grotesque', size: 15, lineHeight: 1.5},
                 },
+                stacked: true,
               },
             },
             plugins: {
               legend: {
-                  display: false,
+                  labels: {
+                    filter: item => item.text !== undefined
+                  },
+                  display: true,
                 }
             }
 
@@ -171,13 +203,13 @@
 </div>
 
 <div class="py-5">
-  {% if account.MTD_KWH or account.avgdailykwh %}
+  {% if account.mtd_cost or account.kwhpd %}
   <div class="container fade-up">
       <div class="row text-md-center justify-content-center">
         <div class="col-md-8 py-md-3">
           <h4 class="py-3">Your recent power usage</h4>
-          <h5>You're currently using about {{ account.avgdailykwh }} kwh per day</h5>
-          <p>You have used about ${{ account.MTD_KWH }} in {{ account.currentMth}}.</p>
+          <h5>You're currently using about {{ account.kwhpd }} kwh per day</h5>
+          <p>You have used about ${{ account.mtd_cost }} in {{ account.month}}.</p>
         </div>
       </div>
       <div class="row text-md-center justify-content-md-center justify-content-left">

@@ -165,6 +165,17 @@ else:
         }
     }
 
+    # DATABASES = {
+    #     'default': {
+    #         'ENGINE': 'django.db.backends.postgresql_psycopg2',
+    #         'NAME': 'checkbox',
+    #         'USER': 'msin',
+    #         'PASSWORD': '3Tcompany2019',
+    #         'HOST': 'rds-postgresql-3tcompany.c5aeur0d36k0.ap-southeast-2.rds.amazonaws.com',
+    #         'PORT': '5432',
+    #     }
+    # }
+
 
 
 # Password validation
