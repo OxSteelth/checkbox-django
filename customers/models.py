@@ -260,7 +260,7 @@ class CustomerInvoices(models.Model):
     unit_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Unit price ($/unit)")
     tax_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Tax amount ($)")
     line_amount = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Amount ($)")
-    account_code = models.DecimalField(max_digits=3, decimal_places=0, verbose_name="Account code")
+    account_code = models.DecimalField(max_digits=3, decimal_places=0, blank=True, null=True, verbose_name="Account code")
     quantity = models.DecimalField(max_digits=12, decimal_places=4, verbose_name="Quantity (kWh or days)")
     invoice_number = models.CharField(max_length=12, verbose_name="Invoice Number")
     invoice_date = models.DateField(verbose_name="Invoice Date")
