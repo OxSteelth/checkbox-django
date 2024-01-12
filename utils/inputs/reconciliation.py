@@ -282,6 +282,7 @@ def s_billed(billing_month, billing_year):
 
 	offset_date = (datetime.datetime(billing_year, billing_month, 1).date() + pd.DateOffset(months=-2)).date()	# get previous 2 months invoices only
 	df = XeroRequestsInvoices(day=offset_date.day, month=offset_date.month, year=offset_date.year)
+	df.fillna('', inplace=True)	# replace NaN / empty Xero account numbers with '' blank [ie when qty is zero, no Xero account number is populated]
 	
 	cols = [f.name for f in customers.models.CustomerInvoices._meta.get_fields() if f.name not in ['id']]
 	data = Dataset(headers=cols)
