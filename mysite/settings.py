@@ -296,4 +296,4 @@ CKEDITOR_IMAGE_BACKEND = "pillow"
 CKEDITOR_UPLOAD_PATH = "uploads/"
 CKEDITOR_BROWSE_SHOW_DIRS = True
 
-SESSION_COOKIE_AGE = 86400 # in seconds; default 2 weeks or 1209600
+SESSION_COOKIE_AGE = 172800 # in seconds; default 2 weeks or 1209600
