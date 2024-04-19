@@ -126,7 +126,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                 result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                 if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
                     self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    qs.delete()     # Delete the selected file(s)
+                    # qs.delete()     # Retain file(s) after sending
                 else:
                     self.message_user(request,result)
             
@@ -302,7 +302,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
                 result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                 if result[s_filename][1].decode("utf-8")=='100%':
                     self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    qs.delete()     # Delete the selected file(s)
+                    # qs.delete()     # Retain file(s) after sending
                 else:
                     self.message_user(request,result)
             
@@ -471,7 +471,7 @@ class BilledAdmin(ImportExportModelAdmin):
                 result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                 if result[s_filename][1].decode("utf-8")=='100%':
                     self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    qs.delete()     # Delete the selected file(s)
+                    # qs.delete()     # Retain file(s) after sending
                 else:
                     self.message_user(request,result)
             
@@ -642,7 +642,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                 result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
                 if result[s_filename][1].decode("utf-8")=='100%':
                     self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    qs.delete()     # Delete the selected file(s)
+                    # qs.delete()     # Retain file(s) after sending
                 else:
                     self.message_user(request,result)
             

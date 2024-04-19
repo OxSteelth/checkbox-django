@@ -283,7 +283,7 @@ def send_rm(month, year, comment):
 		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 		if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
 			send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
-			qs.delete()     # Delete the selected file(s)
+			# qs.delete()     # Retain file(s) after sending
 		else:
 			send_result['HHRVols'] = result
 	
@@ -315,7 +315,7 @@ def send_rm(month, year, comment):
 		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 		if result[s_filename][1].decode("utf-8")=='100%':
 			send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
-			qs.delete()     # Delete the selected file(s)
+			# qs.delete()     # Retain file(s) after sending
 		else:
 			send_result['ICPDays'] = result
 
@@ -346,7 +346,7 @@ def send_rm(month, year, comment):
 		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 		if result[s_filename][1].decode("utf-8")=='100%':
 			send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
-			qs.delete()     # Delete the selected file(s)
+			# qs.delete()     # Retain file(s) after sending
 		else:
 			send_result['Billed'] = result
 		
@@ -377,7 +377,7 @@ def send_rm(month, year, comment):
 		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
 		if result[s_filename][1].decode("utf-8")=='100%':
 			send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
-			qs.delete()     # Delete the selected file(s)
+			# qs.delete()     # Retain file(s) after sending
 		else:
 			send_result['HHRAggr'] = result
 
@@ -454,7 +454,7 @@ def send_eiep(month, year, network):
 		# Send to SFTP
 		upload(data=data,s_filename=s_filename,host=host_rgst,user=user_rgst,pw=pw_rgst,port=port_rgst,)
 		send_result['EIEP1'] = "Sent {} records to Registry via SFTP".format(qs.count())
-		qs.delete()     # delete records after sending
+		# qs.delete()     # retain eiep records after sending for new revisions
 	
 	else:
 		send_result['EIEP1'] = "INFO: No data to send"
