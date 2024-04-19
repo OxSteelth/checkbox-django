@@ -594,7 +594,7 @@ def create_revisions():
 	result = {}
 
 	# Create appropriate revision months
-	CONSUMPTION_MONTH_CHOICES = month_choices()
+	CONSUMPTION_MONTH_CHOICES = month_choices_revisions()
 	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
 
 		month = int(x.month)
@@ -605,9 +605,12 @@ def create_revisions():
 			result['rec_submissions'] = {}
 			result['rec_submissions'][y] = submission_result
 
-			network_result = create_eiep_files(month=month, year=year, file_status='R')
-			result['eiep'] = {}
-			result['eiep'][y] = network_result
+			# Stopped auto-create of EIEP revisions. Changes to pricing codes for individual ICPs creates duplicate entries.
+   			# Auto-send then sends duplicate EIEP records to network operators as CheckBox can't determine whether to use old or new pricing code for a given consumption month
+			# Manually compare and update any estimates, and re-send (updated) initial EIEP submissions from now on 
+			# network_result = create_eiep_files(month=month, year=year, file_status='R')
+			# result['eiep'] = {}
+			# result['eiep'][y] = network_result
 
 		except Exception as e:
 			result['ErrType'] = {}
@@ -620,7 +623,7 @@ def create_revisions():
 def send_revisions():
 	result = {}
 
-	CONSUMPTION_MONTH_CHOICES = month_choices()
+	CONSUMPTION_MONTH_CHOICES = month_choices_revisions()
 	for x,y in CONSUMPTION_MONTH_CHOICES[2:]:
 
 		month = int(x.month)

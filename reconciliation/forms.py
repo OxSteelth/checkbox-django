@@ -1,9 +1,10 @@
 from django import forms
+from customers.forms import month_choices_all
 from .models import *
 import datetime
 from dateutil.relativedelta import relativedelta
 
-def month_choices():
+def month_choices_revisions():
     current_month = datetime.datetime.now().replace(day=1).date()
     r_0 = current_month - relativedelta(months=1)
     # Initial R0; Revision files R1, R3, R7, R14
@@ -17,7 +18,7 @@ def month_choices():
     return CONSUMPTION_MONTH_CHOICES
 
 class BillingFormReconciliation(forms.Form):
-    consumption_month = forms.ChoiceField(choices=month_choices)
+    consumption_month = forms.ChoiceField(choices=month_choices_all)
     
 class HeaderForm(forms.Form):
     comment = forms.CharField(max_length=32, strip=True, required=False, 

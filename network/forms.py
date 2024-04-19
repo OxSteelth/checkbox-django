@@ -1,6 +1,7 @@
 from django import forms
 from .models import *
 from utils.inputs.choices import *
+from customers.forms import month_choices_all
 from reconciliation.forms import *
 
 class HeaderRecordForm(forms.ModelForm):
@@ -36,5 +37,5 @@ class NetworkNotificationsForm(forms.ModelForm):
 
 class BillingFormNetwork(forms.Form):
     recipient_participant = forms.ChoiceField(choices=NETWORK_CODES, initial='VECT')
-    consumption_month = forms.ChoiceField(choices=month_choices)
+    consumption_month = forms.ChoiceField(choices=month_choices_all)
     file_status = forms.ChoiceField(choices=FILE_STATUS, initial='I')

@@ -6,7 +6,7 @@ import datetime, calendar
 from utils.inputs import choices
 from dateutil.relativedelta import relativedelta
 
-def month_choices():
+def month_choices_all():
 
     current_month = datetime.datetime.now().replace(day=1).date()
     r_0 = current_month - relativedelta(months=1)
@@ -20,4 +20,4 @@ def month_choices():
     return CONSUMPTION_MONTH_CHOICES
 
 class BillingFormCustomers(forms.Form):
-    consumption_month = forms.ChoiceField(choices=month_choices)
+    consumption_month = forms.ChoiceField(choices=month_choices_all)
