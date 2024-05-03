@@ -22,6 +22,7 @@ class HHRVolsResource(resources.ModelResource):
             'date',
             )
         fields = [f.name for f in HHRVols._meta.get_fields()]
+        skip_unchanged = True
 
 class ICPDaysResource(resources.ModelResource):
 
@@ -35,6 +36,7 @@ class ICPDaysResource(resources.ModelResource):
             'rec_participant',
             )
         fields = [f.name for f in ICPDays._meta.get_fields()]
+        skip_unchanged = True
 
 class BilledResource(resources.ModelResource):
 
@@ -47,6 +49,7 @@ class BilledResource(resources.ModelResource):
             'rec_participant',
             )
         fields = [f.name for f in Billed._meta.get_fields()]
+        skip_unchanged = True
 
 class HHRAggrResource(resources.ModelResource):
 
@@ -61,6 +64,7 @@ class HHRAggrResource(resources.ModelResource):
             'flow_direction',
             )
         fields = [f.name for f in HHRAggr._meta.get_fields()]
+        skip_unchanged = True
 
 # GS reports resources
 class ICPMissResource(resources.ModelResource):
