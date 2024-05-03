@@ -264,7 +264,7 @@ class CustomersAdmin(VersionAdmin, ImportExportActionModelAdmin):
         'daily_export',
         )
     list_filter = ('active','customer_profile','address_suburb','address_town')
-    search_fields = ['icp_identifier','poc','customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no','price_category_code__price_category_code',]
+    search_fields = ['icp_identifier','poc__rgst_poc','customer_profile__customer_name','customer_profile__customer_firstname','customer_profile__customer_lastname','customer_profile__customer_no','price_category_code__price_category_code',]
     autocomplete_fields = ['customer_category','anzsic']
     date_hierarchy = 'start_date'
     actions = ImportExportActionModelAdmin.actions + ['send_email','invoice']
@@ -570,6 +570,7 @@ class CustomerInvoicesAdmin(ImportExportActionModelAdmin):
         'customer_category',
         'invoice_number',
         'icp_identifier_id__icp_identifier',
+        'icp_identifier_id__poc__rgst_poc',
         'icp_identifier_id__customer_profile__customer_no',
         'icp_identifier_id__customer_profile__customer_name',
         'icp_identifier_id__customer_profile__customer_firstname',
