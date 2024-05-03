@@ -42,7 +42,7 @@ class EIEP1Resource(resources.ModelResource):
         fields = [f.name for f in EIEP1._meta.get_fields()]
         # When updating rows, changing setting 'skip_unchanged=True' raises an error TypeError: cannot perform reduce with flexible type
         # clean_model_instances = True
-        skip_unchanged = True
+        # skip_unchanged = True
         # report_skipped = True
 
 class EIEP3Resource(resources.ModelResource):
