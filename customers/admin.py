@@ -399,6 +399,7 @@ class HalfHourReadsAdmin(ImportExportActionModelAdmin):
     list_filter = (CustomerNameFilter,'icp_identifier_id__mep','icp_identifier_id__active','reading_type','energy_flow_direction','rcc_period',)
     search_fields = [
         'icp_identifier_id__icp_identifier',
+        'icp_identifier_id__poc__rgst_poc',
         'meter_serial_number',
         'rcc_period',
         'icp_identifier_id__customer_profile__customer_no',
