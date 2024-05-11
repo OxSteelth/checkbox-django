@@ -605,9 +605,10 @@ def create_revisions():
 			result['rec_submissions'] = {}
 			result['rec_submissions'][y] = submission_result
 
-			# Stopped auto-create of EIEP revisions. Changes to pricing codes for individual ICPs creates duplicate entries.
-   			# Auto-send then sends duplicate EIEP records to network operators as CheckBox can't determine whether to use old or new pricing code for a given consumption month
-			# Manually compare and update any estimates, and re-send (updated) initial EIEP submissions from now on 
+			# Stopped auto-create of EIEP revisions. Changes to pricing codes for individual ICPs causes CheckBox to creates duplicate entries.
+   			# Auto-send then sends duplicate EIEP records to network operators as CheckBox can't differentiate old vs new (updated) pricing code for a given consumption month
+			# Process is to manually compare HHR reads for any estimates, and update any changes to EIEP estimates before sending final revisions through
+			# Auto-send of revisions can still be used but user will need to check that updated EIEP submissions are being sent before confirming 
 			# network_result = create_eiep_files(month=month, year=year, file_status='R')
 			# result['eiep'] = {}
 			# result['eiep'][y] = network_result
