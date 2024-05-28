@@ -9,6 +9,7 @@ import uuid
 PLAN_TYPES = (
     ('Standard', r"Standard user"),
     ('Low', r"Low user"),
+    ('LTC', r"LTC"),
     ('General', r"General"),
 )
 
