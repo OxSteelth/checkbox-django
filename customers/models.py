@@ -161,9 +161,9 @@ class Customers(models.Model):
         eligible_plans = list(RetailPricePlan.objects.filter(
                 network=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).network,
                 networkcategory=NetworkPricingCategory.objects.get(price_category_code=category['DistributorPriceCategoryCode']).price_category_code,
-                start_date__lte=datetime.datetime.today(),
-                end_date__gte=datetime.datetime.today(),
-                # published=True       # Allow assignment of customer to 'unpublished' plan
+                # start_date__lte=datetime.datetime.today(),        # Allow assignment of customer to upcoming plans
+                # end_date__gte=datetime.datetime.today(),          # Allow assignment of customer to expired plans
+                # published=True       # Allow assignment of customer to 'unpublished' plans
                 ).values_list('customer_category', flat=True))
 
         # if result!='OK':

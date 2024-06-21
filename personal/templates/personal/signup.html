@@ -46,9 +46,9 @@
 
         if(new_val != true) {
             $('.ratescards').find('.rate-standard').addClass('d-none');
-            $('.ratescards').find('.rate-low').removeClass('d-none');
+            $('.ratescards').find('.rate-ltc').removeClass('d-none');
         } else {
-            $('.ratescards').find('.rate-low').addClass('d-none');
+            $('.ratescards').find('.rate-ltc').addClass('d-none');
             $('.ratescards').find('.rate-standard').removeClass('d-none');
         }
     }
@@ -118,7 +118,7 @@
         // Need to check for if standard/low plans exist - if not, hide (d-none) toggle
         
         var standardPlans = document.getElementsByClassName('rate-standard');
-        var lowPlans = document.getElementsByClassName('rate-low');
+        var lowPlans = document.getElementsByClassName('rate-ltc');
         if (standardPlans.length > 0 || (lowPlans.length > 0)) {
             $('#plan_type_toggle').removeClass('d-none');
             
