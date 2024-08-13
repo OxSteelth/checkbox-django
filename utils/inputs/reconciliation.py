@@ -23,6 +23,10 @@ from utils.inputs.credentials import *
 from utils.inputs.xerorequests import *
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
+# pk_rm = os.path.join(os.path.dirname(__file__), "nzx_ec2_key")
+# port_rm = 22
+# pysftp.Connection(host_rm, username=user_rm, private_key=pk_rm, port=port_rm, cnopts = cnopts)
+
 host_rm = 'sftp1.energy.nzx.com'
 user_rm = 'tttlsftp'
 pw_rm = r'"P-Y(>4,U$ib'
