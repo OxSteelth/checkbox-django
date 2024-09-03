@@ -24,7 +24,7 @@ from utils.inputs.xerorequests import *
 from stat import S_ISDIR, S_ISREG
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rm = 'sftp3.energy.nzx.com'
+host_rm = 'sftp-uat2.energy.nzx.com'
 user_rm = 'tttlsftp'
 pk_rm = os.path.join(os.path.dirname(__file__), "nzx_ec2_key")
 port_rm = 22
