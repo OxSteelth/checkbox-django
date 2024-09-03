@@ -13,7 +13,7 @@ from stat import S_ISDIR, S_ISREG
 from utils.inputs.credentials import *
 
 # RGST: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-host_rgst = 'sftp.electricityregistry.co.nz'
+host_rgst = 'sftp.uat.electricityregistry.co.nz'        # Change back in live host_rgst = 'sftp.electricityregistry.co.nz'
 user_rgst = 'martttl'
 pw_rgst = 'UY8!jCn#45Q@'
 port_rgst = 22
@@ -60,7 +60,7 @@ def getfiles(ls, host, user, pw, port, remotepath, key, bucket=bucket):
         ls = get_r_portable(ls, sftp, remotepath, key, bucket)
     return ls
 
-def deletefile(file_path, host, user, pw, port):
+def sftp_deletefile(file_path, host, user, pw, port):
     # Delete file on SFTP server when uploaded to S3 bucket
     cnopts = pysftp.CnOpts(knownhosts=known_hosts)
     with pysftp.Connection(host, username=user, 

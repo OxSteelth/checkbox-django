@@ -200,7 +200,7 @@ def get_rgst_files():
                     task_result[f].append('Added to ' + s3_key[idx])
 
                 # remove file from SFTP path
-                deletefile(remotepath, host=host, user=user, pw=pw, port=port)
+                sftp_deletefile(remotepath, host=host, user=user, pw=pw, port=port)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process: ' + str(e)]

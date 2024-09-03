@@ -274,18 +274,26 @@ def send_rm(month, year, comment):
 		billing_year = min(df['date']).year
 		df['date'] = df['date'].dt.strftime('%d/%m/%Y')
 
-		data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+		data, ts = add_header_rm(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
 		s_filename = trader + '_' + 'E' + '_' + \
 			'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
 				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-		if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
-			send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
-			# qs.delete()     # Retain file(s) after sending
-		else:
-			send_result['HHRVols'] = result
+		# Send to SFTP
+		upload_rm(
+			data=data,
+			s_filename=s_filename,
+			host=host_rm,
+			user=user_rm,
+			pk=pk_rm,
+			pw=None,
+			port=port_rm,                  
+			sftp_dir='reconciliation/to_rm',
+			save_dir='archive_sent/to_rm'
+			)
+		send_result['HHRVols'] = "Sent {} records to RM via SFTP".format(qs.count())
+		# qs.delete()     # retain eiep records after sending for new revisions
 	
 	else:
 		send_result['HHRVols'] = "INFO: No data to send"
@@ -306,18 +314,26 @@ def send_rm(month, year, comment):
 		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
 		df = pd.DataFrame(list(qs_file), dtype=str)
 
-		data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+		data, ts = add_header_rm(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
 		s_filename = trader + '_' + 'E' + '_' + \
 			'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
 				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-		if result[s_filename][1].decode("utf-8")=='100%':
-			send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
-			# qs.delete()     # Retain file(s) after sending
-		else:
-			send_result['ICPDays'] = result
+		# Send to SFTP
+		upload_rm(
+			data=data,
+			s_filename=s_filename,
+			host=host_rm,
+			user=user_rm,
+			pk=pk_rm,
+			pw=None,
+			port=port_rm,                  
+			sftp_dir='reconciliation/to_rm',
+			save_dir='archive_sent/to_rm'
+			)
+		send_result['ICPDays'] = "Sent {} records to RM via SFTP".format(qs.count())
+		# qs.delete()     # retain eiep records after sending for new revisions
 
 	else:
 		send_result['ICPDays'] = "INFO: No data to send"
@@ -337,18 +353,26 @@ def send_rm(month, year, comment):
 		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
 		df = pd.DataFrame(list(qs_file), dtype=str)
 
-		data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
+		data, ts = add_header_rm(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
 		s_filename = trader + '_' + 'E' + '_' + \
 			'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
 				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-		if result[s_filename][1].decode("utf-8")=='100%':
-			send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
-			# qs.delete()     # Retain file(s) after sending
-		else:
-			send_result['Billed'] = result
+		# Send to SFTP
+		upload_rm(
+			data=data,
+			s_filename=s_filename,
+			host=host_rm,
+			user=user_rm,
+			pk=pk_rm,
+			pw=None,
+			port=port_rm,                  
+			sftp_dir='reconciliation/to_rm',
+			save_dir='archive_sent/to_rm'
+			)
+		send_result['Billed'] = "Sent {} records to RM via SFTP".format(qs.count())
+		# qs.delete()     # retain eiep records after sending for new revisions
 		
 	else:
 		send_result['Billed'] = "INFO: No data to send"
@@ -368,18 +392,26 @@ def send_rm(month, year, comment):
 		qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
 		df = pd.DataFrame(list(qs_file), dtype=str)
 
-		data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+		data, ts = add_header_rm(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
 		s_filename = trader + '_' + 'E' + '_' + \
 			'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
 				+ ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-		result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-		if result[s_filename][1].decode("utf-8")=='100%':
-			send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
-			# qs.delete()     # Retain file(s) after sending
-		else:
-			send_result['HHRAggr'] = result
+		# Send to SFTP
+		upload_rm(
+			data=data,
+			s_filename=s_filename,
+			host=host_rm,
+			user=user_rm,
+			pk=pk_rm,
+			pw=None,
+			port=port_rm,                  
+			sftp_dir='reconciliation/to_rm',
+			save_dir='archive_sent/to_rm'
+			)
+		send_result['HHRAggr'] = "Sent {} records to RM via SFTP".format(qs.count())
+		# qs.delete()     # retain eiep records after sending for new revisions
 
 	else:
 		send_result['HHRAggr'] = "INFO: No data to send"
@@ -464,15 +496,19 @@ def send_eiep(month, year, network):
 # PERIODIC TASKS
 @app.task
 def get_from_rm():
+
 	result = {}
+	ls = []
 	key = 'reconciliation/from_rm'
 	# Get all files from RM
-	sftp_result = alt_sftp_get(host=host_rm, user=user_rm, password=pw_rm, remotepath='reconciliation/from_rm', savepath=key)
-	result = sftp_result
-	ls = [i for i in sftp_result.keys()]
+	ls = getfiles_rm(ls=ls,host=host_rm,user=user_rm,pk=pk_rm,pw=None,port=port_rm,remotepath='reconciliation/from_rm',key=key)
+	files = len(ls)
+	result['from_rm'] = [str(files) + ' files have been added']
+	
 	# record action in notifications
 	if ls!=[]:
-		for i,f in enumerate(ls):
+		for l in ls:
+			ts, f, remotepath = l
 			# For key GS reports from RM
 			gs_dict = {
 				'ICPMISS': {'model': ICPMiss, 'resource': ICPMissResource()},

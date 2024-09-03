@@ -21,188 +21,100 @@ from tablib import Dataset
 
 from utils.inputs.credentials import *
 from utils.inputs.xerorequests import *
+from stat import S_ISDIR, S_ISREG
 
 # RM: SET UP CREDENTIALS FOR S3 AND SFTP SERVER
-# pk_rm = os.path.join(os.path.dirname(__file__), "nzx_ec2_key")
-# port_rm = 22
-# pysftp.Connection(host_rm, username=user_rm, private_key=pk_rm, port=port_rm, cnopts = cnopts)
-
-host_rm = 'sftp1.energy.nzx.com'
+host_rm = 'sftp3.energy.nzx.com'
 user_rm = 'tttlsftp'
-pw_rm = r'"P-Y(>4,U$ib'
+pk_rm = os.path.join(os.path.dirname(__file__), "nzx_ec2_key")
+port_rm = 22
 
 s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access and server location respectively
+s3_resource = boto3.resource('s3')
 
-def add_header(trader, process_identifier, data, ref, recipient='NZRM'):
-	data = [[y for y in x if pd.notna(y)] for x in data.values.tolist()]	# ignores all None from list
-	ts = datetime.datetime.now()
-	hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
-			ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
-	data.insert(0, hdr)
-	return data, ts
+# Task scripts
+def get_r_portable(ls, sftp, remotedir, key, bucket):
+    # iterates through remote dir and downloads/uploads and deletes files
+    for entry in sftp.listdir_attr(remotedir):
+        remotepath = remotedir + "/" + entry.filename
+        mode = entry.st_mode
+        timestamp = datetime.datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+        if S_ISDIR(mode):
+            get_r_portable(ls, sftp, remotepath, key, bucket)
+        elif S_ISREG(mode):
+            # Store file to memory and upload to S3 bucket
+            flo = BytesIO()
+            sftp.getfo(remotepath, flo)
+            # All files are zipped by default with only one file
+            if zipfile.is_zipfile(flo):
+                z = zipfile.ZipFile(flo)
+                for file in z.namelist():
+                    filename = z.getinfo(file).filename
+                    ls.append([timestamp,filename,remotepath])
+                    flo.seek(0)
+                    s3.upload_fileobj(z.open(file), bucket, key + '/'+ filename)
+            else:
+                filename = os.path.basename(remotepath)
+                ls.append([timestamp,filename,remotepath])
+                flo.seek(0)
+                s3.upload_fileobj(flo, bucket, key + '/' + filename)
+    return ls
 
-def alt_sftp_get(host, user, password, remotepath='reconciliation/from_rm', savepath='reconciliation/from_rm'):
+def getfiles_rm(ls, host, user, pk, pw, port, remotepath, key, bucket=bucket):
+    # iterates through remote path set by 'ls' and retrieves data
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+        ls = get_r_portable(ls, sftp, remotepath, key, bucket)
+    return ls
 
-	result = {}
-	ec2_path = r'tmp'
-	# if not os.path.isdir('/' + ec2_path + '/'):
-	# 	ec2_path = r'utils'
+def sftp_deletefile(file_path, host, user, pk, pw, port):
+    # Delete file on SFTP server when uploaded to S3 bucket
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+        sftp.remove(file_path)
+        print(file_path + " has been removed from the server")
+    # print('Override delete for testing')
+    return None
 
-	# Spawn sftp client
-	# try:
-	# 	p = wexpect.spawn('sftp %s@%s' %(user,host))		# WARNING: replace with pexpect in linux
-	# except:
-	p = pexpect.spawn('sftp %s@%s' %(user,host))
-	p.logfile = sys.stdout
-	x = p.expect(['(?i)yes/no', '(?i)password:'])
-	if x==0:
-		p.sendline('yes')
-		p.expect('(?i)password:')
-		x = p.sendline(password)
-	elif x==1:
-		x = p.sendline(password)
-	x = p.expect(["(?i)Permission denied","(?i)sftp> "])
-	if x==0:
-		print('Permission denied with password: ' + password)
-		ls, result['SFTP connection'] = [], ['Permission denied with password: ' + password]
-	elif x==1:
-		print('Connected successfully to SFTP')
-		# Get list of files
-		p.sendline('ls' + ' ' + remotepath)
-		p.expect('sftp> ')
-		ls = [os.path.basename(a).decode('utf-8') for a in p.before.split()[2:]]
-		# Get list of old RM files
-		s3 = boto3.client('s3')
-		paginator = s3.get_paginator('list_objects_v2')
-		pages = paginator.paginate(Bucket=bucket, Prefix=savepath)
+def move_file(f, from_bucket, from_key, to_bucket, to_key):
+    # moves files from one key to another in s3
+    s3_resource.Bucket(to_bucket).Object(to_key + '/' + f).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f)
+    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
 
-		ls_old = []
-		for page in pages:
-			if 'Contents' in page:
-				for item in page['Contents']:
-					files = item['Key'].split(savepath + "/")[1]	# uses '/' as separator for items in list
-					if files!='': ls_old.append(files)
+    try:
+        # moves the corresponding .md5 file
+        # s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
+        s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
 
-		ls = [i for i in ls if i.strip('.gz') not in ls_old]
+    except Exception as e:
+        print('No .MD5 file', e)
 
-		# Download new files from list, ls
-		if ls:
-			for f in ls:
-				try:
-					print('adding ' + f)
-					p.sendline('get -p ' + remotepath + '/' + f + ' ' + '/' + ec2_path + '/')
-					p.expect('100%')
-					print(f + ' added', p.before, p.after)
-					# p.sendline('rm ' + remotepath + '/' + f)		# no permissions to remove
-					# print(f + ' removed from server: ', p.before, p.after)
-					# result[f] = ['File fetched from server']
-				except Exception as e:
-					result[f] = [str(e)]
-					raise
+def add_header_rm(trader, process_identifier, data, ref, recipient='NZRM'):
+    if isinstance(data, pd.DataFrame):
+        data = data.values.tolist()
+    ts = datetime.datetime.now()
+    hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
+            ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
+    data.insert(0, hdr)
+    return data, ts
 
-			p.expect('sftp> ')
-			p.sendline('exit')
-			if p.isalive() == True:
-				p.close()
+def upload_rm(data, s_filename, host, user, pk, pw, port, sftp_dir, save_dir):
+    output = StringIO()
+    writer = csv.writer(output, delimiter=',')
+    writer.writerows(data)
 
-			for f in ls:
-				try:
-					localfile = '/' + ec2_path + '/' + f
-					# Get timestamp
-					statbuf = os.stat(localfile)
-					ts = datetime.datetime.fromtimestamp(statbuf.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-					# if a single file is archived in .gz format
-					if f.endswith(".gz"):
-						with open(localfile.strip('.gz'), 'wb+') as fp:
-							with gzip.open(localfile, "rb") as fi:
-								bindata = fi.read()
-								fp.write(bindata)
-						# Upload and remove unzipped and zipped files
-						os.remove(localfile)
-						s3.upload_file(localfile.strip('.gz'), bucket, savepath + '/' + f.strip('.gz'))
-						os.remove(localfile.strip('.gz'))
-						result[f.strip('.gz')] = [ts, savepath + '/' + f.strip('.gz'), 'File successfully added']
-					# if one or more files are zipped
-					elif zipfile.is_zipfile(localfile):
-						z = zipfile.ZipFile(localfile)
-						for file in [i for i in z.namelist() if i not in ls_old]:
-							filename = z.getinfo(file).filename
-							s3.upload_fileobj(z.open(file), bucket, savepath + '/'+ filename)
-							result[filename] = [ts, savepath + '/'+ filename, 'File successfully added']
-						# Remove zip file
-						os.remove(localfile)
-					# if the file is unarchived
-					else:
-						# Upload the file straight to s3
-						s3.upload_file(localfile, bucket, savepath + '/' + f)
-						result[f] = [ts, savepath + '/' + f, 'File successfully added']
-						os.remove(localfile)
-				except Exception as e:
-					result[f].append(str(e))
-					raise
+    # Archiving to s3 bucket
+    flo = BytesIO(output.getvalue().encode())
+    flo.seek(0)
+    s3.upload_fileobj(flo, bucket, save_dir + '/' + s_filename)
 
-		return result
-
-
-def alt_sftp_put(host, user, password, data, s_filename, remotepath='reconciliation/to_rm'):
-
-	result = {}
-	ec2_path = r'tmp'
-
-	# Create file on ec2 instance
-	loc = '/' + ec2_path + '/' + s_filename
-
-	output = StringIO()
-	writer = csv.writer(output, delimiter=',')
-	writer.writerows(data)
-
-	# Archiving to s3 bucket
-	flo = BytesIO(output.getvalue().encode())
-	flo.seek(0)
-	s3.upload_fileobj(flo, bucket, 'archive_sent' + '/' + 'to_rm' + '/' + s_filename)
-
-	# Sending to sftp
-	flo = BytesIO(output.getvalue().encode())
-	flo.seek(0)
-
-	with open(loc, 'wb+') as fd:
-		shutil.copyfileobj(flo, fd)
-
-	p = pexpect.spawn('sftp %s@%s' %(user,host))
-	x = p.expect(['(?i)yes/no', '(?i)password:'])
-	if x==0:
-		p.sendline('yes')
-		p.expect('(?i)password:')
-		x = p.sendline(password)
-	elif x==1:
-		x = p.sendline(password)
-	x = p.expect(["(?i)Permission denied","(?i)sftp> "])
-	if x==0:
-		print('Permission denied with password: ' + password)
-		result[s_filename] = ['Permission denied with password: ' + password]
-	elif x==1:
-		print('Connected successfully to SFTP')
-		result['Connection'] = ['Success']
-
-		# Upload file to sftp dir 'reconciliation/to_rm'
-		try:
-			p.sendline('put ' + '/' + ec2_path + '/' + s_filename + ' ' + remotepath + '/')
-			p.expect('100%')
-			print('File uploaded successfully: ', s_filename, p.before, p.after)
-			result[s_filename] = [p.before, p.after]
-			p.sendline('exit')
-		
-			if p.isalive() == True:
-				p.close()
-
-			os.remove('/' + ec2_path + '/' + s_filename)
-		
-		except Exception as e:
-			result[s_filename] = [str(e)]
-			raise
-
-	return result
-		
+    # Sending to sftp
+    flo = BytesIO(output.getvalue().encode())
+    flo.seek(0)
+       
+    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+        sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
 # RECONCILIATION METHODS
 def s_hhrvols(billing_month, billing_year):

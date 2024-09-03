@@ -37,7 +37,7 @@ def get_eiep():
                             filename=f)
             addrow.save()
             # remove file from SFTP path
-            deletefile(remotepath, host=host, user=user, pw=pw, port=port)
+            sftp_deletefile(remotepath, host=host, user=user, pw=pw, port=port)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process: ' + str(e)]

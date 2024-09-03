@@ -77,7 +77,7 @@ def mtrx_events():
                         addrow.save()
 
                     # turn back on after checking with IntelliHub
-                    deletefile(remotepath,host=host_mtrx,user=user_mtrx,pw=pw_mtrx,port=port_mtrx)
+                    sftp_deletefile(remotepath,host=host_mtrx,user=user_mtrx,pw=pw_mtrx,port=port_mtrx)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
@@ -125,7 +125,7 @@ def ihub_events():
                         addrow.save()
 
                     # turn back on after checking with IntelliHub
-                    deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
+                    sftp_deletefile(remotepath,host=host_ihub,user=user_ihub,pw=pw_ihub,port=port_ihub)
 
     except Exception as e:
         task_result['Result'] = ['Failed to process' + str(e)]
@@ -160,7 +160,7 @@ def vect_events():
             for i in ls:
                 for ts, file, remotepath in i:
                     # delete file from SFTP
-                    deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect)
+                    sftp_deletefile(remotepath,host=host_vect,user=user_vect,pw=pw_vect,port=port_vect)
                     # scan through new files in s3
                     if file[-4:]!='.md5':
                         # Get content from file
@@ -200,14 +200,14 @@ def mtrx_reads():
         remotepath='/OUT/HHR', key='validate/hhr/ihub')
 
     for ts, file, remotepath in ls_hourhourreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
         remotepath='/OUT/RR', key='validate/rr/ihub')
     
     for ts, file, remotepath in ls_registerreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)
@@ -227,14 +227,14 @@ def ihub_reads():
         remotepath='/v4/HHR', key='validate/hhr/ihub')
 
     for ts, file, remotepath in ls_hourhourreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
         remotepath='/v4/RR', key='validate/rr/ihub')
     
     for ts, file, remotepath in ls_registerreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)
@@ -254,14 +254,14 @@ def vect_reads():
         remotepath='/SFTP/HERM/Bulk', key='validate/hhr/vect')
 
     for ts, file, remotepath in ls_hourhourreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Get raw RR data files and save to s3 bucket
     ls_registerreads = getfiles(ls=ls_registerreads,host=host,user=user,pw=pw,port=port,
         remotepath='/SFTP/DailyRegisterRead', key='validate/rr/vect')
     
     for ts, file, remotepath in ls_registerreads:
-        deletefile(remotepath,host=host,user=user,pw=pw,port=port)
+        sftp_deletefile(remotepath,host=host,user=user,pw=pw,port=port)
 
     # Summary of task
     files = len(ls_hourhourreads) + len(ls_registerreads)

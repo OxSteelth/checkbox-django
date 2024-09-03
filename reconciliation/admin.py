@@ -62,7 +62,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                 df['date'] = df['date'].dt.strftime('%d/%m/%Y')
 
                 # add header and set up filename structure
-                data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
@@ -117,19 +117,25 @@ class HHRVolsAdmin(ImportExportModelAdmin):
                 df['date'] = df['date'].dt.strftime('%d/%m/%Y')
 
                 # Add header and set up filename structure
-                data, ts = add_header(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='HHRVOLS', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'HHRVOLS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
-
-                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                if result[s_filename][1].decode("utf-8")=='100%':       # maybe something wrong here
-                    self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    # qs.delete()     # Retain file(s) after sending
-                else:
-                    self.message_user(request,result)
-            
+                
+                # Upload to sftp
+                upload_rm(data=data,
+                        s_filename=s_filename,
+                        host=host_rm,
+                        user=user_rm,
+                        pk=pk_rm,
+                        pw=None,
+                        port=port_rm,                  
+                        sftp_dir='reconciliation/to_rm',
+                        save_dir='archive_sent/to_rm'
+                        )
+                self.message_user(request,"Sent {} ICP to RM via SFTP".format(queryset.count()))
+                # qs.delete()     # Retain file(s) after sending         
                 form = HeaderForm()
 
                 return redirect('/admin/reconciliation/hhrvols/')
@@ -139,7 +145,7 @@ class HHRVolsAdmin(ImportExportModelAdmin):
             "action_name": "send",
             "button_text": "Send via SFTP",
             "objects": queryset,
-            "title":"Send to Registry",
+            "title":"Send to RM",
             }
 
         return render(request, 'admin/confirm.html', context)
@@ -241,7 +247,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
@@ -293,19 +299,25 @@ class ICPDaysAdmin(ImportExportModelAdmin):
                 qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs_file), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='ICPDAYS', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'ICPDAYS' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                if result[s_filename][1].decode("utf-8")=='100%':
-                    self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    # qs.delete()     # Retain file(s) after sending
-                else:
-                    self.message_user(request,result)
-            
+                # Upload to sftp
+                upload_rm(data=data,
+                        s_filename=s_filename,
+                        host=host_rm,
+                        user=user_rm,
+                        pk=pk_rm,
+                        pw=None,
+                        port=port_rm,                  
+                        sftp_dir='reconciliation/to_rm',
+                        save_dir='archive_sent/to_rm'
+                        )
+                self.message_user(request,"Sent {} ICP to RM via SFTP".format(queryset.count()))
+                # qs.delete()     # Retain file(s) after sending         
                 form = HeaderForm()
 
                 return redirect('/admin/reconciliation/icpdays/')
@@ -315,7 +327,7 @@ class ICPDaysAdmin(ImportExportModelAdmin):
             "action_name": "send",
             "button_text": "Send via SFTP",
             "objects": queryset,
-            "title":"Send to Registry",
+            "title":"Send to RM",
             }
 
         return render(request, 'admin/confirm.html', context)
@@ -409,7 +421,7 @@ class BilledAdmin(ImportExportModelAdmin):
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
@@ -461,20 +473,25 @@ class BilledAdmin(ImportExportModelAdmin):
                 qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs_file), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='BILLED', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'BILLED' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                ## SEND CSV
-                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                if result[s_filename][1].decode("utf-8")=='100%':
-                    self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    # qs.delete()     # Retain file(s) after sending
-                else:
-                    self.message_user(request,result)
-            
+                # Upload to sftp
+                upload_rm(data=data,
+                        s_filename=s_filename,
+                        host=host_rm,
+                        user=user_rm,
+                        pk=pk_rm,
+                        pw=None,
+                        port=port_rm,                  
+                        sftp_dir='reconciliation/to_rm',
+                        save_dir='archive_sent/to_rm'
+                        )
+                self.message_user(request,"Sent {} ICP to RM via SFTP".format(queryset.count()))
+                # qs.delete()     # Retain file(s) after sending         
                 form = HeaderForm()
 
                 return redirect('/admin/reconciliation/billed/')
@@ -484,7 +501,7 @@ class BilledAdmin(ImportExportModelAdmin):
             "action_name": "send",
             "button_text": "Send via SFTP",
             "objects": queryset,
-            "title":"Send to Registry",
+            "title":"Send to RM",
             }
 
         return render(request, 'admin/confirm.html', context)
@@ -580,7 +597,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                 qs = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
@@ -632,20 +649,25 @@ class HHRAggrAdmin(ImportExportModelAdmin):
                 qs_file = qs.values(*all_fields[1:])      # note * unpacks arguements from list, ** unpacks a dict
                 df = pd.DataFrame(list(qs_file), dtype=str)
 
-                data, ts = add_header(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
+                data, ts = add_header_rm(trader=trader, process_identifier='HHRAGGR', data=df, ref=str(ref))
 
                 s_filename = trader + '_' + 'E' + '_' + \
                     'NZRM' + '_' + 'HHRAGGR' + '_' + str(billing_year) + str(billing_month).zfill(2) + '_' \
                         + ts.strftime('%Y%m%d') + '_' + ts.strftime('%H%M') + '.csv'
 
-                ## EXPORT CSV
-                result = alt_sftp_put(host=host_rm, user=user_rm, password=pw_rm, data=data, s_filename=s_filename)
-                if result[s_filename][1].decode("utf-8")=='100%':
-                    self.message_user(request,"Sent {} records to RM via SFTP".format(queryset.count()))
-                    # qs.delete()     # Retain file(s) after sending
-                else:
-                    self.message_user(request,result)
-            
+                # Upload to sftp
+                upload_rm(data=data,
+                        s_filename=s_filename,
+                        host=host_rm,
+                        user=user_rm,
+                        pk=pk_rm,
+                        pw=None,
+                        port=port_rm,                  
+                        sftp_dir='reconciliation/to_rm',
+                        save_dir='archive_sent/to_rm'
+                        )
+                self.message_user(request,"Sent {} ICP to RM via SFTP".format(queryset.count()))
+                # qs.delete()     # Retain file(s) after sending
                 form = HeaderForm()
 
                 return redirect('/admin/reconciliation/hhraggr/')
@@ -655,7 +677,7 @@ class HHRAggrAdmin(ImportExportModelAdmin):
             "action_name": "send",
             "button_text": "Send via SFTP",
             "objects": queryset,
-            "title":"Send to Registry",
+            "title":"Send to RM",
             }
 
         return render(request, 'admin/confirm.html', context)
