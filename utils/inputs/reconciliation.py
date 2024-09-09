@@ -33,6 +33,10 @@ s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access a
 s3_resource = boto3.resource('s3')
 
 # Task scripts
+def s3_deletefile(f, from_bucket, from_key):
+    # deletes files from key in s3
+    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+        
 def get_r_portable(ls, sftp, remotedir, key, bucket):
     # iterates through remote dir and downloads/uploads and deletes files
     for entry in sftp.listdir_attr(remotedir):
@@ -53,6 +57,15 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
                     ls.append([timestamp,filename,remotepath])
                     flo.seek(0)
                     s3.upload_fileobj(z.open(file), bucket, key + '/'+ filename)
+            elif remotepath.endswith(".gz"):
+                  filename = entry.filename.strip('.gz')
+                  ls.append([timestamp,filename,remotepath.strip('.gz')])
+                  flo.seek(0)
+                  s3.upload_fileobj(flo, bucket, remotepath)
+                  compressed_file = BytesIO(s3.get_object(Bucket=bucket, Key = remotepath)['Body'].read())
+                  uncompressed_file = gzip.GzipFile(None, 'rb', fileobj=compressed_file)
+                  s3.upload_fileobj(uncompressed_file, bucket, remotepath.strip('.gz'))
+                  s3_deletefile(f=filename, from_bucket=bucket, from_key=remotepath.strip('/' + filename + '.gz'))	# delete old .gz file
             else:
                 filename = os.path.basename(remotepath)
                 ls.append([timestamp,filename,remotepath])
