@@ -65,7 +65,7 @@ def get_r_portable(ls, sftp, remotedir, key, bucket):
                   compressed_file = BytesIO(s3.get_object(Bucket=bucket, Key = remotepath)['Body'].read())
                   uncompressed_file = gzip.GzipFile(None, 'rb', fileobj=compressed_file)
                   s3.upload_fileobj(uncompressed_file, bucket, remotepath.strip('.gz'))
-                  s3_deletefile(f=filename, from_bucket=bucket, from_key=remotepath.strip('/' + filename + '.gz'))	# delete old .gz file
+                  s3_deletefile(f=filename + '.gz', from_bucket=bucket, from_key=remotepath.strip('/' + filename + '.gz'))	# delete old .gz file
             else:
                 filename = os.path.basename(remotepath)
                 ls.append([timestamp,filename,remotepath])
