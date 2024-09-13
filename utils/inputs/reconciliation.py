@@ -104,7 +104,8 @@ def move_file(f, from_bucket, from_key, to_bucket, to_key):
 
 def add_header_rm(trader, process_identifier, data, ref, recipient='NZRM'):
     if isinstance(data, pd.DataFrame):
-        data = data.values.tolist()
+        data = [[y for y in x if pd.notna(y)] for x in data.values.tolist()]	# ignores all None from list
+        # data = data.values.tolist()
     ts = datetime.datetime.now()
     hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
             ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]

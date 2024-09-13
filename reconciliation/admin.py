@@ -27,9 +27,8 @@ class HHRVolsAdmin(ImportExportModelAdmin):
         'dedicated_nsp',
         'checksum',
         )
-    list_filter = ('network','poc')
-    search_fields = ['network','poc','loss_category_code',]
-    date_hierarchy = 'date'
+    list_filter = ('network','poc','consumption_period')
+    search_fields = ['network','poc','consumption_period','loss_category_code']
     actions = ['export','send']
 
     def export(self, request, queryset):
