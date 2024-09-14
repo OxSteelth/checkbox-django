@@ -33,16 +33,6 @@ s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access a
 s3_resource = boto3.resource('s3')
 
 # Task scripts
-def stream_gzip_decompress(stream):
-    dec = zlib.decompressobj(32 + zlib.MAX_WBITS)  # offset 32 to skip the header
-    for chunk in stream:
-        rv = dec.decompress(chunk)
-        if rv:
-            yield rv
-    if dec.unused_data:
-        # decompress and yield the remainder
-        yield dec.flush()
-
 def s3_deletefile(f, from_bucket, from_key):
 	# deletes files from key in s3
 	s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
