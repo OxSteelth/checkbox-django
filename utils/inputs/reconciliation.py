@@ -33,102 +33,120 @@ s3 = boto3.client('s3') # .aws/credentials and .aws/config sets default access a
 s3_resource = boto3.resource('s3')
 
 # Task scripts
+def stream_gzip_decompress(stream):
+    dec = zlib.decompressobj(32 + zlib.MAX_WBITS)  # offset 32 to skip the header
+    for chunk in stream:
+        rv = dec.decompress(chunk)
+        if rv:
+            yield rv
+    if dec.unused_data:
+        # decompress and yield the remainder
+        yield dec.flush()
+
 def s3_deletefile(f, from_bucket, from_key):
-    # deletes files from key in s3
-    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
-        
+	# deletes files from key in s3
+	s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+		
 def get_r_portable(ls, sftp, remotedir, key, bucket):
-    # iterates through remote dir and downloads/uploads and deletes files
-    for entry in sftp.listdir_attr(remotedir):
-        remotepath = remotedir + "/" + entry.filename
-        mode = entry.st_mode
-        timestamp = datetime.datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
-        if S_ISDIR(mode):
-            get_r_portable(ls, sftp, remotepath, key, bucket)
-        elif S_ISREG(mode):
-            # Store file to memory and upload to S3 bucket
-            flo = BytesIO()
-            sftp.getfo(remotepath, flo)
-            # All files are zipped by default with only one file
-            if zipfile.is_zipfile(flo):
-                z = zipfile.ZipFile(flo)
-                for file in z.namelist():
-                    filename = z.getinfo(file).filename
-                    ls.append([timestamp,filename,remotepath])
-                    flo.seek(0)
-                    s3.upload_fileobj(z.open(file), bucket, key + '/'+ filename)
-            elif remotepath.endswith(".gz"):
-                  filename = entry.filename.strip('.gz')
-                  ls.append([timestamp,filename,remotepath.strip('.gz')])
-                  flo.seek(0)
-                  s3.upload_fileobj(flo, bucket, remotepath)
-                  compressed_file = BytesIO(s3.get_object(Bucket=bucket, Key = remotepath)['Body'].read())
-                  uncompressed_file = gzip.GzipFile(None, 'rb', fileobj=compressed_file)
-                  s3.upload_fileobj(uncompressed_file, bucket, remotepath.strip('.gz'))
-                  s3_deletefile(f=filename + '.gz', from_bucket=bucket, from_key=remotepath.strip('/' + filename + '.gz'))	# delete old .gz file
-            else:
-                filename = os.path.basename(remotepath)
-                ls.append([timestamp,filename,remotepath])
-                flo.seek(0)
-                s3.upload_fileobj(flo, bucket, key + '/' + filename)
-    return ls
+	# Get list of old RM files as 'ls_o
+	ls_o = []
+	s3 = boto3.client('s3')
+	paginator = s3.get_paginator('list_objects_v2')
+	pages = paginator.paginate(Bucket=bucket, Prefix=remotedir)
+	for page in pages:
+		if 'Contents' in page:
+			for item in page['Contents']:
+				files = item['Key'].split(remotedir + "/")[1]		# uses '/' as separator for items in list
+				if files!='': ls_o.append(files)
+	# iterates through remote dir and downloads/uploads and deletes files
+	for entry in sftp.listdir_attr(remotedir):
+		if entry.filename.strip('.gz') not in ls_o:		# If file is not already in database
+			remotepath = remotedir + "/" + entry.filename
+			mode = entry.st_mode
+			timestamp = datetime.datetime.fromtimestamp(entry.st_mtime).strftime('%Y-%m-%dT%H:%M:%S%z')
+			if S_ISDIR(mode):
+				get_r_portable(ls, sftp, remotepath, key, bucket)
+			elif S_ISREG(mode):
+				# Store file to memory and upload to S3 bucket
+				flo = BytesIO()
+				sftp.getfo(remotepath, flo)
+				# All files are zipped by default with only one file
+				if zipfile.is_zipfile(flo):
+					z = zipfile.ZipFile(flo)
+					for file in z.namelist():
+						filename = z.getinfo(file).filename
+						ls.append([timestamp,filename,remotepath])
+						flo.seek(0)
+						s3.upload_fileobj(z.open(file), bucket, key + '/'+ filename)
+				elif remotepath.endswith(".gz"):
+					filename = entry.filename.strip('.gz')
+					ls.append([timestamp,filename,remotepath.strip('.gz')])
+					flo.seek(0)
+					f_out = gzip.GzipFile(None, 'rb', fileobj=flo)
+					s3.upload_fileobj(f_out, bucket, remotepath.strip('.gz'))
+				else:
+					filename = os.path.basename(remotepath)
+					ls.append([timestamp,filename,remotepath])
+					flo.seek(0)
+					s3.upload_fileobj(flo, bucket, key + '/' + filename)
+	return ls
 
 def getfiles_rm(ls, host, user, pk, pw, port, remotepath, key, bucket=bucket):
-    # iterates through remote path set by 'ls' and retrieves data
-    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
-    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
-        ls = get_r_portable(ls, sftp, remotepath, key, bucket)
-    return ls
+	# iterates through remote path set by 'ls' and retrieves data
+	cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+	with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+		ls = get_r_portable(ls, sftp, remotepath, key, bucket)
+	return ls
 
 def sftp_deletefile(file_path, host, user, pk, pw, port):
-    # Delete file on SFTP server when uploaded to S3 bucket
-    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
-    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.remove(file_path)
-        print(file_path + " has been removed from the server")
-    # print('Override delete for testing')
-    return None
+	# Delete file on SFTP server when uploaded to S3 bucket
+	cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+	with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+		sftp.remove(file_path)
+		print(file_path + " has been removed from the server")
+	# print('Override delete for testing')
+	return None
 
 def move_file(f, from_bucket, from_key, to_bucket, to_key):
-    # moves files from one key to another in s3
-    s3_resource.Bucket(to_bucket).Object(to_key + '/' + f).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f)
-    s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
+	# moves files from one key to another in s3
+	s3_resource.Bucket(to_bucket).Object(to_key + '/' + f).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f)
+	s3_resource.Bucket(from_bucket).Object(from_key + '/' + f).delete()
 
-    try:
-        # moves the corresponding .md5 file
-        # s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
-        s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
+	try:
+		# moves the corresponding .md5 file
+		# s3_resource.Bucket(to_bucket).Object(to_key + '/' + f.replace('.new','.md5')).copy_from(CopySource=from_bucket + '/' + from_key + '/' + f.replace('.new','.md5'))
+		s3_resource.Bucket(from_bucket).Object(from_key + '/' + f.replace('.new','.md5')).delete()
 
-    except Exception as e:
-        print('No .MD5 file', e)
+	except Exception as e:
+		print('No .MD5 file', e)
 
 def add_header_rm(trader, process_identifier, data, ref, recipient='NZRM'):
-    if isinstance(data, pd.DataFrame):
-        data = [[y for y in x if pd.notna(y)] for x in data.values.tolist()]	# ignores all None from list
-        # data = data.values.tolist()
-    ts = datetime.datetime.now()
-    hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
-            ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
-    data.insert(0, hdr)
-    return data, ts
+	if isinstance(data, pd.DataFrame):
+		data = [[y for y in x if pd.notna(y)] for x in data.values.tolist()]	# ignores all None from list
+		# data = data.values.tolist()
+	ts = datetime.datetime.now()
+	hdr = ['HDR', process_identifier, trader, recipient, ts.strftime("%d/%m/%Y"),
+			ts.strftime('%H:%M:%S'), 'TPR', len(data), ref]
+	data.insert(0, hdr)
+	return data, ts
 
 def upload_rm(data, s_filename, host, user, pk, pw, port, sftp_dir, save_dir):
-    output = StringIO()
-    writer = csv.writer(output, delimiter=',')
-    writer.writerows(data)
+	output = StringIO()
+	writer = csv.writer(output, delimiter=',')
+	writer.writerows(data)
 
-    # Archiving to s3 bucket
-    flo = BytesIO(output.getvalue().encode())
-    flo.seek(0)
-    s3.upload_fileobj(flo, bucket, save_dir + '/' + s_filename)
+	# Archiving to s3 bucket
+	flo = BytesIO(output.getvalue().encode())
+	flo.seek(0)
+	s3.upload_fileobj(flo, bucket, save_dir + '/' + s_filename)
 
-    # Sending to sftp
-    flo = BytesIO(output.getvalue().encode())
-    flo.seek(0)
-       
-    cnopts = pysftp.CnOpts(knownhosts=known_hosts)
-    with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
-        sftp.putfo(flo, sftp_dir + '/' + s_filename)
+	# Sending to sftp
+	flo = BytesIO(output.getvalue().encode())
+	flo.seek(0)
+	   
+	cnopts = pysftp.CnOpts(knownhosts=known_hosts)
+	with pysftp.Connection(host, username=user, private_key=pk, password=pw, port=port, cnopts = cnopts) as sftp:
+		sftp.putfo(flo, sftp_dir + '/' + s_filename)
 
 # RECONCILIATION METHODS
 def s_hhrvols(billing_month, billing_year):
