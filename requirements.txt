@@ -36,7 +36,7 @@ paramiko==2.7.2
 pexpect==4.8.0
 pip==20.2.2
 Pillow==8.0.1
-psycopg2-binary==2.8.5
+psycopg2==2.8.5
 pycparser==2.20
 pycurl==7.43.0.5
 PyNaCl==1.4.0
