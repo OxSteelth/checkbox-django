@@ -41,6 +41,13 @@ if os.path.exists('secretkeys.json'):
     STRIPE_PUBLISHABLE = get_secret('STRIPE_PUBLISHABLE', secretkeys)
     STRIPE_SECRET = get_secret('STRIPE_SECRET', secretkeys)
     GC_ACCESS_TOKEN = get_secret('GC_ACCESS_TOKEN', secretkeys)
+    RDS_DB_NAME = get_secret('RDS_DB_NAME', secretkeys)
+    RDS_USERNAME = get_secret('RDS_USERNAME', secretkeys)
+    RDS_PASSWORD = get_secret('RDS_PASSWORD', secretkeys)
+    RDS_HOSTNAME = get_secret('RDS_HOSTNAME', secretkeys)
+    RDS_PORT = get_secret('RDS_PORT', secretkeys)
+    SQS_ACCESS_KEY = get_secret('SQS_ACCESS_KEY', secretkeys)
+    SQS_USER_ID = get_secret('SQS_USER_ID', secretkeys)
 
 else:
     # retrieve from server environment variables
@@ -52,6 +59,13 @@ else:
     STRIPE_PUBLISHABLE = os.environ['STRIPE_PUBLISHABLE']
     STRIPE_SECRET = os.environ['STRIPE_SECRET']
     GC_ACCESS_TOKEN = os.environ['GC_ACCESS_TOKEN']
+    RDS_DB_NAME = os.environ['RDS_DB_NAME']
+    RDS_USERNAME = os.environ['RDS_USERNAME']
+    RDS_PASSWORD = os.environ['RDS_PASSWORD']
+    RDS_HOSTNAME = os.environ['RDS_HOSTNAME']
+    RDS_PORT = os.environ['RDS_PORT']
+    SQS_ACCESS_KEY = os.environ['SQS_ACCESS_KEY']
+    SQS_USER_ID = os.environ['SQS_USER_ID']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -143,15 +157,15 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 # Note: Remember to set PosgreSQL database to the same TZ as Django 'Pacific/Auckland'
 
-if 'RDS_DB_NAME' in os.environ:
+if RDS_DB_NAME:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql_psycopg2',
-            'NAME': os.environ['RDS_DB_NAME'],
-            'USER': os.environ['RDS_USERNAME'],
-            'PASSWORD': os.environ['RDS_PASSWORD'],
-            'HOST': os.environ['RDS_HOSTNAME'],
-            'PORT': os.environ['RDS_PORT'],
+            'NAME': RDS_DB_NAME,
+            'USER': RDS_USERNAME,
+            'PASSWORD': RDS_PASSWORD,
+            'HOST': RDS_HOSTNAME,
+            'PORT': RDS_PORT,
         }
     }
 else:
@@ -216,8 +230,8 @@ IMPORT_EXPORT_USE_TRANSACTIONS = True
 LOGIN_REDIRECT_URL = '/'
 
 # CELERY STUFF
-if "SQS_ACCESS_KEY" in os.environ and "SQS_USER_ID" in os.environ:
-    CELERY_BROKER_URL = "sqs://{}:{}@".format(os.environ["SQS_USER_ID"], os.environ["SQS_ACCESS_KEY"])
+if SQS_ACCESS_KEY and SQS_USER_ID:
+    CELERY_BROKER_URL = "sqs://{}:{}@".format(SQS_USER_ID, SQS_ACCESS_KEY)
 else:
     CELERY_BROKER_URL = "sqs://"
 
@@ -257,7 +271,7 @@ EMAIL_USE_TLS = True
 EMAIL_PORT = 587
 
 # AWS SETTINGS FOR USER FILES
-AWS_STORAGE_BUCKET_NAME = 'checkbox-files'
+AWS_STORAGE_BUCKET_NAME = 'checkbox2-files'
 AWS_S3_REGION_NAME = 'ap-southeast-2'
 AWS_QUERYSTRING_AUTH = False
 AWS_DEFAULT_ACL='public-read'
